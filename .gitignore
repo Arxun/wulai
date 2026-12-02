@@ -13,3 +13,5 @@ tools/image-to-3d/__pycache__
 # 浏览器用户目录，不是建模流程的一部分
 tools/image-to-3d/chrome-profile/
 **/__pycache__
+# 雕人物用的本地依赖
+tools/cast/pydeps

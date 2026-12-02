@@ -1,5 +1,5 @@
 import { MOVES, resetMoves } from '../../../lib/animation/combatMoves';
-import { HALF } from '../maps/huangshan/heightfield';
+import { getMapId } from '../maps/registry';
 
 /**
  * 战斗数值：等级 / 经验 / 攻防血蓝 / 装备 / 掉落 / 飘字。
@@ -146,9 +146,10 @@ export function resetCombat() {
 
 /** 西北角固定掉落：「血棘魔剑」，需走近拾取 */
 export function spawnMapStarterLoot() {
+  if (getMapId() !== 'huangshan') return;
   if (combat.owned.blood) return;
   if (loot.some((it) => it.id === 'blood')) return;
-  spawnLoot(-(HALF - 10), -(HALF - 10), 'blood');
+  spawnLoot(-120, -120, 'blood');
 }
 
 export function liveStats() {

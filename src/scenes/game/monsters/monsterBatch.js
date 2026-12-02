@@ -132,6 +132,40 @@ export const MONSTER_LAYOUT = {
       ...pair({ g: 'leg', rough: 0.75 }),
     ],
   },
+  moss: {
+    parts: [
+      { g: 'body', p: [0, 0.22, 0], rough: 0.95 },
+      { g: 'vine', p: [0.2, 0.16, 0.1], rough: 0.9 },
+    ],
+  },
+  mite: {
+    parts: [
+      { g: 'body', p: [0, 0.28, 0], rough: 0.7 },
+      { g: 'wing', p: [0.12, 0.36, 0], rough: 0.45 },
+      { g: 'wing', p: [-0.12, 0.36, 0], rough: 0.45 },
+    ],
+  },
+  wraith: {
+    parts: [
+      { g: 'body', p: [0, 0.7, 0], rough: 0.8 },
+      { g: 'head', p: [0, 1.25, 0.04], rough: 0.6 },
+      { g: 'branch', p: [0.28, 0.7, 0.1], rough: 0.9 },
+    ],
+  },
+  guest: {
+    parts: [
+      { g: 'robe', p: [0, 0.82, 0], rough: 0.92 },
+      { g: 'hem', p: [0, 0.2, 0.02], rough: 0.96 },
+      { g: 'hood', p: [0, 1.52, -0.02], rough: 0.88 },
+      { g: 'head', p: [0, 1.46, 0.05], rough: 0.72 },
+      { g: 'face', p: [0, 1.44, 0.14], rough: 0.4 },
+      { g: 'moss', p: [0.12, 1.28, 0.02], rough: 1 },
+      ...pair({ g: 'arm', rough: 0.9 }),
+      { g: 'hand', p: [0.4, 0.62, 0.18], rough: 0.84 },
+      { g: 'hand', p: [-0.32, 0.58, 0.2], rough: 0.84 },
+      { g: 'bowl', p: [-0.3, 0.64, 0.26], rough: 0.7 },
+    ],
+  },
 };
 
 const KEEP = ['position', 'normal', 'color'];

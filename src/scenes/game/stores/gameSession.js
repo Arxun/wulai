@@ -1,5 +1,9 @@
+import { DEFAULT_MAP_ID, setMapId } from '../maps/registry';
+import '../story/chapter1';
+import { resetStory } from '../story/storyStore';
 import { resetCombat } from './combatStore';
 import { resetDrift } from './driftStore';
+import { resetRide } from '../story/ride';
 import { vehicle } from '../vehicles/runtime';
 
 /**
@@ -24,6 +28,9 @@ export function peekPlayerState() {
 
 export function resetGameSession() {
   playerState = null;
+  setMapId(DEFAULT_MAP_ID);
+  resetStory();
+  resetRide();
   resetDrift();
   resetCombat();
   vehicle.inCar = false;

@@ -60,8 +60,22 @@ function makeMonsterState(id, kind, x, z, yaw = 0) {
 
 /** 全图怪物列表：模块级缓存，避免切进游戏模式时在 React mount 里重算 */
 let cached = null;
+let bound = null;
+let boundOn = false;
+
+/** 当前场景换成自己的怪表。黄山不绑的时候，仍走下面这张大图。 */
+export function bindMonsterPack(list) {
+  bound = list;
+  boundOn = true;
+}
+
+export function unbindMonsterPack() {
+  bound = null;
+  boundOn = false;
+}
 
 export function getMonsterPack() {
+  if (boundOn) return bound || [];
   if (cached) return cached;
   const rnd = mulberry32(20261027);
   const list = [];

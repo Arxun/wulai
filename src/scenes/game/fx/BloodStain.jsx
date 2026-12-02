@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { terrainHeight } from '../maps/huangshan/heightfield';
+import { terrainHeight } from '../maps/ground';
 import { combat } from '../stores/combatStore';
 
 /** 死亡倒地处的血迹（单处，随 deathStain 更新） */

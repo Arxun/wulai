@@ -67,7 +67,11 @@ def cmd_generate(args: argparse.Namespace) -> int:
     if result.oriented:
         alignment = _relief_alignment(vertices, H / W)
     else:
-        alignment = align_mesh_to_mask(vertices, mask)
+        # TripoSR 出来已经是 +Y 朝上、+Z 朝前，这里只拟合投影，不再把人转倒。
+        candidates = [np.eye(3)] if args.backend == "triposr" else None
+        alignment = align_mesh_to_mask(
+            vertices, mask, faces=faces, colors=colors, image=image, candidates=candidates
+        )
         vertices = apply_rotation(vertices, alignment.rotation)
         print(f"[i23d] 朝向对齐 IoU={alignment.iou:.3f}")
         if alignment.iou < 0.6:

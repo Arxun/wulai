@@ -12,14 +12,25 @@ import {
   jumpPose,
 } from '../../../lib/animation/gait';
 import { moveAxis, useKeyboard } from '../../../lib/hooks/useKeyboard';
+import { hasSu7 } from '../story/ride';
+import { advanceTalk, closeTalk, story } from '../story/storyStore';
+import { interact } from '../story/chapter1';
 import { mobileLayout } from '../mobile/mobileLayoutStore';
 import { mobileView } from '../mobile/mobileViewStore';
 import { pointerDeltaForView } from '../mobile/viewRotationCoords';
 import Person from '../../lowpoly/person/index';
 import { LOCO_RIG } from '../../lowpoly/person/rigs';
 import { ULT_SKILL_NAME } from '../../../config/lore';
-import { BORDER_OUT, HALF, SPAWN, terrainHeight, terrainNormal } from '../maps/huangshan/heightfield';
-import { resolveDriveBlockers, resolvePlayerObstacles } from '../maps/huangshan/obstacles';
+import { activeMap } from '../maps/registry';
+import {
+  mapBorder,
+  mapHalf,
+  mapSpawn,
+  resolveDriveBlockers,
+  resolvePlayerObstacles,
+  terrainHeight,
+  terrainNormal,
+} from '../maps/ground';
 import { getMonsterPack } from '../monsters/pack';
 import { pickMonsterOnRay } from '../monsters/pick';
 import NitroFlame from '../NitroFlame';
@@ -104,7 +115,6 @@ import {
  */
 
 const UP = new THREE.Vector3(0, 1, 0);
-const START = SPAWN;
 const { clamp, lerp, smoothstep } = THREE.MathUtils;
 
 /** 每隔这么远盖一个鞋印（印子本身比这个长，所以会连成一条） */
@@ -158,6 +168,11 @@ export default function Player({ lightRef, skidRef, lineRef }) {
   const keys = useKeyboard(
     (code) => {
       if (world.paused) return;
+      if (story.talkId) {
+        if (code === 'KeyE' || code === 'Space') advanceTalk();
+        if (code === 'Escape') closeTalk();
+        return;
+      }
       if (code === 'ControlLeft' || code === 'ControlRight') {
         if (!combat.dead) tryActivateNitro();
         return;
@@ -186,6 +201,10 @@ export default function Player({ lightRef, skidRef, lineRef }) {
         return;
       }
       if (code === 'KeyE') {
+        if (story.promptId) {
+          interact(story.promptId);
+          return;
+        }
         if (combat.whirlCd > 0) {
           combat.toast = `回旋斩冷却中 · ${Math.ceil(combat.whirlCd)}s`;
           combat.toastAge = 1.2;
@@ -231,7 +250,7 @@ export default function Player({ lightRef, skidRef, lineRef }) {
       }
     },
     (code) => {
-      if (world.paused) return;
+      if (world.paused || story.talkId) return;
       if (code === 'Space' && !world.lock) s.wantJump = true;
     },
   );
@@ -245,13 +264,16 @@ export default function Player({ lightRef, skidRef, lineRef }) {
 
   const s = getPlayerState(() => {
     const init = {
-    pos: new THREE.Vector3(START[0], terrainHeight(START[0], START[1]), START[1]),
+    pos: (() => {
+      const spawn = mapSpawn();
+      return new THREE.Vector3(spawn[0], terrainHeight(spawn[0], spawn[1]), spawn[1]);
+    })(),
     vel: new THREE.Vector3(),
-    yaw: Math.PI,
+    yaw: activeMap().SPAWN_YAW ?? Math.PI,
     phase: 0,
-    camYaw: Math.PI,
-    camPitch: 0.3,
-    camDist: 5.2,
+    camYaw: activeMap().SPAWN_YAW ?? Math.PI,
+    camPitch: activeMap().SPAWN_PITCH ?? 0.3,
+    camDist: activeMap().SPAWN_DIST ?? 5.2,
     dragging: false,
     turn: 0,
     hold: 0, // 方向键已按住多久 → 加速
@@ -315,7 +337,7 @@ export default function Player({ lightRef, skidRef, lineRef }) {
       el.classList.toggle('sword-cursor', on);
     };
     const down = (e) => {
-      if (world.paused) return;
+      if (world.paused || story.talkId) return;
       const ae = document.activeElement;
       if (ae && ae !== document.body && typeof ae.blur === 'function') ae.blur();
       if (e.button === 0 && e.pointerType === 'mouse' && monsterAt(e.clientX, e.clientY)) {
@@ -385,10 +407,17 @@ export default function Player({ lightRef, skidRef, lineRef }) {
   useFrame(
     guardFrame('hero/Player', (state, dtRaw) => {
     if (world.paused) return;
+    // 说话时人站着，镜头仍要跟到跟前。原先在这里 return，开场对话会停在默认远景。
+    const talking = !!story.talkId;
+    if (talking) {
+      s.vel.x = 0;
+      s.vel.z = 0;
+      s.charging = false;
+    }
     if (fx.stop > 0) fx.stop = Math.max(0, fx.stop - dtRaw);
     const dt = Math.min(dtRaw, 0.05) * (fx.stop > 0 && !world.lock ? 0.14 : 1);
     updateCarProximity(s.pos.x, s.pos.z);
-    if (!combat.dead) tickMoves(world, dt);
+    if (!combat.dead && !talking) tickMoves(world, dt);
 
     if (vehicle == null) throw new Error('vehicle runtime 未就绪');
     const inCar = vehicle.inCar;
@@ -396,7 +425,7 @@ export default function Player({ lightRef, skidRef, lineRef }) {
     else if (fxWrap.current) fxWrap.current.visible = true;
 
     let { x: ix, y: iy, drift: driftKey } = moveAxis(keys.current);
-    if (combat.dead || (world.lock && !inCar)) {
+    if (talking || combat.dead || (world.lock && !inCar)) {
       ix = 0;
       iy = 0;
       driftKey = false;
@@ -459,8 +488,9 @@ export default function Player({ lightRef, skidRef, lineRef }) {
       s.deathFall = Math.min(1, s.deathFall + dt / 0.52);
       s.pos.y = terrainHeight(s.pos.x, s.pos.z);
       if (s.respawn >= DEATH_RESPAWN_SEC) {
-        const ry = terrainHeight(START[0], START[1]);
-        s.pos.set(START[0], ry, START[1]);
+        const spawn = mapSpawn();
+        const ry = terrainHeight(spawn[0], spawn[1]);
+        s.pos.set(spawn[0], ry, spawn[1]);
         s.vel.set(0, 0, 0);
         s.knock.set(0, 0, 0);
         s.vy = 0;
@@ -609,11 +639,11 @@ export default function Player({ lightRef, skidRef, lineRef }) {
     drift.speed = speed;
     s.pos.x += (s.vel.x + s.knock.x) * dt;
     s.pos.z += (s.vel.z + s.knock.z) * dt;
-    const limit = HALF - 5;
+    const limit = mapHalf() - 5;
     s.pos.x = clamp(s.pos.x, -limit, limit);
     s.pos.z = clamp(s.pos.z, -limit, limit);
 
-    const colOpts = inCar
+    const colOpts = inCar || !hasSu7()
       ? { ignoreSu7: true }
       : { car: { carX: vehicle.carX, carZ: vehicle.carZ, carYaw: vehicle.carYaw } };
     const col = resolvePlayerObstacles(s.pos.x, s.pos.z, colOpts);
@@ -872,7 +902,7 @@ export default function Player({ lightRef, skidRef, lineRef }) {
       )
       .add(tmp.target);
     // 镜头不要探出外圈地形，否则贴着空气墙能看见地面断面
-    const camLimit = HALF + BORDER_OUT - 16;
+    const camLimit = Math.max(mapHalf() - 1, mapHalf() + mapBorder() - 16);
     tmp.camPos.x = clamp(tmp.camPos.x, -camLimit, camLimit);
     tmp.camPos.z = clamp(tmp.camPos.z, -camLimit, camLimit);
     tmp.camPos.y = Math.max(tmp.camPos.y, surfaceHeight(tmp.camPos.x, tmp.camPos.z) + 0.8);

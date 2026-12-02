@@ -26,10 +26,21 @@ export function normalizeModel(root, targetHeight = 1.8) {
   root.scale.set(1, 1, 1);
   root.updateMatrixWorld(true);
 
-  const box = new THREE.Box3().setFromObject(root);
+  // 用相对 root 的局部包围盒。setFromObject 给的是世界坐标，
+  // 人已经挂在场景里时会把世界位置当成模型尺寸，身子被推到别处。
+  const box = new THREE.Box3();
+  const invRoot = new THREE.Matrix4().copy(root.matrixWorld).invert();
+  const tmp = new THREE.Box3();
+  root.traverse((o) => {
+    if (!o.isMesh || !o.geometry) return;
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    tmp.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld).applyMatrix4(invRoot);
+    box.union(tmp);
+  });
+
   const size = box.getSize(new THREE.Vector3());
   const center = box.getCenter(new THREE.Vector3());
-  const scale = targetHeight / Math.max(size.y, 1e-6);
+  const scale = targetHeight / Math.max(Number.isFinite(size.y) ? size.y : 0, 1e-6);
 
   root.scale.setScalar(scale);
   root.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);

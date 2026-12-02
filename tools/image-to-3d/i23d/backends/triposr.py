@@ -21,7 +21,18 @@ import numpy as np
 
 from . import MeshResult
 from ..imaging import prepare_triposr_input
-from ..mathutil import signed_volume
+from ..mathutil import apply_rotation, signed_volume
+
+# TripoSR 原始网格：+Z 朝上，方位角 0 的相机在 +X，人物朝向镜头的一面是 +X。
+# 场景约定是 +Y 朝上、+Z 朝前。行列式为 +1。
+_TO_SCENE = np.array(
+    [
+        [0.0, 1.0, 0.0],
+        [0.0, 0.0, 1.0],
+        [1.0, 0.0, 0.0],
+    ],
+    dtype=np.float64,
+)
 
 HERE = Path(__file__).resolve().parent
 TOOL_ROOT = HERE.parent.parent  # tools/image-to-3d
@@ -95,6 +106,30 @@ def _patch_dino_tokenizer() -> None:
     image_mod.DINOSingleImageTokenizer.configure = configure
 
 
+def _remap_legacy_dino_keys(state: dict) -> dict:
+    """
+    TripoSR 的 model.ckpt 用旧版 transformers ViT 的参数名（encoder.layer.*.attention.attention.query）。
+    当前环境里的 ViT 改成了 layers.*.attention.q_proj / mlp.fc1。
+    只改写 image_tokenizer 这一段，其余模块的键名本来就能对上。
+    """
+    marker = "image_tokenizer.model.encoder.layer.0.attention.attention.query.weight"
+    if marker not in state:
+        return state
+    mapped = {}
+    for key, value in state.items():
+        new_key = key
+        if key.startswith("image_tokenizer.model."):
+            new_key = new_key.replace(".encoder.layer.", ".layers.")
+            new_key = new_key.replace(".attention.attention.query.", ".attention.q_proj.")
+            new_key = new_key.replace(".attention.attention.key.", ".attention.k_proj.")
+            new_key = new_key.replace(".attention.attention.value.", ".attention.v_proj.")
+            new_key = new_key.replace(".attention.output.dense.", ".attention.o_proj.")
+            new_key = new_key.replace(".intermediate.dense.", ".mlp.fc1.")
+            new_key = new_key.replace(".output.dense.", ".mlp.fc2.")
+        mapped[new_key] = value
+    return mapped
+
+
 # --------------------------------------------------------------------------- model
 def load_model(weights_dir: str | Path, device: str = "cpu", chunk_size: int = 8192, allow_random_init: bool = False):
     """
@@ -124,7 +159,7 @@ def load_model(weights_dir: str | Path, device: str = "cpu", chunk_size: int = 8
     model = TSR(cfg)
 
     if ckpt_path.exists():
-        state = torch.load(str(ckpt_path), map_location="cpu")
+        state = _remap_legacy_dino_keys(torch.load(str(ckpt_path), map_location="cpu"))
         missing, unexpected = model.load_state_dict(state, strict=False)
         if missing:
             print(f"[triposr] 警告：{len(missing)} 个参数没有在权重里找到（例如 {missing[:3]}）")
@@ -178,7 +213,7 @@ def generate(
         meshes = model.extract_mesh(codes, True, resolution=mc_resolution, threshold=threshold)
     mesh: trimesh.Trimesh = meshes[0]
 
-    vertices = np.asarray(mesh.vertices, dtype=np.float64)
+    vertices = apply_rotation(np.asarray(mesh.vertices, dtype=np.float64), _TO_SCENE)
     faces = np.asarray(mesh.faces, dtype=np.int64)
     vc = np.asarray(mesh.visual.vertex_colors, dtype=np.float32)[:, :3]
     colors = vc / 255.0 if vc.max() > 1.5 else vc

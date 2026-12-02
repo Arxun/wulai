@@ -1,20 +1,24 @@
-import * as huangshan from './huangshan';
-
 /**
- * 地图注册表。新地图：新建 maps/<id>/，在此登记，GameScene 读 activeMap()。
+ * 地图目录。这里不引进任何一张地图的模块。
+ * 进哪张图，才 `import()` 哪一张，场景里也只挂这一张。
  */
+
 export const MAPS = {
-  huangshan: {
-    id: 'huangshan',
-    label: huangshan.MAP_ENV.label,
-    ...huangshan.MAP_ENV,
-    module: huangshan,
-  },
+  banshan: { id: 'banshan', label: '半山居', load: () => import('./banshan') },
+  yudao: { id: 'yudao', label: '门前山道', load: () => import('./yudao') },
+  songjie: { id: 'songjie', label: '松间石阶', load: () => import('./songjie') },
+  bujian: { id: 'bujian', label: '不见村', load: () => import('./bujian') },
+  huangshan: { id: 'huangshan', label: '黄山步道', load: () => import('./huangshan') },
 };
 
-export const DEFAULT_MAP_ID = 'huangshan';
+export const DEFAULT_MAP_ID = 'banshan';
 
+const listeners = new Set();
 let _activeId = DEFAULT_MAP_ID;
+let loaded = null;
+let loadedId = '';
+let placeNext = false;
+let enterSeq = 0;
 
 export function getMapId() {
   return _activeId;
@@ -25,7 +29,48 @@ export function setMapId(id) {
   _activeId = id;
 }
 
-/** @returns {typeof huangshan} */
+/** 当前图已经加载完才有模块，否则 null。 */
+export function loadedMap() {
+  return loaded && loadedId === _activeId ? loaded : null;
+}
+
+/** @returns {object} */
 export function activeMap() {
-  return MAPS[_activeId].module;
+  const map = loadedMap();
+  if (!map) throw new Error('地图还没加载');
+  return map;
+}
+
+export function subscribeMap(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+/** 这次进入要不要把人放到新图的出生点。读一次就清掉。 */
+export function takePlaceRequest() {
+  const place = placeNext;
+  placeNext = false;
+  return place;
+}
+
+/**
+ * 加载并切到这张图。`place: true` 放到出生点，`place: 'north'` 这类名字放到该图的 `GATES`。
+ * 同一时刻只认最后一次请求。
+ */
+export function enterMap(id, opts = {}) {
+  if (!MAPS[id]) return Promise.reject(new Error(`未知地图: ${id}`));
+  const seq = ++enterSeq;
+  placeNext = opts.place ?? false;
+  return MAPS[id].load().then((mod) => {
+    if (seq !== enterSeq) return loaded;
+    _activeId = id;
+    loaded = mod;
+    loadedId = id;
+    for (const fn of listeners) fn(id);
+    return mod;
+  });
+}
+
+export function loadMap(id) {
+  return enterMap(id);
 }

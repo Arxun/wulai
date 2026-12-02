@@ -82,17 +82,78 @@ class Alignment:
         return m
 
 
+def _filled_silhouette(u: np.ndarray, r: np.ndarray, faces: np.ndarray, sil_size: tuple[int, int]) -> np.ndarray:
+    """把三角面填进 sil_size=(H, W) 的二值图。u 向右，r 向下，单位是像素。"""
+    from PIL import Image, ImageDraw
+
+    h, w = sil_size
+    im = Image.new("1", (w, h), 0)
+    draw = ImageDraw.Draw(im)
+    pts = np.stack([u, r], axis=1)
+    for a, b, c in faces:
+        p0, p1, p2 = pts[a], pts[b], pts[c]
+        draw.polygon(
+            [(float(p0[0]), float(p0[1])), (float(p1[0]), float(p1[1])), (float(p2[0]), float(p2[1]))],
+            fill=1,
+        )
+    return np.asarray(im, dtype=bool)
+
+
+def _project_pixels(xy: np.ndarray, tb, sil_size: tuple[int, int]):
+    """包围盒等比贴合后的像素坐标。返回 u（向右）、r（向下）、以及 (s, cx_m, cy_m, cx_t, cy_t)。"""
+    x0, y0 = xy.min(0)
+    x1, y1 = xy.max(0)
+    sx = (tb[2] - tb[0]) / max(x1 - x0, 1e-9)
+    sy = (tb[3] - tb[1]) / max(y1 - y0, 1e-9)
+    s = min(sx, sy)
+    cx_t, cy_t = (tb[0] + tb[2]) / 2, (tb[1] + tb[3]) / 2
+    cx_m, cy_m = (x0 + x1) / 2, (y0 + y1) / 2
+    u = (xy[:, 0] - cx_m) * s + cx_t
+    r = cy_t - (xy[:, 1] - cy_m) * s
+    return u, r, (s, cx_m, cy_m, cx_t, cy_t)
+
+
+def _front_color_score(
+    v: np.ndarray,
+    colors: np.ndarray,
+    image: np.ndarray,
+    normal_z: np.ndarray,
+    fit,
+    sil_size: tuple[int, int],
+) -> float:
+    """朝 +Z 的顶点颜色和照片有多接近。用来在正反面、上下颠倒之间做选择。"""
+    s, cx_m, cy_m, cx_t, cy_t = fit
+    h, w = sil_size
+    H, W = image.shape[:2]
+    u = (v[:, 0] - cx_m) * s + cx_t
+    r = cy_t - (v[:, 1] - cy_m) * s
+    col = np.clip((u / max(w - 1, 1) * (W - 1)).round().astype(int), 0, W - 1)
+    row = np.clip((r / max(h - 1, 1) * (H - 1)).round().astype(int), 0, H - 1)
+    front = normal_z > 0.35
+    if int(front.sum()) < 30:
+        return 0.0
+    diff = np.abs(colors[front] - image[row[front], col[front]]).mean()
+    return float(1.0 - diff)
+
+
 def align_mesh_to_mask(
     vertices: np.ndarray,
     mask: np.ndarray,
     candidates: list[np.ndarray] | None = None,
-    sil_size: tuple[int, int] = (256, 144),
+    sil_size: tuple[int, int] = (192, 108),
+    faces: np.ndarray | None = None,
+    colors: np.ndarray | None = None,
+    image: np.ndarray | None = None,
 ) -> Alignment:
     """
     把网格顶点对齐到照片里的人物遮罩。
-    mask: bool [H, W]，H > W（竖图）。
+    mask: bool [H, W]，竖图时优先让网格的最长轴朝 +Y（人要站着）。
+    有三角面时用填色轮廓，而不是顶点散点：散点会把站着的人误判成横躺。
+    有顶点色和原图时，在轮廓差不多的朝向里挑正面颜色对得上的那个。
     """
     from PIL import Image
+
+    from .mathutil import vertex_normals
 
     H, W = mask.shape
     # 目标轮廓：缩到 sil_size，作为比较基准
@@ -100,34 +161,43 @@ def align_mesh_to_mask(
     ys, xs = np.where(target)
     tb = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)  # 目标包围盒（像素）
 
-    best = None
-    for rot in candidates or rotation_group_24():
+    rots = list(candidates or rotation_group_24())
+    if faces is not None and H > W * 1.15:
+        upright = []
+        for rot in rots:
+            ext = apply_rotation(vertices, rot).max(0) - apply_rotation(vertices, rot).min(0)
+            if ext[1] > ext[0] and ext[1] > ext[2]:
+                upright.append(rot)
+        if upright:
+            rots = upright
+
+    normals = vertex_normals(vertices, faces) if faces is not None and colors is not None and image is not None else None
+
+    ranked = []
+    for rot in rots:
         v = apply_rotation(vertices, rot)
-        # 约定：+Y 向上，所以屏幕 x = v[:,0]，屏幕 y = v[:,1]
-        xy = v[:, :2]
-        x0, y0 = xy.min(0)
-        x1, y1 = xy.max(0)
-        # 先用包围盒贴合（保持长宽比不变，居中）作为初值
-        sx = (tb[2] - tb[0]) / max(x1 - x0, 1e-9)
-        sy = (tb[3] - tb[1]) / max(y1 - y0, 1e-9)
-        s = min(sx, sy)
-        cx_t, cy_t = (tb[0] + tb[2]) / 2, (tb[1] + tb[3]) / 2
-        cx_m, cy_m = (x0 + x1) / 2, (y0 + y1) / 2
-        # 像素坐标：u 向右，row 向下 → 用 -y 映射
-        u = (xy[:, 0] - cx_m) * s + cx_t
-        r = cy_t - (xy[:, 1] - cy_m) * s
-        sil = np.zeros(sil_size, dtype=bool)
-        ui, ri = u.round().astype(int), r.round().astype(int)
-        ok = (ui >= 0) & (ui < sil_size[1]) & (ri >= 0) & (ri < sil_size[0])
-        sil[ri[ok], ui[ok]] = True
-        from scipy import ndimage as ndi
+        u, r, fit = _project_pixels(v[:, :2], tb, sil_size)
+        if faces is not None:
+            sil = _filled_silhouette(u, r, faces, sil_size)
+        else:
+            sil = np.zeros(sil_size, dtype=bool)
+            ui, ri = u.round().astype(int), r.round().astype(int)
+            ok = (ui >= 0) & (ui < sil_size[1]) & (ri >= 0) & (ri < sil_size[0])
+            sil[ri[ok], ui[ok]] = True
+            from scipy import ndimage as ndi
 
-        sil = ndi.binary_closing(sil, iterations=3)
+            sil = ndi.binary_closing(sil, iterations=3)
         score = _iou(sil, target)
-        if best is None or score > best[0]:
-            best = (score, rot, (s, cx_m, cy_m, cx_t, cy_t))
+        color_score = 0.0
+        if normals is not None:
+            nz = apply_rotation(normals, rot)[:, 2]
+            color_score = _front_color_score(v, colors, image, nz, fit, sil_size)
+        ranked.append((score, color_score, rot, fit))
 
-    score, rot, (s, cx_m, cy_m, cx_t, cy_t) = best
+    # 轮廓接近时，用正面颜色拆开“背对镜头”和“上下颠倒”
+    best_iou = max(item[0] for item in ranked)
+    pool = [item for item in ranked if item[0] >= best_iou - 0.04]
+    score, _, rot, (s, cx_m, cy_m, cx_t, cy_t) = max(pool, key=lambda item: (item[1], item[0]))
     v = apply_rotation(vertices, rot)
 
     # 把像素坐标换算成 0~1 的照片归一化坐标。u 向右；v 向上 = 1 - row/H
@@ -141,6 +211,8 @@ def align_mesh_to_mask(
         ax_, bx_, ay_, by_ = params
         u = (v[:, 0] * ax_ + bx_) * (sil_size[1] - 1)
         r = (1.0 - (v[:, 1] * ay_ + by_)) * (sil_size[0] - 1)
+        if faces is not None:
+            return _filled_silhouette(u, r, faces, sil_size)
         sil = np.zeros(sil_size, dtype=bool)
         ui, ri = u.round().astype(int), r.round().astype(int)
         ok = (ui >= 0) & (ui < sil_size[1]) & (ri >= 0) & (ri < sil_size[0])

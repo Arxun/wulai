@@ -1,3 +1,4 @@
+import { hasSu7 } from '../../story/ride';
 import { SPAWN, terrainHeight } from './heightfield';
 import { blockersNear } from './props';
 
@@ -80,7 +81,7 @@ function resolveCircleOBB(px, pz, ob, radius = PLAYER_COLLIDE_R) {
 /** @param {{ ignoreSu7?: boolean, car?: { carX: number, carZ: number, carYaw: number } }} [opts] */
 export function resolvePlayerObstacles(px, pz, opts = {}) {
   const obstacles = [];
-  if (!opts.ignoreSu7) {
+  if (!opts.ignoreSu7 && (opts.car || hasSu7())) {
     const car = opts.car ?? {
       carX: SU7_SPAWN.x,
       carZ: SU7_SPAWN.z,

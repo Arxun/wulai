@@ -8,7 +8,6 @@ import { urlParam } from './lib/hooks/useUrlParams';
 // import { REFERENCE_PHOTO } from './config/assets';
 import { GAME_TITLE } from './config/lore';
 import { DEFAULT_MODE, MODES } from './config/modes';
-import { prefetchSu7 } from './lib/prefetchSu7';
 import { beginGameLoad, noteGameLoadStage, resetGameLoad } from './scenes/game/stores/gameLoadingStore';
 import { isGamePerfMobile, setGamePerfMobile } from './scenes/game/config/perf';
 import { applyGpuAccelDomClass, buildCanvasGlOptions } from './scenes/game/lib/gpuAccel';
@@ -135,7 +134,6 @@ export default function App() {
       // 场景模块到齐后再拉车，避免和首屏脚本抢连接
       void import('./scenes/game/GameCanvasInner').then(() => {
         noteGameLoadStage('chunk');
-        prefetchSu7();
       });
       void import('./scenes/game/GameModeUi');
       // 一局只在离开游戏模式时结束；旋转 / 布局切换导致的 Canvas remount 不算

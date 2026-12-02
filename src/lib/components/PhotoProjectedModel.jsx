@@ -66,6 +66,7 @@ export default function PhotoProjectedModel({
   useEffect(() => {
     meshes.forEach((m) => {
       m.material = material;
+      m.castShadow = true;
     });
   }, [meshes, material]);
 

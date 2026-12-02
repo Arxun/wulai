@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react';
-import { MAPS, activeMap, getMapId } from './maps/registry';
+import { useEffect, useRef, useState } from 'react';
+import { MAPS, getMapId, loadedMap, subscribeMap } from './maps/registry';
 import { world } from './stores/combatStore';
 
 /**
@@ -10,9 +10,11 @@ import { world } from './stores/combatStore';
  * 指北针和坐标每帧都变，直接写 DOM，不触发 React 重渲染。
  */
 export default function MapHudHeader() {
-  const map = MAPS[getMapId()];
+  const [mapId, setMapId] = useState(getMapId);
+  useEffect(() => subscribeMap(setMapId), []);
+  const map = MAPS[mapId];
   const label = map?.label ?? '未知地图';
-  const half = activeMap().HALF;
+  const half = loadedMap()?.HALF ?? 14;
   const roseRef = useRef(null);
   const coordRef = useRef(null);
 
@@ -36,7 +38,7 @@ export default function MapHudHeader() {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [half]);
+  }, [half, mapId]);
 
   return (
     <div className="hud-map" aria-label={`地图：${label}`}>

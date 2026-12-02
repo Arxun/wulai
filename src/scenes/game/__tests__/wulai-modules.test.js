@@ -7,7 +7,8 @@ import { HALF, MAP_SIZE, SPAWN, groundMeshHeight, terrainHeight } from '../maps/
 import { resolveDriveBlockers, resolvePlayerObstacles, SU7_SPAWN } from '../maps/huangshan/obstacles';
 import { getHuangshanProps } from '../maps/huangshan/props';
 import { carPoseGap, fitCarToGround } from '../vehicles/carGround';
-import { activeMap, DEFAULT_MAP_ID, getMapId, MAPS, setMapId } from '../maps/registry';
+import { activeMap, DEFAULT_MAP_ID, getMapId, loadMap, loadedMap, MAPS, setMapId } from '../maps/registry';
+import { grantSu7, resetRide } from '../story/ride';
 import { MONSTER_KINDS } from '../monsters/kinds';
 import { pickMonsterOnRay } from '../monsters/pick';
 import { getMonsterPack } from '../monsters/pack';
@@ -64,23 +65,117 @@ import { FX_LIGHT_SLOTS, pickFxLights, requestFxLight, resetFxLights } from '../
 import { vehicle as vehicleRuntime } from '../vehicles/runtime';
 
 describe('地图模块 maps/', () => {
-  it('默认地图为黄山', () => {
-    expect(getMapId()).toBe('huangshan');
-    expect(DEFAULT_MAP_ID).toBe('huangshan');
+  it('目录里有五张图，进游戏默认半山居，模块先不挂上', () => {
+    expect(DEFAULT_MAP_ID).toBe('banshan');
+    expect(MAPS.banshan.label).toBe('半山居');
+    expect(MAPS.yudao.label).toBe('门前山道');
+    expect(MAPS.songjie.label).toBe('松间石阶');
+    expect(MAPS.bujian.label).toBe('不见村');
     expect(MAPS.huangshan.label).toBe('黄山步道');
+    expect(MAPS.huangshan.module).toBeUndefined();
+    expect(typeof MAPS.huangshan.load).toBe('function');
   });
 
-  it('activeMap 提供高度场与障碍 API', () => {
-    const map = activeMap();
+  it('进入之后才有高度场', async () => {
+    expect(loadedMap()).toBeNull();
+    const map = await loadMap('huangshan');
     expect(typeof map.terrainHeight).toBe('function');
     expect(typeof map.resolvePlayerObstacles).toBe('function');
-    expect(map.MAP_ENV.id).toBe('huangshan');
+    expect(activeMap().MAP_ENV.id).toBe('huangshan');
+    expect(getMapId()).toBe('huangshan');
+    await loadMap('banshan');
+    expect(activeMap().MAP_ENV.id).toBe('banshan');
+    expect(activeMap().terrainHeight(0, 0)).toBe(0);
   });
 
   it('setMapId 仅允许已注册地图', () => {
     expect(() => setMapId('nope')).toThrow(/未知地图/);
-    setMapId('huangshan');
-    expect(getMapId()).toBe('huangshan');
+    setMapId('banshan');
+    expect(getMapId()).toBe('banshan');
+  });
+
+  it('松间石阶比门前山道长，北头接着不见村', async () => {
+    const road = await loadMap('yudao');
+    const song = await loadMap('songjie');
+    expect(song.HALF).toBeGreaterThan(road.HALF + 10);
+    expect(song.GATES.north.z).toBeLessThan(0);
+    expect(song.stepCenters().length).toBeGreaterThan(20);
+    const village = await loadMap('bujian');
+    expect(village.MAP_ENV.label).toBe('不见村');
+    expect(village.HOUSES.length).toBeGreaterThan(2);
+    await loadMap('banshan');
+  });
+
+  it('素材库把路让开，地貌种类事先备好', async () => {
+    const { ribbonClear, placeLayer } = await import('../maps/kit/place');
+    const { BIOME_LAYERS, GROUND } = await import('../maps/kit/biomes');
+    expect(Object.keys(GROUND).sort()).toEqual(['blood', 'coast', 'desert', 'glacier', 'lava', 'rain', 'ruin', 'snow', 'steps', 'swamp', 'village']);
+    expect(BIOME_LAYERS.steps).toContain('conifer');
+    expect(BIOME_LAYERS.snow).toContain('snowRock');
+    expect(BIOME_LAYERS.glacier).toContain('iceRock');
+    expect(BIOME_LAYERS.lava).toContain('lavaRock');
+    expect(BIOME_LAYERS.blood).toContain('bloodTuft');
+    expect(BIOME_LAYERS.village).toContain('beast');
+    const buf = new Float32Array(3);
+    GROUND.lava(1, 2, 0, 0.2, buf, 0);
+    expect(buf[0]).toBeGreaterThan(0);
+    const pts = placeLayer({
+      half: 20,
+      heightAt: () => 0,
+      count: 24,
+      seed: 3,
+      minClear: 2,
+      clearAt: (x) => ribbonClear(x, 2),
+    });
+    expect(pts.length).toBeGreaterThan(8);
+    for (const p of pts) expect(Math.abs(p.x)).toBeGreaterThanOrEqual(4);
+    const { getDress } = await import('../maps/yudao/dress');
+    const dress = getDress();
+    expect(dress.layers.pine.length).toBeGreaterThan(8);
+    for (const p of dress.layers.pine) expect(Math.abs(p.x)).toBeGreaterThan(2.6);
+  });
+
+  it('家具是一套能再摆的模型，堂屋用的是同一份占地', async () => {
+    const { FURNITURE_KINDS, FOOT, furnitureGeometry } = await import('../maps/kit/furniture');
+    for (const kind of ['squareTable', 'stool', 'bench', 'counter', 'cabinet', 'door', 'window', 'candle', 'rug', 'painting', 'plank', 'firewood', 'stove', 'bowl']) {
+      expect(FURNITURE_KINDS).toContain(kind);
+      const geo = furnitureGeometry(kind);
+      expect(geo.attributes.color.count).toBe(geo.attributes.position.count);
+    }
+    const { ROOM, roomBlockers } = await import('../maps/banshan/furnish');
+    const table = ROOM.find((it) => it.kind === 'squareTable');
+    const counter = ROOM.find((it) => it.kind === 'counter');
+    const stove = ROOM.find((it) => it.kind === 'stove');
+    expect(table.x).toBeCloseTo(3.35);
+    expect(counter.z).toBeCloseTo(1.35);
+    expect(stove.x).toBeCloseTo(4.15);
+    const blocks = roomBlockers();
+    expect(blocks.some((b) => Math.hypot(b.x - table.x, b.z - table.z) < 0.2)).toBe(true);
+    expect(blocks.find((b) => b.x === counter.x).hw).toBe(FOOT.counter.hw);
+  });
+
+  it('素材名录超过一百条，这一程不把沙漠和岩浆铺上路', async () => {
+    const { LIBRARY, libraryKinds } = await import('../maps/kit/catalog');
+    const { hasKind } = await import('../maps/kit/kinds');
+    const { FURNITURE_KINDS } = await import('../maps/kit/furniture');
+    expect(LIBRARY.length).toBeGreaterThan(100);
+    const furn = new Set(FURNITURE_KINDS);
+    for (const kind of libraryKinds()) expect(hasKind(kind) || furn.has(kind), kind).toBe(true);
+    const { PROP_SPEC, propMesh } = await import('../maps/kit/props');
+    for (const kind of Object.keys(PROP_SPEC)) expect(propMesh(kind).attributes.color.count).toBeGreaterThan(8);
+    const { getDress: road } = await import('../maps/yudao/dress');
+    const roadNames = Object.keys(road().layers);
+    expect(roadNames).toContain('fern');
+    expect(roadNames).toContain('fallenLog');
+    expect(roadNames).not.toContain('cactus');
+    expect(roadNames).not.toContain('lavaRock');
+    const { getDress: song } = await import('../maps/songjie/dress');
+    expect(Object.keys(song().layers)).toContain('stump');
+    const { getDress: village } = await import('../maps/bujian/dress');
+    const placed = village();
+    expect(placed.layers.fence.length).toBeGreaterThan(4);
+    expect(placed.layers.chicken.length).toBeGreaterThan(1);
+    for (const p of placed.layers.fence) expect(Math.abs(p.x)).toBeGreaterThan(2.2);
   });
 
   it('出生点高度为有限数值', () => {
@@ -186,8 +281,14 @@ describe('载具模块 vehicles/', () => {
     const parkedUnready = vehicle.carX;
     combat.dead = false;
     expect(summonVehicleForPlayer(0, 0, 0)).toBe(false);
+    expect(combat.toast).toBe('还没有这辆车');
+    grantSu7();
+    setMapId('huangshan');
+    expect(summonVehicleForPlayer(0, 0, 0)).toBe(false);
     expect(vehicle.carX).toBe(parkedUnready);
     expect(combat.toast).toBe('载具加载中');
+    resetRide();
+    setMapId('banshan');
 
     Object.assign(vehicle, prev);
   });
@@ -878,5 +979,74 @@ describe('游戏会话 stores/gameSession', () => {
     const c = getPlayerState(make);
     expect(c).not.toBe(a);
     expect(c.pos.x).toBe(-4);
+  });
+});
+
+describe('第一程 · 半山夜雨', () => {
+  it('道谢、喝汤、拿信，然后才能出门', async () => {
+    const { resetStory, advanceTalk, choose, currentLine, story } = await import('../story/storyStore');
+    const { startInn, interact, chapter, leaveInn } = await import('../story/chapter1');
+    const { getMapId, loadedMap } = await import('../maps/registry');
+    resetStory();
+    startInn();
+    expect(currentLine().text).toContain('本店本不接待');
+    expect(currentLine().choices.map((c) => c.id)).toEqual(['thanks', 'ask']);
+    choose('thanks');
+    while (story.talkId && !currentLine().text.includes('不是特意')) advanceTalk();
+    expect(currentLine().text).toContain('不是特意为你烹制');
+    while (story.talkId) advanceTalk();
+    expect(chapter.beat).toBe('look');
+    interact('soup');
+    expect(chapter.soup).toBe(true);
+    while (story.talkId && !currentLine().text.includes('晚姝')) advanceTalk();
+    expect(currentLine().text).toContain('晚姝');
+    while (story.talkId && !currentLine().choices) advanceTalk();
+    choose('together');
+    while (story.talkId) advanceTalk();
+    expect(chapter.beat).toBe('pack');
+    expect(chapter.fork).toBe('together');
+    interact('letter');
+    expect(chapter.letter).toBe(true);
+    while (story.talkId) advanceTalk();
+    interact('wait');
+    while (story.talkId) advanceTalk();
+    expect(chapter.beat).toBe('ready');
+    await leaveInn();
+    expect(getMapId()).toBe('yudao');
+    expect(loadedMap().MAP_ENV.label).toBe('门前山道');
+    const roadKinds = new Set(loadedMap().buildMonsters().map((m) => m.kind));
+    expect(roadKinds).toEqual(new Set(['moss', 'mite', 'wraith', 'guest']));
+    resetStory();
+    const inn = await loadMap('banshan');
+    expect(inn.buildMonsters()).toEqual([]);
+  });
+
+  it('不见村先见青芜和门槛，仙使才来接人', async () => {
+    const { resetStory, advanceTalk, currentLine, story } = await import('../story/storyStore');
+    const { interact, chapter, leaveSong } = await import('../story/chapter1');
+    const { getMapId } = await import('../maps/registry');
+    resetStory();
+    chapter.where = 'songjie';
+    chapter.beat = 'song';
+    chapter.fork = 'together';
+    chapter.cleared = true;
+    await leaveSong();
+    expect(getMapId()).toBe('bujian');
+    expect(currentLine().text).toContain('门槛');
+    while (story.talkId) advanceTalk();
+    expect(chapter.beat).toBe('hearth');
+    interact('qingwu');
+    while (story.talkId) advanceTalk();
+    expect(chapter.metQing).toBe(true);
+    interact('threshold');
+    while (story.talkId) advanceTalk();
+    expect(chapter.metDoor).toBe(true);
+    interact('envoy');
+    while (story.talkId && currentLine()?.name !== '仙使') advanceTalk();
+    expect(currentLine().text).toContain('山妃');
+    while (story.talkId) advanceTalk();
+    expect(chapter.beat).toBe('envoy');
+    resetStory();
+    await loadMap('banshan');
   });
 });

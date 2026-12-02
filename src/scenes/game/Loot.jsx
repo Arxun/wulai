@@ -6,7 +6,7 @@ import FacetMesh from '../../lib/components/FacetMesh';
 import { makeBlobGeometry } from '../../lib/geometry/organic';
 import { makeLoftGeometry } from '../../lib/geometry/loft';
 import { POTIONS, loot, spawnMapStarterLoot } from './stores/combatStore';
-import { terrainHeight } from './maps/huangshan/heightfield';
+import { terrainHeight } from './maps/ground';
 
 /**
  * 地上的掉落物：武器缩小立着，药是小瓶，颜色按 POTIONS 里的档位走。

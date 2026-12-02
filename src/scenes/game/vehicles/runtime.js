@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { ZERO_POSE } from '../../../lib/animation/gait';
 import { HALF, terrainHeight } from '../maps/huangshan/heightfield';
+import { getMapId } from '../maps/registry';
 import { fitCarToGround } from './carGround';
+import { hasSu7 } from '../story/ride';
 import { combat } from '../stores/combatStore';
 import { resolvePlayerObstacles } from '../maps/huangshan/obstacles';
 import { SU7_DRIVER_LOCAL } from './su7/driverSeat';
@@ -182,6 +184,16 @@ export function summonVehicleBeside(px, pz, yaw) {
 /** 按键和移动端按钮共用：没加载完给提示，已经在车上则不动 */
 export function summonVehicleForPlayer(px, pz, yaw) {
   if (combat.dead || vehicle.inCar) return false;
+  if (!hasSu7()) {
+    combat.toast = '还没有这辆车';
+    combat.toastAge = 1.4;
+    return false;
+  }
+  if (getMapId() !== 'huangshan') {
+    combat.toast = '这地方停不了车';
+    combat.toastAge = 1.4;
+    return false;
+  }
   if (!vehicle.ready) {
     combat.toast = '载具加载中';
     combat.toastAge = 1.4;

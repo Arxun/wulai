@@ -13,7 +13,7 @@ import {
   takeHit,
   world,
 } from '../stores/combatStore';
-import { HALF, terrainHeight } from '../maps/huangshan/heightfield';
+import { mapHalf, terrainHeight } from '../maps/ground';
 /** 只引 runtime，避免经 vehicles/index 拉起 Su7Car 与 DriverBust 的循环依赖 */
 import { vehicle } from '../vehicles/runtime';
 import { MONSTER_KINDS } from './kinds';
@@ -60,7 +60,7 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame }) {
       body.rotation.z = 0;
     }
     if (bar) bar.visible = false;
-    if (m.respawn <= 0) {
+    if (m.respawn <= 0 && !m.noRespawn) {
       const anchor = spec.boss && spec.zone?.anchor;
       if (anchor) {
         m.x = anchor[0];
@@ -154,7 +154,10 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame }) {
 
   let tx = 0;
   let tz = 0;
-  if (playerTarget && dist < spec.aggro && !combat.dead) {
+  if (m.hold) {
+    tx = 0;
+    tz = 0;
+  } else if (playerTarget && dist < spec.aggro && !combat.dead) {
     tx = px - m.x;
     tz = pz - m.z;
     if (dist < spec.range && m.cd <= 0) {
@@ -174,7 +177,7 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame }) {
     }
     tx = m.wx;
     tz = m.wz;
-    const [lo, hi] = spec.zone.height;
+    const [lo, hi] = spec.zone?.height || [-99, 99];
     const leash = spec.leash ?? 14;
     if (m.y < lo + 0.4 || m.y > hi - 0.4 || Math.hypot(m.x - m.homeX, m.z - m.homeZ) > leash) {
       tx = m.homeX - m.x;
@@ -188,7 +191,7 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame }) {
     m.z += (tz / len) * step;
     m.yaw = Math.atan2(tx, tz);
   }
-  const limit = HALF - 6;
+  const limit = mapHalf() - 6;
   m.x = THREE.MathUtils.clamp(m.x, -limit, limit);
   m.z = THREE.MathUtils.clamp(m.z, -limit, limit);
   m.y = terrainHeight(m.x, m.z);

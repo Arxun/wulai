@@ -1,0 +1,10 @@
+路上的晚宁、谢孤鸿、陆沉就是对话里同一个人的全身图，立在路上，对着镜头。
+单张照片转网格留不住这张画的细节，所以场景里不再用那份网格。
+头像：public/portraits/wanning.jpg、xie.jpg、luchan.jpg
+全身：public/portraits/wanning-stand.png、xie-stand.png、luchan-stand.png
+
+青芜、小禾是立体人：qingwu.glb、xiaohe.glb，自己用距离场雕的，不是图片转出来的。
+生成脚本：tools/cast/qingwu.py、tools/cast/xiaohe.py，公共工具 tools/cast/sculptkit.py，做法见 tools/cast/README.md
+重跑：tools/cast/build.sh qingwu（会覆盖 qingwu.glb）
+头像：public/portraits/qingwu.jpg、xiaohe.jpg
+青芜原来的全身图还在：public/portraits/qingwu-stand.png（想换回立绘，把 cast.js 里她的 model 换成 stand 就行）

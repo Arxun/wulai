@@ -8,6 +8,9 @@ import MobileMovePad from './mobile/MobileMovePad';
 import MobileRightPanel from './mobile/MobileRightPanel';
 import SystemMenu from './SystemMenu';
 import { WulaiTitle } from './skills/fx';
+import Dialogue from './story/Dialogue';
+import { hasSu7 } from './story/ride';
+import { closeTalk, story } from './story/storyStore';
 import { summonVehicleForPlayer, vehicle } from './vehicles/runtime';
 
 /**
@@ -30,6 +33,7 @@ export default function GameHud({ mobileActive = false }) {
     nearCar: false,
     inCar: false,
     vehicleReady: false,
+    hasCar: false,
     dead: false,
   });
   /** null = 跟上车状态：开车展开、步行折叠 */
@@ -43,6 +47,11 @@ export default function GameHud({ mobileActive = false }) {
     if (mobileActive) return undefined;
     const onKey = (e) => {
       if (e.code !== 'Escape' || e.repeat) return;
+      if (story.talkId) {
+        e.preventDefault();
+        closeTalk();
+        return;
+      }
       e.preventDefault();
       setMenuOpen((open) => !open);
     };
@@ -64,6 +73,7 @@ export default function GameHud({ mobileActive = false }) {
           nearCar: vehicle.near,
           inCar: vehicle.inCar,
           vehicleReady: vehicle.ready,
+          hasCar: hasSu7(),
           dead: combat.dead,
           toast: combat.toastAge > 0 ? combat.toast : '',
         }),
@@ -90,13 +100,14 @@ export default function GameHud({ mobileActive = false }) {
   return (
     <>
       {/* 屏幕四周两层放射疾风线，错开转速，叠在一起更密 */}
+      <Dialogue mobile={mobileActive} />
       <div className={`hurtflash${v.hurt > 0 ? ' on' : ''}`} />
       <div className={`skillflash${v.skill > 0 ? ' on' : ''}`} />
       <WulaiTitle />
       <DeathQuote />
       {v.toast && <div className={`game-toast${mobileActive ? ' game-toast--mobile' : ''}`}>{v.toast}</div>}
       {!mobileActive && v.inCar && <div className="hud-flash interact">按 F 下车</div>}
-      {!mobileActive && !v.inCar && v.nearCar && <div className="hud-flash interact">按 F 上车</div>}
+      {!mobileActive && v.hasCar && !v.inCar && v.nearCar && <div className="hud-flash interact">按 F 上车</div>}
       <div className={`hud-left${mobileActive ? ' hud-left--mobile' : ''}`}>
         <MapHudHeader />
         <CombatHud mobileCompact={mobileActive} onOpenMenu={openMenu} />
@@ -106,7 +117,7 @@ export default function GameHud({ mobileActive = false }) {
       <div className={`speedlines fine${v.boost > 0 ? ' on' : ''}`} />
 
       <div className="hud-dock">
-      {mobileActive && !v.inCar && (
+      {mobileActive && v.hasCar && !v.inCar && (
         <button
           type="button"
           className={`hud-summon${v.vehicleReady ? ' hud-summon--ready' : ''}`}

@@ -1,5 +1,6 @@
-import { MAP_ENV } from '../maps/huangshan/env';
 import { terrainHeight } from '../maps/huangshan/heightfield';
+import { MAPS, enterMap, getMapId } from '../maps/registry';
+import { hasSu7, setSu7Owned } from '../story/ride';
 import { syncCarFromPlayer, vehicle } from '../vehicles/runtime';
 import { resetMoves } from '../../../lib/animation/combatMoves';
 import { drift } from './driftStore';
@@ -65,10 +66,11 @@ export function normalizeSlot(raw) {
   if (!skills.length) skills.push(...SKILL_IDS);
   const x = clamp(num(raw.x, 0), -400, 400);
   const z = clamp(num(raw.z, 0), -400, 400);
+  const map = MAPS[raw.map] ? raw.map : 'huangshan';
   return {
     savedAt: num(raw.savedAt, Date.now()),
-    map: MAP_ENV.id,
-    place: MAP_ENV.label,
+    map,
+    place: MAPS[map].label,
     level,
     xp: Math.max(0, Math.round(num(raw.xp, 0))),
     hp: clamp(num(raw.hp, stats.maxHp), 1, stats.maxHp),
@@ -85,7 +87,8 @@ export function normalizeSlot(raw) {
     camYaw: num(raw.camYaw, Math.PI),
     camPitch: clamp(num(raw.camPitch, 0.3), -0.25, 1.15),
     camDist: clamp(num(raw.camDist, 5.2), 2.8, 18),
-    inCar: !!raw.inCar,
+    su7: !!raw.su7,
+    inCar: !!raw.inCar && !!raw.su7,
     nitro: clamp(Math.round(num(raw.nitro, 0)), 0, 3),
     nitroDist: Math.max(0, num(raw.nitroDist, 0)),
   };
@@ -138,7 +141,9 @@ export function captureSave() {
     camYaw: s.camYaw,
     camPitch: s.camPitch,
     camDist: s.camDist,
-    inCar: vehicle.inCar,
+    map: getMapId(),
+    su7: hasSu7(),
+    inCar: vehicle.inCar && hasSu7(),
     nitro: drift.nitro,
     nitroDist: drift.dist,
     maxHp: stats.maxHp,
@@ -197,6 +202,7 @@ export function applySave(slot) {
   s.wantJump = false;
   s.steer = 0;
   vehicle.driveSpeed = 0;
+  setSu7Owned(data.su7);
   if (data.inCar) {
     vehicle.inCar = true;
     syncCarFromPlayer(s);
@@ -210,6 +216,7 @@ export function applySave(slot) {
   world.camYaw = data.camYaw;
   world.air = false;
   resetMoves(world);
+  if (data.map !== getMapId()) enterMap(data.map);
   return true;
 }
 

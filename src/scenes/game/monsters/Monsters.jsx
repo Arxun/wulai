@@ -1,11 +1,13 @@
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { story } from '../story/storyStore';
 import { fx, world } from '../stores/combatStore';
 import { applyInstanceAlpha, instanceAlphaAttribute } from '../../../lib/materials/instanceAlpha';
 import { buildMonsterBatches } from './monsterBatch';
 import { MONSTER_KINDS } from './kinds';
-import { getMonsterPack } from './pack';
+import { loadedMap } from '../maps/registry';
+import { bindMonsterPack, getMonsterPack, unbindMonsterPack } from './pack';
 import { guardFrame, reportGameError } from '../debug/reportError';
 import { DEATH_FADE, tickMonster } from './sim';
 
@@ -82,7 +84,7 @@ const MonsterVisual = memo(function MonsterVisual({ state, register, unregister 
   }, [state.id, register, unregister]);
 
   return (
-    <group ref={group} scale={spec.scale}>
+    <group ref={group} position={[state.x, state.y, state.z]} scale={spec.scale}>
       <group ref={body} />
       <group ref={bar} position={[0, spec.hpY + (spec.boss ? 0.22 : 0), 0]}>
         <mesh>
@@ -140,8 +142,19 @@ function writeInstances(pack, refs, byKind, counts) {
   }
 }
 
-export default function Monsters() {
-  const pack = useMemo(() => getMonsterPack(), []);
+export default function Monsters({ mapId }) {
+  const pack = useMemo(() => {
+    const map = loadedMap();
+    if (typeof map?.buildMonsters === 'function') return map.buildMonsters();
+    // 只有黄山步道走这张大图。别的图没准备好时宁可空着，也不能把青石蟹、雾狸拉进来。
+    if (mapId === 'huangshan') return getMonsterPack();
+    return [];
+  }, [mapId]);
+
+  useEffect(() => {
+    bindMonsterPack(pack);
+    return () => unbindMonsterPack();
+  }, [pack]);
   const { byKind, meshes } = useMemo(() => buildRenderBatches(pack), [pack]);
   const counts = useMemo(() => {
     const c = {};
@@ -177,7 +190,7 @@ export default function Monsters() {
 
   useFrame(
     guardFrame('monsters/Monsters', ({ camera }, dtRaw) => {
-      if (world.paused) return;
+      if (world.paused || story.talkId) return;
       frame.current += 1;
       const frozen = fx.stop > 0;
       const dt = Math.min(dtRaw, 0.05) * (frozen ? 0.14 : 1);

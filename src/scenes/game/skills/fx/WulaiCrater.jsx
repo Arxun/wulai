@@ -6,7 +6,7 @@ import { FxLight } from '../../fx/FxLight';
 import { makeFxBatch } from './fxBatch';
 import { MOVES } from '../../../../lib/animation/combatMoves';
 import { world } from '../../stores/combatStore';
-import { groundMeshHeight } from '../../maps/huangshan/heightfield';
+import { surfaceHeight as groundMeshHeight } from '../../maps/ground';
 
 /**
  * 武来砸地后留在落点的深坑：停留 5 秒。
