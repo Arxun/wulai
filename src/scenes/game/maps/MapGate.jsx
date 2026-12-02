@@ -22,6 +22,18 @@ function signTexture(text, kind) {
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.fillText(text, 128, 64);
+  } else if (kind === 'gate') {
+    g.fillStyle = '#7a756c';
+    g.fillRect(0, 0, 256, 128);
+    g.strokeStyle = '#3e3a34';
+    g.lineWidth = 10;
+    g.strokeRect(8, 10, 240, 108);
+    g.strokeRect(18, 20, 220, 88);
+    g.fillStyle = '#241f1a';
+    g.font = '600 42px sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(text, 128, 68);
   } else if (kind === 'stele') {
     g.fillStyle = '#8a8478';
     g.fillRect(0, 0, 256, 128);
@@ -54,6 +66,7 @@ function signTexture(text, kind) {
 
 function inside(kind, x, z) {
   if (kind === 'circle') return Math.hypot(world.x - x, world.z - z) < 1.7;
+  if (kind === 'gate') return Math.abs(world.x - x) < 0.95 && Math.abs(world.z - z) < 0.7;
   return Math.abs(world.x - x) < 1.2 && Math.abs(world.z - z) < 1.05;
 }
 
@@ -87,6 +100,33 @@ function Stele({ tex }) {
   );
 }
 
+function Gate({ tex }) {
+  return (
+    <group>
+      <mesh position={[-1.22, 0.86, 0]} castShadow>
+        <boxGeometry args={[0.28, 1.72, 0.32]} />
+        <meshStandardMaterial color="#6a655c" roughness={0.94} />
+      </mesh>
+      <mesh position={[1.22, 0.86, 0]} castShadow>
+        <boxGeometry args={[0.28, 1.72, 0.32]} />
+        <meshStandardMaterial color="#6a655c" roughness={0.94} />
+      </mesh>
+      <mesh position={[0, 1.78, 0]} castShadow>
+        <boxGeometry args={[2.86, 0.46, 0.2]} />
+        <meshStandardMaterial color="#7a756c" roughness={0.92} />
+      </mesh>
+      <mesh position={[0, 1.78, 0.11]}>
+        <planeGeometry args={[2.35, 0.34]} />
+        <meshBasicMaterial map={tex} toneMapped={false} />
+      </mesh>
+      <mesh position={[0, 1.78, -0.11]} rotation={[0, Math.PI, 0]}>
+        <planeGeometry args={[2.35, 0.34]} />
+        <meshBasicMaterial map={tex} toneMapped={false} />
+      </mesh>
+    </group>
+  );
+}
+
 function Circle({ tex, spin }) {
   return (
     <group>
@@ -109,7 +149,7 @@ function Circle({ tex, spin }) {
 }
 
 /**
- * 去下一张图的标记。客店和山道用木牌，进山用石碑，夹缝用地上的法阵。
+ * 去下一张图的标记。客店和山道用木牌，进山用石碑，村子用石门牌匾。
  * 人走进标记就换图。`yaw` 让字朝向来路。
  */
 export default function MapGate({ x, z, label, yaw = 0, kind = 'sign', onEnter }) {
@@ -133,6 +173,7 @@ export default function MapGate({ x, z, label, yaw = 0, kind = 'sign', onEnter }
   return (
     <group position={[x, y, z]} rotation={[0, yaw, 0]}>
       {kind === 'stele' ? <Stele tex={tex} /> : null}
+      {kind === 'gate' ? <Gate tex={tex} /> : null}
       {kind === 'circle' ? <Circle tex={tex} spin={spin} /> : null}
       {kind === 'sign' ? <Sign tex={tex} /> : null}
     </group>

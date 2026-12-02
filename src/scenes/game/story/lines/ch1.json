@@ -1,0 +1,772 @@
+{
+  "chapter": "ch1",
+  "lines": [
+    {
+      "id": "inn-open-1",
+      "scene": "inn",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "雨雾把群山盖住了。半山居只剩一点昏黄灯火，挂在山腰上。上下的路都看不见。",
+      "camera": "镜头01",
+      "next": "inn-open-2"
+    },
+    {
+      "id": "inn-open-2",
+      "scene": "inn",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "堂屋里没有别的客人。小武背着行囊，坐在靠门的方桌边，衣摆和裤脚都是山道上的泥。",
+      "camera": "镜头02",
+      "next": "inn-open-3"
+    },
+    {
+      "id": "inn-open-3",
+      "scene": "inn",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "柜台里站着一个十七八岁的姑娘，素布短衫，袖口挽到小臂。她握着短木刨，修一块被雨泡胀的窗料。浅黄的刨花落在台面上，沙沙声压着外面的雨。",
+      "marks": [{ "type": "name", "text": "姑娘" }],
+      "next": "inn-open-4"
+    },
+    {
+      "id": "inn-open-4",
+      "scene": "inn",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "凳子响了一下。她刨木的手没停，只侧过脸看了一眼。眉心蹙着，那是独居的人对生人的戒备。",
+      "camera": "镜头03",
+      "next": "inn-greet"
+    },
+    {
+      "id": "inn-greet",
+      "scene": "inn",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "本店本不接待过路投宿的外人。这场山雨来得猝不及防，你暂且在此躲避，雨势一停，便要动身离开。",
+      "choices": [
+        { "id": "thanks", "label": "劳店家姑娘，多谢容我避雨。", "next": "inn-thanks-1" },
+        { "id": "ask", "label": "我沿着山道往上走，前面还有人家吗？", "next": "inn-ask-1" }
+      ]
+    },
+    {
+      "id": "inn-thanks-1",
+      "scene": "inn",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "不必道谢。山雨无常，若是过路客淋出个好歹，滞留在此，反倒给我平添一桩麻烦。",
+      "next": "inn-thanks-2"
+    },
+    {
+      "id": "inn-thanks-2",
+      "scene": "inn",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "她停下推刨，把木料抱起来，打算放到卧房边上。路过桌边时，脚步顿了半息。",
+      "next": "inn-thanks-3"
+    },
+    {
+      "id": "inn-thanks-3",
+      "scene": "inn",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "她的余光扫过冻得发白的手背，又落在裤脚上。泥水一滴一滴洇进青石缝。她没有回头，声音轻了些，嘴上仍不肯软。",
+      "next": "inn-thanks-4"
+    },
+    {
+      "id": "inn-thanks-4",
+      "scene": "inn",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "灶上瓦罐炖着萝卜干菌汤，剩的不多。我给你盛一碗。喝完不要在堂屋来回踱步，别踩脏我刚刚扫净的青石地面。",
+      "marks": [{ "type": "item", "text": "萝卜干菌汤" }],
+      "next": "inn-serve-1"
+    },
+    {
+      "id": "inn-ask-1",
+      "scene": "inn",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "往山巅方向，再无寻常百姓人家。继续前行，便是天都观的山道。",
+      "marks": [{ "type": "key", "text": "天都观" }],
+      "next": "inn-ask-1b"
+    },
+    {
+      "id": "inn-ask-1b",
+      "scene": "inn",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "那条山道终年浓雾缠绕，极容易迷失方向，往年已有不少行路人困死在这片山里。",
+      "next": "inn-ask-2"
+    },
+    {
+      "id": "inn-ask-2",
+      "scene": "inn",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "她把木刨搁到柜台上，抱着半修的窗料往储物角落走。经过桌边，又停住了。",
+      "next": "inn-ask-3"
+    },
+    {
+      "id": "inn-ask-3",
+      "scene": "inn",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "看你的模样，莫非打算雨夜里继续向上登山？",
+      "next": "inn-ask-4"
+    },
+    {
+      "id": "inn-ask-4",
+      "scene": "inn",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "本来想上山看一看。",
+      "next": "inn-ask-5"
+    },
+    {
+      "id": "inn-ask-5",
+      "scene": "inn",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "随你的心意。只是山雨夜路，凶险难料。灶上炖着热汤，想喝便自己去后厨盛取，切莫碰翻灶内柴火。",
+      "marks": [{ "type": "item", "text": "热汤" }],
+      "next": "inn-ask-6"
+    },
+    {
+      "id": "inn-ask-6",
+      "scene": "inn",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "她不再搭话，把台面上的木料和刨花收干净。过了一会儿，还是端着一碗萝卜干菌汤走过来，放在桌上。",
+      "next": "inn-ask-7"
+    },
+    {
+      "id": "inn-ask-7",
+      "scene": "inn",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "汤趁热喝。不要指望我会再给你添第二碗。",
+      "next": "inn-serve-1"
+    },
+    {
+      "id": "inn-serve-1",
+      "scene": "inn",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "后厨和堂屋是通的。土灶里的余火泛着暗红，瓦罐里的汤低低翻着，萝卜和干菌的味道淡淡散开。",
+      "camera": "镜头04",
+      "next": "inn-serve-2"
+    },
+    {
+      "id": "inn-serve-2",
+      "scene": "inn",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "她舀了一碗。汤面上浮着两片青菜，碗口冒着白汽。碗放下的时候，她下巴抬了抬，像是要先把话说死。",
+      "next": "inn-serve-3"
+    },
+    {
+      "id": "inn-serve-3",
+      "scene": "inn",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "先说清楚，这不是特意为你烹制。是我自己的晚饭，只是分你一口罢了。",
+      "next": "inn-serve-4"
+    },
+    {
+      "id": "inn-serve-4",
+      "scene": "inn",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "多谢。",
+      "next": "inn-serve-5"
+    },
+    {
+      "id": "inn-serve-5",
+      "scene": "inn",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "喝完，碗就搁回灶台边上即可。",
+      "camera": "镜头05",
+      "beat": "look"
+    },
+    {
+      "id": "inn-soup",
+      "scene": "inn",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小武捧起粗瓷碗。热汤把浸透骨头的湿冷驱开了些，干菌的鲜留在舌尖上。",
+      "aside": "汤的温度熨烫着掌心。这深山冷雨里，就这一点暖。",
+      "marks": [{ "type": "item", "text": "热汤" }],
+      "next": "inn-after-1"
+    },
+    {
+      "id": "inn-after-1",
+      "scene": "inn",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "屋外的雨一点没小。她把木刨和木料归置好，斜靠在柜台边，望着门外漆黑的山道。方才那点不耐烦褪了，不安浮到眉眼上。",
+      "camera": "镜头06",
+      "next": "inn-sister-1"
+    },
+    {
+      "id": "inn-sister-1",
+      "scene": "inn",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "姐姐晚姝，三天之前，替天都观递送一份文书上山，直至如今，人还没有归来。",
+      "marks": [
+        { "type": "name", "text": "晚姝" },
+        { "type": "key", "text": "天都观" }
+      ],
+      "next": "inn-sister-1b"
+    },
+    {
+      "id": "inn-sister-1b",
+      "scene": "inn",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "天都观？观里往来的文书，为何要你们半山居的人代为递送？",
+      "marks": [{ "type": "key", "text": "天都观" }],
+      "next": "inn-sister-1c"
+    },
+    {
+      "id": "inn-sister-1c",
+      "scene": "inn",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "她轻轻摇头，指尖顺着柜台的木纹摩过去，像是在找一句不必求人的说法。",
+      "next": "inn-sister-2"
+    },
+    {
+      "id": "inn-sister-2",
+      "scene": "inn",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "按理本不该落到我们头上。往年，文书都是天都观门下道人亲自往返。这一回不知出了何等变故，这份文书辗转送到半山居。姐姐转述观中来人的说法：这份信函，必须由我们家中之人亲手送到山上。",
+      "marks": [{ "type": "key", "text": "亲手送到山上" }],
+      "next": "inn-sister-2b"
+    },
+    {
+      "id": "inn-sister-2b",
+      "scene": "inn",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "她停了一停，抬眼看着小武。没有哭腔，也没有求。只是把一件已经决定的事说出来。",
+      "next": "inn-sister-3"
+    },
+    {
+      "id": "inn-sister-3",
+      "scene": "inn",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "明天天刚亮，我就要上山去找她。",
+      "beat": "sister",
+      "choices": [
+        { "id": "together", "label": "我陪你一起上山。", "next": "inn-together-1" },
+        { "id": "alone", "label": "山路凶险，我劝你不要去。", "next": "inn-alone" }
+      ]
+    },
+    {
+      "id": "inn-together-1",
+      "scene": "inn",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "她怔了一下。没想到会有外人愿意一起走。那点惊讶很快压下去，话说出来仍是硬的。",
+      "set": { "fork": "together" },
+      "next": "inn-together-1b"
+    },
+    {
+      "id": "inn-together-1b",
+      "scene": "inn",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "随你便。我不会求你同行，同样也不会护佑你的安危。山上大雾重重，若是遭遇不测，我自顾尚且艰难，不可能分出心神施救于你。",
+      "marks": [{ "type": "key", "text": "不会护佑你的安危" }],
+      "next": "inn-together-2"
+    },
+    {
+      "id": "inn-together-2",
+      "scene": "inn",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "倘若走到半路心生畏惧，你随时可以折返下山，我绝不会阻拦。",
+      "next": "inn-together-2b"
+    },
+    {
+      "id": "inn-together-2b",
+      "scene": "inn",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "我明白。",
+      "next": "inn-together-3"
+    },
+    {
+      "id": "inn-together-3",
+      "scene": "inn",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "我需要整理进山所用物件。你若是决意同往，今夜便在客店凑合一宿，明日寅时，天色未亮就动身。",
+      "next": "inn-together-3b"
+    },
+    {
+      "id": "inn-together-3b",
+      "scene": "inn",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "她推开卧房的门。灯更暗。床头木匣铺着粗布，里面躺着另一只素银耳环，和柜台那半只正好成对。",
+      "marks": [{ "type": "item", "id": "earring", "text": "素银耳环" }],
+      "next": "inn-together-4"
+    },
+    {
+      "id": "inn-together-4",
+      "scene": "inn",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "晚姝，等我。",
+      "marks": [{ "type": "name", "text": "晚姝" }],
+      "beat": "pack"
+    },
+    {
+      "id": "inn-alone",
+      "scene": "inn",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "她神色淡下去，没有动怒。",
+      "set": { "fork": "alone" },
+      "next": "inn-alone-2"
+    },
+    {
+      "id": "inn-alone-2",
+      "scene": "inn",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "那你便留在店中避雨。我自己上山。",
+      "next": "inn-alone-3"
+    },
+    {
+      "id": "inn-alone-3",
+      "scene": "inn",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "她走进卧房，门合上了。寅时天还没亮，她会自己走上山道。",
+      "beat": "pack"
+    },
+    {
+      "id": "inn-earring",
+      "scene": "inn",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "柜台角落的托架上只搁着一只素银耳环，环身錾着山纹。本该成对的，这里只剩半只。",
+      "aside": "本该成对的耳环，如今只剩一只留在此处。",
+      "marks": [
+        { "type": "item", "id": "earring", "text": "素银耳环" },
+        { "type": "key", "text": "半只" }
+      ],
+      "set": { "earring": true },
+      "give": ["earring"]
+    },
+    {
+      "id": "inn-earring-again",
+      "scene": "inn",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "托架上还是只有这一只。另一只不在堂屋。"
+    },
+    {
+      "id": "inn-door",
+      "scene": "inn",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "卧房门关着，门缝里没有声音。这一章进不去。"
+    },
+    {
+      "id": "inn-letter-1",
+      "scene": "inn",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "灶台靠墙的窄缝里压着一张叠好的信。纸被山雨浸软了，封皮上只有一个浓重的字：宁。墨又厚又晕，像是写下的时候手指在抖，又像存心要把这个字按死。",
+      "aside": "信的封皮只有一个宁字。你还看不懂。这个字先记住。",
+      "marks": [
+        { "type": "item", "id": "letter", "text": "信" },
+        { "type": "key", "text": "宁" }
+      ],
+      "set": { "letter": true },
+      "give": ["letter"]
+    },
+    {
+      "id": "inn-pack-together-0",
+      "scene": "inn",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "她从卧房出来。那只配对的耳环已经揣进衣襟，手里的行李收好了。",
+      "marks": [{ "type": "item", "text": "耳环" }],
+      "next": "inn-pack-together-1"
+    },
+    {
+      "id": "inn-pack-together-1",
+      "scene": "inn",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "行李已经收拾妥当。",
+      "next": "inn-pack-together-2"
+    },
+    {
+      "id": "inn-pack-together-2",
+      "scene": "inn",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "半山居仍是一点孤灯。山雨没有停，雾把群山的轮廓吞没了。",
+      "camera": "镜头07",
+      "next": "inn-pack-together-3"
+    },
+    {
+      "id": "inn-pack-together-3",
+      "scene": "inn",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "早些歇息。寅时出发上山。",
+      "next": "inn-pack-title"
+    },
+    {
+      "id": "inn-pack-alone",
+      "scene": "inn",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "寅时天没亮，她已经走了。门开着，山道就在雨雾里。",
+      "next": "inn-pack-title"
+    },
+    {
+      "id": "inn-pack-title",
+      "scene": "inn",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "第一程 · 半山夜雨",
+      "beat": "ready"
+    },
+    {
+      "id": "inn-rain",
+      "scene": "inn",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "外头雨还密。寅时之前，先别往山上去。"
+    },
+    {
+      "id": "inn-wan-look",
+      "scene": "inn",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "汤还在桌上。喝完再说话。"
+    },
+    {
+      "id": "inn-wan-pack-alone",
+      "scene": "inn",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "我自己收拾。你在堂屋等着。"
+    },
+    {
+      "id": "inn-wan-pack-together",
+      "scene": "inn",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "我在卧房收拾。你在堂屋等着。"
+    },
+    {
+      "id": "inn-wan-ready-together",
+      "scene": "inn",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "寅时了。出门。"
+    },
+    {
+      "id": "inn-wan-ready-gone",
+      "scene": "inn",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "人已经走了。"
+    },
+    {
+      "id": "road-together-0",
+      "scene": "road",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "寅时，雨小了，雾却涨起来。青苔石阶又湿又滑，松针上挂着水。雾里有模糊的人影来回晃，只有很低的叹息，没有吼叫。晚宁站在高处的石阶上看着，不出手。",
+      "marks": [{ "type": "name", "text": "晚宁" }],
+      "next": "road-together-1"
+    },
+    {
+      "id": "road-together-1",
+      "scene": "road",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "雾比夜里更重。我站在石阶上看着，帮不上手。路要你自己清。",
+      "next": "road-together-2"
+    },
+    {
+      "id": "road-together-2",
+      "scene": "road",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "J 出剑，空格躲开，Q 喝药。"
+    },
+    {
+      "id": "road-alone-0",
+      "scene": "road",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "寅时，雨小了，雾却涨起来。青苔石阶又湿又滑，松针上挂着水。雾里有模糊的人影来回晃，只有很低的叹息。",
+      "next": "road-alone"
+    },
+    {
+      "id": "road-alone",
+      "scene": "road",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "她已经在雾里了。这场没有她。石阶上的东西要先清开。J 出剑，空格躲开，Q 喝药。"
+    },
+    {
+      "id": "road-wan",
+      "scene": "road",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "我在这儿看着。你先把路清开。"
+    },
+    {
+      "id": "road-clear",
+      "scene": "road",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "路清开了。再往上，是松间石阶。",
+      "marks": [{ "type": "key", "text": "松间石阶" }]
+    },
+    {
+      "id": "boss-1",
+      "scene": "boss",
+      "kind": "say",
+      "speaker": "guest",
+      "text": "说好……要赶在暮色之前回去。",
+      "marks": [{ "type": "key", "text": "暮色之前回去" }],
+      "next": "boss-2"
+    },
+    {
+      "id": "boss-2",
+      "scene": "boss",
+      "kind": "say",
+      "speaker": "guest",
+      "text": "山路怎么走，我明明还记得。",
+      "next": "boss-3"
+    },
+    {
+      "id": "boss-3",
+      "scene": "boss",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "这是从前常常光顾半山居的过客。许多年前就没有下山。",
+      "when": { "fork": "together" }
+    },
+    {
+      "id": "boss-reform",
+      "scene": "boss",
+      "kind": "say",
+      "speaker": "guest",
+      "text": "家门的方向……我辨认不出来了。",
+      "marks": [{ "type": "key", "text": "家门的方向" }]
+    },
+    {
+      "id": "boss-end-1",
+      "scene": "boss",
+      "kind": "say",
+      "speaker": "guest",
+      "text": "那家小店的木刨香，我还记得。",
+      "marks": [{ "type": "key", "text": "木刨香" }],
+      "next": "boss-end-2"
+    },
+    {
+      "id": "boss-end-2",
+      "scene": "boss",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "残影化作细碎的雾点散了。地上静静搁着一碗已经冷透的饭。往上的雾开了一道，走过他站过的地方，就是松间石阶。",
+      "marks": [{ "type": "item", "id": "rice", "text": "冷透的饭" }],
+      "give": ["rice"]
+    },
+    {
+      "id": "village-1",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "雾在这里薄了一层。村子没有写在任何山路上，门槛里头却有灯。",
+      "marks": [{ "type": "key", "text": "门槛" }],
+      "next": "village-alone"
+    },
+    {
+      "id": "village-alone",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "晚宁从另一条雾里赶到村口，鞋上全是泥。",
+      "marks": [{ "type": "name", "text": "晚宁" }],
+      "when": { "forkNot": "together", "flagNot": "caught" },
+      "next": "village-2"
+    },
+    {
+      "id": "village-2",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "人倒是热的。喊我进屋，自己却不把脚迈出来。",
+      "next": "village-3"
+    },
+    {
+      "id": "village-3",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你看门槛里的脚。石头，边上还留着兽的轮廓。五十年前那场献祭，山把这些人藏下来了。",
+      "marks": [{ "type": "key", "text": "献祭" }],
+      "next": "village-4"
+    },
+    {
+      "id": "village-4",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "晒松针的架子旁边站着一个姑娘，像是这村里的人。",
+      "beat": "hearth"
+    },
+    {
+      "id": "village-wan-envoy",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "先别让她跟着走。上面那座台子，还没到。"
+    },
+    {
+      "id": "village-wan",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "脚是石头的人，喊你进去坐。你要是跨进去，记得自己还能出来。"
+    },
+    {
+      "id": "qing-met-1",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "松针要翻一翻，底下还潮。",
+      "set": { "metQing": true },
+      "next": "qing-met-2"
+    },
+    {
+      "id": "qing-met-2",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "我一直住在这儿。针是缝鞋用的。村里人脚不好，我也不往门槛外头走。"
+    },
+    {
+      "id": "qing-again",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "松针还潮。你要坐，就在架子边上。"
+    },
+    {
+      "id": "qing-envoy",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "他要带我走。今天的松针还没翻完。"
+    },
+    {
+      "id": "door-1",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "门里有人应了一声，很亲热，人却停在门槛里边。",
+      "set": { "metDoor": true },
+      "next": "door-2"
+    },
+    {
+      "id": "door-2",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "villager",
+      "text": "进来坐。茶是热的。我们出不去。脚不听使唤。"
+    },
+    {
+      "id": "envoy-1",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "村口的雾里走出一个人，袍子不沾泥。",
+      "next": "envoy-2"
+    },
+    {
+      "id": "envoy-2",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "envoy",
+      "text": "山妃。本位在山上，不在这夹缝里。我来接你回去。",
+      "marks": [{ "type": "key", "text": "山妃" }],
+      "next": "envoy-3"
+    },
+    {
+      "id": "envoy-3",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "回去？我是这村里晒松针的。你说的本位，是我能回去的家吗？",
+      "next": "envoy-4"
+    },
+    {
+      "id": "envoy-4",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "他叫你山妃。你听，像在叫一个人，还是在叫一件东西？",
+      "marks": [{ "type": "key", "text": "山妃" }],
+      "next": "envoy-5"
+    },
+    {
+      "id": "envoy-5",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "使者站着不走。请山的台子在更上面。出村往北，步道顺着山绕上去。",
+      "marks": [{ "type": "key", "text": "请山" }],
+      "beat": "envoy"
+    },
+    {
+      "id": "envoy-again-1",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "envoy",
+      "text": "山妃的位子空着。我可以等。",
+      "marks": [{ "type": "key", "text": "山妃" }],
+      "next": "envoy-again-2"
+    },
+    {
+      "id": "envoy-again-2",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "先别让她跟着走。"
+    },
+    {
+      "id": "trail-arrive",
+      "scene": "trail",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "步道从谷底绕上去。北头的雾后面，才是请山的台子。",
+      "marks": [{ "type": "key", "text": "请山" }]
+    },
+    {
+      "id": "peak-look",
+      "scene": "trail",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "雾在北头合上了。台子还在上面，这一段路先走到这儿。"
+    }
+  ]
+}

@@ -54,7 +54,7 @@ export function takePlaceRequest() {
 }
 
 /**
- * 加载并切到这张图。`place: true` 放到出生点，`place: 'north'` 这类名字放到该图的 `GATES`。
+ * 加载并切到这张图。`place: true` 放到出生点，`place: 'north'` 这类名字落到该图 `maps/links.js` 里的 `land`。
  * 同一时刻只认最后一次请求。
  */
 export function enterMap(id, opts = {}) {
@@ -64,10 +64,11 @@ export function enterMap(id, opts = {}) {
   return MAPS[id].load().then((mod) => {
     if (seq !== enterSeq) return loaded;
     _activeId = id;
-    loaded = mod;
+    // 每张图的入口导出的是描述符。老写法没导出 default，就整个模块当描述符用。
+    loaded = mod.default ?? mod;
     loadedId = id;
     for (const fn of listeners) fn(id);
-    return mod;
+    return loaded;
   });
 }
 

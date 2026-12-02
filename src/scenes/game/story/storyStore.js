@@ -15,6 +15,9 @@ export const story = {
   speaker: '',
   portrait: '',
   choices: null,
+  marks: null,
+  aside: '',
+  scriptId: '',
   queue: [],
   after: null,
   promptId: '',
@@ -43,11 +46,25 @@ export function resetStory() {
   story.speaker = '';
   story.portrait = '';
   story.choices = null;
+  story.marks = null;
+  story.aside = '';
+  story.scriptId = '';
   story.queue = [];
   story.after = null;
   story.promptId = '';
   story.promptLabel = '';
   onReset?.();
+}
+
+function showLine(line, choices) {
+  story.talkId = line.id || 'narr';
+  story.speaker = line.name || '';
+  story.portrait = line.portrait || '';
+  story.text = line.text || '';
+  story.marks = line.marks || null;
+  story.aside = line.aside || '';
+  story.scriptId = line.scriptId || '';
+  story.choices = choices;
 }
 
 function touch() {
@@ -66,6 +83,9 @@ export function openTalk(id) {
   story.line = 0;
   story.text = '';
   story.choices = null;
+  story.marks = null;
+  story.aside = '';
+  story.scriptId = '';
   story.queue = [];
   touch();
   return true;
@@ -75,11 +95,7 @@ export function playLines(lines, after) {
   if (!lines.length) return;
   story.queue = lines.slice(1);
   const first = lines[0];
-  story.talkId = first.id || 'narr';
-  story.speaker = first.name || '';
-  story.portrait = first.portrait || '';
-  story.text = first.text;
-  story.choices = story.queue.length ? null : first.choices || null;
+  showLine(first, story.queue.length ? null : first.choices || null);
   story.after = after || null;
   story.line = 0;
   touch();
@@ -92,11 +108,7 @@ export function advanceTalk() {
   if (story.text) {
     if (story.queue.length) {
       const next = story.queue.shift();
-      story.talkId = next.id || story.talkId;
-      story.speaker = next.name || '';
-      story.portrait = next.portrait || '';
-      story.text = next.text;
-      story.choices = story.queue.length ? null : next.choices || null;
+      showLine(next, story.queue.length ? null : next.choices || null);
       touch();
       return true;
     }
@@ -106,6 +118,9 @@ export function advanceTalk() {
     story.speaker = '';
     story.portrait = '';
     story.choices = null;
+    story.marks = null;
+    story.aside = '';
+    story.scriptId = '';
     story.after = null;
     story.queue = [];
     touch();
@@ -160,6 +175,8 @@ export function currentLine() {
       text: story.text,
       portrait: story.portrait,
       choices: story.choices,
+      marks: story.marks,
+      aside: story.aside,
     };
   }
   const npc = castById(story.talkId);

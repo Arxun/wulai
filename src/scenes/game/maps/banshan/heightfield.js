@@ -9,10 +9,6 @@ export const SPAWN = [0.15, 2.55];
 export const SPAWN_YAW = 0;
 export const SPAWN_PITCH = 0.22;
 export const SPAWN_DIST = 3.2;
-/** 从山道走回来，站在门内，面朝堂屋。 */
-export const GATES = {
-  door: { x: 0.1, z: 4.6, yaw: 0 },
-};
 
 export function terrainHeight() {
   return 0;

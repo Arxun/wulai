@@ -1,6 +1,6 @@
 import { normalFrom } from '../normal';
 
-/** 雾散开的一块村子。南口接回松间石阶。 */
+/** 雾散开的一块村子。南口接回松间石阶，北口上黄山步道。 */
 export const MAP_SIZE = 52;
 export const HALF = MAP_SIZE / 2;
 export const BORDER_OUT = 8;

@@ -1,12 +1,17 @@
 import { useFrame } from '@react-three/fiber';
 import { useState } from 'react';
 import Stand from '../../story/Stand';
-import { chapterView, returnSong } from '../../story/chapter1';
+import { chapter, chapterView, leaveVillage, returnSong } from '../../story/chapter1';
 import HeightMesh from '../HeightMesh';
 import MapGate from '../MapGate';
+import { gateOf } from '../links';
 import { groundPaint } from './dress';
 import { HALF, terrainHeight } from './heightfield';
 import { HOUSES } from './layout';
+
+/** 回松间石阶的石门、上黄山步道的石碑。位置跟剧情热点共用一份坐标。 */
+const GATE_SONG = gateOf('bujian', 'songjie');
+const GATE_TRAIL = gateOf('bujian', 'huangshan');
 
 function House({ x, z, w, d }) {
   const y = terrainHeight(x, z);
@@ -86,6 +91,16 @@ function Envoy() {
   );
 }
 
+function UpTrail() {
+  const [open, setOpen] = useState(() => chapter.beat === 'envoy');
+  useFrame(() => {
+    const next = chapter.beat === 'envoy';
+    setOpen((prev) => (prev === next ? prev : next));
+  });
+  if (!open) return null;
+  return <MapGate {...GATE_TRAIL} onEnter={leaveVillage} />;
+}
+
 function People() {
   const [view, setView] = useState(() => chapterView());
   useFrame(() => {
@@ -114,7 +129,8 @@ export default function BujianScene() {
       <Well />
       <Rack />
       <People />
-      <MapGate kind="circle" x={0} z={17.5} label="松间石阶" yaw={Math.PI} onEnter={returnSong} />
+      <MapGate {...GATE_SONG} onEnter={returnSong} />
+      <UpTrail />
     </group>
   );
 }

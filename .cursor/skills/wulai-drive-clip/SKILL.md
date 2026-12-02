@@ -70,11 +70,11 @@ description: 武来（mountain-3d）开车防穿模：车身贴可见山坡、�
 
 ## 验收
 
-`src/scenes/game/__tests__/wulai-modules.test.js` 里要保持这几条：
+`src/scenes/game/__tests__/vehicles.test.js` 里要保持这几条：
 
 - 平地几乎不倾斜，高度仍是地面减去 `sink`
 - 陡坡上车身采样不会埋进可见地面（间隙不低于约 -0.1）
 - 格子内部高度落在 `PlaneGeometry` 的三角面上
 - 出生点和山路点开车不被挡住，车心放在巨石上会被推出去
 
-改完跑：`source ~/.nvm/nvm.sh && nvm use 20 && yarn test src/scenes/game/__tests__/wulai-modules.test.js`
+改完跑：`source ~/.nvm/nvm.sh && nvm use 20 && yarn test src/scenes/game/__tests__/vehicles.test.js`

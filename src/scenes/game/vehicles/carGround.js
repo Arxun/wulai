@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { groundMeshHeight, terrainHeight } from '../maps/huangshan/heightfield';
+import { groundMeshHeight, terrainHeight } from '../maps/ground';
 
 /**
  * 车身贴地。高度场是光滑的，画面上的山是一块块三角面，
@@ -34,6 +34,7 @@ const MAX_TILT = 0.62;
 export function surfaceHeight(x, z) {
   const field = terrainHeight(x, z);
   const mesh = groundMeshHeight(x, z);
+  if (mesh == null) return field;
   return field > mesh ? field : mesh;
 }
 

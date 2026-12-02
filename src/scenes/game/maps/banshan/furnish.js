@@ -16,11 +16,8 @@ export const ROOM = [
   { kind: 'rug', x: 3.35, z: 3.15 },
   { kind: 'painting', x: 2.5, z: -4.66 },
   { kind: 'candle', x: -0.85, z: 1.32, y: 0.92 },
-  { kind: 'plank', x: 0.42, z: 1.28, y: 0.92, yaw: 0.25 },
-  { kind: 'shavings', x: 0.1, z: 1.48, y: 0.93 },
   { kind: 'firewood', x: -4.45, z: -3.85 },
   { kind: 'stove', x: 4.15, z: -2.4 },
-  { kind: 'bowl', x: 3.35, z: 3.02, y: 0.78 },
   { kind: 'vat', x: -3.5, z: 7.15 },
   { kind: 'broom', x: 3.3, z: 6.85, yaw: 0.4 },
 ];

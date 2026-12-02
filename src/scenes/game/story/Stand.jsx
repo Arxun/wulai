@@ -22,9 +22,15 @@ export default function Stand({ url, position }) {
   });
   const aspect = map.image?.width && map.image?.height ? map.image.width / map.image.height : 0.3;
   return (
-    <mesh ref={ref} position={[position[0], position[1] + H / 2, position[2]]}>
-      <planeGeometry args={[H * aspect, H]} />
-      <meshBasicMaterial map={map} transparent alphaTest={0.2} side={THREE.DoubleSide} />
-    </mesh>
+    <group position={position}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
+        <circleGeometry args={[0.34, 14]} />
+        <meshBasicMaterial color="#1a120e" transparent opacity={0.32} depthWrite={false} />
+      </mesh>
+      <mesh ref={ref} position={[0, H / 2, 0]}>
+        <planeGeometry args={[H * aspect, H]} />
+        <meshBasicMaterial map={map} transparent alphaTest={0.2} side={THREE.DoubleSide} />
+      </mesh>
+    </group>
   );
 }

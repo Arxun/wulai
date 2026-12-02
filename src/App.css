@@ -2197,6 +2197,27 @@ html.mobile-touch-guard #root {
   line-height: 1.55;
 }
 
+.talk-mark--name {
+  color: #e7c27a;
+}
+
+.talk-mark--item {
+  color: #9dcfb8;
+}
+
+.talk-mark--key {
+  color: #f3e6c4;
+  border-bottom: 1px solid rgba(243, 230, 196, 0.45);
+}
+
+.talk__aside {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(246, 241, 230, 0.62);
+}
+
 .talk__hint {
   display: block;
   margin-top: 8px;

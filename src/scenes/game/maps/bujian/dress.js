@@ -7,6 +7,7 @@ import { HALF, terrainHeight } from './heightfield';
 const AVOID = [
   { x: 0, z: 12, r: 4 },
   { x: 0, z: 17.5, r: 3.4 },
+  { x: 0, z: -16, r: 2.4 },
   { x: 2.8, z: -4.2, r: 1.6 },
   { x: -2.8, z: 6.2, r: 1.6 },
   ...HOUSES.map((h) => ({ x: h.x, z: h.z, r: Math.max(h.w, h.d) * 0.62 })),

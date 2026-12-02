@@ -1,15 +1,14 @@
 import * as THREE from 'three';
 import { ZERO_POSE } from '../../../lib/animation/gait';
-import { HALF, terrainHeight } from '../maps/huangshan/heightfield';
+import { mapHalf, resolvePlayerObstacles, terrainHeight, vehicleSpawn } from '../maps/ground';
 import { getMapId } from '../maps/registry';
 import { fitCarToGround } from './carGround';
 import { hasSu7 } from '../story/ride';
 import { combat } from '../stores/combatStore';
-import { resolvePlayerObstacles } from '../maps/huangshan/obstacles';
 import { SU7_DRIVER_LOCAL } from './su7/driverSeat';
 import { DEFAULT_VEHICLE_ID, VEHICLE_DEFS } from './registry';
 
-const spawn = VEHICLE_DEFS[DEFAULT_VEHICLE_ID].spawn;
+const space = VEHICLE_DEFS[DEFAULT_VEHICLE_ID].space;
 
 export const CAR_SIT_POSE = {
   ...ZERO_POSE,
@@ -40,15 +39,15 @@ export const vehicle = {
   inCar: false,
   vehicleId: DEFAULT_VEHICLE_ID,
   poseRef: null,
-  carX: spawn.x,
-  carZ: spawn.z,
-  carYaw: spawn.rotationY,
+  carX: 0,
+  carZ: 0,
+  carYaw: space.rotationY,
   /** 贴地后的俯仰、侧倾、车根高度。NaN 表示还没算过，下一帧直接贴上 */
   carPitch: NaN,
   carRoll: NaN,
   carGroundY: NaN,
-  sink: spawn.sink,
-  scale: spawn.scale,
+  sink: space.sink,
+  scale: space.scale,
   driveSpeed: 0,
   /** Su7Car 挂上场景后为 true；占位模型不算加载完 */
   ready: false,
@@ -138,7 +137,27 @@ export function updateCarProximity(px, pz) {
   vehicle.near = distToCarCenter(px, pz) <= CAR_INTERACT_DIST;
 }
 
-const PLAY_LIMIT = HALF - 5;
+/**
+ * 车停在哪由当前图给（黄山步道的出生台边）。
+ * 换图时把车挪到新图的停车位；人已经在车上就不动。
+ */
+export function parkVehicleOnMap() {
+  const spot = vehicleSpawn();
+  if (!spot || vehicle.inCar) return false;
+  vehicle.carX = spot.x;
+  vehicle.carZ = spot.z;
+  vehicle.carYaw = spot.rotationY ?? vehicle.carYaw;
+  vehicle.carPitch = NaN;
+  vehicle.carRoll = NaN;
+  vehicle.carGroundY = NaN;
+  vehicle.fitStable = false;
+  return true;
+}
+
+/** 玩家活动范围：当前图半径再往里收 5 米 */
+function playLimit() {
+  return mapHalf() - 5;
+}
 
 /**
  * 把车放到玩家身侧（优先主驾那一侧），人站在车外、又在上车距离内。
@@ -146,8 +165,8 @@ const PLAY_LIMIT = HALF - 5;
  */
 export function summonVehicleBeside(px, pz, yaw) {
   if (!vehicle.ready || vehicle.inCar) return false;
-  const halfW = (spawn.halfWidth ?? 1.12) * (spawn.scale || 1);
-  const halfL = (spawn.halfLength ?? 2.45) * (spawn.scale || 1);
+  const halfW = (space.halfWidth ?? 1.12) * (space.scale || 1);
+  const halfL = (space.halfLength ?? 2.45) * (space.scale || 1);
   const side = halfW + 0.75;
   const fore = halfL + 0.85;
   const fx = Math.sin(yaw);
@@ -160,17 +179,18 @@ export function summonVehicleBeside(px, pz, yaw) {
     [px - fx * fore, pz - fz * fore],
     [px + fx * fore, pz + fz * fore],
   ];
+  const limit = playLimit();
   let pick = null;
   for (const [x, z] of spots) {
-    if (Math.abs(x) <= PLAY_LIMIT && Math.abs(z) <= PLAY_LIMIT) {
+    if (Math.abs(x) <= limit && Math.abs(z) <= limit) {
       pick = [x, z];
       break;
     }
   }
   if (!pick) {
     pick = [
-      Math.max(-PLAY_LIMIT, Math.min(PLAY_LIMIT, spots[0][0])),
-      Math.max(-PLAY_LIMIT, Math.min(PLAY_LIMIT, spots[0][1])),
+      Math.max(-limit, Math.min(limit, spots[0][0])),
+      Math.max(-limit, Math.min(limit, spots[0][1])),
     ];
   }
   vehicle.carX = pick[0];

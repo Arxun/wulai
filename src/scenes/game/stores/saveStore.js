@@ -1,5 +1,6 @@
-import { terrainHeight } from '../maps/huangshan/heightfield';
-import { MAPS, enterMap, getMapId } from '../maps/registry';
+import { terrainHeight } from '../maps/ground';
+import { DEFAULT_MAP_ID, MAPS, enterMap, getMapId } from '../maps/registry';
+import { RELIC_ORDER, applyRelics, relicSnapshot } from '../story/relics';
 import { hasSu7, setSu7Owned } from '../story/ride';
 import { syncCarFromPlayer, vehicle } from '../vehicles/runtime';
 import { resetMoves } from '../../../lib/animation/combatMoves';
@@ -66,7 +67,12 @@ export function normalizeSlot(raw) {
   if (!skills.length) skills.push(...SKILL_IDS);
   const x = clamp(num(raw.x, 0), -400, 400);
   const z = clamp(num(raw.z, 0), -400, 400);
-  const map = MAPS[raw.map] ? raw.map : 'huangshan';
+  const map = MAPS[raw.map] ? raw.map : DEFAULT_MAP_ID;
+  const relics = {};
+  const srcRelics = raw.relics && typeof raw.relics === 'object' ? raw.relics : {};
+  for (const id of RELIC_ORDER) {
+    if (srcRelics[id]) relics[id] = 1;
+  }
   return {
     savedAt: num(raw.savedAt, Date.now()),
     map,
@@ -79,9 +85,11 @@ export function normalizeSlot(raw) {
     owned,
     pots,
     quickPot,
+    relics,
     skills,
     x,
-    y: num(raw.y, terrainHeight(x, z)),
+    /** 高度只是参考：换图读档时按目标图的地形重算 */
+    y: num(raw.y, 0),
     z,
     yaw: num(raw.yaw, Math.PI),
     camYaw: num(raw.camYaw, Math.PI),
@@ -143,6 +151,7 @@ export function captureSave() {
     camDist: s.camDist,
     map: getMapId(),
     su7: hasSu7(),
+    relics: relicSnapshot(),
     inCar: vehicle.inCar && hasSu7(),
     nitro: drift.nitro,
     nitroDist: drift.dist,
@@ -162,7 +171,7 @@ function putVec(obj, x, y, z) {
 }
 
 /** 把一档写回正在玩的这局。菜单还开着，暂停标志不动 */
-export function applySave(slot) {
+export async function applySave(slot) {
   const data = normalizeSlot(slot);
   const s = livePlayer();
   if (!data || !s) return false;
@@ -174,6 +183,7 @@ export function applySave(slot) {
   combat.owned = { ...data.owned };
   combat.pots = { ...data.pots };
   combat.quickPot = data.quickPot;
+  applyRelics(data.relics);
   combat.skills = data.skills.slice();
   combat.dead = false;
   combat.deathAge = 0;
@@ -187,14 +197,18 @@ export function applySave(slot) {
   drift.progress = 0;
   drift.boost = 0;
   drift.air = false;
-  putVec(s.pos, data.x, data.y, data.z);
+  // 换图要等新图的地形进来，否则摆位用的是旧图的高度，人会浮空或陷进地里
+  const changed = data.map !== getMapId();
+  if (changed) await enterMap(data.map);
+  const y = changed ? terrainHeight(data.x, data.z) : data.y;
+  putVec(s.pos, data.x, y, data.z);
   putVec(s.vel, 0, 0, 0);
   putVec(s.knock, 0, 0, 0);
   s.yaw = data.yaw;
   s.camYaw = data.camYaw;
   s.camPitch = data.camPitch;
   s.camDist = data.camDist;
-  s.camEyeY = data.y + (data.inCar ? 1.15 : 1.3);
+  s.camEyeY = y + (data.inCar ? 1.15 : 1.3);
   s.vy = 0;
   s.air = false;
   s.charging = false;
@@ -210,13 +224,12 @@ export function applySave(slot) {
     vehicle.inCar = false;
   }
   world.x = data.x;
-  world.y = data.y;
+  world.y = y;
   world.z = data.z;
   world.yaw = data.yaw;
   world.camYaw = data.camYaw;
   world.air = false;
   resetMoves(world);
-  if (data.map !== getMapId()) enterMap(data.map);
   return true;
 }
 
@@ -237,10 +250,10 @@ export function saveToSlot(index, storage = browserStorage()) {
   return { ok: true, overwrite, slot };
 }
 
-export function loadSlot(index, storage = browserStorage()) {
+export async function loadSlot(index, storage = browserStorage()) {
   if (!storage || index < 0 || index >= SAVE_SLOTS) return { ok: false, reason: '档位不对' };
   const slot = readBook(storage).slots[index];
   if (!slot) return { ok: false, reason: '这是空档' };
-  if (!applySave(slot)) return { ok: false, reason: '人物还没就绪' };
+  if (!(await applySave(slot))) return { ok: false, reason: '人物还没就绪' };
   return { ok: true, slot };
 }

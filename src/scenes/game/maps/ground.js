@@ -13,6 +13,27 @@ export function surfaceHeight(x, z) {
   return terrainHeight(x, z);
 }
 
+/** 可见地面网格的高度。这张图没有网格（别的图都用高度场）就返回 null。 */
+export function groundMeshHeight(x, z) {
+  const map = loadedMap();
+  return map?.groundMeshHeight ? map.groundMeshHeight(x, z) : null;
+}
+
+/** 车停在哪。这车目前只在黄山步道停，别的图没有。 */
+export function vehicleSpawn() {
+  const map = loadedMap();
+  return map?.vehicleSpawn ?? null;
+}
+
+/**
+ * 怪复活时落在哪。这张图不挑地方就返回 null，调用方就地复活。
+ */
+export function pickMonsterSpot(rnd, spec) {
+  const map = loadedMap();
+  if (map?.pickMonsterSpot) return map.pickMonsterSpot(rnd, spec);
+  return null;
+}
+
 export function terrainNormal(x, z, eps) {
   return activeMap().terrainNormal(x, z, eps);
 }
@@ -36,7 +57,7 @@ export function resolvePlayerObstacles(x, z, opts) {
 }
 
 export function resolveDriveBlockers(x, z, yaw) {
-  const map = activeMap();
-  if (map.resolveDriveBlockers) return map.resolveDriveBlockers(x, z, yaw);
+  const map = loadedMap();
+  if (map?.resolveDriveBlockers) return map.resolveDriveBlockers(x, z, yaw);
   return { x, z, nx: 0, nz: 0, hit: false };
 }

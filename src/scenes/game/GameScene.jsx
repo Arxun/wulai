@@ -10,6 +10,8 @@ import SkidMarks from './SkidMarks';
 import SpeedLines from './SpeedLines';
 import { Player } from './hero';
 import { enterMap, getMapId, loadedMap, subscribeMap, takePlaceRequest } from './maps/registry';
+import { resolveLand } from './maps/place';
+import { parkVehicleOnMap } from './vehicles/runtime';
 import { WulaiCrater } from './skills/fx';
 import { Monsters } from './monsters';
 import GameDiagnostics from './GameDiagnostics';
@@ -37,7 +39,7 @@ function placeIfAsked() {
   const map = loadedMap();
   const s = peekPlayerState();
   if (!map || !s?.pos) return;
-  const gate = typeof place === 'string' ? map.GATES?.[place] : null;
+  const gate = typeof place === 'string' ? resolveLand(getMapId(), place) : null;
   const x = gate ? gate.x : map.SPAWN[0];
   const z = gate ? gate.z : map.SPAWN[1];
   const face = gate ? gate.yaw : (map.SPAWN_YAW ?? Math.PI);
@@ -66,6 +68,7 @@ function GameSceneInner() {
   useEffect(() => {
     const unsub = subscribeMap((id) => {
       placeIfAsked();
+      parkVehicleOnMap();
       setMapId(id);
     });
     enterMap(getMapId());

@@ -1,0 +1,299 @@
+{
+  "chapter": "ch2",
+  "lines": [
+    {
+      "id": "song-tog-1",
+      "scene": "song",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "雨停了，雾却更沉。石阶没进松林，几十步外就只剩树影。晚宁跟在后面半步，目光在雾里扫。",
+      "marks": [{ "type": "name", "text": "晚宁" }],
+      "next": "song-tog-2"
+    },
+    {
+      "id": "song-tog-2",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "雨虽然停了，可这雾比夜里的雨还沉。姐姐走的时候，也是这样看不见路吗？",
+      "marks": [{ "type": "key", "text": "雾" }],
+      "next": "song-tog-3"
+    },
+    {
+      "id": "song-tog-3",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "雾太重，得紧跟石阶边缘，别走散了。",
+      "next": "song-tog-4"
+    },
+    {
+      "id": "song-tog-4",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "知道了。我走得稳，不用你分心顾着我。",
+      "beat": "pine"
+    },
+    {
+      "id": "song-alone-1",
+      "scene": "song",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "石阶拐进雾里。晚宁独自站在前面，手里握着一根削尖的木枝，听见脚步就转过身来。",
+      "marks": [{ "type": "name", "text": "晚宁" }],
+      "next": "song-alone-2"
+    },
+    {
+      "id": "song-alone-2",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你跟上来做什么？我不是说过，不用你管。",
+      "next": "song-alone-3"
+    },
+    {
+      "id": "song-alone-3",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "山路迷雾重重，一个人太危险了。",
+      "next": "song-alone-4"
+    },
+    {
+      "id": "song-alone-4",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "谁要你救了。既然来了，自己看清脚下，别踩滑摔进沟里。",
+      "set": { "caught": true },
+      "beat": "pine"
+    },
+    {
+      "id": "song-stele",
+      "scene": "song",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "半截石碑埋在湿苔里，只剩「松风古道」四个字还认得。再往下风化了，隐约是五十载一纪，山门，归。"
+    },
+    {
+      "id": "song-hole",
+      "scene": "song",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "石阶左边一株老松裂开，树洞里结着松脂。抠下来，指头上沾着潮香。",
+      "marks": [{ "type": "item", "id": "resin", "text": "松脂" }],
+      "give": ["resin"]
+    },
+    {
+      "id": "song-hole-again",
+      "scene": "song",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "树洞空了，只剩潮气。"
+    },
+    {
+      "id": "song-spring",
+      "scene": "song",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "岩缝里渗出一股冷泉。手伸下去，指节发木。水是清的。"
+    },
+    {
+      "id": "song-guest-1",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "spirit",
+      "text": "暮色快合上了……家里还等我回去吃饭。只要过了这片松林，再走半个时辰就能到……",
+      "marks": [{ "type": "key", "text": "回去吃饭" }],
+      "next": "song-guest-2"
+    },
+    {
+      "id": "song-guest-2",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "他在山下的石阶尽头也说过类似的话。可他明明已经死在这座山里很多年了……",
+      "next": "song-guest-3"
+    },
+    {
+      "id": "song-guest-3",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "他的执念，一直停留在出发归家的那一刻。",
+      "choices": [
+        { "id": "wake", "label": "告诉他，归途已经不在这条路上", "next": "song-wake-0" },
+        { "id": "pass", "label": "绕开他，不惊动这份执念", "next": "song-pass-1" }
+      ]
+    },
+    {
+      "id": "song-wake-0",
+      "scene": "song",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小武告诉他，这条石阶已经不是当年的归途，暮色也落了很多年。",
+      "next": "song-wake-rice"
+    },
+    {
+      "id": "song-wake-rice",
+      "scene": "song",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小武把凉饭搁在石阶边上。残魂看着那一点余温，微微点了下头。",
+      "marks": [{ "type": "item", "id": "rice", "text": "凉饭" }],
+      "when": { "relic": "rice" },
+      "take": ["rice"],
+      "next": "song-wake-end"
+    },
+    {
+      "id": "song-wake-end",
+      "scene": "song",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他脸上的迷茫散了，人化成一点一点的微光，没进雾里。石阶上留下一道归途微光。",
+      "marks": [{ "type": "item", "id": "gleam", "text": "归途微光" }],
+      "set": { "woke": true },
+      "give": ["gleam"]
+    },
+    {
+      "id": "song-pass-1",
+      "scene": "song",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小武绕开石阶中央。旧客仍对着山下，低声重复那句没说完的归约。",
+      "set": { "woke": false },
+      "next": "song-pass-2"
+    },
+    {
+      "id": "song-pass-2",
+      "scene": "song",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "这份执念先留着。凉饭还在身上，等以后能送到他家里，再把饭热给他。",
+      "marks": [{ "type": "item", "id": "rice", "text": "凉饭" }],
+      "when": { "relic": "rice" },
+      "next": "song-pass-3"
+    },
+    {
+      "id": "song-pass-3",
+      "scene": "song",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他没有回头。雾还是那样厚。"
+    },
+    {
+      "id": "song-guest-loop",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "spirit",
+      "text": "家里还等我回去吃饭……"
+    },
+    {
+      "id": "song-guest-gone",
+      "scene": "song",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "这里只剩一道淡光，人已经不在了。"
+    },
+    {
+      "id": "song-xie-1",
+      "scene": "song",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "古松根上斜倚着一个人，腰间一只酒葫芦，哈欠声懒洋洋的。他抬了抬眼皮，把路让出半边，人还坐在那儿。",
+      "marks": [{ "type": "key", "text": "酒葫芦" }],
+      "next": "song-xie-2"
+    },
+    {
+      "id": "song-xie-2",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xie",
+      "text": "哟，这雾里居然还有活人往深处走？看你这身骨气，是想向这座山讨个说法，还是想找人？",
+      "next": "song-xie-3"
+    },
+    {
+      "id": "song-xie-3",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "我在找一条能把人找回来的路。",
+      "choices": [
+        { "id": "listen", "label": "听他把话说完", "next": "song-xie-listen" },
+        { "id": "ask", "label": "问他，山能不能被命令", "next": "song-xie-ask" }
+      ]
+    },
+    {
+      "id": "song-xie-listen",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xie",
+      "text": "你刚才看见那位等归家的客人了吧？鬼魂靠着未了的执念撑着一口气。执念了结，魂也就散了。替他们圆梦，有时候也是送他们上路。",
+      "next": "song-xie-rule"
+    },
+    {
+      "id": "song-xie-ask",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xie",
+      "text": "命令不了。你心里那点想救人的念头，别急着发狠。",
+      "next": "song-xie-rule"
+    },
+    {
+      "id": "song-xie-rule",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xie",
+      "text": "这世上有一种法子，叫武来。不是招式，也不是仙法。不可令山，唯可请山；山若应你，必收你一物。",
+      "marks": [{ "type": "key", "text": "不可令山，唯可请山" }],
+      "next": "song-xie-cost"
+    },
+    {
+      "id": "song-xie-cost",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xie",
+      "text": "山一旦应了，仙、魔两界都听得见。要押的是记忆、念想、知觉，甚至半条魂。沉进黄泉，赎不回来。",
+      "next": "song-xie-ning"
+    },
+    {
+      "id": "song-xie-ning",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "武来？听起来不像寻常功夫。",
+      "next": "song-xie-end"
+    },
+    {
+      "id": "song-xie-end",
+      "scene": "song",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "谢孤鸿拍了拍衣襟，把口诀留了下来。酒葫芦仍挂在他腰上，那是他自己压魂饥的东西。",
+      "marks": [{ "type": "item", "id": "creed", "text": "口诀" }],
+      "give": ["creed"]
+    },
+    {
+      "id": "song-xie-again",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xie",
+      "text": "口诀就那一句。真要请山的时候，再想你押得起什么。"
+    },
+    {
+      "id": "song-north",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "前面……真的有村子？可这山道明明没有通往村落的路……"
+    },
+    {
+      "id": "song-north-quiet",
+      "scene": "song",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "地势沉下去，雾里浮出几座矮屋。没有炊烟，也没有狗叫。"
+    }
+  ]
+}

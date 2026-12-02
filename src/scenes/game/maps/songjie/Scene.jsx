@@ -1,10 +1,24 @@
-import { useEffect, useMemo } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { leaveSong, returnRoad } from '../../story/chapter1';
+import { publicUrl } from '../../../../lib/publicUrl';
+import Stand from '../../story/Stand';
+import { chapter, leaveSong, returnRoad } from '../../story/chapter1';
+import { hasRelic } from '../../story/relics';
+import { world } from '../../stores/combatStore';
 import HeightMesh from '../HeightMesh';
 import MapGate from '../MapGate';
+import { gateOf } from '../links';
 import { groundPaint } from './dress';
 import { HALF, stepCenters, terrainHeight } from './heightfield';
+
+/** 回门前山道的石碑、往不见村的石门。位置跟剧情热点共用一份坐标。 */
+const GATE_ROAD = gateOf('songjie', 'yudao');
+const GATE_VILLAGE = gateOf('songjie', 'bujian');
+
+const WAN = publicUrl('/portraits/wanning-stand.png');
+const XIE = publicUrl('/portraits/xie-stand.png');
+const faceV = new THREE.Vector3();
 
 function release(mesh) {
   mesh.geometry.dispose();
@@ -12,17 +26,68 @@ function release(mesh) {
   mesh.dispose();
 }
 
+function cardTexture(draw) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 160;
+  const g = canvas.getContext('2d');
+  g.clearRect(0, 0, 128, 160);
+  draw(g);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function steleMap() {
+  return cardTexture((g) => {
+    g.fillStyle = '#8d877c';
+    g.fillRect(28, 8, 72, 144);
+    g.fillStyle = '#2a261f';
+    g.font = '28px serif';
+    g.textAlign = 'center';
+    ['松', '风', '古', '道'].forEach((ch, i) => g.fillText(ch, 64, 42 + i * 32));
+  });
+}
+
+function guestMap() {
+  return cardTexture((g) => {
+    g.fillStyle = 'rgba(214,216,210,0.82)';
+    g.beginPath();
+    g.ellipse(64, 36, 16, 18, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillRect(40, 54, 48, 78);
+    g.fillStyle = 'rgba(90,94,88,0.45)';
+    g.fillRect(46, 70, 36, 8);
+  });
+}
+
+function Face({ map, position, size = [0.7, 0.9] }) {
+  const ref = useRef(null);
+  useFrame(({ camera }) => {
+    const mesh = ref.current;
+    if (!mesh) return;
+    mesh.getWorldPosition(faceV);
+    mesh.rotation.y = Math.atan2(camera.position.x - faceV.x, camera.position.z - faceV.z);
+  });
+  return (
+    <mesh ref={ref} position={position}>
+      <planeGeometry args={size} />
+      <meshBasicMaterial map={map} transparent depthWrite={false} />
+    </mesh>
+  );
+}
+
 function Steps() {
   const mesh = useMemo(() => {
     const zs = stepCenters();
-    const geo = new THREE.BoxGeometry(4.4, 0.1, 1.35);
+    const geo = new THREE.BoxGeometry(5.2, 0.08, 2.62);
     const mat = new THREE.MeshStandardMaterial({ color: '#9a9184', roughness: 0.93 });
     const im = new THREE.InstancedMesh(geo, mat, zs.length);
     im.receiveShadow = true;
     im.frustumCulled = false;
     const m = new THREE.Matrix4();
     zs.forEach((z, i) => {
-      m.makeTranslation(0, terrainHeight(0, z) + 0.05, z);
+      m.makeTranslation(0, terrainHeight(0, z) + 0.04, z);
       im.setMatrixAt(i, m);
     });
     return im;
@@ -31,28 +96,77 @@ function Steps() {
   return <primitive object={mesh} />;
 }
 
-/** 石阶中段一块能歇脚的平石、石灯和倒着的枯枝。 */
-function Landing() {
-  const y = terrainHeight(3.3, -2);
-  const ly = terrainHeight(-3.2, 14);
+function Marks() {
+  const stele = useMemo(() => steleMap(), []);
+  const guestTex = useMemo(() => guestMap(), []);
+  const guest = useRef(null);
+  const gleam = useRef(null);
+  const resin = useRef(null);
+  useFrame(() => {
+    if (guest.current) guest.current.visible = chapter.woke !== true;
+    if (gleam.current) gleam.current.visible = chapter.woke === true;
+    if (resin.current) resin.current.visible = !hasRelic('resin');
+  });
+  const steleY = terrainHeight(-3.4, 44);
+  const holeY = terrainHeight(-6.2, 16);
+  const springY = terrainHeight(6.2, 2);
+  const guestY = terrainHeight(0.2, -16);
   return (
     <group>
-      <mesh position={[3.3, y + 0.22, -2]} castShadow receiveShadow>
-        <boxGeometry args={[1.6, 0.28, 0.55]} />
-        <meshStandardMaterial color="#7d756c" roughness={0.94} />
+      <mesh position={[-3.4, steleY + 0.55, 44]} castShadow>
+        <boxGeometry args={[0.7, 1.15, 0.22]} />
+        <meshStandardMaterial color="#7a746a" roughness={0.94} />
       </mesh>
-      <mesh position={[3.3, y + 0.72, -2.15]} castShadow>
-        <boxGeometry args={[0.12, 0.7, 0.12]} />
-        <meshStandardMaterial color="#5c5148" roughness={0.9} />
+      <Face map={stele} position={[-3.4, steleY + 1.15, 44.16]} size={[0.62, 0.78]} />
+      <group position={[-6.2, holeY, 16]}>
+        <mesh position={[0, 0.45, 0]}>
+          <boxGeometry args={[0.85, 0.9, 0.4]} />
+          <meshStandardMaterial color="#2a241c" roughness={0.95} />
+        </mesh>
+        <mesh ref={resin} position={[0, 0.55, 0.22]}>
+          <boxGeometry args={[0.18, 0.12, 0.08]} />
+          <meshStandardMaterial color="#c4a15a" roughness={0.55} />
+        </mesh>
+      </group>
+      <mesh position={[6.2, springY + 0.04, 2]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.85, 16]} />
+        <meshStandardMaterial color="#8aa0a4" roughness={0.35} metalness={0.05} />
       </mesh>
-      <mesh position={[3.3, y + 1.12, -2.15]}>
-        <boxGeometry args={[0.28, 0.16, 0.28]} />
-        <meshStandardMaterial color="#ffb060" emissive="#ff9a3a" emissiveIntensity={0.8} roughness={0.45} />
+      <group ref={guest} position={[0.2, guestY, -16]}>
+        <Face map={guestTex} position={[0, 0.95, 0]} size={[0.72, 1.15]} />
+      </group>
+      <mesh ref={gleam} visible={false} position={[0.2, guestY + 0.08, -16]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.7, 16]} />
+        <meshBasicMaterial color="#efe6cf" transparent opacity={0.55} />
       </mesh>
-      <mesh position={[-3.2, ly + 0.16, 14]} rotation={[0, 0.4, Math.PI / 2]} castShadow>
-        <cylinderGeometry args={[0.1, 0.14, 2.4, 6]} />
-        <meshStandardMaterial color="#4a382c" roughness={0.92} />
-      </mesh>
+    </group>
+  );
+}
+
+function Along() {
+  const wan = useRef(null);
+  const xieY = terrainHeight(3.4, -40);
+  useFrame(() => {
+    const group = wan.current;
+    if (!group) return;
+    const withHer = chapter.fork === 'together' || chapter.caught;
+    group.visible = withHer;
+    if (!withHer) return;
+    const tx = 1.5;
+    const tz = world.z + 2.8;
+    group.position.x += (tx - group.position.x) * 0.06;
+    group.position.z += (tz - group.position.z) * 0.06;
+    const y = terrainHeight(group.position.x, group.position.z);
+    group.position.y += (y - group.position.y) * 0.2;
+  });
+  return (
+    <group>
+      <group ref={wan} position={[1.5, terrainHeight(1.5, 60), 60]}>
+        <Stand url={WAN} position={[0, 0, 0]} />
+      </group>
+      <group position={[3.4, xieY, -40]}>
+        <Stand url={XIE} position={[0, 0, 0]} />
+      </group>
     </group>
   );
 }
@@ -60,11 +174,12 @@ function Landing() {
 export default function SongjieScene() {
   return (
     <group>
-      <HeightMesh heightAt={terrainHeight} half={HALF} seg={48} paint={groundPaint} />
+      <HeightMesh heightAt={terrainHeight} half={HALF} seg={64} paint={groundPaint} />
       <Steps />
-      <Landing />
-      <MapGate kind="stele" x={0} z={40} label="门前山道" yaw={Math.PI} onEnter={returnRoad} />
-      <MapGate kind="circle" x={0} z={-40} label="不见村" onEnter={leaveSong} />
+      <Marks />
+      <Along />
+      <MapGate {...GATE_ROAD} onEnter={returnRoad} />
+      <MapGate {...GATE_VILLAGE} onEnter={leaveSong} />
     </group>
   );
 }

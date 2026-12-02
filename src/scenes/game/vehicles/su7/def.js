@@ -1,4 +1,4 @@
-import { SU7_SPAWN } from '../../maps/huangshan/obstacles';
+import { SU7_SPACE } from './space';
 
 /** 小米 SU7 */
 export const SU7_VEHICLE = {
@@ -8,7 +8,8 @@ export const SU7_VEHICLE = {
   speedMult: 2,
   interactDist: 5,
   startInVehicle: false,
-  spawn: SU7_SPAWN,
+  /** 车自己的规格：多大、朝哪、沉多少。停在哪儿由地图给。 */
+  space: SU7_SPACE,
   assets: {
     gltfKey: 'su7',
   },

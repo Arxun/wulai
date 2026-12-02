@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
+import { RELIC_ORDER, RELICS, hasRelic } from './story/relics';
 import { SKILL_BINDS } from './skills/binds';
 import { SAVE_PAGE_SIZE, SAVE_PAGES, loadSlot, readBook, saveToSlot } from './stores/saveStore';
 import {
@@ -80,8 +81,8 @@ function SaveScreen({ onClose }) {
     setNote(res.overwrite ? '已覆盖这一档。' : '已保存。');
   };
 
-  const load = () => {
-    const res = loadSlot(index);
+  const load = async () => {
+    const res = await loadSlot(index);
     if (!res.ok) {
       setNote(res.reason);
       return;
@@ -145,6 +146,9 @@ function SaveScreen({ onClose }) {
             <p className="sysmenu__desc">
               道具 {POTION_ORDER.filter((id) => slot.pots[id] > 0).map((id) => `${POTIONS[id].name} ×${slot.pots[id]}`).join('、') || '无'}
             </p>
+            <p className="sysmenu__desc">
+              剧情 {RELIC_ORDER.filter((id) => slot.relics?.[id]).map((id) => RELICS[id].name).join('、') || '无'}
+            </p>
             <p className="sysmenu__desc">已学技能 {skillNames(slot.skills)}</p>
           </>
         ) : (
@@ -167,6 +171,7 @@ function bagSignature() {
   let sig = `${combat.weapon}|${combat.quickPot}|${combat.level}|${Math.ceil(combat.hp)}|${combat.dead ? 1 : 0}|`;
   for (const id of WEAPON_ORDER) sig += combat.owned[id] ? '1' : '0';
   for (const id of POTION_ORDER) sig += `|${combat.pots[id] || 0}`;
+  for (const id of RELIC_ORDER) sig += hasRelic(id) ? '1' : '0';
   return sig;
 }
 
@@ -179,6 +184,9 @@ function ownedItems() {
     const count = combat.pots[id] || 0;
     if (count > 0) list.push({ kind: 'potion', id, count });
   }
+  for (const id of RELIC_ORDER) {
+    if (hasRelic(id)) list.push({ kind: 'relic', id });
+  }
   return list;
 }
 
@@ -189,7 +197,14 @@ function itemKey(it) {
 const BAG_TABS = [
   { id: 'gear', label: '装备' },
   { id: 'item', label: '道具' },
+  { id: 'relic', label: '剧情' },
 ];
+
+function bagKind(tab) {
+  if (tab === 'gear') return 'weapon';
+  if (tab === 'relic') return 'relic';
+  return 'potion';
+}
 
 /** 每种武器一个剪影，药共用瓶形，颜色用 --c。只在菜单打开时挂上，不进每帧。 */
 const WEAPON_ICON = {
@@ -204,7 +219,9 @@ const WEAPON_ICON = {
 function ItemIcon({ kind, id }) {
   const d = kind === 'potion'
     ? 'M13 2h6v4h-1l1 3.2c2.4 1.2 4 3.6 4 6.3 0 4-3.1 7.5-7 7.5s-7-3.5-7-7.5c0-2.7 1.6-5.1 4-6.3L14 6h-1V2z'
-    : WEAPON_ICON[id] || WEAPON_ICON.wood;
+    : kind === 'relic'
+      ? RELICS[id].icon
+      : WEAPON_ICON[id] || WEAPON_ICON.wood;
   return (
     <svg className="sysmenu-icon" viewBox="0 0 32 32" aria-hidden>
       <path fill="currentColor" d={d} />
@@ -224,7 +241,7 @@ function BagScreen() {
     const items = ownedItems();
     setSelected((cur) => {
       if (items.some((it) => itemKey(it) === cur)) return cur;
-      const pool = items.filter((it) => it.kind === (bagTab === 'gear' ? 'weapon' : 'potion'));
+      const pool = items.filter((it) => it.kind === bagKind(bagTab));
       return itemKey(pool[0] || items[0]);
     });
   }, [sig, bagTab]);
@@ -233,6 +250,7 @@ function BagScreen() {
   const items = ownedItems();
   const weapons = items.filter((it) => it.kind === 'weapon');
   const potions = items.filter((it) => it.kind === 'potion');
+  const relics = items.filter((it) => it.kind === 'relic');
   const current = items.find((it) => itemKey(it) === selected) || null;
   const s = liveStats();
   const equipped = WEAPONS[combat.weapon];
@@ -242,7 +260,8 @@ function BagScreen() {
 
   const selectKey = (key) => () => setSelected(key);
 
-  const shown = bagTab === 'gear' ? weapons : potions;
+  const shown = bagTab === 'gear' ? weapons : bagTab === 'relic' ? relics : potions;
+  const emptyText = bagTab === 'gear' ? '还没有装备' : bagTab === 'relic' ? '还没有剧情道具' : '还没有道具';
 
   return (
     <div className="sysmenu__stage">
@@ -308,7 +327,7 @@ function BagScreen() {
               </button>
             ))}
           </div>
-          <div className="sysmenu__grid" aria-label={bagTab === 'gear' ? '装备' : '道具'}>
+          <div className="sysmenu__grid" aria-label={bagTab === 'gear' ? '装备' : bagTab === 'relic' ? '剧情道具' : '道具'}>
             {bagTab === 'gear' &&
               shown.map((it) => {
                 const w = WEAPONS[it.id];
@@ -352,7 +371,26 @@ function BagScreen() {
                   </button>
                 );
               })}
-            {shown.length === 0 && <p className="sysmenu__empty">{bagTab === 'gear' ? '还没有装备' : '还没有道具'}</p>}
+            {bagTab === 'relic' &&
+              shown.map((it) => {
+                const r = RELICS[it.id];
+                const on = selected === itemKey(it);
+                return (
+                  <button
+                    key={it.id}
+                    type="button"
+                    className={`sysmenu-cell${on ? ' on' : ''}`}
+                    style={{ '--c': r.color }}
+                    aria-pressed={on}
+                    aria-label={r.name}
+                    title={r.name}
+                    onClick={selectKey(itemKey(it))}
+                  >
+                    <ItemIcon kind="relic" id={it.id} />
+                  </button>
+                );
+              })}
+            {shown.length === 0 && <p className="sysmenu__empty">{emptyText}</p>}
           </div>
         </div>
       </div>
@@ -370,6 +408,7 @@ function BagScreen() {
               }}
             />
           )}
+          {current?.kind === 'relic' && <RelicDetail id={current.id} />}
           {current?.kind === 'potion' && (
             <PotionDetail
               id={current.id}
@@ -462,6 +501,18 @@ function WeaponDetail({ id, onEquip, onUnequip }) {
           卸下
         </button>
       </div>
+    </>
+  );
+}
+
+function RelicDetail({ id }) {
+  const r = RELICS[id];
+  return (
+    <>
+      <p className="sysmenu__kind">剧情道具 · {r.chapter}</p>
+      <h3 style={{ color: r.color }}>{r.name}</h3>
+      <p className="sysmenu__stat">不能装备，也不能使用</p>
+      <p className="sysmenu__desc">{r.hint}。{r.desc}</p>
     </>
   );
 }

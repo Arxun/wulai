@@ -15,6 +15,7 @@ export {
   exitSu7,
   summonVehicleBeside,
   summonVehicleForPlayer,
+  parkVehicleOnMap,
   activeVehicleSpeedMult,
 } from './runtime';
 export { default as Su7Car } from './su7/Su7Car';

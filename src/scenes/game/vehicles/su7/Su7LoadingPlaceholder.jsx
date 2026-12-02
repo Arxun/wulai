@@ -2,8 +2,7 @@ import { Html, RoundedBox } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { SU7_SPAWN } from '../../maps/huangshan/obstacles';
-import { terrainHeight } from '../../maps/huangshan/heightfield';
+import { terrainHeight, vehicleSpawn } from '../../maps/ground';
 
 const GHOST = new THREE.Color('#aeb6c0');
 
@@ -53,7 +52,7 @@ function useGhostMaterials() {
 
 /** SU7 glTF 未就绪时的占位（Suspense fallback） */
 export default function Su7LoadingPlaceholder() {
-  const { x, z, rotationY, sink } = SU7_SPAWN;
+  const { x = 0, z = 0, rotationY = 0, sink = 0 } = vehicleSpawn() ?? {};
   const y = terrainHeight(x, z) - sink;
   const mats = useGhostMaterials();
   const pulse = useRef({ hull: 0.38, cabin: 0.22, halo: 0.14 });

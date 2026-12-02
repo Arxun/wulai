@@ -1,16 +1,13 @@
 import { hasSu7 } from '../../story/ride';
-import { SPAWN, terrainHeight } from './heightfield';
+import { SU7_SPACE } from '../../vehicles/su7/space';
+import { SPAWN } from './heightfield';
 import { blockersNear } from './props';
 
-/** 与 GameScene / Su7CarPlacement 共用同一组摆放参数 */
+/** 车停在哪由这张图给（出生台边）。车的规格来自载具自己。 */
 export const SU7_SPAWN = {
   x: SPAWN[0] + 5,
   z: SPAWN[1] + 0.8,
-  sink: 0.06,
-  rotationY: Math.PI * 0.85,
-  scale: 1,
-  halfWidth: 1.12,
-  halfLength: 2.45,
+  ...SU7_SPACE,
 };
 
 export const PLAYER_COLLIDE_R = 0.42;
@@ -146,8 +143,4 @@ export function resolveDriveBlockers(px, pz, yaw) {
     if (!moved) break;
   }
   return { x, z, nx, nz, hit };
-}
-
-export function su7GroundY() {
-  return terrainHeight(SU7_SPAWN.x, SU7_SPAWN.z) - SU7_SPAWN.sink;
 }

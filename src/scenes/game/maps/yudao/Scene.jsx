@@ -6,9 +6,14 @@ import { chapterView, leaveRoad, noteBoss, returnInn } from '../../story/chapter
 import { world } from '../../stores/combatStore';
 import HeightMesh from '../HeightMesh';
 import MapGate from '../MapGate';
+import { gateOf } from '../links';
 import { groundPaint } from './dress';
 import { HALF, terrainHeight } from './heightfield';
 import { roadMonsters } from './spawns';
+
+/** 回半山居的木牌、往松间石阶的石碑。位置跟剧情热点共用一份坐标。 */
+const GATE_INN = gateOf('yudao', 'banshan');
+const GATE_SONG = gateOf('yudao', 'songjie');
 
 function WatchRoad() {
   const pack = roadMonsters();
@@ -42,8 +47,8 @@ export default function YudaoScene() {
       <HeightMesh heightAt={terrainHeight} half={HALF} seg={40} paint={groundPaint} />
       <Watcher />
       <WatchRoad />
-      <MapGate kind="sign" x={0} z={20} label="半山居" yaw={Math.PI} onEnter={returnInn} />
-      <MapGate kind="stele" x={0} z={-20} label="松间石阶" onEnter={leaveRoad} />
+      <MapGate {...GATE_INN} onEnter={returnInn} />
+      <MapGate {...GATE_SONG} onEnter={leaveRoad} />
     </group>
   );
 }

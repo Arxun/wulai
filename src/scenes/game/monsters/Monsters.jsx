@@ -7,7 +7,7 @@ import { applyInstanceAlpha, instanceAlphaAttribute } from '../../../lib/materia
 import { buildMonsterBatches } from './monsterBatch';
 import { MONSTER_KINDS } from './kinds';
 import { loadedMap } from '../maps/registry';
-import { bindMonsterPack, getMonsterPack, unbindMonsterPack } from './pack';
+import { bindMonsterPack, unbindMonsterPack } from './pack';
 import { guardFrame, reportGameError } from '../debug/reportError';
 import { DEATH_FADE, tickMonster } from './sim';
 
@@ -145,9 +145,8 @@ function writeInstances(pack, refs, byKind, counts) {
 export default function Monsters({ mapId }) {
   const pack = useMemo(() => {
     const map = loadedMap();
+    // 怪表由地图自己声明。别的图没准备好时宁可空着，也不能把青石蟹、雾狸拉进来。
     if (typeof map?.buildMonsters === 'function') return map.buildMonsters();
-    // 只有黄山步道走这张大图。别的图没准备好时宁可空着，也不能把青石蟹、雾狸拉进来。
-    if (mapId === 'huangshan') return getMonsterPack();
     return [];
   }, [mapId]);
 

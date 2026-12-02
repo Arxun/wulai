@@ -13,11 +13,10 @@ import {
   takeHit,
   world,
 } from '../stores/combatStore';
-import { mapHalf, terrainHeight } from '../maps/ground';
+import { mapHalf, pickMonsterSpot, terrainHeight } from '../maps/ground';
 /** 只引 runtime，避免经 vehicles/index 拉起 Su7Car 与 DriverBust 的循环依赖 */
 import { vehicle } from '../vehicles/runtime';
 import { MONSTER_KINDS } from './kinds';
-import { pickSpot } from './pack';
 
 export const DEATH_FADE = 3;
 const HP_BAR_DIST = 42;
@@ -70,12 +69,17 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame }) {
         m.homeZ = anchor[1];
       } else {
         const rnd = mulberry32((m.id + 1) * 9973 + Math.floor(performance.now()) % 99991);
-        const p = pickSpot(rnd, spec.zone);
-        m.x = p.x;
-        m.z = p.z;
-        m.y = p.y;
-        m.homeX = p.x;
-        m.homeZ = p.z;
+        // 这张图不挑复活点就原地复活，不拿别的图的标准来这儿刷怪
+        const p = pickMonsterSpot(rnd, spec.zone);
+        if (p) {
+          m.x = p.x;
+          m.z = p.z;
+          m.y = p.y;
+          m.homeX = p.x;
+          m.homeZ = p.z;
+        } else {
+          m.y = terrainHeight(m.x, m.z);
+        }
       }
       m.hp = spec.hp;
       m.dead = false;

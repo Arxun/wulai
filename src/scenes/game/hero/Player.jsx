@@ -169,7 +169,8 @@ export default function Player({ lightRef, skidRef, lineRef }) {
     (code) => {
       if (world.paused) return;
       if (story.talkId) {
-        if (code === 'KeyE' || code === 'Space') advanceTalk();
+        // E 是回旋斩，对话里不拿它翻页
+        if (code === 'Enter' || code === 'Space') advanceTalk();
         if (code === 'Escape') closeTalk();
         return;
       }
