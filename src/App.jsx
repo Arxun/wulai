@@ -9,6 +9,7 @@ import { urlParam } from './lib/hooks/useUrlParams';
 import { GAME_TITLE } from './config/lore';
 import { DEFAULT_MODE, MODES } from './config/modes';
 import { beginGameLoad, noteGameLoadStage, resetGameLoad } from './scenes/game/stores/gameLoadingStore';
+import HomeScreen from './scenes/home/HomeScreen';
 import { isGamePerfMobile, setGamePerfMobile } from './scenes/game/config/perf';
 import { applyGpuAccelDomClass, buildCanvasGlOptions } from './scenes/game/lib/gpuAccel';
 import { useGameMobile } from './lib/hooks/useGameMobile';
@@ -91,6 +92,7 @@ export default function App() {
   const controlsRef = useRef();
   const initialMode = MODES[urlParam.string('mode')] ? urlParam.string('mode') : DEFAULT_MODE;
   const [mode, setMode] = useState(initialMode);
+  const [playing, setPlaying] = useState(false);
   // 参考照片停用
   // const [showRef, setShowRef] = useState(urlParam.bool('ref', true));
   const [autoRotate, setAutoRotate] = useState(urlParam.bool('auto', mode === 'lowpoly'));
@@ -128,7 +130,31 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (isGame) {
+    if (!isGame) setPlaying(false);
+  }, [isGame]);
+
+  const enterNew = () => {
+    void import('./scenes/game/stores/gameSession').then(({ resetGameSession }) => (
+      import('./scenes/game/stores/boot').then(({ armNewGame }) => {
+        armNewGame();
+        resetGameSession();
+        setPlaying(true);
+      })
+    ));
+  };
+
+  const enterLoad = (index, map) => {
+    void import('./scenes/game/stores/gameSession').then(({ resetGameSession }) => (
+      import('./scenes/game/stores/boot').then(({ armLoad }) => {
+        resetGameSession();
+        armLoad(index, map);
+        setPlaying(true);
+      })
+    ));
+  };
+
+  useEffect(() => {
+    if (isGame && playing) {
       applyGpuAccelDomClass();
       beginGameLoad();
       // 场景模块到齐后再拉车，避免和首屏脚本抢连接
@@ -143,7 +169,7 @@ export default function App() {
     }
     document.documentElement.classList.remove('gpu-accel', 'gpu-software');
     resetGameLoad();
-  }, [isGame]);
+  }, [isGame, playing]);
 
   const panelItems = [
     {
@@ -242,6 +268,14 @@ export default function App() {
       </div>
     </>
   );
+
+  if (isGame && !playing) {
+    return (
+      <div className="page">
+        <HomeScreen onNew={enterNew} onLoad={enterLoad} />
+      </div>
+    );
+  }
 
   return (
     <div ref={pageRef} className={`page${urlParam.string('ui') === '0' ? ' noui' : ''}${mobileGame ? ' mobile-game' : ''}`}>

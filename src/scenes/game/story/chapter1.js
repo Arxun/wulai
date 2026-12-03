@@ -7,6 +7,7 @@ import { storyAnchor } from '../maps/anchors';
 import { enterMap, getMapId } from '../maps/registry';
 import { terrainHeight } from '../maps/ground';
 import { clearStoryFx, playStoryFx } from '../fx/storyFxStore';
+import { bootHoldsInn } from '../stores/boot';
 import { combat, liveStats } from '../stores/combatStore';
 import { peekPlayerState } from '../stores/gameSession';
 import { giveRelic, hasRelic, resetRelics } from './relics';
@@ -71,7 +72,15 @@ export function canLeaveInn() {
   return !HOLD_INN.has(chapter.beat);
 }
 
+/** 读档只记下了人在哪张图。图对上，寅时之前的关卡也放开，免得站在山道上还被客店门卡住。 */
+export function noteLoadedPlace(mapId) {
+  if (!mapId) return;
+  chapter.where = mapId;
+  if (mapId !== 'banshan' && HOLD_INN.has(chapter.beat)) chapter.beat = 'road';
+}
+
 export function startInn() {
+  if (bootHoldsInn()) return;
   if (chapter.started || chapter.where !== 'banshan') return;
   chapter.started = true;
   chapter.beat = 'greet';

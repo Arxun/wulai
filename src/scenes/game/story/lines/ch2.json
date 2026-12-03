@@ -113,7 +113,7 @@
       "scene": "song",
       "kind": "say",
       "speaker": "wanning",
-      "text": "他在山下的石阶尽头也说过类似的话。可他明明已经死在这座山里很多年了……",
+      "text": "山下那段石阶上也有一个他，淡得像一层雾。这个像是还知道自己是谁。",
       "next": "song-guest-3"
     },
     {
@@ -140,7 +140,7 @@
       "scene": "song",
       "kind": "narr",
       "speaker": "narr",
-      "text": "小武把凉饭搁在石阶边上。残魂看着那一点余温，微微点了下头。",
+      "text": "小武把凉饭搁在石阶边上。饭是凉的。他看见这碗饭，认出那是没赶上的约定，点了一下头。",
       "marks": [{ "type": "item", "id": "rice", "text": "凉饭" }],
       "when": { "relic": "rice" },
       "take": ["rice"],
@@ -170,7 +170,7 @@
       "scene": "song",
       "kind": "narr",
       "speaker": "narr",
-      "text": "这份执念先留着。凉饭还在身上，等以后能送到他家里，再把饭热给他。",
+      "text": "这份执念先留着。凉饭还在身上。这条山道还没走完，来城外围还能遇见他。饭不必加热。",
       "marks": [{ "type": "item", "id": "rice", "text": "凉饭" }],
       "when": { "relic": "rice" },
       "next": "song-pass-3"
@@ -230,14 +230,65 @@
       "kind": "say",
       "speaker": "xie",
       "text": "你刚才看见那位等归家的客人了吧？鬼魂靠着未了的执念撑着一口气。执念了结，魂也就散了。替他们圆梦，有时候也是送他们上路。",
-      "next": "song-xie-rule"
+      "next": "song-xie-familiar"
     },
     {
       "id": "song-xie-ask",
       "scene": "song",
       "kind": "say",
       "speaker": "xie",
-      "text": "命令不了。你心里那点想救人的念头，别急着发狠。",
+      "text": "命令不了。你心里那点想找人的念头，别急着发狠。",
+      "next": "song-xie-familiar"
+    },
+    {
+      "id": "song-xie-familiar",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "你似乎对这些亡魂很熟悉。",
+      "next": "song-xie-familiar-2"
+    },
+    {
+      "id": "song-xie-familiar-2",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xie",
+      "text": "熟悉？呵……我只是见过太多不该留下的人。",
+      "next": "song-xie-lost"
+    },
+    {
+      "id": "song-xie-lost",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "你也曾失去过什么？",
+      "next": "song-xie-fifty"
+    },
+    {
+      "id": "song-xie-fifty",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xie",
+      "text": "五十年前，我没能把一个村子的人带回来。",
+      "marks": [{ "type": "key", "text": "五十年前" }],
+      "next": "song-xie-fifty-2"
+    },
+    {
+      "id": "song-xie-fifty-2",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xie",
+      "text": "后来我才明白，有些人不是死了就能走，有些人活着，也未必算活着。",
+      "next": "song-xie-gourd"
+    },
+    {
+      "id": "song-xie-gourd",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xie",
+      "text": "这葫芦里不是酒。喝一口，只能把身子里那个空暂时压下去。你拿不走。",
+      "marks": [{ "type": "item", "id": "gourd", "text": "葫芦" }],
+      "give": ["hunger"],
       "next": "song-xie-rule"
     },
     {
@@ -270,8 +321,7 @@
       "scene": "song",
       "kind": "say",
       "speaker": "xie",
-      "text": "五十年前，有一座村子被写进名册。我坐在松下喝酒，看着他们一个个没了。这葫芦不是请你喝的。我饿，它压着。",
-      "marks": [{ "type": "item", "id": "gourd", "text": "葫芦" }],
+      "text": "口诀就记这一句。葫芦我自己留着。",
       "next": "song-xie-come"
     },
     {
@@ -303,7 +353,7 @@
       "scene": "song",
       "kind": "narr",
       "speaker": "narr",
-      "text": "谢孤鸿拍了拍衣襟，把口诀留了下来。酒葫芦仍挂在他腰上，那是他自己压魂饥的东西。",
+      "text": "谢孤鸿把口诀留了下来。他看着两人走进雾里，撑着松根站起，提起酒葫芦，转向另一条更窄的山路。",
       "marks": [{ "type": "item", "id": "creed", "text": "口诀" }],
       "give": ["creed"]
     },

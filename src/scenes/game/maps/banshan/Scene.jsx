@@ -13,24 +13,25 @@ import { ROOM } from './furnish';
 const GATE_ROAD = gateOf('banshan', 'yudao');
 
 function dressKey() {
-  return `${chapter.beat}|${chapter.soup ? 1 : 0}|${chapter.earring ? 1 : 0}|${chapter.letter ? 1 : 0}`;
+  return `${chapter.beat}|${chapter.soup ? 1 : 0}|${chapter.letter ? 1 : 0}`;
 }
 
-/** 刨花、热汤、耳环、密信跟着这一拍出现，拿走就收掉。 */
+/** 刨花、热汤、耳环、密信跟着这一拍出现。耳环留到她出门前自己收走。 */
 function InnDress() {
   const [key, setKey] = useState(dressKey);
   useFrame(() => {
     const next = dressKey();
     setKey((prev) => (prev === next ? prev : next));
   });
-  const [beat, soup, earring, letter] = key.split('|');
+  const [beat, soup, letter] = key.split('|');
   const working = beat === 'start' || beat === 'greet';
+  const earringOut = beat === 'start' || beat === 'greet' || beat === 'look' || beat === 'sister' || beat === 'pack';
   return (
     <group>
       {working ? <Piece kind="plank" position={[0.42, 0.92, 1.28]} rotation={[0, 0.25, 0]} /> : null}
       {working ? <Piece kind="shavings" position={[0.1, 0.93, 1.48]} /> : null}
       {beat === 'look' && soup === '0' ? <Piece kind="bowl" position={[3.35, 0.78, 3.02]} /> : null}
-      {earring === '0' ? <RelicPiece kind="earring" position={[-0.55, 0.93, 1.58]} /> : null}
+      {earringOut ? <RelicPiece kind="earring" position={[-0.55, 0.93, 1.58]} /> : null}
       {beat === 'pack' && letter === '0' ? <RelicPiece kind="letter" position={[3.88, 0.8, -2.15]} rotation={[0, 0.5, 0]} /> : null}
     </group>
   );

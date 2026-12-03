@@ -15,6 +15,11 @@ describe('第一程 · 半山夜雨', () => {
     expect(currentLine().text).toContain('不是特意为你烹制');
     while (story.talkId) advanceTalk();
     expect(chapter.beat).toBe('look');
+    interact('earring');
+    expect(chapter.earring).toBe(true);
+    const { hasRelic } = await import('../story/relics');
+    expect(hasRelic('earring')).toBe(false);
+    while (story.talkId) advanceTalk();
     interact('soup');
     expect(chapter.soup).toBe(true);
     while (story.talkId && !currentLine().text.includes('晚姝')) advanceTalk();
@@ -26,7 +31,6 @@ describe('第一程 · 半山夜雨', () => {
     expect(chapter.fork).toBe('together');
     interact('letter');
     expect(chapter.letter).toBe(true);
-    const { hasRelic } = await import('../story/relics');
     expect(hasRelic('letter')).toBe(true);
     while (story.talkId) advanceTalk();
     interact('wait');
@@ -64,6 +68,29 @@ describe('第一程 · 半山夜雨', () => {
     chapter.beat = 'pack';
     expect(canLeaveInn()).toBe(false);
     resetStory();
+  });
+
+  it('读档还没落定，客店先不开场', async () => {
+    const { resetStory } = await import('../story/storyStore');
+    const { startInn, chapter, noteLoadedPlace } = await import('../story/chapter1');
+    const { armLoad, armNewGame, bootHoldsInn, releaseInn } = await import('../stores/boot');
+    const { getMapId, setMapId } = await import('../maps/registry');
+    resetStory();
+    armLoad(3, 'yudao');
+    try {
+      expect(bootHoldsInn()).toBe(true);
+      expect(getMapId()).toBe('yudao');
+      startInn();
+      expect(chapter.started).toBe(false);
+      noteLoadedPlace('yudao');
+      expect(chapter.where).toBe('yudao');
+      expect(chapter.beat).toBe('road');
+    } finally {
+      releaseInn();
+      armNewGame();
+      setMapId('banshan');
+      resetStory();
+    }
   });
 
   it('山道东的车前草、山道西的雨蘑菇，点一下就进包', async () => {
@@ -115,7 +142,7 @@ describe('第一程 · 半山夜雨', () => {
     expect(chapterView().xiePose).toBeNull();
     interact('envoy');
     while (story.talkId && currentLine()?.name !== '仙使') advanceTalk();
-    expect(currentLine().text).toContain('山妃');
+    expect(currentLine().text).toContain('补山本源');
     expect(chapterView().envoy).toBe(true);
     expect(chapterView().xiePose).toBeNull();
     while (story.talkId && !currentLine()?.text.includes('谢孤鸿挡在中间')) advanceTalk();
@@ -131,7 +158,7 @@ describe('第一程 · 半山夜雨', () => {
     expect(Math.hypot(hurt.x - VILLAGE.stele.x, hurt.z - VILLAGE.stele.z)).toBeLessThan(2.6);
     expect(chapter.beat).toBe('envoy');
     const { hasRelic } = await import('../story/relics');
-    expect(hasRelic('needle')).toBe(true);
+    expect(hasRelic('needle')).toBe(false);
     expect(hasRelic('jade')).toBe(true);
     resetStory();
     await loadMap('banshan');

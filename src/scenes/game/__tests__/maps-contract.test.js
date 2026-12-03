@@ -34,6 +34,19 @@ describe('地图契约 maps/contract', () => {
     expect(() => ground.resolvePlayerObstacles(0, 0)).toThrow();
   });
 
+  it('进图时背对镜头，前进方向和脸是同一边', async () => {
+    const { yawFacingAway } = await import('../maps/place');
+    const cam = 0;
+    const yaw = yawFacingAway(cam);
+    const faceX = Math.sin(yaw);
+    const faceZ = Math.cos(yaw);
+    const walkX = -Math.sin(cam);
+    const walkZ = -Math.cos(cam);
+    expect(faceX).toBeCloseTo(walkX);
+    expect(faceZ).toBeCloseTo(walkZ);
+    expect(faceZ).toBeCloseTo(-1);
+  });
+
   it('落点只取一次，取过就没有了', async () => {
     await enterMap('songjie', { place: 'north' });
     expect(takePlaceRequest()).toBe('north');

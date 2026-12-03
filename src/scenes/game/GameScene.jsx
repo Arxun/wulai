@@ -1,5 +1,5 @@
 import { useFrame } from '@react-three/fiber';
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import SkyDome from '../../lib/components/SkyDome';
 import { getGamePerf } from './config/perf';
 import IdleDeferredLoad from './IdleDeferredLoad';
@@ -10,7 +10,7 @@ import SkidMarks from './SkidMarks';
 import SpeedLines from './SpeedLines';
 import { Player } from './hero';
 import { enterMap, getMapId, loadedMap, subscribeMap, takePlaceRequest } from './maps/registry';
-import { resolveLand } from './maps/place';
+import { resolveLand, yawFacingAway } from './maps/place';
 import { parkVehicleOnMap } from './vehicles/runtime';
 import { WulaiCrater } from './skills/fx';
 import { Monsters } from './monsters';
@@ -22,7 +22,10 @@ import StoryFx from './fx/StoryFx';
 import { clearStoryFx } from './fx/storyFxStore';
 import Hotspots from './story/Hotspots';
 import { peekPlayerState } from './stores/gameSession';
+import { bootHoldsInn, releaseInn, takeBootIndex } from './stores/boot';
+import { loadSlot } from './stores/saveStore';
 import { markGameLoadCriticalReady } from './stores/gameLoadingStore';
+import { noteLoadedPlace, startInn } from './story/chapter1';
 
 /** 主场景真正画出一帧再关进图遮罩（挂上组件时画面还是空的） */
 function ReportFirstFrame() {
@@ -32,6 +35,24 @@ function ReportFirstFrame() {
     sent.current = true;
     markGameLoadCriticalReady();
   });
+  return null;
+}
+
+/** 首页选了某一档。人已经在画面上，再把位置和背包写回去。 */
+function ResumeSave() {
+  useLayoutEffect(() => {
+    if (!bootHoldsInn()) return undefined;
+    const index = takeBootIndex();
+    let alive = true;
+    (async () => {
+      const res = index == null ? { ok: false } : await loadSlot(index);
+      if (!alive) return;
+      if (res.ok) noteLoadedPlace(res.slot.map);
+      releaseInn();
+      if ((res.ok ? res.slot.map : getMapId()) === 'banshan') startInn();
+    })();
+    return () => { alive = false; };
+  }, []);
   return null;
 }
 
@@ -46,8 +67,8 @@ function placeIfAsked() {
   const z = gate ? gate.z : map.SPAWN[1];
   const face = gate ? gate.yaw : (map.SPAWN_YAW ?? Math.PI);
   s.pos.set(x, map.terrainHeight(x, z), z);
-  s.yaw = face;
   s.camYaw = face;
+  s.yaw = yawFacingAway(face);
   s.camPitch = map.SPAWN_PITCH ?? 0.3;
   s.camDist = map.SPAWN_DIST ?? 5.2;
   s.vel?.set(0, 0, 0);
@@ -126,6 +147,7 @@ function GameSceneInner() {
       <WulaiCrater />
       <StoryFx />
       <Player lightRef={lightRef} skidRef={skidRef} lineRef={lineRef} />
+      <ResumeSave />
       <IdleDeferredLoad />
       <Loot />
       <FloatTexts />

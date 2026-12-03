@@ -3,6 +3,9 @@
  * 进哪张图，才 `import()` 哪一张，场景里也只挂这一张。
  */
 
+import { plateForMap } from '../story/chapterPlates';
+import { releaseChapterPlate, showChapterPlate } from '../stores/gameLoadingStore';
+
 export const MAPS = {
   banshan: { id: 'banshan', label: '半山居', load: () => import('./banshan') },
   yudao: { id: 'yudao', label: '门前山道', load: () => import('./yudao') },
@@ -63,6 +66,7 @@ export function enterMap(id, opts = {}) {
   if (!MAPS[id]) return Promise.reject(new Error(`未知地图: ${id}`));
   const seq = ++enterSeq;
   placeNext = opts.place ?? false;
+  const plateToken = showChapterPlate(plateForMap(id));
   return MAPS[id].load().then((mod) => {
     if (seq !== enterSeq) return loaded;
     _activeId = id;
@@ -70,7 +74,11 @@ export function enterMap(id, opts = {}) {
     loaded = mod.default ?? mod;
     loadedId = id;
     for (const fn of listeners) fn(id);
+    releaseChapterPlate(plateToken);
     return loaded;
+  }, (err) => {
+    if (seq === enterSeq) releaseChapterPlate(plateToken);
+    throw err;
   });
 }
 

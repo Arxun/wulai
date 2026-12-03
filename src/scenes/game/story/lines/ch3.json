@@ -93,8 +93,17 @@
       "scene": "village",
       "kind": "say",
       "speaker": "elder",
-      "text": "这儿叫不见村。图册上不见，山外人也寻不见。天都观顺着村后那条小坡往上。莫久留，外人待久了，对彼此都不好。",
+      "text": "这儿叫不见村。图册上不见，山外人也寻不见。天都观顺着村后那条小坡往上。",
       "marks": [{ "type": "key", "text": "不见村" }],
+      "next": "door-4b"
+    },
+    {
+      "id": "door-4b",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "elder",
+      "text": "碑外的路，我指得给你们。人送不出去。走到那块碑外面，人就散了。",
+      "marks": [{ "type": "key", "text": "碑外面" }],
       "next": "door-5"
     },
     {
@@ -126,7 +135,7 @@
       "scene": "village",
       "kind": "narr",
       "speaker": "narr",
-      "text": "孩童往门槛外迈了半步。脚尖刚碰上沿，脚踝上的石纹裂开，一缕暗红从脚底渗出来。孩子惊叫一声，猛地缩回门里。",
+      "text": "孩童往自己家门槛外迈了半步。脚尖刚碰上沿，脚踝上的石纹裂开。孩子惊叫一声，猛地缩回门里。人没有散，只是跨不出这道门。",
       "marks": [{ "type": "key", "text": "门槛" }],
       "next": "yard-3"
     },
@@ -135,15 +144,15 @@
       "scene": "village",
       "kind": "narr",
       "speaker": "narr",
-      "text": "他们被山留在这道夹缝里，守着门槛内的那一块地。越过村界，残缺的魂就会崩开，坠进血海。",
-      "marks": [{ "type": "key", "text": "血海" }]
+      "text": "残魂和各自的旧居连在一起，跨出自己的家门很难。村口那块碑外面是另一层。出了碑，人才会散。",
+      "marks": [{ "type": "key", "text": "家门" }]
     },
     {
       "id": "yard-again",
       "scene": "village",
       "kind": "narr",
       "speaker": "narr",
-      "text": "孩童缩在门后，不再看门槛外面。那道裂纹还渗着暗红色。"
+      "text": "孩童缩在门后，不再看门槛外面。脚踝上的裂纹还在。"
     },
     {
       "id": "qing-met-1",
@@ -183,8 +192,8 @@
       "scene": "village",
       "kind": "say",
       "speaker": "qingwu",
-      "text": "他叫我山妃，要带我走。松针散了一地。我要是离开，这些人怎么办？",
-      "marks": [{ "type": "key", "text": "山妃" }]
+      "text": "他说我是补山本源，要带我走。松针散了一地。我要是被他们抽走，这些人怎么办？",
+      "marks": [{ "type": "key", "text": "补山本源" }]
     },
     {
       "id": "village-wan",
@@ -208,7 +217,7 @@
       "scene": "village",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "谢孤鸿说过，他为五十年前全村覆灭背着赎罪。这座不见村，会不会就是山私自留下的那一村残魂？",
+      "text": "谢孤鸿说，五十年前他没能把一个村子的人带回来。这座不见村，也许就是那个。他没说山把人藏起来。",
       "marks": [{ "type": "name", "text": "谢孤鸿" }, { "type": "key", "text": "不见村" }],
       "next": "village-truth-3"
     },
@@ -249,8 +258,8 @@
       "scene": "village",
       "kind": "say",
       "speaker": "envoy",
-      "text": "五十载期满，山腹裂隙已生松动。奉仙界法旨，特来接引山妃归位，重铸缝山之针，稳固来城地基。",
-      "marks": [{ "type": "key", "text": "山妃" }, { "type": "key", "text": "缝山之针" }],
+      "text": "旧约一纪将尽，守门之期将换。来城地基的旧伤也已逐渐显露。奉仙界法旨，接引补山本源归位，重新修补山体。",
+      "marks": [{ "type": "key", "text": "补山本源" }],
       "next": "envoy-3"
     },
     {
@@ -258,8 +267,8 @@
       "scene": "village",
       "kind": "say",
       "speaker": "qingwu",
-      "text": "山妃……是在叫我吗？我不是捡来的孤女，我有自己的去处了？",
-      "marks": [{ "type": "key", "text": "山妃" }],
+      "text": "补山本源……是在叫我吗？我不是捡来的孤女，我有自己的去处了？",
+      "marks": [{ "type": "key", "text": "补山本源" }],
       "next": "envoy-4"
     },
     {
@@ -267,7 +276,7 @@
       "scene": "village",
       "kind": "say",
       "speaker": "wanning",
-      "text": "什么山妃。她叫青芜，是这村里的姑娘。你们把她带走，要拿她做什么？",
+      "text": "她叫青芜，是这村里的姑娘。你们把她带走，要拿她做什么？",
       "marks": [{ "type": "name", "text": "青芜" }],
       "next": "envoy-5"
     },
@@ -276,7 +285,7 @@
       "scene": "village",
       "kind": "say",
       "speaker": "envoy",
-      "text": "凡俗之辈，不知天地旧约。此物本是上古仙家贬下来缝山裂的器，封了记忆，借人身暂居于此。今日归位是天命。这群本该在五十年前化作劫灰的残魂，若敢拦，一并收回血海。",
+      "text": "你本不属于此处。你是留在人间的补山本源。今日归位。谁挡，连同山私留下来的这些残魂，一并收回血海。",
       "marks": [{ "type": "key", "text": "血海" }],
       "next": "envoy-6"
     },
@@ -285,7 +294,7 @@
       "scene": "village",
       "kind": "narr",
       "speaker": "narr",
-      "text": "青芜手里的竹匾掉在地上，青褐的松针散了一地。她要是离开，这道夹缝就会塌。",
+      "text": "青芜手里的竹匾掉在地上，青褐的松针散了一地。她腰间那根补衣服的旧银针轻轻一震，又暗下去。人若只是走出村子，夹缝还在。",
       "marks": [{ "type": "name", "text": "青芜" }],
       "next": "envoy-7"
     },
@@ -294,7 +303,7 @@
       "scene": "village",
       "kind": "narr",
       "speaker": "narr",
-      "text": "金光往她咽喉探过来。斜里劈来一股带着酒气的风。衣衫不整的谢孤鸿挡在中间，腰间的酒葫芦震得厉害。",
+      "text": "村界外钉着接引的符印，金光往她身上牵。界碑另一侧走来一个人。谢孤鸿挡在中间，腰间的酒葫芦还在，震得厉害。",
       "fx": { "id": "envoy-reach", "at": "qing", "from": "envoy" },
       "marks": [{ "type": "name", "text": "谢孤鸿" }, { "type": "item", "id": "gourd", "text": "酒葫芦" }],
       "next": "envoy-8"
@@ -304,7 +313,7 @@
       "scene": "village",
       "kind": "say",
       "speaker": "xie",
-      "text": "小子，听好。这座村子是山亲手藏下的。仙界要硬抢，只有向山开口才有生机。带上她，去村后的请山台。",
+      "text": "小子，听好。他们要抽的是她身上那份能补山的东西。硬抢的话，向山开口。带上她，去村后的请山台。",
       "marks": [{ "type": "key", "text": "请山台" }],
       "next": "envoy-9"
     },
@@ -313,14 +322,14 @@
       "scene": "village",
       "kind": "narr",
       "speaker": "narr",
-      "text": "仙法印在他胸口。人撞在界碑旁，气息萎了，仍用身子卡住村口。散掉的法印里落下缝针，和一片山纹玉片。请山的台子在北面的步道上。",
+      "text": "仙法印在他胸口。人撞在界碑旁，气息萎了，仍用身子卡住村口。旧银针还在青芜腰间。碎开的符印里落下一片山纹玉片。请山的台子在北面的步道上。",
       "fx": { "id": "envoy-seal", "at": "xie", "from": "envoy" },
       "marks": [
-        { "type": "item", "id": "needle", "text": "缝针" },
+        { "type": "key", "text": "旧银针" },
         { "type": "item", "id": "jade", "text": "山纹玉片" },
         { "type": "key", "text": "请山" }
       ],
-      "give": ["needle", "jade"],
+      "give": ["jade"],
       "beat": "envoy"
     },
     {
@@ -328,8 +337,8 @@
       "scene": "village",
       "kind": "say",
       "speaker": "envoy",
-      "text": "山妃的位子空着。我可以等。",
-      "marks": [{ "type": "key", "text": "山妃" }],
+      "text": "补山的位子还空着。我可以等。",
+      "marks": [{ "type": "key", "text": "补山" }],
       "next": "envoy-again-2"
     },
     {

@@ -1,0 +1,92 @@
+import { publicUrl } from '../../lib/publicUrl';
+import { runWhenIdle } from '../game/lib/runWhenIdle';
+
+/**
+ * 人还在首页时，趁空闲把进游戏要下载的脚本和开场用到的图先放进缓存。
+ * 不挂画布，不编译着色器，车和环境光仍等进图之后再拉。
+ */
+
+const OPENING_IMAGE = '/portraits/wanning/wanning.jpg';
+
+const MAP_IMAGES = {
+  songjie: ['/portraits/wanning/wanning-stand.png', '/portraits/xie/xie-stand.png', '/portraits/xie/xie.jpg'],
+  bujian: [
+    '/portraits/villager/elder-stand.png',
+    '/portraits/villager/woman-stand.png',
+    '/portraits/villager/child-stand.png',
+    '/portraits/wanning/wanning-stand.png',
+    '/portraits/qingwu/qingwu-stand.png',
+  ],
+};
+
+let coreStarted = false;
+let mobileStarted = false;
+
+/** 半山居一定预热。另外只带最近的一档所在的图，避免把每张图都解析一遍。 */
+export function mapsToWarm(slots, known) {
+  const ids = ['banshan'];
+  let latest = null;
+  for (const slot of slots || []) {
+    if (!slot?.map) continue;
+    if (known && !known[slot.map]) continue;
+    if (!latest || slot.savedAt > latest.savedAt) latest = slot;
+  }
+  if (latest && latest.map !== 'banshan') ids.push(latest.map);
+  return ids;
+}
+
+function warmImage(path) {
+  const img = new Image();
+  img.decoding = 'async';
+  img.src = publicUrl(path);
+}
+
+function prefetchImage(path) {
+  if (typeof document === 'undefined') return;
+  const link = document.createElement('link');
+  link.rel = 'prefetch';
+  link.as = 'image';
+  link.href = publicUrl(path);
+  link.fetchPriority = 'low';
+  document.head.appendChild(link);
+}
+
+async function warmCore() {
+  await runWhenIdle(() => {}, { timeout: 500 });
+  await import('../game/GameCanvasInner');
+  await runWhenIdle(() => {}, { timeout: 700 });
+  await import('../game/GameModeUi');
+  await runWhenIdle(() => {}, { timeout: 700 });
+  const { MAPS } = await import('../game/maps/registry');
+  const { readBook } = await import('../game/stores/saveStore');
+  const ids = mapsToWarm(readBook().slots, MAPS);
+  const images = new Set([OPENING_IMAGE]);
+  for (const id of ids) {
+    await runWhenIdle(() => {}, { timeout: 800 });
+    await MAPS[id].load().catch(() => {});
+    for (const path of MAP_IMAGES[id] || []) images.add(path);
+  }
+  warmImage(OPENING_IMAGE);
+  for (const path of images) {
+    if (path !== OPENING_IMAGE) prefetchImage(path);
+  }
+}
+
+async function warmMobile() {
+  await runWhenIdle(() => {}, { timeout: 900 });
+  await import('../game/mobile/MobileGameFrame');
+  await import('../game/mobile/MobileRotateFab');
+  await import('../game/mobile/MobileViewRotator');
+}
+
+export function preloadGame({ mobile = false } = {}) {
+  if (typeof window === 'undefined') return;
+  if (!coreStarted) {
+    coreStarted = true;
+    void warmCore();
+  }
+  if (mobile && !mobileStarted) {
+    mobileStarted = true;
+    void warmMobile();
+  }
+}

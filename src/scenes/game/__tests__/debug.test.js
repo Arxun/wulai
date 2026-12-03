@@ -1,12 +1,15 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { guardFrame, logWulaiBootChecks } from '../debug/reportError';
 import { markSkillFxWarmupRoot } from '../debug/warmupShaders';
+import { plateForMap } from '../story/chapterPlates';
 import {
   beginGameLoad,
   completeGameLoadWarmup,
   getGameLoadingState,
   markGameLoadCriticalReady,
+  releaseChapterPlate,
   resetGameLoad,
+  showChapterPlate,
   updateGameLoadAssets,
 } from '../stores/gameLoadingStore';
 import { combat, world } from '../stores/combatStore';
@@ -38,6 +41,40 @@ describe('诊断 debug/（自检）', () => {
     expect(getGameLoadingState().warmupDone).toBe(true);
     resetGameLoad();
     expect(getGameLoadingState().phase).toBe('hidden');
+  });
+
+  it('换一程才盖章节图，同一程的几张图不重复盖', () => {
+    expect(plateForMap('banshan').id).toBe(plateForMap('yudao-west').id);
+    expect(plateForMap('songjie').title).toBe('松间石阶');
+    expect(plateForMap('bujian').src).toContain('3bujiancun');
+    expect(plateForMap('huangshan').src).toContain('4qingshan');
+    expect(plateForMap('missing')).toBeNull();
+
+    vi.useFakeTimers();
+    resetGameLoad();
+    beginGameLoad();
+    const first = showChapterPlate(plateForMap('banshan'));
+    expect(first).toBeGreaterThan(0);
+    expect(showChapterPlate(plateForMap('yudao'))).toBe(0);
+    markGameLoadCriticalReady();
+    vi.advanceTimersByTime(1400);
+    expect(getGameLoadingState().phase).toBe('hidden');
+    expect(getGameLoadingState().plateTitle).toBe('半山夜雨');
+
+    const next = showChapterPlate(plateForMap('songjie'));
+    expect(next).toBeGreaterThan(0);
+    expect(getGameLoadingState().show).toBe(true);
+    expect(getGameLoadingState().plateTitle).toBe('松间石阶');
+    releaseChapterPlate(next);
+    vi.advanceTimersByTime(1400);
+    expect(getGameLoadingState().phase).toBe('hidden');
+    expect(showChapterPlate(plateForMap('songjie'))).toBe(0);
+
+    const back = showChapterPlate(plateForMap('banshan'));
+    expect(back).toBeGreaterThan(0);
+    expect(getGameLoadingState().plateTitle).toBe('半山夜雨');
+    resetGameLoad();
+    vi.useRealTimers();
   });
 
   it('probeWebGLGpu 在无 document 时安全降级', async () => {

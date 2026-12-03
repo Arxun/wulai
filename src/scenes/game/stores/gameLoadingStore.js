@@ -5,6 +5,9 @@ import { GAME_PERF } from '../config/perf';
 /** 遮罩最短展示（不阻塞玩，只防闪一下）。画面出来之后只短暂停一下再揭开 */
 const MIN_VISIBLE_MS = 180;
 const ENTER_HOLD_MS = 80;
+/** 换一程时章节图至少停这么久，再揭开 */
+const PLATE_MIN_MS = 1100;
+const PLATE_HOLD_MS = 280;
 
 /** 首屏阶段进度：只涨不降，不等 SU7 */
 const BOOT_PROGRESS = { boot: 8, chunk: 46, canvas: 72 };
@@ -27,6 +30,11 @@ let state = {
   warmupDone: false,
   /** 遮罩副文案：预热中等 */
   statusHint: '',
+  /** 当前盖着的章节图。同一程不重复盖 */
+  plateId: '',
+  plateTitle: '',
+  plateIndex: '',
+  plateSrc: '',
 };
 
 const listeners = new Set();
@@ -35,6 +43,10 @@ let finishTimer = null;
 let hideTimer = null;
 let warmupFallbackTimer = null;
 let criticalFallbackTimer = null;
+let plateTimer = null;
+let plateToken = 0;
+/** 第一帧已经画出来过。之后换地图不再等画布，章节图自己收 */
+let painted = false;
 
 /** 第一帧一直不来时的兜底，避免遮罩卡死；正常路径是画面出来就关 */
 const CRITICAL_FALLBACK_MS = 8000;
@@ -50,7 +62,10 @@ function paintBootSplash() {
   const fill = root.querySelector('[data-fill]');
   const text = root.querySelector('[data-text]');
   if (fill) fill.style.width = `${state.progress}%`;
-  if (text) text.textContent = state.phase === 'enter' ? '进入黄山…' : '正在加载场景…';
+  if (text) {
+    text.textContent = state.plateTitle
+      || (state.phase === 'enter' ? '进入山中…' : '正在加载场景…');
+  }
 }
 
 function emit() {
@@ -67,6 +82,11 @@ function clearTimers() {
   hideTimer = null;
   warmupFallbackTimer = null;
   criticalFallbackTimer = null;
+}
+
+function clearPlateTimer() {
+  if (plateTimer) clearTimeout(plateTimer);
+  plateTimer = null;
 }
 
 function armCriticalFallback() {
@@ -101,9 +121,52 @@ export function beginGameLoad() {
     criticalReady: false,
     warmupDone: true,
     statusHint: '',
+    plateId: '',
+    plateTitle: '',
+    plateIndex: '',
+    plateSrc: '',
   };
   armCriticalFallback();
   emit();
+}
+
+/**
+ * 换到另一程时盖上章节图。同一张图不重复盖。
+ * 返回的令牌交给 releaseChapterPlate；0 表示这次没有盖。
+ */
+export function showChapterPlate(plate) {
+  if (!plate || state.plateId === plate.id) return 0;
+  plateToken += 1;
+  const token = plateToken;
+  clearPlateTimer();
+  startedAt = Date.now();
+  state = {
+    ...state,
+    show: true,
+    phase: 'loading',
+    plateId: plate.id,
+    plateTitle: plate.title,
+    plateIndex: plate.index,
+    plateSrc: plate.src,
+    progress: Math.max(28, state.phase === 'loading' ? state.progress : 28),
+    criticalReady: painted ? false : state.criticalReady,
+    statusHint: '',
+  };
+  armCriticalFallback();
+  emit();
+  return token;
+}
+
+/** 地图模块到了。首屏仍等第一帧；之后换图就按最短停留揭开 */
+export function releaseChapterPlate(token) {
+  if (!token || token !== plateToken || !painted) return;
+  const wait = Math.max(0, PLATE_MIN_MS - (Date.now() - startedAt));
+  clearPlateTimer();
+  plateTimer = setTimeout(() => {
+    plateTimer = null;
+    if (token !== plateToken) return;
+    markGameLoadCriticalReady();
+  }, wait);
 }
 
 /** 首屏阶段：脚本块 / 画布挂上。只涨不降，不代替「第一帧出来再进游戏」。 */
@@ -123,6 +186,9 @@ export function dismissGameLoadOverlay() {
 /** 离开武来或强制结束 */
 export function resetGameLoad() {
   clearTimers();
+  clearPlateTimer();
+  plateToken += 1;
+  painted = false;
   state = {
     ...state,
     show: false,
@@ -132,6 +198,10 @@ export function resetGameLoad() {
     criticalReady: false,
     warmupDone: false,
     statusHint: '',
+    plateId: '',
+    plateTitle: '',
+    plateIndex: '',
+    plateSrc: '',
   };
   emit();
 }
@@ -139,6 +209,7 @@ export function resetGameLoad() {
 /** 核心场景就绪（GameCriticalReady）— 允许关遮罩进图 */
 export function markGameLoadCriticalReady() {
   if (state.criticalReady) return;
+  painted = true;
   state = {
     ...state,
     criticalReady: true,
@@ -207,7 +278,8 @@ function tryScheduleFinish() {
 function scheduleFinish() {
   if (state.phase !== 'loading') return;
   const elapsed = Date.now() - startedAt;
-  const delay = Math.max(0, MIN_VISIBLE_MS - elapsed);
+  const min = state.plateSrc ? PLATE_MIN_MS : MIN_VISIBLE_MS;
+  const delay = Math.max(0, min - elapsed);
   clearTimers();
   finishTimer = setTimeout(() => {
     state = { ...state, phase: 'enter', progress: 100, statusHint: '' };
@@ -215,6 +287,6 @@ function scheduleFinish() {
     hideTimer = setTimeout(() => {
       state = { ...state, phase: 'hidden', show: false };
       emit();
-    }, ENTER_HOLD_MS);
+    }, state.plateSrc ? PLATE_HOLD_MS : ENTER_HOLD_MS);
   }, delay);
 }

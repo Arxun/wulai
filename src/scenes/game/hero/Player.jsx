@@ -22,6 +22,7 @@ import Person from '../../lowpoly/person/index';
 import { LOCO_RIG } from '../../lowpoly/person/rigs';
 import { ULT_SKILL_NAME } from '../../../config/lore';
 import { activeMap } from '../maps/registry';
+import { yawFacingAway } from '../maps/place';
 import {
   mapBorder,
   mapHalf,
@@ -277,7 +278,7 @@ export default function Player({ lightRef, skidRef, lineRef }) {
       return new THREE.Vector3(spawn[0], terrainHeight(spawn[0], spawn[1]), spawn[1]);
     })(),
     vel: new THREE.Vector3(),
-    yaw: activeMap().SPAWN_YAW ?? Math.PI,
+    yaw: yawFacingAway(activeMap().SPAWN_YAW ?? Math.PI),
     phase: 0,
     camYaw: activeMap().SPAWN_YAW ?? Math.PI,
     camPitch: activeMap().SPAWN_PITCH ?? 0.3,

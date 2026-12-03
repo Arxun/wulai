@@ -1,0 +1,172 @@
+.open {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: #07080c;
+  color: #f6f1e6;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", serif;
+}
+
+.open__stage {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  background: #07080c;
+  color: inherit;
+  cursor: pointer;
+  overflow: hidden;
+  text-align: left;
+}
+
+.open__img {
+  position: absolute;
+  left: -6%;
+  top: -6%;
+  width: 112%;
+  height: 112%;
+  object-fit: cover;
+  animation-name: open-drift;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+.open__img--alt {
+  animation-name: open-drift-alt;
+}
+
+.open__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(6, 7, 10, 0.9) 0%,
+    rgba(6, 7, 10, 0.28) 38%,
+    rgba(6, 7, 10, 0.18) 100%
+  );
+}
+
+.open__kicker {
+  position: absolute;
+  left: 8%;
+  bottom: calc(11% + 5.2em);
+  letter-spacing: 0.42em;
+  font-size: 13px;
+  color: rgba(255, 232, 184, 0.8);
+}
+
+.open__line {
+  position: absolute;
+  left: 8%;
+  right: 12%;
+  bottom: 11%;
+  max-width: 920px;
+  font-size: clamp(18px, 2.3vw, 28px);
+  line-height: 1.75;
+  letter-spacing: 0.06em;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.85);
+  animation: open-ink 0.7s ease both;
+}
+
+.open__bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  pointer-events: none;
+}
+
+.open__bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #ffe8b8;
+  animation-name: open-fill;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+.open__count,
+.open__skip {
+  position: absolute;
+  z-index: 3;
+  top: max(18px, env(safe-area-inset-top, 0px));
+}
+
+.open__count {
+  left: 22px;
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  color: rgba(246, 241, 230, 0.72);
+  pointer-events: none;
+}
+
+.open__skip {
+  right: 22px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 232, 184, 0.45);
+  background: rgba(8, 9, 12, 0.55);
+  color: #ffe8b8;
+  font: inherit;
+  letter-spacing: 0.2em;
+  cursor: pointer;
+}
+
+.open__skip:hover {
+  background: rgba(8, 9, 12, 0.8);
+}
+
+@keyframes open-drift {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1) translate3d(-1.4%, 0, 0);
+  }
+}
+
+@keyframes open-drift-alt {
+  from {
+    transform: scale(1.05) translate3d(-1%, 0, 0);
+  }
+  to {
+    transform: scale(1.12) translate3d(1%, -1%, 0);
+  }
+}
+
+@keyframes open-ink {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes open-fill {
+  to {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .open__img,
+  .open__line,
+  .open__bar i {
+    animation: none;
+  }
+
+  .open__bar i {
+    width: 100%;
+  }
+}
