@@ -5,9 +5,11 @@ import { HALF, terrainHeight } from './heightfield';
 
 const AVOID = [
   { x: 0, z: 14, r: 4.2 },
-  { x: 0, z: 20, r: 3.4 },
-  { x: 0, z: -20, r: 3.6 },
+  { x: 0, z: 21.6, r: 3.4 },
+  { x: 0, z: -21.6, r: 3.6 },
   { x: 0.2, z: -15.5, r: 2.4 },
+  { x: 21.4, z: 2, r: 2.6 },
+  { x: -21.4, z: 2, r: 2.6 },
 ];
 
 export function getDress() {

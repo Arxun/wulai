@@ -6,6 +6,7 @@ import Stand from '../../story/Stand';
 import { chapter, leaveSong, returnRoad } from '../../story/chapter1';
 import { hasRelic } from '../../story/relics';
 import { world } from '../../stores/combatStore';
+import RelicPiece from '../kit/relicPiece';
 import HeightMesh from '../HeightMesh';
 import MapGate from '../MapGate';
 import { gateOf } from '../links';
@@ -16,8 +17,8 @@ import { HALF, stepCenters, terrainHeight } from './heightfield';
 const GATE_ROAD = gateOf('songjie', 'yudao');
 const GATE_VILLAGE = gateOf('songjie', 'bujian');
 
-const WAN = publicUrl('/portraits/wanning-stand.png');
-const XIE = publicUrl('/portraits/xie-stand.png');
+const WAN = publicUrl('/portraits/wanning/wanning-stand.png');
+const XIE = publicUrl('/portraits/xie/xie-stand.png');
 const faceV = new THREE.Vector3();
 
 function release(mesh) {
@@ -123,10 +124,9 @@ function Marks() {
           <boxGeometry args={[0.85, 0.9, 0.4]} />
           <meshStandardMaterial color="#2a241c" roughness={0.95} />
         </mesh>
-        <mesh ref={resin} position={[0, 0.55, 0.22]}>
-          <boxGeometry args={[0.18, 0.12, 0.08]} />
-          <meshStandardMaterial color="#c4a15a" roughness={0.55} />
-        </mesh>
+        <group ref={resin} position={[0, 0.48, 0.22]}>
+          <RelicPiece kind="resin" castShadow={false} />
+        </group>
       </group>
       <mesh position={[6.2, springY + 0.04, 2]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[0.85, 16]} />

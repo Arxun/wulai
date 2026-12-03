@@ -1,0 +1,344 @@
+{
+  "chapter": "ch3",
+  "lines": [
+    {
+      "id": "village-1",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "白雾在两侧分开。石阶到这儿断了，坳里却卧着十几座夯土屋。屋檐挂着褪色的干草，门槛里头有灯，没有炊烟，也没有鸡鸣。",
+      "marks": [{ "type": "key", "text": "门槛" }],
+      "next": "village-alone"
+    },
+    {
+      "id": "village-alone",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "晚宁从另一条雾里赶到村口，鞋上全是泥。",
+      "marks": [{ "type": "name", "text": "晚宁" }],
+      "when": { "forkNot": "together", "flagNot": "caught" },
+      "next": "village-2"
+    },
+    {
+      "id": "village-2",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "姐姐走过这片山坳，提过很多次。她没说过这儿有村子。",
+      "marks": [{ "type": "name", "text": "姐姐" }],
+      "when": { "fork": "together" },
+      "next": "village-2b"
+    },
+    {
+      "id": "village-2b",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "山图上从没有过这座村子。石阶断了，屋子却像住了很多年。小心些。",
+      "next": "village-3"
+    },
+    {
+      "id": "village-3",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "雾把这儿单独隔开了。先看看村里人怎么说，别急着往里闯。",
+      "next": "village-4"
+    },
+    {
+      "id": "village-4",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "土屋的门一扇扇打开。有人在门里笑着招呼喝茶，脚却停在青石门槛里边。",
+      "beat": "hearth"
+    },
+    {
+      "id": "bound-1",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "村口这块界碑被磨平了，一个字也没有。雾墙在碑后合着，石阶就断在碑前。",
+      "marks": [{ "type": "key", "text": "界碑" }]
+    },
+    {
+      "id": "door-1",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "须发花白的老人站在门框里，捧着粗陶碗往外递。脚尖抵着门槛内沿，碗递得吃力，人也不肯迈出来。",
+      "marks": [{ "type": "key", "text": "门槛" }],
+      "set": { "metDoor": true },
+      "next": "door-2"
+    },
+    {
+      "id": "door-2",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "elder",
+      "text": "外乡来的后生，山里雾重，进来坐坐。老朽腿脚不灵便，就不出屋迎你们了。",
+      "next": "door-3"
+    },
+    {
+      "id": "door-3",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "老人家，这村子叫什么名字？往天都观的路怎么走？",
+      "next": "door-4"
+    },
+    {
+      "id": "door-4",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "elder",
+      "text": "这儿叫不见村。图册上不见，山外人也寻不见。天都观顺着村后那条小坡往上。莫久留，外人待久了，对彼此都不好。",
+      "marks": [{ "type": "key", "text": "不见村" }],
+      "next": "door-5"
+    },
+    {
+      "id": "door-5",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "晚宁的目光落下去。老人裤脚外的脚踝和脚是冷灰的石头，纹路像风化的岩，隐约还留着兽爪的轮廓。",
+      "marks": [{ "type": "key", "text": "石头" }, { "type": "name", "text": "晚宁" }]
+    },
+    {
+      "id": "door-again",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "elder",
+      "text": "茶还热着。我出不去。你们也别在村里久留。"
+    },
+    {
+      "id": "yard-1",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "窗边一个年轻妇人扶着窗棂编竹篓。地上的影子却不是完整的人，肩背和四肢边上浮着山鹿似的轮廓。",
+      "set": { "metYard": true },
+      "next": "yard-2"
+    },
+    {
+      "id": "yard-2",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "孩童往门槛外迈了半步。脚尖刚碰上沿，脚踝上的石纹裂开，一缕暗红从脚底渗出来。孩子惊叫一声，猛地缩回门里。",
+      "marks": [{ "type": "key", "text": "门槛" }],
+      "next": "yard-3"
+    },
+    {
+      "id": "yard-3",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他们被山留在这道夹缝里，守着门槛内的那一块地。越过村界，残缺的魂就会崩开，坠进血海。",
+      "marks": [{ "type": "key", "text": "血海" }]
+    },
+    {
+      "id": "yard-again",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "孩童缩在门后，不再看门槛外面。那道裂纹还渗着暗红色。"
+    },
+    {
+      "id": "qing-met-1",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "你们是从山外走上来的吗？我叫青芜。这匾里的松针晒了好些日子，总也晒不透。先喝碗凉白开歇歇脚。",
+      "marks": [{ "type": "name", "text": "青芜" }],
+      "set": { "metQing": true },
+      "next": "qing-met-2"
+    },
+    {
+      "id": "qing-met-2",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你和其他人不一样。脚上没有石头，也没有兽形的影子。你一直住在这个村子里？",
+      "next": "qing-met-3"
+    },
+    {
+      "id": "qing-met-3",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "我打记事起就在不见村。阿婆说我是山里捡来的。他们从不出门，我只能陪着晒松针，看村口那片不散的雾。不知道山外的云海是什么模样。",
+      "marks": [{ "type": "key", "text": "不见村" }]
+    },
+    {
+      "id": "qing-again",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "松针还是潮的。你们要坐，就坐在匾边上。我哪也不去。"
+    },
+    {
+      "id": "qing-envoy",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "他叫我山妃，要带我走。松针散了一地。我要是离开，这些人怎么办？",
+      "marks": [{ "type": "key", "text": "山妃" }]
+    },
+    {
+      "id": "village-wan",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "先去门里看那个递碗的老人，再去晒松针的姑娘那儿。别急着下判断。"
+    },
+    {
+      "id": "village-truth-1",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你看清那些脚了吗？全是石头，影子里还带着兽形。我小时候听老人提过，五十年前这山里一场大劫，整座村子本该没了。",
+      "marks": [{ "type": "key", "text": "石头" }],
+      "set": { "metTruth": true },
+      "next": "village-truth-2"
+    },
+    {
+      "id": "village-truth-2",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "谢孤鸿说过，他为五十年前全村覆灭背着赎罪。这座不见村，会不会就是山私自留下的那一村残魂？",
+      "marks": [{ "type": "name", "text": "谢孤鸿" }, { "type": "key", "text": "不见村" }],
+      "next": "village-truth-3"
+    },
+    {
+      "id": "village-truth-3",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "若他们都是残魂，青芜又是谁？为什么只有她没有石化，还能在院里走动？",
+      "marks": [{ "type": "name", "text": "青芜" }]
+    },
+    {
+      "id": "village-hold",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "只有青芜的脚是热的。这事先按住，别在村口嚷。"
+    },
+    {
+      "id": "village-wan-envoy",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "谢孤鸿用身子卡住了村口。先上北面的步道，请山台在上头。别在这儿跟仙使耗。",
+      "marks": [{ "type": "key", "text": "请山台" }]
+    },
+    {
+      "id": "envoy-1",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "村界外已经站着那个人。袍子不沾泥，周身悬着金色法印。门里的人扶着门框，石脚抖得厉害。",
+      "fx": { "id": "envoy-arrival", "at": "envoy" },
+      "next": "envoy-2"
+    },
+    {
+      "id": "envoy-2",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "envoy",
+      "text": "五十载期满，山腹裂隙已生松动。奉仙界法旨，特来接引山妃归位，重铸缝山之针，稳固来城地基。",
+      "marks": [{ "type": "key", "text": "山妃" }, { "type": "key", "text": "缝山之针" }],
+      "next": "envoy-3"
+    },
+    {
+      "id": "envoy-3",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "山妃……是在叫我吗？我不是捡来的孤女，我有自己的去处了？",
+      "marks": [{ "type": "key", "text": "山妃" }],
+      "next": "envoy-4"
+    },
+    {
+      "id": "envoy-4",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "什么山妃。她叫青芜，是这村里的姑娘。你们把她带走，要拿她做什么？",
+      "marks": [{ "type": "name", "text": "青芜" }],
+      "next": "envoy-5"
+    },
+    {
+      "id": "envoy-5",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "envoy",
+      "text": "凡俗之辈，不知天地旧约。此物本是上古仙家贬下来缝山裂的器，封了记忆，借人身暂居于此。今日归位是天命。这群本该在五十年前化作劫灰的残魂，若敢拦，一并收回血海。",
+      "marks": [{ "type": "key", "text": "血海" }],
+      "next": "envoy-6"
+    },
+    {
+      "id": "envoy-6",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "青芜手里的竹匾掉在地上，青褐的松针散了一地。她要是离开，这道夹缝就会塌。",
+      "marks": [{ "type": "name", "text": "青芜" }],
+      "next": "envoy-7"
+    },
+    {
+      "id": "envoy-7",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "金光往她咽喉探过来。斜里劈来一股带着酒气的风。衣衫不整的谢孤鸿挡在中间，腰间的酒葫芦震得厉害。",
+      "fx": { "id": "envoy-reach", "at": "qing", "from": "envoy" },
+      "marks": [{ "type": "name", "text": "谢孤鸿" }, { "type": "item", "id": "gourd", "text": "酒葫芦" }],
+      "next": "envoy-8"
+    },
+    {
+      "id": "envoy-8",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xie",
+      "text": "小子，听好。这座村子是山亲手藏下的。仙界要硬抢，只有向山开口才有生机。带上她，去村后的请山台。",
+      "marks": [{ "type": "key", "text": "请山台" }],
+      "next": "envoy-9"
+    },
+    {
+      "id": "envoy-9",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "仙法印在他胸口。人撞在界碑旁，气息萎了，仍用身子卡住村口。散掉的法印里落下缝针，和一片山纹玉片。请山的台子在北面的步道上。",
+      "fx": { "id": "envoy-seal", "at": "xie", "from": "envoy" },
+      "marks": [
+        { "type": "item", "id": "needle", "text": "缝针" },
+        { "type": "item", "id": "jade", "text": "山纹玉片" },
+        { "type": "key", "text": "请山" }
+      ],
+      "give": ["needle", "jade"],
+      "beat": "envoy"
+    },
+    {
+      "id": "envoy-again-1",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "envoy",
+      "text": "山妃的位子空着。我可以等。",
+      "marks": [{ "type": "key", "text": "山妃" }],
+      "next": "envoy-again-2"
+    },
+    {
+      "id": "envoy-again-2",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xie",
+      "text": "先上请山台。我在这儿拖着。",
+      "marks": [{ "type": "key", "text": "请山台" }]
+    }
+  ]
+}

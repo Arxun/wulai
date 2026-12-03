@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { useState } from 'react';
 import { MONSTER_KINDS } from '../../monsters/kinds';
 import Stand from '../../story/Stand';
-import { chapterView, leaveRoad, noteBoss, returnInn } from '../../story/chapter1';
+import { chapterView, leaveRoad, leaveToEast, leaveToWest, noteBoss, returnInn } from '../../story/chapter1';
 import { world } from '../../stores/combatStore';
 import HeightMesh from '../HeightMesh';
 import MapGate from '../MapGate';
@@ -14,6 +14,8 @@ import { roadMonsters } from './spawns';
 /** 回半山居的木牌、往松间石阶的石碑。位置跟剧情热点共用一份坐标。 */
 const GATE_INN = gateOf('yudao', 'banshan');
 const GATE_SONG = gateOf('yudao', 'songjie');
+const GATE_EAST = gateOf('yudao', 'yudao-east');
+const GATE_WEST = gateOf('yudao', 'yudao-west');
 
 function WatchRoad() {
   const pack = roadMonsters();
@@ -49,6 +51,8 @@ export default function YudaoScene() {
       <WatchRoad />
       <MapGate {...GATE_INN} onEnter={returnInn} />
       <MapGate {...GATE_SONG} onEnter={leaveRoad} />
+      <MapGate {...GATE_EAST} onEnter={leaveToEast} />
+      <MapGate {...GATE_WEST} onEnter={leaveToWest} />
     </group>
   );
 }

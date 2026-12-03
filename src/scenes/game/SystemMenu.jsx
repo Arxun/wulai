@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
+import { publicUrl } from '../../lib/publicUrl';
 import { RELIC_ORDER, RELICS, hasRelic } from './story/relics';
 import { SKILL_BINDS } from './skills/binds';
 import { SAVE_PAGE_SIZE, SAVE_PAGES, loadSlot, readBook, saveToSlot } from './stores/saveStore';
@@ -509,9 +510,10 @@ function RelicDetail({ id }) {
   const r = RELICS[id];
   return (
     <>
-      <p className="sysmenu__kind">剧情道具 · {r.chapter}</p>
+      <p className="sysmenu__kind">剧情道具</p>
       <h3 style={{ color: r.color }}>{r.name}</h3>
       <p className="sysmenu__stat">不能装备，也不能使用</p>
+      {r.plate && <img className="sysmenu__plate" src={publicUrl(r.plate)} alt={r.name} />}
       <p className="sysmenu__desc">{r.hint}。{r.desc}</p>
     </>
   );

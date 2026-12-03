@@ -5,9 +5,10 @@ import { HALF, terrainHeight } from './heightfield';
 
 const AVOID = [
   { x: 0, z: 58, r: 5 },
-  { x: 0, z: 70, r: 4 },
+  { x: 0, z: 76, r: 4 },
   { x: 0, z: -58, r: 5 },
-  { x: 0, z: -70, r: 4 },
+  { x: 0, z: -72, r: 3.2 },
+  { x: 0, z: -76, r: 4 },
   { x: -3.4, z: 44, r: 2.4 },
   { x: -6.2, z: 16, r: 2.2 },
   { x: 6.2, z: 2, r: 2.2 },

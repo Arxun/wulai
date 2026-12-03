@@ -1,68 +1,16 @@
 import { useFrame } from '@react-three/fiber';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import * as THREE from 'three';
+import { useEffect, useState } from 'react';
 import Stand from '../../story/Stand';
 import { canLeaveInn, chapter, chapterView, leaveInn, startInn } from '../../story/chapter1';
 import { FxLight } from '../../fx/FxLight';
 import MapGate from '../MapGate';
 import { gateOf } from '../links';
 import { Piece, WoodFloor } from '../kit/Furnish';
+import RelicPiece from '../kit/relicPiece';
 import { ROOM } from './furnish';
 
 /** 通往门前山道的木牌。位置跟剧情热点共用一份坐标。 */
 const GATE_ROAD = gateOf('banshan', 'yudao');
-
-const cardV = new THREE.Vector3();
-const CARD_MAP = {};
-
-function cardMap(kind) {
-  if (CARD_MAP[kind]) return CARD_MAP[kind];
-  const canvas = document.createElement('canvas');
-  canvas.width = 128;
-  canvas.height = 128;
-  const g = canvas.getContext('2d');
-  g.clearRect(0, 0, 128, 128);
-  if (kind === 'earring') {
-    g.strokeStyle = '#e7e4dc';
-    g.lineWidth = 10;
-    g.beginPath();
-    g.arc(78, 64, 36, 0.6, Math.PI * 1.7);
-    g.stroke();
-    g.fillStyle = '#8fbfa8';
-    g.fillRect(28, 58, 18, 8);
-  } else {
-    g.fillStyle = '#d9c7a4';
-    g.fillRect(28, 18, 72, 92);
-    g.strokeStyle = '#8a704c';
-    g.strokeRect(28, 18, 72, 92);
-    g.fillStyle = '#2a2118';
-    g.font = '64px serif';
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.fillText('宁', 64, 66);
-  }
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  CARD_MAP[kind] = tex;
-  return tex;
-}
-
-function Card({ kind, position, size = 0.28 }) {
-  const map = useMemo(() => cardMap(kind), [kind]);
-  const ref = useRef(null);
-  useFrame(({ camera }) => {
-    const mesh = ref.current;
-    if (!mesh) return;
-    mesh.getWorldPosition(cardV);
-    mesh.rotation.y = Math.atan2(camera.position.x - cardV.x, camera.position.z - cardV.z);
-  });
-  return (
-    <mesh ref={ref} position={position}>
-      <planeGeometry args={[size, size]} />
-      <meshBasicMaterial map={map} transparent depthWrite={false} />
-    </mesh>
-  );
-}
 
 function dressKey() {
   return `${chapter.beat}|${chapter.soup ? 1 : 0}|${chapter.earring ? 1 : 0}|${chapter.letter ? 1 : 0}`;
@@ -82,8 +30,8 @@ function InnDress() {
       {working ? <Piece kind="plank" position={[0.42, 0.92, 1.28]} rotation={[0, 0.25, 0]} /> : null}
       {working ? <Piece kind="shavings" position={[0.1, 0.93, 1.48]} /> : null}
       {beat === 'look' && soup === '0' ? <Piece kind="bowl" position={[3.35, 0.78, 3.02]} /> : null}
-      {earring === '0' ? <Card kind="earring" position={[-0.28, 1.05, 1.42]} size={0.26} /> : null}
-      {beat === 'pack' && letter === '0' ? <Card kind="letter" position={[3.95, 1.18, -1.85]} size={0.46} /> : null}
+      {earring === '0' ? <RelicPiece kind="earring" position={[-0.55, 0.93, 1.58]} /> : null}
+      {beat === 'pack' && letter === '0' ? <RelicPiece kind="letter" position={[3.88, 0.8, -2.15]} rotation={[0, 0.5, 0]} /> : null}
     </group>
   );
 }

@@ -10,9 +10,10 @@ export const SPAWN_PITCH = 0.28;
 export const SPAWN_DIST = 5.6;
 
 export function terrainHeight(x, z) {
-  const bank = Math.max(0, Math.abs(x) - 9);
-  const end = Math.max(0, Math.abs(z) - 14);
-  return bank * bank * 0.08 + end * end * 0.06;
+  const rim = Math.max(0, Math.hypot(x, z) - 20);
+  return Math.min(0.65, rim * 0.04)
+    + Math.sin(x * 0.22 + 0.7) * 0.07
+    + Math.cos(z * 0.18 - 0.3) * 0.06;
 }
 
 export function terrainNormal(x, z, eps) {

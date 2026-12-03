@@ -7,7 +7,7 @@ const H = 1.72;
 const _v = new THREE.Vector3();
 
 /** 全身立绘立在地上，始终转向镜头，正面朝屏幕中心。 */
-export default function Stand({ url, position }) {
+export default function Stand({ url, position, height = H }) {
   const ref = useRef(null);
   const map = useTexture(url);
   useLayoutEffect(() => {
@@ -27,8 +27,8 @@ export default function Stand({ url, position }) {
         <circleGeometry args={[0.34, 14]} />
         <meshBasicMaterial color="#1a120e" transparent opacity={0.32} depthWrite={false} />
       </mesh>
-      <mesh ref={ref} position={[0, H / 2, 0]}>
-        <planeGeometry args={[H * aspect, H]} />
+      <mesh ref={ref} position={[0, height / 2, 0]}>
+        <planeGeometry args={[height * aspect, height]} />
         <meshBasicMaterial map={map} transparent alphaTest={0.2} side={THREE.DoubleSide} />
       </mesh>
     </group>

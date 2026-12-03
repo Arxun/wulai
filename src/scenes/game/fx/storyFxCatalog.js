@@ -1,0 +1,18 @@
+/**
+ * 剧情特效表。
+ *
+ * id 对应 `story/lines/chN.json` 里一句台词上的 `fx.id`。
+ * duration 是这一段自己演完要几秒；hold 为真则演完也不消，等换图才清。
+ *
+ * 文件名别跟 `StoryFx.jsx` 只差大小写 —— macOS 的盘认不出大小写，
+ * 解析 `./StoryFx` 会先撞上 `storyFx.js`。
+ */
+export const STORY_FX = {
+  'envoy-arrival': { duration: 5.6, label: '接引光柱' },
+  'envoy-reach': { duration: 2.6, label: '金光探喉' },
+  'envoy-seal': { duration: 2.2, label: '法印撞胸' },
+};
+
+export function storyFxSpec(id) {
+  return STORY_FX[id] || null;
+}

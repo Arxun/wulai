@@ -263,6 +263,39 @@
       "kind": "say",
       "speaker": "wanning",
       "text": "武来？听起来不像寻常功夫。",
+      "next": "song-xie-debt"
+    },
+    {
+      "id": "song-xie-debt",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xie",
+      "text": "五十年前，有一座村子被写进名册。我坐在松下喝酒，看着他们一个个没了。这葫芦不是请你喝的。我饿，它压着。",
+      "marks": [{ "type": "item", "id": "gourd", "text": "葫芦" }],
+      "next": "song-xie-come"
+    },
+    {
+      "id": "song-xie-come",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xie",
+      "text": "你再往上走。要是看见图上没有的屋子，又有一身金光来抢人，别让他们把脚还热的那个带走。我随后就到。别等我先清醒。",
+      "next": "song-xie-doubt"
+    },
+    {
+      "id": "song-xie-doubt",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你自己都没拦住。凭什么让我们等你？",
+      "next": "song-xie-stay"
+    },
+    {
+      "id": "song-xie-stay",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xie",
+      "text": "因为这次我还没醉死。金光要是落下来，我会挡在中间。挡不住，也把路指给你们。",
       "next": "song-xie-end"
     },
     {
@@ -279,7 +312,7 @@
       "scene": "song",
       "kind": "say",
       "speaker": "xie",
-      "text": "口诀就那一句。真要请山的时候，再想你押得起什么。"
+      "text": "口诀就那一句。金光要是来抢人，我不会再坐着看。"
     },
     {
       "id": "song-north",

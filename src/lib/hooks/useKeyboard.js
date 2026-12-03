@@ -38,6 +38,7 @@ const GAME_KEYS = new Set([
   'KeyJ',
   'KeyK',
   'KeyR',
+  'Enter',
 ]);
 
 const MODIFIERS = new Set(['AltLeft', 'AltRight', 'MetaLeft', 'MetaRight']);

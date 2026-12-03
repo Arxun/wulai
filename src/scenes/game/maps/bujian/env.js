@@ -2,10 +2,10 @@
 export const MAP_ENV = {
   id: 'bujian',
   label: '不见村',
-  haze: '#c9d0c4',
-  fog: ['#c9d0c4', 14, 40],
-  sky: { top: '#8aa090', horizon: '#e7eee4', bottom: '#d5d8c8', radius: 120 },
-  hemi: ['#e7f0e4', '#7a6a52', 0.82],
-  sun: 1.15,
-  sunColor: '#fff2dc',
+  haze: '#d5d0c2',
+  fog: ['#d5d0c2', 11, 34],
+  sky: { top: '#9aa394', horizon: '#e4d9c6', bottom: '#cfc6b4', radius: 120 },
+  hemi: ['#efe4d2', '#6e6254', 0.7],
+  sun: 0.9,
+  sunColor: '#ffe6c4',
 };

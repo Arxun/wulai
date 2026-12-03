@@ -1,34 +1,39 @@
 import { publicUrl } from '../../../lib/publicUrl';
+import { STORY_FX } from '../fx/storyFxCatalog';
+import { STORY_ANCHOR_NAMES } from '../maps/anchors';
 import { giveRelic, hasRelic, RELICS, takeRelic } from './relics';
 import ch1 from './lines/ch1.json';
 import ch2 from './lines/ch2.json';
+import ch3 from './lines/ch3.json';
 import { playLines, story } from './storyStore';
 
 /**
  * 台词按场记在 story/lines/chN.json，不挂在人物身上。
  * 一句上的 speaker 只说明这句是谁的嘴。旁白的 speaker 是 narr。
  *
- * 会生效的字段：next、when、choices、set、give、beat、marks、aside。
+ * 会生效的字段：next、when、choices、set、give、beat、marks、aside、fx。
  * camera、present、once 先记在句上，播放器先不演。
  * set / give 在这一串开始时落下。没有选项时，beat 等这一串说完再生效；
  * 停在选项上的那一串，beat 在开口时就生效。
+ * fx 在这一句开口的那一刻生效：先按 at 找到落点。有 from 时，那是光从哪儿来。
  */
 
 const SPEAKERS = {
   narr: { id: 'narr', name: '', portrait: '' },
-  wanning: { id: 'wanning', name: '晚宁', portrait: publicUrl('/portraits/wanning.jpg') },
-  qingwu: { id: 'qingwu', name: '青芜', portrait: publicUrl('/portraits/qingwu.jpg') },
-  envoy: { id: 'envoy', name: '仙使', portrait: '' },
+  wanning: { id: 'wanning', name: '晚宁', portrait: publicUrl('/portraits/wanning/wanning.jpg') },
+  qingwu: { id: 'qingwu', name: '青芜', portrait: publicUrl('/portraits/qingwu/qingwu.jpg') },
+  envoy: { id: 'envoy', name: '仙使', portrait: publicUrl('/portraits/envoy/envoy.jpg') },
+  elder: { id: 'elder', name: '老村长', portrait: publicUrl('/portraits/villager/elder.jpg') },
   villager: { id: 'villager', name: '门里的人', portrait: '' },
   guest: { id: 'guest', name: '石阶滞影·旧客', portrait: '' },
   spirit: { id: 'spirit', name: '旧客', portrait: '' },
-  xie: { id: 'xie', name: '谢孤鸿', portrait: publicUrl('/portraits/xie.jpg') },
+  xie: { id: 'xie', name: '谢孤鸿', portrait: publicUrl('/portraits/xie/xie.jpg') },
   xiaowu: { id: 'xiaowu', name: '小武', portrait: '' },
 };
 
-export const FLAG_KEYS = ['fork', 'soup', 'earring', 'letter', 'metQing', 'metDoor', 'coldRice', 'caught', 'woke'];
+export const FLAG_KEYS = ['fork', 'soup', 'earring', 'letter', 'metQing', 'metDoor', 'metYard', 'metTruth', 'coldRice', 'caught', 'woke'];
 
-const book = { lines: [...ch1.lines, ...ch2.lines] };
+const book = { lines: [...ch1.lines, ...ch2.lines, ...ch3.lines] };
 const KINDS = new Set(['say', 'narr', 'aside']);
 const MARK_TYPES = new Set(['name', 'item', 'key']);
 
@@ -106,6 +111,7 @@ function toBubble(line) {
     marks: line.marks || null,
     aside: line.aside || '',
     scriptId: line.id,
+    fx: line.fx || null,
   };
   if (line.choices) {
     bubble.choices = line.choices.map((choice) => ({ id: choice.id, label: choice.label }));
@@ -173,6 +179,22 @@ export function checkScript(source = book, relicIds = Object.keys(RELICS)) {
       if (line.when.flagNot && !FLAG_KEYS.includes(line.when.flagNot)) errors.push(`${line.id} 的旗标条件不认识`);
       if (line.when.relic && !relicIds.includes(line.when.relic)) errors.push(`${line.id} 的道具条件不认识`);
       if (line.when.relicNot && !relicIds.includes(line.when.relicNot)) errors.push(`${line.id} 的道具条件不认识`);
+    }
+    if (line.fx) {
+      const fx = line.fx;
+      if (typeof fx !== 'object' || Array.isArray(fx)) {
+        errors.push(`${line.id} 的 fx 不认识`);
+      } else {
+        if (!STORY_FX[fx.id]) errors.push(`${line.id} 的 fx 没有这个效果：${fx.id}`);
+        if (!fx.at) errors.push(`${line.id} 的 fx 没写落点`);
+        else if (fx.at !== 'player' && !STORY_ANCHOR_NAMES.includes(fx.at)) {
+          errors.push(`${line.id} 的 fx 落点不认识：${fx.at}`);
+        }
+        if (fx.from && fx.from !== 'player' && !STORY_ANCHOR_NAMES.includes(fx.from)) {
+          errors.push(`${line.id} 的 fx 起点不认识：${fx.from}`);
+        }
+        if (fx.duration != null && !(fx.duration > 0)) errors.push(`${line.id} 的 fx 时长不合法`);
+      }
     }
     const seenChoice = new Set();
     for (const choice of line.choices || []) {

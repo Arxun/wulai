@@ -165,6 +165,7 @@ function wrapAngle(d) {
 
 export default function Player({ lightRef, skidRef, lineRef }) {
   // 氮气在 keydown 那一下就判定：短按一下有可能整个夹在两帧之间，轮询会漏
+  const skipJump = useRef(false);
   const keys = useKeyboard(
     (code) => {
       if (world.paused) return;
@@ -191,6 +192,12 @@ export default function Player({ lightRef, skidRef, lineRef }) {
         return;
       }
       if (world.lock || vehicle.inCar) return;
+      // 靠近对话或剧情道具时，空格和回车打开它。E 始终是回旋斩。
+      if ((code === 'Enter' || code === 'Space') && story.promptId) {
+        if (code === 'Space') skipJump.current = true;
+        interact(story.promptId);
+        return;
+      }
       if (code === 'Space' && !s.air) {
         s.charging = true;
         s.charge = 0;
@@ -202,10 +209,6 @@ export default function Player({ lightRef, skidRef, lineRef }) {
         return;
       }
       if (code === 'KeyE') {
-        if (story.promptId) {
-          interact(story.promptId);
-          return;
-        }
         if (combat.whirlCd > 0) {
           combat.toast = `回旋斩冷却中 · ${Math.ceil(combat.whirlCd)}s`;
           combat.toastAge = 1.2;
@@ -251,6 +254,10 @@ export default function Player({ lightRef, skidRef, lineRef }) {
       }
     },
     (code) => {
+      if (code === 'Space' && skipJump.current) {
+        skipJump.current = false;
+        return;
+      }
       if (world.paused || story.talkId) return;
       if (code === 'Space' && !world.lock) s.wantJump = true;
     },

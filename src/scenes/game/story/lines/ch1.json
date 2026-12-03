@@ -540,6 +540,38 @@
       "marks": [{ "type": "key", "text": "松间石阶" }]
     },
     {
+      "id": "road-plantain",
+      "scene": "road",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "土坎上贴着几棵车前草，叶子被雨拍得发亮。摘下来收着。",
+      "marks": [{ "type": "item", "text": "车前草" }],
+      "give": ["plantain"]
+    },
+    {
+      "id": "road-plantain-again",
+      "scene": "road",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "车前草已经摘过了。土还是湿的。"
+    },
+    {
+      "id": "road-mushroom",
+      "scene": "road",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "倒木旁边生着一丛雨蘑菇，菌盖上挂着水。摘下来收着。",
+      "marks": [{ "type": "item", "text": "雨蘑菇" }],
+      "give": ["mushroom"]
+    },
+    {
+      "id": "road-mushroom-again",
+      "scene": "road",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "雨蘑菇已经摘过了。倒木还在。"
+    },
+    {
       "id": "boss-1",
       "scene": "boss",
       "kind": "say",
@@ -589,169 +621,6 @@
       "text": "残影化作细碎的雾点散了。地上静静搁着一碗已经冷透的饭。往上的雾开了一道，走过他站过的地方，就是松间石阶。",
       "marks": [{ "type": "item", "id": "rice", "text": "冷透的饭" }],
       "give": ["rice"]
-    },
-    {
-      "id": "village-1",
-      "scene": "village",
-      "kind": "narr",
-      "speaker": "narr",
-      "text": "雾在这里薄了一层。村子没有写在任何山路上，门槛里头却有灯。",
-      "marks": [{ "type": "key", "text": "门槛" }],
-      "next": "village-alone"
-    },
-    {
-      "id": "village-alone",
-      "scene": "village",
-      "kind": "narr",
-      "speaker": "narr",
-      "text": "晚宁从另一条雾里赶到村口，鞋上全是泥。",
-      "marks": [{ "type": "name", "text": "晚宁" }],
-      "when": { "forkNot": "together", "flagNot": "caught" },
-      "next": "village-2"
-    },
-    {
-      "id": "village-2",
-      "scene": "village",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "人倒是热的。喊我进屋，自己却不把脚迈出来。",
-      "next": "village-3"
-    },
-    {
-      "id": "village-3",
-      "scene": "village",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "你看门槛里的脚。石头，边上还留着兽的轮廓。五十年前那场献祭，山把这些人藏下来了。",
-      "marks": [{ "type": "key", "text": "献祭" }],
-      "next": "village-4"
-    },
-    {
-      "id": "village-4",
-      "scene": "village",
-      "kind": "narr",
-      "speaker": "narr",
-      "text": "晒松针的架子旁边站着一个姑娘，像是这村里的人。",
-      "beat": "hearth"
-    },
-    {
-      "id": "village-wan-envoy",
-      "scene": "village",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "先别让她跟着走。上面那座台子，还没到。"
-    },
-    {
-      "id": "village-wan",
-      "scene": "village",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "脚是石头的人，喊你进去坐。你要是跨进去，记得自己还能出来。"
-    },
-    {
-      "id": "qing-met-1",
-      "scene": "village",
-      "kind": "say",
-      "speaker": "qingwu",
-      "text": "松针要翻一翻，底下还潮。",
-      "set": { "metQing": true },
-      "next": "qing-met-2"
-    },
-    {
-      "id": "qing-met-2",
-      "scene": "village",
-      "kind": "say",
-      "speaker": "qingwu",
-      "text": "我一直住在这儿。针是缝鞋用的。村里人脚不好，我也不往门槛外头走。"
-    },
-    {
-      "id": "qing-again",
-      "scene": "village",
-      "kind": "say",
-      "speaker": "qingwu",
-      "text": "松针还潮。你要坐，就在架子边上。"
-    },
-    {
-      "id": "qing-envoy",
-      "scene": "village",
-      "kind": "say",
-      "speaker": "qingwu",
-      "text": "他要带我走。今天的松针还没翻完。"
-    },
-    {
-      "id": "door-1",
-      "scene": "village",
-      "kind": "narr",
-      "speaker": "narr",
-      "text": "门里有人应了一声，很亲热，人却停在门槛里边。",
-      "set": { "metDoor": true },
-      "next": "door-2"
-    },
-    {
-      "id": "door-2",
-      "scene": "village",
-      "kind": "say",
-      "speaker": "villager",
-      "text": "进来坐。茶是热的。我们出不去。脚不听使唤。"
-    },
-    {
-      "id": "envoy-1",
-      "scene": "village",
-      "kind": "narr",
-      "speaker": "narr",
-      "text": "村口的雾里走出一个人，袍子不沾泥。",
-      "next": "envoy-2"
-    },
-    {
-      "id": "envoy-2",
-      "scene": "village",
-      "kind": "say",
-      "speaker": "envoy",
-      "text": "山妃。本位在山上，不在这夹缝里。我来接你回去。",
-      "marks": [{ "type": "key", "text": "山妃" }],
-      "next": "envoy-3"
-    },
-    {
-      "id": "envoy-3",
-      "scene": "village",
-      "kind": "say",
-      "speaker": "qingwu",
-      "text": "回去？我是这村里晒松针的。你说的本位，是我能回去的家吗？",
-      "next": "envoy-4"
-    },
-    {
-      "id": "envoy-4",
-      "scene": "village",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "他叫你山妃。你听，像在叫一个人，还是在叫一件东西？",
-      "marks": [{ "type": "key", "text": "山妃" }],
-      "next": "envoy-5"
-    },
-    {
-      "id": "envoy-5",
-      "scene": "village",
-      "kind": "narr",
-      "speaker": "narr",
-      "text": "使者站着不走。请山的台子在更上面。出村往北，步道顺着山绕上去。",
-      "marks": [{ "type": "key", "text": "请山" }],
-      "beat": "envoy"
-    },
-    {
-      "id": "envoy-again-1",
-      "scene": "village",
-      "kind": "say",
-      "speaker": "envoy",
-      "text": "山妃的位子空着。我可以等。",
-      "marks": [{ "type": "key", "text": "山妃" }],
-      "next": "envoy-again-2"
-    },
-    {
-      "id": "envoy-again-2",
-      "scene": "village",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "先别让她跟着走。"
     },
     {
       "id": "trail-arrive",

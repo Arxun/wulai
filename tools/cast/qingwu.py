@@ -2,7 +2,7 @@
 """
 青芜：白中衣、白长裙、苔绿腰带，外罩一件敞开的青绿大袖衫；低髻，松枝簪，一条绿发带。
 
-照着 public/portraits/qingwu-stand.png 量的比例：图上 1px ≈ 0.00163m，脚底 y = 0，头顶 y ≈ 1.71。
+照着 public/portraits/qingwu/qingwu-stand.png 量的比例：图上 1px ≈ 0.00163m，脚底 y = 0，头顶 y ≈ 1.71。
 工具都在 sculptkit.py，这里只写她自己的形体。
 
 用法（在 mountain-3d 下）：

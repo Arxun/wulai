@@ -18,6 +18,8 @@ import GameDiagnostics from './GameDiagnostics';
 import SkillFxWarmup from './SkillFxWarmup';
 import PerfProbe from './debug/PerfProbe';
 import { FxLightPool } from './fx/FxLight';
+import StoryFx from './fx/StoryFx';
+import { clearStoryFx } from './fx/storyFxStore';
 import Hotspots from './story/Hotspots';
 import { peekPlayerState } from './stores/gameSession';
 import { markGameLoadCriticalReady } from './stores/gameLoadingStore';
@@ -69,6 +71,7 @@ function GameSceneInner() {
     const unsub = subscribeMap((id) => {
       placeIfAsked();
       parkVehicleOnMap();
+      clearStoryFx();
       setMapId(id);
     });
     enterMap(getMapId());
@@ -121,6 +124,7 @@ function GameSceneInner() {
         <Hotspots />
       </group>
       <WulaiCrater />
+      <StoryFx />
       <Player lightRef={lightRef} skidRef={skidRef} lineRef={lineRef} />
       <IdleDeferredLoad />
       <Loot />

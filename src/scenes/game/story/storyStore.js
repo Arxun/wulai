@@ -26,6 +26,7 @@ export const story = {
 
 let onReset = null;
 let onChoose = null;
+let onFx = null;
 
 export function onStoryReset(fn) {
   onReset = fn;
@@ -33,6 +34,11 @@ export function onStoryReset(fn) {
 
 export function onStoryChoose(fn) {
   onChoose = fn;
+}
+
+/** 一句台词上带着 fx 时，开口的这一刻叫一声。 */
+export function onStoryFx(fn) {
+  onFx = fn;
 }
 
 export function resetStory() {
@@ -65,6 +71,7 @@ function showLine(line, choices) {
   story.aside = line.aside || '';
   story.scriptId = line.scriptId || '';
   story.choices = choices;
+  if (line.fx) onFx?.(line.fx, line);
 }
 
 function touch() {

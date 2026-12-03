@@ -9,8 +9,8 @@ export const CAST = [
   {
     id: 'wanning',
     name: '晚宁',
-    stand: publicUrl('/portraits/wanning-stand.png'),
-    portrait: publicUrl('/portraits/wanning.jpg'),
+    stand: publicUrl('/portraits/wanning/wanning-stand.png'),
+    portrait: publicUrl('/portraits/wanning/wanning.jpg'),
     lines: [
       { text: '雨还没停干净。汤在灶上，别站在被子前面。' },
       { text: '我姐晚姝替天都观送信，上去三天了，人没下来。' },
@@ -21,8 +21,8 @@ export const CAST = [
   {
     id: 'xie',
     name: '谢孤鸿',
-    stand: publicUrl('/portraits/xie-stand.png'),
-    portrait: publicUrl('/portraits/xie.jpg'),
+    stand: publicUrl('/portraits/xie/xie-stand.png'),
+    portrait: publicUrl('/portraits/xie/xie.jpg'),
     lines: [
       { text: '酒还温着。要上山，先把这口压下去。' },
       { text: '石阶上那个送饭的，别叫醒。叫醒了，这口饿就轮到你。' },
@@ -33,7 +33,7 @@ export const CAST = [
   {
     id: 'qingwu',
     name: '青芜',
-    portrait: publicUrl('/portraits/qingwu.jpg'),
+    portrait: publicUrl('/portraits/qingwu/qingwu.jpg'),
     model: publicUrl('/models/cast/qingwu.glb'),
     height: 1.7,
     lines: [
@@ -46,8 +46,8 @@ export const CAST = [
   {
     id: 'luchan',
     name: '陆沉',
-    stand: publicUrl('/portraits/luchan-stand.png'),
-    portrait: publicUrl('/portraits/luchan.jpg'),
+    stand: publicUrl('/portraits/luchan/luchan-stand.png'),
+    portrait: publicUrl('/portraits/luchan/luchan.jpg'),
     lines: [
       { text: '观里的茶还温着。路过可以坐一会儿。' },
       { text: '这座山认声音。你开口之前，先想清楚。' },
@@ -58,7 +58,7 @@ export const CAST = [
   {
     id: 'xiaohe',
     name: '小禾',
-    portrait: publicUrl('/portraits/xiaohe.jpg'),
+    portrait: publicUrl('/portraits/xiaohe/xiaohe.jpg'),
     model: publicUrl('/models/cast/xiaohe.glb'),
     height: 1.48,
     lines: [

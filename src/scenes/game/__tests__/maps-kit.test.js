@@ -49,6 +49,18 @@ describe('素材库 maps/kit', () => {
     expect(blocks.find((b) => b.x === counter.x).hw).toBe(FOOT.counter.hw);
   });
 
+  it('摆进地图的信物是实体网格，不是一张立绘', async () => {
+    const { RELIC_MESH_KINDS, relicGeometry } = await import('../maps/kit/relicMesh');
+    expect(RELIC_MESH_KINDS).toEqual([
+      'earring', 'letter', 'rice', 'needle', 'jade', 'gourd', 'plantain', 'raincap', 'resin', 'seal', 'token', 'board', 'plaque', 'sheet', 'jadeBook',
+    ]);
+    for (const kind of RELIC_MESH_KINDS) {
+      const geo = relicGeometry(kind);
+      expect(geo.attributes.position.count, kind).toBeGreaterThan(8);
+      expect(geo.attributes.color.count, kind).toBe(geo.attributes.position.count);
+    }
+  });
+
   it('素材名录超过一百条，这一程不把沙漠和岩浆铺上路', async () => {
     const { LIBRARY, libraryKinds } = await import('../maps/kit/catalog');
     const { hasKind } = await import('../maps/kit/kinds');
@@ -69,7 +81,7 @@ describe('素材库 maps/kit', () => {
     const { getDress: village } = await import('../maps/bujian/dress');
     const placed = village();
     expect(placed.layers.fence.length).toBeGreaterThan(4);
-    expect(placed.layers.chicken.length).toBeGreaterThan(1);
+    expect(placed.layers.chicken?.length || 0).toBe(0);
     for (const p of placed.layers.fence) expect(Math.abs(p.x)).toBeGreaterThan(2.2);
   });
 });

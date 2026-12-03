@@ -1,13 +1,21 @@
 import { publicUrl } from '../../../lib/publicUrl';
+import { VILLAGE } from '../maps/bujian/layout';
+import { HERB as EAST_HERB } from '../maps/yudao-east/layout';
+import { HERB as WEST_HERB } from '../maps/yudao-west/layout';
 import { hotspotOf } from '../maps/links';
+import { storyAnchor } from '../maps/anchors';
 import { enterMap, getMapId } from '../maps/registry';
+import { terrainHeight } from '../maps/ground';
+import { clearStoryFx, playStoryFx } from '../fx/storyFxStore';
 import { combat, liveStats } from '../stores/combatStore';
+import { peekPlayerState } from '../stores/gameSession';
 import { giveRelic, hasRelic, resetRelics } from './relics';
 import { bindScriptState, playChoice, playScript } from './script';
-import { onStoryChoose, onStoryReset, story } from './storyStore';
+import { onStoryChoose, onStoryFx, onStoryReset, story } from './storyStore';
 
-const WAN = publicUrl('/portraits/wanning-stand.png');
-const QING = publicUrl('/portraits/qingwu-stand.png');
+const WAN = publicUrl('/portraits/wanning/wanning-stand.png');
+const QING = publicUrl('/portraits/qingwu/qingwu-stand.png');
+const XIE = publicUrl('/portraits/xie/xie-stand.png');
 
 export const chapter = {
   started: false,
@@ -23,6 +31,8 @@ export const chapter = {
   cleared: false,
   metQing: false,
   metDoor: false,
+  metYard: false,
+  metTruth: false,
   climbed: false,
   caught: false,
   woke: null,
@@ -42,19 +52,23 @@ function resetChapter() {
   chapter.cleared = false;
   chapter.metQing = false;
   chapter.metDoor = false;
+  chapter.metYard = false;
+  chapter.metTruth = false;
   chapter.climbed = false;
   chapter.caught = false;
   chapter.woke = null;
   resetRelics();
   resetRoad?.();
+  clearStoryFx();
 }
 
 onStoryReset(resetChapter);
 
-const LEFT_INN = new Set(['ready', 'road', 'clear', 'song', 'village']);
+/** 寅时之前关着南门。出过一次门，再回客店也出得去。 */
+const HOLD_INN = new Set(['start', 'greet', 'look', 'sister', 'pack']);
 
 export function canLeaveInn() {
-  return LEFT_INN.has(chapter.beat);
+  return !HOLD_INN.has(chapter.beat);
 }
 
 export function startInn() {
@@ -111,7 +125,10 @@ export function interact(id) {
   if (story.talkId) return;
   if (id === 'wanning') {
     if (chapter.where === 'bujian') {
-      playScript(chapter.beat === 'envoy' ? 'village-wan-envoy' : 'village-wan');
+      if (chapter.beat === 'envoy') playScript('village-wan-envoy');
+      else if (chapter.metQing && chapter.metDoor && !chapter.metTruth) playScript('village-truth-1');
+      else if (chapter.metTruth) playScript('village-hold');
+      else playScript('village-wan');
       return;
     }
     if (chapter.beat === 'look') playScript('inn-wan-look');
@@ -130,7 +147,15 @@ export function interact(id) {
     return;
   }
   if (id === 'threshold') {
-    playScript('door-1');
+    playScript(chapter.metDoor ? 'door-again' : 'door-1');
+    return;
+  }
+  if (id === 'yard') {
+    playScript(chapter.metYard ? 'yard-again' : 'yard-1');
+    return;
+  }
+  if (id === 'bound') {
+    playScript('bound-1');
     return;
   }
   if (id === 'envoy') {
@@ -152,6 +177,12 @@ export function interact(id) {
   else if (id === 'wait') finishPack();
   else if (id === 'exit') leaveInn();
   else if (id === 'backInn') returnInn();
+  else if (id === 'toEast') leaveToEast();
+  else if (id === 'toWest') leaveToWest();
+  else if (id === 'backEast') returnFromEast();
+  else if (id === 'backWest') returnFromWest();
+  else if (id === 'plantain') lookPlantain();
+  else if (id === 'mushroom') lookMushroom();
   else if (id === 'song') leaveRoad();
   else if (id === 'backRoad') returnRoad();
   else if (id === 'toVillage') leaveSong();
@@ -175,6 +206,40 @@ export function leaveRoad() {
   return enterMap('songjie', { place: true }).then(() => {
     if (first) playScript(chapter.fork === 'together' ? 'song-tog-1' : 'song-alone-1');
   });
+}
+
+export function leaveToEast() {
+  if (chapter.where !== 'yudao') return;
+  chapter.where = 'yudao-east';
+  return enterMap('yudao-east', { place: 'west' });
+}
+
+export function returnFromEast() {
+  if (chapter.where !== 'yudao-east') return;
+  chapter.where = 'yudao';
+  return enterMap('yudao', { place: 'east' });
+}
+
+export function leaveToWest() {
+  if (chapter.where !== 'yudao') return;
+  chapter.where = 'yudao-west';
+  return enterMap('yudao-west', { place: 'east' });
+}
+
+export function returnFromWest() {
+  if (chapter.where !== 'yudao-west') return;
+  chapter.where = 'yudao';
+  return enterMap('yudao', { place: 'west' });
+}
+
+function lookPlantain() {
+  if (chapter.where !== 'yudao-east') return;
+  playScript(hasRelic('plantain') ? 'road-plantain-again' : 'road-plantain');
+}
+
+function lookMushroom() {
+  if (chapter.where !== 'yudao-west') return;
+  playScript(hasRelic('mushroom') ? 'road-mushroom-again' : 'road-mushroom');
 }
 
 export function returnRoad() {
@@ -245,8 +310,22 @@ export function spots() {
     const list = [];
     if (chapter.fork === 'together') list.push({ id: 'wanning', label: '晚宁', x: 3.6, z: 11 });
     list.push({ id: 'backInn', label: '回半山居', ...hotspotOf('yudao', 'backInn') });
+    list.push({ id: 'toEast', label: '往山道东', ...hotspotOf('yudao', 'toEast') });
+    list.push({ id: 'toWest', label: '往山道西', ...hotspotOf('yudao', 'toWest') });
     list.push({ id: 'song', label: '往松间石阶', ...hotspotOf('yudao', 'song') });
     return list;
+  }
+  if (chapter.where === 'yudao-east') {
+    return [
+      { id: 'backEast', label: '回门前山道', ...hotspotOf('yudao-east', 'backEast') },
+      { id: 'plantain', label: '车前草', ...EAST_HERB },
+    ];
+  }
+  if (chapter.where === 'yudao-west') {
+    return [
+      { id: 'backWest', label: '回门前山道', ...hotspotOf('yudao-west', 'backWest') },
+      { id: 'mushroom', label: '雨蘑菇', ...WEST_HERB },
+    ];
   }
   if (chapter.where === 'songjie') {
     const list = [
@@ -264,12 +343,14 @@ export function spots() {
   if (chapter.where === 'bujian') {
     const list = [{ id: 'backSong', label: '回松间石阶', ...hotspotOf('bujian', 'backSong') }];
     if (chapter.beat === 'hearth' || chapter.beat === 'envoy') {
-      list.push({ id: 'wanning', label: '晚宁', x: 1.4, z: 8.2 });
-      list.push({ id: 'qingwu', label: '青芜', x: -1.5, z: 6.5 });
-      list.push({ id: 'threshold', label: '门槛', x: -3.7, z: 2.2 });
+      list.push({ id: 'wanning', label: '晚宁', ...VILLAGE.wan });
+      list.push({ id: 'qingwu', label: '青芜', ...VILLAGE.qing });
+      list.push({ id: 'threshold', label: '老村长', ...VILLAGE.elder });
+      list.push({ id: 'yard', label: '篱笆院', ...VILLAGE.yard });
+      list.push({ id: 'bound', label: '无字界碑', ...VILLAGE.stele });
     }
     if ((chapter.beat === 'hearth' && chapter.metQing && chapter.metDoor) || chapter.beat === 'envoy') {
-      list.push({ id: 'envoy', label: chapter.beat === 'envoy' ? '仙使' : '村口来人', x: 0.2, z: 1.4 });
+      list.push({ id: 'envoy', label: chapter.beat === 'envoy' ? '仙使' : '村口来人', ...VILLAGE.envoy });
     }
     if (chapter.beat === 'envoy') list.push({ id: 'toTrail', label: '上黄山步道', ...hotspotOf('bujian', 'toTrail') });
     return list;
@@ -300,13 +381,40 @@ export function spots() {
   return list;
 }
 
+function envoyOnStage() {
+  if (chapter.beat === 'envoy') return true;
+  if (chapter.beat === 'hearth' && chapter.metQing && chapter.metDoor) return true;
+  return story.scriptId.startsWith('envoy');
+}
+
+function xieOnStage() {
+  if (chapter.beat === 'envoy') return true;
+  const id = story.scriptId;
+  return id === 'envoy-7' || id === 'envoy-8' || id === 'envoy-9' || id.startsWith('envoy-again');
+}
+
+/** 法印砸中的那一句起，人就要到界碑旁。画面上再飞过去。 */
+function xieDown() {
+  if (chapter.beat === 'envoy') return true;
+  const id = story.scriptId;
+  return id === 'envoy-9' || id.startsWith('envoy-again');
+}
+
 export function chapterView() {
   if (chapter.where === 'bujian') {
     const shown = chapter.beat === 'hearth' || chapter.beat === 'envoy' || chapter.beat === 'village';
+    const xie = xieOnStage();
     return {
-      wanPose: shown ? { key: 'village', url: WAN, x: 1.4, z: 8.2, yaw: 0 } : null,
-      qingPose: shown ? { key: 'rack', url: QING, x: -1.5, z: 6.5, yaw: 0 } : null,
-      envoy: chapter.beat === 'envoy',
+      wanPose: shown ? { key: 'village', url: WAN, x: VILLAGE.wan.x, z: VILLAGE.wan.z, yaw: 0 } : null,
+      qingPose: shown ? { key: 'rack', url: QING, x: VILLAGE.qing.x, z: VILLAGE.qing.z, yaw: 0 } : null,
+      xiePose: xie ? {
+        key: xieDown() ? 'hurt' : 'block',
+        url: XIE,
+        x: xieDown() ? VILLAGE.xieDown.x : VILLAGE.xie.x,
+        z: xieDown() ? VILLAGE.xieDown.z : VILLAGE.xie.z,
+        yaw: 0,
+      } : null,
+      envoy: envoyOnStage(),
     };
   }
   if (chapter.where === 'yudao' && chapter.fork === 'together' && (chapter.beat === 'road' || chapter.beat === 'clear')) {
@@ -370,3 +478,30 @@ export function resetChapterForTests() {
 
 bindScriptState(() => chapter);
 onStoryChoose(playChoice);
+
+function playerSpot() {
+  const s = peekPlayerState();
+  return s?.pos ? { x: s.pos.x, z: s.pos.z } : null;
+}
+
+function anchorSpot(name) {
+  if (!name) return null;
+  if (name === 'player') return playerSpot();
+  return storyAnchor(getMapId(), name);
+}
+
+/** 台词上挂着 fx 的，就按落点把那张特效排上。落点找不到就不放，不猜。 */
+onStoryFx((fx) => {
+  const spot = anchorSpot(fx.at);
+  if (!spot) return;
+  const from = anchorSpot(fx.from);
+  playStoryFx(fx.id, {
+    x: spot.x,
+    z: spot.z,
+    y: terrainHeight(spot.x, spot.z),
+    fromX: from?.x,
+    fromZ: from?.z,
+    fromY: from ? terrainHeight(from.x, from.z) : undefined,
+    duration: fx.duration,
+  });
+});

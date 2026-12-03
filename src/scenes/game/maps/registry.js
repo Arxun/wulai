@@ -6,6 +6,8 @@
 export const MAPS = {
   banshan: { id: 'banshan', label: '半山居', load: () => import('./banshan') },
   yudao: { id: 'yudao', label: '门前山道', load: () => import('./yudao') },
+  'yudao-east': { id: 'yudao-east', label: '山道东', load: () => import('./yudao-east') },
+  'yudao-west': { id: 'yudao-west', label: '山道西', load: () => import('./yudao-west') },
   songjie: { id: 'songjie', label: '松间石阶', load: () => import('./songjie') },
   bujian: { id: 'bujian', label: '不见村', load: () => import('./bujian') },
   huangshan: { id: 'huangshan', label: '黄山步道', load: () => import('./huangshan') },

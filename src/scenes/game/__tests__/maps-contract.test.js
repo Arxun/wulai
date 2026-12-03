@@ -7,7 +7,7 @@ import { enterMap, loadedMap, MAPS, takePlaceRequest } from '../maps/registry';
  */
 describe('地图契约 maps/contract', () => {
   it('目录里每张图只有 id、label、load，模块要进图才挂上', () => {
-    expect(Object.keys(MAPS).sort()).toEqual(['banshan', 'bujian', 'huangshan', 'songjie', 'yudao']);
+    expect(Object.keys(MAPS).sort()).toEqual(['banshan', 'bujian', 'huangshan', 'songjie', 'yudao', 'yudao-east', 'yudao-west']);
     for (const [id, entry] of Object.entries(MAPS)) {
       expect(Object.keys(entry).sort(), id).toEqual(['id', 'label', 'load']);
       expect(entry.id, id).toBe(id);
@@ -68,7 +68,7 @@ describe('地图契约 maps/contract', () => {
     const { LINKS } = await import('../maps/links');
     const { readFileSync } = await import('node:fs');
     const src = readFileSync(new URL('../story/chapter1.js', import.meta.url), 'utf8');
-    const calls = [...src.matchAll(/enterMap\('([a-z]+)',\s*\{\s*place:\s*'([a-z]+)'\s*\}\)/g)];
+    const calls = [...src.matchAll(/enterMap\('([a-z-]+)',\s*\{\s*place:\s*'([a-z]+)'\s*\}\)/g)];
     expect(calls.length).toBeGreaterThan(0);
     for (const [, mapId, place] of calls) {
       expect(MAPS[mapId], `${mapId} 没注册`).toBeTruthy();

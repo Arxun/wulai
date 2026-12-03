@@ -88,7 +88,7 @@ export default function Dialogue({ mobile = false }) {
       onClick={() => interact(view.promptId)}
     >
       {view.promptLabel}
-      <span>{mobile ? '查看' : '按 E 查看'}</span>
+      <span>{mobile ? '点击查看' : '点击、空格或回车'}</span>
     </button>
   );
 }

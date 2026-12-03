@@ -42,9 +42,58 @@ describe('第一程 · 半山夜雨', () => {
     expect(inn.buildMonsters()).toEqual([]);
   });
 
+  it('出过门再回半山居，南门还开着', async () => {
+    const { resetStory } = await import('../story/storyStore');
+    const { chapter, canLeaveInn, returnInn, leaveInn } = await import('../story/chapter1');
+    const { getMapId, loadMap } = await import('../maps/registry');
+    resetStory();
+    chapter.started = true;
+    chapter.where = 'yudao';
+    chapter.beat = 'road';
+    await loadMap('yudao');
+    await returnInn();
+    expect(getMapId()).toBe('banshan');
+    expect(canLeaveInn()).toBe(true);
+    await leaveInn();
+    expect(getMapId()).toBe('yudao');
+    chapter.where = 'banshan';
+    for (const beat of ['pine', 'clear', 'song', 'village', 'hearth', 'envoy']) {
+      chapter.beat = beat;
+      expect(canLeaveInn(), beat).toBe(true);
+    }
+    chapter.beat = 'pack';
+    expect(canLeaveInn()).toBe(false);
+    resetStory();
+  });
+
+  it('山道东的车前草、山道西的雨蘑菇，点一下就进包', async () => {
+    const { resetStory, advanceTalk, story } = await import('../story/storyStore');
+    const { interact, chapter, leaveToEast, returnFromEast, leaveToWest, returnFromWest } = await import('../story/chapter1');
+    const { getMapId } = await import('../maps/registry');
+    const { hasRelic } = await import('../story/relics');
+    resetStory();
+    chapter.where = 'yudao';
+    await leaveToEast();
+    expect(getMapId()).toBe('yudao-east');
+    expect(chapter.where).toBe('yudao-east');
+    interact('plantain');
+    expect(hasRelic('plantain')).toBe(true);
+    expect(story.talkId).toBeTruthy();
+    while (story.talkId) advanceTalk();
+    await returnFromEast();
+    expect(getMapId()).toBe('yudao');
+    await leaveToWest();
+    expect(getMapId()).toBe('yudao-west');
+    interact('mushroom');
+    expect(hasRelic('mushroom')).toBe(true);
+    await returnFromWest();
+    expect(getMapId()).toBe('yudao');
+    resetStory();
+  });
+
   it('不见村先见青芜和门槛，仙使才来接人', async () => {
     const { resetStory, advanceTalk, currentLine, story } = await import('../story/storyStore');
-    const { interact, chapter, leaveSong } = await import('../story/chapter1');
+    const { interact, chapter, chapterView, leaveSong } = await import('../story/chapter1');
     const { getMapId, loadMap } = await import('../maps/registry');
     resetStory();
     chapter.where = 'songjie';
@@ -62,11 +111,28 @@ describe('第一程 · 半山夜雨', () => {
     interact('threshold');
     while (story.talkId) advanceTalk();
     expect(chapter.metDoor).toBe(true);
+    expect(chapterView().envoy).toBe(true);
+    expect(chapterView().xiePose).toBeNull();
     interact('envoy');
     while (story.talkId && currentLine()?.name !== '仙使') advanceTalk();
     expect(currentLine().text).toContain('山妃');
+    expect(chapterView().envoy).toBe(true);
+    expect(chapterView().xiePose).toBeNull();
+    while (story.talkId && !currentLine()?.text.includes('谢孤鸿挡在中间')) advanceTalk();
+    const block = chapterView().xiePose;
+    expect(block?.key).toBe('block');
+    const { VILLAGE } = await import('../maps/bujian/layout');
+    expect(Math.hypot(block.x - VILLAGE.envoy.x, block.z - VILLAGE.envoy.z)).toBeLessThan(2);
+    while (story.talkId && !currentLine()?.text.includes('仙法印')) advanceTalk();
+    expect(chapterView().xiePose?.key).toBe('hurt');
     while (story.talkId) advanceTalk();
+    const hurt = chapterView().xiePose;
+    expect(hurt?.key).toBe('hurt');
+    expect(Math.hypot(hurt.x - VILLAGE.stele.x, hurt.z - VILLAGE.stele.z)).toBeLessThan(2.6);
     expect(chapter.beat).toBe('envoy');
+    const { hasRelic } = await import('../story/relics');
+    expect(hasRelic('needle')).toBe(true);
+    expect(hasRelic('jade')).toBe(true);
     resetStory();
     await loadMap('banshan');
   });
@@ -114,6 +180,8 @@ describe('剧情道具', () => {
     for (const id of RELIC_ORDER) {
       const item = RELICS[id];
       expect(item.name).toBeTruthy();
+      expect(`${item.hint}${item.desc}`).not.toMatch(/第[一二三四五六七八九十\d]+[程章]/);
+      if (item.plate) expect(item.plate).toMatch(/^\/props\/ui\/prop-[\w-]+\.png$/);
       expect(item.icon.startsWith('M')).toBe(true);
       expect(item.color).toMatch(/^#[0-9a-f]{6}$/i);
       expect(POTIONS[id]).toBeUndefined();
