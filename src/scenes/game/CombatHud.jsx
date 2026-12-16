@@ -9,7 +9,7 @@ import { LEVEL_MAX, POTIONS, combat, liveStats, usePotion } from './stores/comba
  * 点头像打开系统菜单。PC 也可以按 Esc。见 SystemMenu.jsx。
  */
 
-/** 头部特写：圆顺黑发、大号黑墨镜。点一下打开系统菜单 */
+/** 头部特写：黑色蓬松短发、无墨镜，呼应首屏原画。点一下打开系统菜单 */
 function Avatar({ onOpen, mobileCompact }) {
   return (
     <button
@@ -29,30 +29,32 @@ function Avatar({ onOpen, mobileCompact }) {
             <stop offset="0" stopColor="#efc29c" />
             <stop offset="1" stopColor="#c99272" />
           </linearGradient>
-          <linearGradient id="av-lens" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#2a2f3a" />
-            <stop offset="1" stopColor="#07080b" />
-          </linearGradient>
         </defs>
         <rect width="64" height="64" fill="url(#av-bg)" />
+        {/* 红色外套领口 */}
+        <path d="M8 64 C10 53 19 49 22 48 L42 48 C45 49 54 53 56 64 Z" fill="#b83a25" />
+        <path d="M24 48 L32 58 L40 48 L36 46 L28 46 Z" fill="#1d1f25" />
         {/* 耳朵 + 脸 */}
-        <ellipse cx="12.5" cy="37" rx="3.2" ry="4.6" fill="#c99272" />
-        <ellipse cx="51.5" cy="37" rx="3.2" ry="4.6" fill="#c99272" />
-        <path d="M13 30 C13 13 51 13 51 30 V38 C51 51 42 58 32 58 C22 58 13 51 13 38 Z" fill="url(#av-skin)" />
-        {/* 头发：整块圆顶 + 斜刘海 */}
+        <ellipse cx="15" cy="36" rx="2.8" ry="4.2" fill="#c99272" />
+        <ellipse cx="49" cy="36" rx="2.8" ry="4.2" fill="#c99272" />
+        <path d="M16 28 C16 15 48 15 48 28 V37 C48 48 41 55 32 55 C23 55 16 48 16 37 Z" fill="url(#av-skin)" />
+        {/* 黑色蓬松短发 + 碎刘海 */}
         <path
-          d="M11 35 C9 15 20 6 33 6 C46 6 55 15 53 35 C52 28 49 24 45 22 C38 25 27 26 18 22 C15 25 12 29 11 35 Z"
-          fill="#16110d"
+          d="M12 35 C10 24 13 14 20 9 L24 6 L27 9 L32 5 L36 9 L42 7 L46 12 C53 17 55 26 52 35 L48 30 L46 23 L40 27 L37 20 L31 26 L27 19 L22 26 L17 22 L17 31 Z"
+          fill="#17130f"
         />
-        <path d="M20 13 C25 9 33 8.5 39 10" stroke="#3a2e26" strokeWidth="1.4" fill="none" strokeLinecap="round" />
-        {/* 墨镜 */}
-        <path d="M14 33 L11.5 32 M50 33 L52.5 32" stroke="#0c0d11" strokeWidth="1.6" strokeLinecap="round" />
-        <rect x="14" y="29" width="16" height="11" rx="3.5" fill="url(#av-lens)" stroke="#0c0d11" strokeWidth="1" />
-        <rect x="34" y="29" width="16" height="11" rx="3.5" fill="url(#av-lens)" stroke="#0c0d11" strokeWidth="1" />
-        <path d="M30 32 Q32 30.8 34 32" stroke="#0c0d11" strokeWidth="1.6" fill="none" />
-        <path d="M17 31.5 L21 37 M37 31.5 L41 37" stroke="#fff" strokeOpacity="0.32" strokeWidth="1.3" strokeLinecap="round" />
-        {/* 嘴 */}
-        <path d="M27.5 48.5 Q32 51 36.5 48" stroke="#7a3d2e" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+        {/* 眉毛 */}
+        <path d="M21 28 L28 29.2 M36 29.2 L43 28" stroke="#1a1410" strokeWidth="1.9" fill="none" strokeLinecap="round" />
+        {/* 眼睛 */}
+        <ellipse cx="24.5" cy="33.2" rx="3.1" ry="1.7" fill="#f3eee7" />
+        <ellipse cx="39.5" cy="33.2" rx="3.1" ry="1.7" fill="#f3eee7" />
+        <circle cx="24.7" cy="33.2" r="1.55" fill="#3b261a" />
+        <circle cx="39.3" cy="33.2" r="1.55" fill="#3b261a" />
+        <circle cx="24.2" cy="32.7" r="0.45" fill="#fffaf3" />
+        <circle cx="38.8" cy="32.7" r="0.45" fill="#fffaf3" />
+        {/* 鼻子 + 嘴 */}
+        <path d="M32 35 L31.4 40 L33 41" stroke="#b47f68" strokeWidth="1.3" fill="none" strokeLinecap="round" />
+        <path d="M27.8 45.8 Q32 47.3 36.2 45.8" stroke="#8a4d42" strokeWidth="1.5" fill="none" strokeLinecap="round" />
       </svg>
     </button>
   );

@@ -5,19 +5,18 @@ import FacetMesh from '../../../lib/components/FacetMesh';
 import { makeBlobGeometry } from '../../../lib/geometry/organic';
 import { makeLoftGeometry } from '../../../lib/geometry/loft';
 import { pivotGeometry, sub3 } from '../../../lib/geometry/pivot';
+import { toColor } from '../../../lib/geometry/vertexColor';
 import { fabricTextures, skinTextures } from '../../../lib/textures/procedural';
 import Hand from './Hand';
 import HeldWeapon from '../../game/equipment/weapons';
 import { WEAPON_DEFS } from '../../game/equipment/weaponDefs';
 import { combat, world } from '../../game/stores/combatStore';
 import { C } from './palette';
-import { IDLE_RIG } from './rigs';
 
 /**
- * 双手通道：pose.arms[右, 左] 的 shoulder / elbow / yaw / roll。
- *
- * 出招时两只手用同一套握法：掌心套在杆上，杆从拳孔穿过。
- * 右手插槽写死在掌心；左手 IK 够到第二握点后，按同一套偏移把掌心锁上去。
+ * 双手：袖子从肩峰连续放样到肘、再到腕口，肘部/腋下有轻微布褶；
+ * 出招时双手握杖，左手用两骨 IK 够到第二握点。
+ * 数组顺序 [人物右侧(-X), 人物左侧(+X)]。
  */
 
 const v3 = (a) => new THREE.Vector3(...a);
@@ -59,7 +58,6 @@ function twoHanding() {
   return world.swing > 0 || world.heavy > 0 || world.lock;
 }
 
-/** 左臂两骨 IK：肘向外撑，手再顺着杆把拳心套上去。 */
 function gripLeftToStaff(left, grip) {
   const upper = left.upper;
   const fore = left.fore;
@@ -105,7 +103,6 @@ function gripLeftToStaff(left, grip) {
   if (left.hand && grip) snapPalmToGrip(left.hand, grip, _graspInv);
 }
 
-/** 左手掌心叠到第二握点，和右手用同一套拳孔。 */
 function snapPalmToGrip(hand, grip, inv) {
   if (!hand?.parent) return;
   grip.updateWorldMatrix(true, false);
@@ -118,29 +115,22 @@ function snapPalmToGrip(hand, grip, inv) {
   hand.quaternion.copy(_q);
 }
 
-/** 在 a→b 方向上，从 b 再向外延伸 len */
 const extend = (a, b, len) => v3(b).add(v3(b).sub(v3(a)).normalize().multiplyScalar(len)).toArray();
 
-/** 圆形徽章：贴在上臂外侧，跟着上臂一起摆 */
-function Patch({ at }) {
-  return (
-    <group position={at}>
-      <mesh rotation={[0, 0, Math.PI / 2]} castShadow>
-        <cylinderGeometry args={[0.04, 0.04, 0.014, 12]} />
-        <meshStandardMaterial color="#7b1e18" roughness={0.6} flatShading />
-      </mesh>
-      <mesh position={[0.008, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
-        <cylinderGeometry args={[0.027, 0.027, 0.006, 12]} />
-        <meshStandardMaterial color="#c0b6a8" roughness={0.5} flatShading />
-      </mesh>
-    </group>
-  );
-}
+const sleeveColor = (t, theta, cuffStart = 1) => {
+  const c = toColor(C.jacket);
+  const front = Math.max(0, Math.sin(theta));
+  c.lerp(toColor(C.jacketLight), 0.08 * front + 0.04 * Math.sin(t * Math.PI));
+  if (t > cuffStart) c.lerp(toColor(C.jacketDark), 0.65);
+  // 腋下/内侧略暗
+  c.lerp(toColor(C.jacketDark), 0.08 * Math.max(0, -Math.sin(theta)));
+  return c;
+};
 
 function Arm({ joints, jointRef }) {
-  const { shoulder, elbow, wrist, radii, handRot, stick, patch, seed } = joints;
+  const { shoulder, elbow, wrist, radii, handRot, stick, seed } = joints;
   const tex = useMemo(() => fabricTextures('ripstop'), []);
-  const skin = useMemo(() => skinTextures({ ruddy: 0.12 }), []);
+  const skin = useMemo(() => skinTextures({ ruddy: 0.06 }), []);
 
   const g = useMemo(() => {
     const cuffEnd = extend(elbow, wrist, 0.05);
@@ -148,18 +138,25 @@ function Arm({ joints, jointRef }) {
       upper: pivotGeometry(
         makeLoftGeometry({
           keys: [
-            { p: shoulder, a: radii[0] },
-            { p: mid(shoulder, elbow, 0.5), a: radii[1] },
-            { p: elbow, a: radii[2] },
+            { p: shoulder, a: radii[0] * 1.02, b: radii[0] },
+            { p: mid(shoulder, elbow, 0.36), a: radii[1] * 1.02, b: radii[1] },
+            { p: mid(shoulder, elbow, 0.72), a: radii[2] * 1.03, b: radii[2] * 0.98 },
+            { p: elbow, a: radii[2], b: radii[2] * 0.96 },
           ],
-          samples: 8,
-          segments: 14,
-          smooth: { crease: 52 },
-          bumps: { count: 3, amount: 0.05, phase: 0.25 },
-          jitter: 0.012,
-          color: C.jacket,
-          faceTint: 0.045,
-          uvMeters: 0.07,
+          samples: 12,
+          segments: 18,
+          smooth: { crease: 60 },
+          caps: false,
+          jitter: 0.004,
+          profile: (t, theta) => {
+            // 三角肌/肱二头轻微起伏，腋下收一点；不是一根等粗水管
+            const front = Math.max(0, Math.sin(theta));
+            return 1 + 0.035 * Math.exp(-(((t - 0.28) / 0.24) ** 2)) * (0.5 + 0.5 * front)
+              - 0.02 * Math.exp(-(((t - 0.72) / 0.16) ** 2)) * Math.max(0, -Math.sin(theta));
+          },
+          color: (t, theta) => sleeveColor(t, theta),
+          faceTint: 0.01,
+          uvMeters: 0.075,
           seed,
         }),
         shoulder,
@@ -167,20 +164,26 @@ function Arm({ joints, jointRef }) {
       fore: pivotGeometry(
         makeLoftGeometry({
           keys: [
-            { p: elbow, a: radii[2] },
-            { p: mid(elbow, wrist, 0.5), a: radii[3] },
-            { p: wrist, a: radii[4] },
-            { p: cuffEnd, a: radii[4] * 0.97 },
+            { p: elbow, a: radii[2], b: radii[2] * 0.97 },
+            { p: mid(elbow, wrist, 0.3), a: radii[3] * 1.02, b: radii[3] },
+            { p: mid(elbow, wrist, 0.68), a: radii[3] * 0.95, b: radii[3] * 0.93 },
+            { p: wrist, a: radii[4], b: radii[4] * 0.95 },
+            { p: cuffEnd, a: radii[4] * 0.97, b: radii[4] * 0.94 },
           ],
-          samples: 8,
-          segments: 14,
-          smooth: { crease: 52 },
+          samples: 12,
+          segments: 18,
+          smooth: { crease: 60 },
           caps: false,
-          bumps: { count: 2, amount: 0.04, phase: 0.25 },
-          jitter: 0.012,
-          color: (t) => (t > 0.86 ? C.jacketDark : C.jacket),
-          faceTint: 0.045,
-          uvMeters: 0.07,
+          jitter: 0.004,
+          profile: (t, theta) => {
+            // 肘下和前臂有少量布料褶皱，袖口略收
+            const fold = 0.018 * Math.sin(t * Math.PI * 5.5) * Math.exp(-(((t - 0.45) / 0.32) ** 2));
+            const taper = 1 - 0.05 * Math.max(0, (t - 0.82) / 0.18);
+            return 1 + fold * (0.5 + 0.5 * Math.max(0, Math.sin(theta))) * taper;
+          },
+          color: (t, theta) => sleeveColor(t, theta, 0.84),
+          faceTint: 0.01,
+          uvMeters: 0.075,
           seed: seed + 1,
         }),
         elbow,
@@ -188,23 +191,29 @@ function Arm({ joints, jointRef }) {
       wristSkin: pivotGeometry(
         makeLoftGeometry({
           keys: [
-            { p: extend(elbow, wrist, 0.02), a: radii[4] * 0.9 },
-            { p: extend(elbow, wrist, 0.085), a: radii[4] * 0.8 },
+            { p: extend(elbow, wrist, 0.018), a: radii[4] * 0.82, b: radii[4] * 0.8 },
+            { p: extend(elbow, wrist, 0.055), a: radii[4] * 0.78, b: radii[4] * 0.76 },
+            { p: extend(elbow, wrist, 0.09), a: radii[4] * 0.74, b: radii[4] * 0.72 },
           ],
-          samples: 6,
+          samples: 8,
           segments: 16,
-          smooth: true,
+          smooth: { crease: 70 },
           color: C.skin,
-          faceTint: 0.012,
+          faceTint: 0.005,
           uvMeters: 0.07,
           seed: seed + 5,
         }),
         elbow,
       ),
-      shoulderCap: makeBlobGeometry({ radius: radii[0], detail: 2, jitter: 0.035, color: C.jacket, seed }),
-      elbowCap: makeBlobGeometry({ radius: radii[2] * 1.06, detail: 1, jitter: 0.035, color: C.jacket, seed: seed + 2 }),
+      shoulderCap: makeBlobGeometry({
+        radius: radii[0] * 1.0, detail: 2, scale: [1.0, 0.94, 1.08], jitter: 0.01,
+        color: C.jacket, smooth: { crease: 60 }, seed,
+      }),
+      elbowCap: makeBlobGeometry({
+        radius: radii[2] * 1.015, detail: 2, scale: [0.98, 1.0, 1.0], jitter: 0.01,
+        color: C.jacket, smooth: { crease: 60 }, seed: seed + 2,
+      }),
       hand: extend(elbow, wrist, 0.073),
-      patchAt: sub3(mid(shoulder, elbow, 0.42), shoulder).map((v, i) => v + [0.083 * Math.sign(shoulder[0] || 1), 0, 0.02][i]),
     };
   }, [shoulder, elbow, wrist, radii, seed]);
 
@@ -214,6 +223,7 @@ function Arm({ joints, jointRef }) {
       L2: v3(g.hand).distanceTo(v3(elbow)),
       restUpper: new THREE.Vector3(...sub3(elbow, shoulder)).normalize(),
       restFore: new THREE.Vector3(...sub3(g.hand, elbow)).normalize(),
+      handRest: sub3(g.hand, elbow),
     }),
     [shoulder, elbow, g.hand],
   );
@@ -223,19 +233,18 @@ function Arm({ joints, jointRef }) {
   refs.current.L2 = rest.L2;
   refs.current.restUpper = rest.restUpper;
   refs.current.restFore = rest.restFore;
-  refs.current.handRest = sub3(g.hand, elbow);
+  refs.current.handRest = rest.handRest;
   refs.current.handRot = handRot;
   jointRef(refs);
 
   return (
     <group position={shoulder} ref={(r) => { refs.current.upper = r; }}>
-      <FacetMesh geometry={g.shoulderCap} roughness={0.55} />
-      <FacetMesh geometry={g.upper} side={2} roughness={0.5} texture={tex} bumpScale={0.8} smooth />
-      <FacetMesh geometry={g.elbowCap} position={sub3(elbow, shoulder)} roughness={0.55} />
-      {patch && <Patch at={g.patchAt} />}
+      <FacetMesh geometry={g.shoulderCap} roughness={0.62} smooth />
+      <FacetMesh geometry={g.upper} side={2} roughness={0.6} texture={tex} bumpScale={0.55} smooth />
+      <FacetMesh geometry={g.elbowCap} position={sub3(elbow, shoulder)} roughness={0.62} smooth />
       <group position={sub3(elbow, shoulder)} ref={(r) => { refs.current.fore = r; }}>
-        <FacetMesh geometry={g.fore} side={2} roughness={0.5} texture={tex} bumpScale={0.8} smooth />
-        <FacetMesh geometry={g.wristSkin} roughness={0.7} texture={skin} bumpScale={0.3} smooth />
+        <FacetMesh geometry={g.fore} side={2} roughness={0.6} texture={tex} bumpScale={0.55} smooth />
+        <FacetMesh geometry={g.wristSkin} roughness={0.68} texture={skin} bumpScale={0.12} smooth />
         <group
           position={sub3(g.hand, elbow)}
           rotation={handRot}
@@ -258,7 +267,7 @@ function Arm({ joints, jointRef }) {
   );
 }
 
-export default function Arms({ rig = IDLE_RIG.arms, poseRef }) {
+export default function Arms({ rig, poseRef }) {
   const joints = useRef([]);
   useFrame(() => {
     const pose = poseRef?.current;

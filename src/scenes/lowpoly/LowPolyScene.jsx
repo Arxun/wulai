@@ -24,7 +24,7 @@ export default function LowPolyScene() {
       <SkyDome top="#cdd9e3" horizon="#e6ebef" bottom="#cfd8de" />
       <fog attach="fog" args={[HAZE, 12, 180]} />
 
-      <hemisphereLight args={['#eaf0f4', '#8d7d6c', 0.9]} />
+      <hemisphereLight args={['#eef3f7', '#b8a99b', 0.96]} />
       <directionalLight
         position={[-3.5, 6.5, 5]}
         intensity={2.1}
@@ -42,6 +42,10 @@ export default function LowPolyScene() {
         shadow-radius={6}
       />
       <directionalLight position={[4, 2.5, 3]} intensity={0.4} color="#dfe8f0" />
+      {/* 正面柔光补光 + 低位补光 + 轮廓光：让脸部和红色外套层次更干净，不压出硬阴影 */}
+      <directionalLight position={[1.5, 2.2, 6]} intensity={0.42} color="#ffe8da" />
+      <directionalLight position={[0, -0.8, 6]} intensity={0.5} color="#f6ddd0" />
+      <directionalLight position={[2.5, 4.5, -5]} intensity={0.36} color="#d8e6f5" />
       <FxLightPool />
 
       {/* 程序化环境光：顶部大柔光箱 + 两侧灯条 + 地面暖色反光 */}

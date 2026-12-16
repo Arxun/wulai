@@ -1,158 +1,140 @@
 import { useMemo } from 'react';
 import FacetMesh from '../../../lib/components/FacetMesh';
 import { makeLoftGeometry } from '../../../lib/geometry/loft';
-import { makeBlobGeometry } from '../../../lib/geometry/organic';
 import { skinTextures } from '../../../lib/textures/procedural';
 import { toColor } from '../../../lib/geometry/vertexColor';
 import { C } from './palette';
 
 /**
- * 握拳（手背朝向镜头）：掌骨 + 四根分节弯曲的手指 + 拇指 + 指节凸起 + 指甲。
- *
- * 局部坐标：+X 是手腕一侧（前臂从这边接进来），-X 是指尖方向；
- * +Z 是手背朝外，-Z 是掌心；手指沿 Y 方向并排，食指在上、小指在下。
- * 尺寸取自照片：拳头约 0.115 宽 × 0.13 高。
- *
- * 手指同样是「高密度放样 + 平滑法线」：指节的鼓包和指间的收腰靠 profile 做出来，
- * 不再是一根根方棱的柱子，这样握拳才有肉感。
+ * 手：掌骨 + 四根自然弯曲的手指 + 从侧面绕出的拇指。
+ * 局部坐标：+X 手腕侧、-X 指尖、+Z 手背、-Z 掌心；食指在 +Y。
+ * 手长约 0.17m（约 0.7H），手指从根到尖逐渐收细，握杖/抓肩带时围成自然的拳形。
  */
 
-// 每根手指：[y 偏移, 长度系数, 半径, 根部 z 偏移]
 const FINGERS = [
-  { y: 0.042, len: 1.0, r: 0.0136, z: 0.002 }, // 食指
-  { y: 0.0145, len: 1.05, r: 0.014, z: 0.004 }, // 中指
-  { y: -0.0135, len: 0.98, r: 0.0133, z: 0.002 }, // 无名指
-  { y: -0.039, len: 0.85, r: 0.0119, z: -0.002 }, // 小指
+  { y: 0.03, len: 1.0, r: 0.0105, bend: 0.062 }, // 食指
+  { y: 0.0105, len: 1.08, r: 0.011, bend: 0.068 }, // 中指
+  { y: -0.009, len: 1.02, r: 0.0105, bend: 0.064 }, // 无名指
+  { y: -0.0275, len: 0.88, r: 0.0095, bend: 0.056 }, // 小指
 ];
 
-/** 指节处略深（关节褶皱）、指背略亮：t 是沿手指从指根到指尖的 0~1 */
 const fingerColor = (base, shade) => {
   const b = toColor(base);
   const s = toColor(shade);
-  const warm = toColor('#e0a893');
+  const warm = toColor('#dca28c');
   return (t, theta) => {
-    // 两个关节处出现细细的暗纹
-    const crease = Math.exp(-(((t - 0.34) / 0.035) ** 2)) + Math.exp(-(((t - 0.68) / 0.035) ** 2));
-    const c = b.clone().lerp(s, Math.min(0.75, crease * 0.65));
-    // 指背受光略亮、指侧偏暖（指节皮肤薄的地方泛红）
-    const back = Math.max(0, Math.cos(theta));
-    c.lerp(warm, 0.3 * Math.max(0, Math.sin(theta)) * Math.exp(-(((t - 0.5) / 0.4) ** 2)));
-    c.multiplyScalar(1 + 0.04 * back);
+    const c = b.clone();
+    const crease = Math.exp(-(((t - 0.34) / 0.05) ** 2)) + Math.exp(-(((t - 0.68) / 0.05) ** 2));
+    c.lerp(s, Math.min(0.45, crease * 0.4));
+    c.lerp(warm, 0.18 * Math.max(0, Math.sin(theta)) * Math.exp(-(((t - 0.5) / 0.4) ** 2)));
+    // 指尖略深一点点
+    c.multiplyScalar(1 - 0.05 * t);
     return c;
   };
 };
 
-/** 指节鼓起 + 指间收腰 */
+/** 指节轻微鼓起、指间收腰：让手指不是水管 */
 const fingerProfile = (t, theta) => {
   const joint =
-    0.08 * Math.exp(-(((t - 0.06) / 0.1) ** 2)) + // 掌指关节
-    0.1 * Math.exp(-(((t - 0.37) / 0.09) ** 2)) + // 近侧指间关节
-    0.07 * Math.exp(-(((t - 0.7) / 0.08) ** 2)); // 远侧指间关节
-  const waist = -0.05 * (Math.exp(-(((t - 0.22) / 0.08) ** 2)) + Math.exp(-(((t - 0.54) / 0.08) ** 2)));
-  // 指背（θ=0 一侧）偏扁，指腹（θ=π）偏圆
-  const flat = -0.08 * Math.max(0, Math.cos(theta)) ** 2;
+    0.06 * Math.exp(-(((t - 0.08) / 0.1) ** 2)) +
+    0.08 * Math.exp(-(((t - 0.38) / 0.09) ** 2)) +
+    0.055 * Math.exp(-(((t - 0.7) / 0.08) ** 2));
+  const waist = -0.04 * (Math.exp(-(((t - 0.23) / 0.08) ** 2)) + Math.exp(-(((t - 0.54) / 0.08) ** 2)));
+  const flat = -0.06 * Math.max(0, Math.cos(theta)) ** 2;
   return 1 + joint + waist + flat;
 };
 
-export default function Hand({ position, rotation = [0, 0, 0], scale = 1 }) {
-  const tex = useMemo(() => skinTextures({ ruddy: 0.12 }), []);
+export default function Hand() {
+  const tex = useMemo(() => skinTextures({ ruddy: 0.08 }), []);
   const g = useMemo(() => {
     const finger = (f, i) => {
       const L = f.len;
       return makeLoftGeometry({
         keys: [
-          // 近节指骨沿手背向前，中节向下弯，指尖折进掌心——从正面看每根手指只露出约 5cm
-          { p: [0.03, f.y, 0.014 + f.z], a: f.r * 1.02, b: f.r * 0.98 },
-          { p: [0.03 - 0.03 * L, f.y, 0.028 + f.z], a: f.r, b: f.r * 0.97 },
-          { p: [0.03 - 0.052 * L, f.y, 0.021 + f.z], a: f.r * 0.95, b: f.r * 0.92 },
-          { p: [0.03 - 0.058 * L, f.y - 0.001, 0.001 + f.z], a: f.r * 0.88, b: f.r * 0.86 },
-          { p: [0.03 - 0.049 * L, f.y - 0.002, -0.017 + f.z], a: f.r * 0.72, b: f.r * 0.7 },
-          { p: [0.03 - 0.032 * L, f.y - 0.003, -0.026 + f.z], a: f.r * 0.42, b: f.r * 0.4 },
+          // 近节指骨从掌指关节伸出 → 中节弯曲 → 远节折进掌心
+          { p: [0.012, f.y, 0.018], a: f.r * 1.04, b: f.r * 0.98 },
+          { p: [0.012 - 0.026 * L, f.y, 0.03], a: f.r, b: f.r * 0.95 },
+          { p: [0.012 - 0.048 * L, f.y, 0.026], a: f.r * 0.93, b: f.r * 0.9 },
+          { p: [0.012 - 0.06 * L, f.y - 0.001, 0.006], a: f.r * 0.86, b: f.r * 0.82 },
+          { p: [0.012 - 0.055 * L, f.y - 0.002, f.bend * -0.48], a: f.r * 0.7, b: f.r * 0.66 },
+          { p: [0.012 - 0.038 * L, f.y - 0.0025, f.bend * -0.72], a: f.r * 0.42, b: f.r * 0.4 },
         ],
         ref: [0, 1, 0],
-        samples: 30,
-        segments: 16,
+        samples: 26,
+        segments: 14,
         smooth: { crease: 68 },
         profile: fingerProfile,
         color: fingerColor(C.skin, C.skinShade),
-        faceTint: 0.012,
+        faceTint: 0.006,
         uvMeters: 0.055,
         seed: 300 + i,
       });
     };
-    // 掌骨：从手腕到指根逐渐变宽、同时变扁（手是薄的，别做成拳套）
-    // 局部放样坐标：θ=0 → 掌心（-Z），θ=π → 手背（+Z），θ=π/2 → 食指侧（+Y）
+
+    // 手掌：手腕窄、掌骨位置变宽变薄，手背微隆
     const back = makeLoftGeometry({
       keys: [
-        { p: [0.084, 0.0, -0.004], a: 0.019, b: 0.03 },
-        { p: [0.064, 0.001, 0.002], a: 0.021, b: 0.041 },
-        { p: [0.044, 0.002, 0.008], a: 0.022, b: 0.051 },
-        { p: [0.028, 0.002, 0.013], a: 0.022, b: 0.055 },
-        { p: [0.018, 0.0, 0.012], a: 0.019, b: 0.052 },
+        { p: [0.086, 0.0, -0.004], a: 0.018, b: 0.028 },
+        { p: [0.064, 0.001, 0.0], a: 0.021, b: 0.038 },
+        { p: [0.042, 0.002, 0.006], a: 0.023, b: 0.047 },
+        { p: [0.022, 0.002, 0.012], a: 0.023, b: 0.05 },
+        { p: [0.008, 0.0, 0.01], a: 0.019, b: 0.045 },
       ],
       ref: [0, 1, 0],
-      samples: 26,
-      segments: 24,
+      samples: 22,
+      segments: 20,
       smooth: { crease: 70 },
       profile: (t, theta) => {
         const back2 = Math.max(0, -Math.cos(theta));
         const palm = Math.max(0, Math.cos(theta));
-        const down = Math.max(0, -Math.sin(theta));
+        const side = Math.max(0, -Math.sin(theta));
         return (
           1
-          + 0.07 * down * Math.exp(-(((t - 0.45) / 0.3) ** 2)) // 小鱼际
-          + 0.09 * palm * Math.exp(-(((t - 0.3) / 0.22) ** 2)) // 掌心肉垫
-          + 0.07 * back2 * Math.exp(-(((t - 0.84) / 0.12) ** 2)) // 掌指关节一排的隆起
+          + 0.06 * side * Math.exp(-(((t - 0.42) / 0.3) ** 2))
+          + 0.08 * palm * Math.exp(-(((t - 0.32) / 0.22) ** 2))
+          + 0.06 * back2 * Math.exp(-(((t - 0.42) / 0.28) ** 2))
         );
       },
-      color: C.skin,
-      faceTint: 0.012,
-      uvMeters: 0.07,
+      color: (t, theta) => {
+        const c = toColor(C.skin);
+        c.lerp(toColor(C.skinShade), 0.16 * Math.max(0, Math.cos(theta)) + 0.08 * (1 - t));
+        return c;
+      },
+      faceTint: 0.006,
+      uvMeters: 0.065,
       seed: 320,
     });
-    // 拇指：从桡侧根部贴着掌心折过去，手背视角基本看不见（照片里就是藏住的）
+
+    // 拇指：从手掌侧面自然伸出，贴着掌面包过去
     const thumb = makeLoftGeometry({
       keys: [
-        { p: [0.064, 0.026, -0.008], a: 0.019, b: 0.018 },
-        { p: [0.042, 0.042, -0.008], a: 0.0175, b: 0.0165 },
-        { p: [0.016, 0.051, -0.004], a: 0.0155, b: 0.0148 },
-        { p: [-0.008, 0.05, 0.002], a: 0.0135, b: 0.013 },
-        { p: [-0.023, 0.045, 0.004], a: 0.0105, b: 0.0105 },
+        { p: [0.068, 0.028, -0.008], a: 0.016, b: 0.015 },
+        { p: [0.045, 0.047, -0.006], a: 0.015, b: 0.014 },
+        { p: [0.017, 0.056, 0.0], a: 0.0132, b: 0.0125 },
+        { p: [-0.008, 0.052, 0.007], a: 0.0115, b: 0.0108 },
+        { p: [-0.026, 0.043, 0.01], a: 0.0085, b: 0.008 },
       ],
       ref: [0, 1, 0],
-      samples: 22,
-      segments: 18,
+      samples: 20,
+      segments: 16,
       smooth: { crease: 68 },
-      profile: (t) => 1 + 0.08 * Math.exp(-(((t - 0.58) / 0.12) ** 2)) - 0.04 * Math.exp(-(((t - 0.34) / 0.1) ** 2)),
+      profile: (t) => 1 + 0.06 * Math.exp(-(((t - 0.58) / 0.12) ** 2)) - 0.03 * Math.exp(-(((t - 0.34) / 0.1) ** 2)),
       color: fingerColor(C.skin, C.skinShade),
-      faceTint: 0.012,
+      faceTint: 0.006,
       uvMeters: 0.06,
       seed: 310,
     });
-    return {
-      fingers: FINGERS.map(finger),
-      thumb,
-      back,
-      knuckle: makeBlobGeometry({ radius: 0.0095, detail: 2, scale: [1, 0.88, 0.6], jitter: 0.02, color: '#d9a08b', smooth: true, seed: 321 }),
-      nail: makeBlobGeometry({ radius: 0.008, detail: 2, scale: [1.0, 0.95, 0.3], jitter: 0.015, color: '#e8d3c6', smooth: true, seed: 322 }),
-    };
+
+    return { fingers: FINGERS.map(finger), back, thumb };
   }, []);
 
   return (
-    <group position={position} rotation={rotation} scale={scale}>
-      {/* 掌骨 */}
-      <FacetMesh geometry={g.back} roughness={0.7} texture={tex} bumpScale={0.3} smooth />
-      {/* 指节：手背上四个小凸起，刚好顶出掌骨表面 */}
-      {FINGERS.map((f, i) => (
-        <FacetMesh key={`k${i}`} geometry={g.knuckle} position={[0.027, f.y, 0.029 + f.z * 0.5]} roughness={0.66} texture={tex} bumpScale={0.3} smooth />
-      ))}
-      {/* 手指 */}
+    <group>
+      <FacetMesh geometry={g.back} roughness={0.68} texture={tex} bumpScale={0.16} smooth />
       {g.fingers.map((geo, i) => (
-        <FacetMesh key={i} geometry={geo} roughness={0.66} texture={tex} bumpScale={0.3} smooth />
+        <FacetMesh key={i} geometry={geo} roughness={0.66} texture={tex} bumpScale={0.14} smooth />
       ))}
-      {/* 拇指和指甲 */}
-      <FacetMesh geometry={g.thumb} roughness={0.68} texture={tex} bumpScale={0.3} smooth />
-      <FacetMesh geometry={g.nail} position={[-0.026, 0.047, 0.006]} rotation={[0.1, 0.2, 1.1]} roughness={0.3} castShadow={false} smooth />
+      <FacetMesh geometry={g.thumb} roughness={0.66} texture={tex} bumpScale={0.14} smooth />
     </group>
   );
 }

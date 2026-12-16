@@ -2,159 +2,217 @@ import { useMemo } from 'react';
 import FacetMesh from '../../../lib/components/FacetMesh';
 import { makeBlobGeometry } from '../../../lib/geometry/organic';
 import { makeLoftGeometry } from '../../../lib/geometry/loft';
+import { toColor } from '../../../lib/geometry/vertexColor';
 import { fabricTextures } from '../../../lib/textures/procedural';
 import { C } from './palette';
 
 /**
- * 躯干网格（小武外套）。自己不摆姿势——Person 把 lean / twist / roll 加在骨盆组上，
- * 整件上身跟着转，头和手臂是它的子节点，腿在骨盆外不受影响。
+ * 躯干：保暖红色冲锋衣（敞开）+ 黑色圆领内搭。
+ * 横截面沿身高变化：肩宽、胸厚、腰部明显收窄、下摆自然落在髋部附近，
+ * 形成轻微倒梯形而不是圆桶。肩线、立领、门襟、口袋、下摆都属于外套本身。
  */
-const CX = -0.02;
-const HALF_PI = Math.PI / 2;
 
-/** 沿 y 的躯干截面（各层半宽 a / 半厚 b） */
-const bodyKeys = (ys, a, b) => ys.map((y, i) => ({ p: [CX, y, 0], a: a[i], b: b[i] }));
+const FRONT = Math.PI / 2;
+const JACKET_KEYS = [
+  { p: [0, 0.825, 0.0], a: 0.176, b: 0.112 },
+  { p: [0, 0.88, 0.002], a: 0.182, b: 0.118 },
+  { p: [0, 0.96, 0.002], a: 0.173, b: 0.112 },
+  { p: [0, 1.06, 0.0], a: 0.158, b: 0.1 },
+  { p: [0, 1.18, 0.0], a: 0.169, b: 0.108 },
+  { p: [0, 1.29, -0.002], a: 0.178, b: 0.115 },
+  { p: [0, 1.38, -0.005], a: 0.18, b: 0.112 },
+  { p: [0, 1.44, -0.006], a: 0.162, b: 0.104 },
+  { p: [0, 1.485, -0.006], a: 0.105, b: 0.08 },
+];
 
-/** 把贴在外套表面的小零件（口袋、拉链）放到椭圆截面上：返回 position / rotationY */
-function onJacket(side, localX, y, a = 0.236, b = 0.164) {
+function sectionAt(y) {
+  const K = JACKET_KEYS;
+  let i = 0;
+  while (i < K.length - 2 && y > K[i + 1].p[1]) i += 1;
+  const a = K[i];
+  const b = K[i + 1];
+  const t = Math.max(0, Math.min(1, (y - a.p[1]) / (b.p[1] - a.p[1])));
+  return {
+    x0: a.p[0] + (b.p[0] - a.p[0]) * t,
+    z0: a.p[2] + (b.p[2] - a.p[2]) * t,
+    a: a.a + (b.a - a.a) * t,
+    b: a.b + (b.b - a.b) * t,
+  };
+}
+
+/** 贴在外套表面的小细节（口袋/拉链）位置，避免悬空 */
+function onJacket(side, localX, y, out = 0.012) {
+  const s = sectionAt(y);
   const x = localX * side;
-  const c = Math.max(-0.98, Math.min(0.98, x / a));
-  const z = b * Math.sqrt(1 - c * c);
-  // 椭圆法线与 +Z 的夹角
-  const rotY = Math.atan2(x / (a * a), z / (b * b));
-  return { position: [CX + x, y, z + 0.034], rotation: [0, rotY, 0] };
+  const c = Math.max(-0.98, Math.min(0.98, x / s.a));
+  const z = s.b * Math.sqrt(1 - c * c);
+  const rotY = Math.atan2(x / (s.a * s.a), z / (s.b * s.b));
+  return { position: [s.x0 + x, y, s.z0 + z + out], rotation: [0, rotY, 0] };
+}
+
+function jacketColor() {
+  const base = toColor(C.jacket);
+  const light = toColor(C.jacketLight);
+  const dark = toColor(C.jacketDark);
+  return (t, theta) => {
+    const c = base.clone();
+    const front = Math.max(0, Math.sin(theta));
+    // 胸口略亮、腋下和下摆略沉，做柔和体积感
+    c.lerp(light, 0.12 * Math.max(0, Math.sin((t - 0.25) * Math.PI)) * front);
+    c.lerp(dark, 0.16 * Math.max(0, 1 - t * 3.5) + 0.05 * Math.max(0, -Math.sin(theta)));
+    return c;
+  };
 }
 
 export default function Torso() {
   const tex = useMemo(
-    () => ({ jacket: fabricTextures('ripstop'), shirt: fabricTextures('chambray'), tee: fabricTextures('jersey') }),
+    () => ({ jacket: fabricTextures('ripstop'), tee: fabricTextures('jersey') }),
     [],
   );
+
   const geo = useMemo(() => {
-    // ---- 外套：开口壳体 + 羽绒服绗缝鼓包 ----
+    // ---- 红色冲锋衣：敞开前襟 + 收腰 + 肩线倾斜 ----
     const jacket = makeLoftGeometry({
-      keys: bodyKeys(
-        [0.66, 0.8, 1.02, 1.22, 1.33, 1.4],
-        [0.228, 0.236, 0.232, 0.228, 0.205, 0.15],
-        [0.158, 0.164, 0.162, 0.152, 0.132, 0.112],
-      ),
-      samples: 16,
-      segments: 20,
-      smooth: { crease: 52 },
-      gap: { center: HALF_PI, half: 0.4 },
-      thickness: 0.04,
-      bumps: { count: 7, amount: 0.032, phase: 0.25 },
-      jitter: 0.012,
-      // 下摆松紧边颜色更深
-      color: (t) => (t < 0.045 ? C.jacketDark : C.jacket),
+      keys: JACKET_KEYS,
+      samples: 24,
+      segments: 28,
+      smooth: { crease: 66 },
+      gap: { center: FRONT, half: 0.3 },
+      thickness: 0.012,
+      jitter: 0.003,
+      profile: (t, theta) => {
+        // 胸/背轻微饱满，腰部自然收，肩胛后方略鼓
+        const chest = Math.exp(-(((t - 0.62) / 0.18) ** 2));
+        const back = Math.max(0, -Math.sin(theta));
+        const front = Math.max(0, Math.sin(theta));
+        return 1 + 0.016 * chest * (0.5 + 0.5 * back) + 0.01 * chest * front;
+      },
+      color: jacketColor(),
       innerColor: C.lining,
-      rimColor: C.lining,
-      faceTint: 0.045,
-      uvMeters: 0.07,
+      rimColor: C.jacketDark,
+      faceTint: 0.014,
+      uvMeters: 0.08,
       seed: 3,
     });
 
-    // ---- 衬衫：V 领，从胸口往上逐渐敞开 ----
-    const shirt = makeLoftGeometry({
-      keys: bodyKeys([0.68, 0.9, 1.2, 1.36, 1.43], [0.188, 0.19, 0.19, 0.16, 0.1], [0.128, 0.13, 0.126, 0.114, 0.09]),
-      samples: 10,
-      segments: 16,
-      smooth: { crease: 52 },
-      gap: { center: HALF_PI, half: (t) => (t < 0.58 ? 0 : ((t - 0.58) / 0.42) * 0.46) },
-      thickness: 0.014,
-      color: C.shirt,
-      innerColor: C.shirtDark,
-      rimColor: C.shirt,
-      faceTint: 0.05,
-      uvMeters: 0.06,
-      seed: 5,
-    });
-
-    // ---- 白 T 恤：下摆露在衬衫下面一圈，领口露在 V 领里 ----
+    // ---- 黑色圆领内搭 ----
     const tee = makeLoftGeometry({
-      // 只有下摆比衬衫宽一圈（露出白边），胸口比衬衫小，才能从 V 领里露出来
-      keys: bodyKeys(
-        [0.6, 0.69, 0.76, 1.2, 1.38, 1.45],
-        [0.196, 0.196, 0.166, 0.168, 0.14, 0.09],
-        [0.14, 0.14, 0.112, 0.112, 0.1, 0.082],
-      ),
-      samples: 10,
-      segments: 16,
-      smooth: { crease: 52 },
-      color: C.tee,
-      faceTint: 0.03,
-      uvMeters: 0.05,
+      keys: [
+        { p: [0, 0.8, 0.0], a: 0.145, b: 0.095 },
+        { p: [0, 0.88, 0.002], a: 0.15, b: 0.098 },
+        { p: [0, 0.98, 0.002], a: 0.142, b: 0.09 },
+        { p: [0, 1.1, 0.0], a: 0.136, b: 0.086 },
+        { p: [0, 1.24, 0.0], a: 0.148, b: 0.094 },
+        { p: [0, 1.36, -0.003], a: 0.143, b: 0.09 },
+        { p: [0, 1.44, -0.005], a: 0.11, b: 0.075 },
+        { p: [0, 1.49, -0.005], a: 0.072, b: 0.06 },
+      ],
+      samples: 20,
+      segments: 24,
+      smooth: { crease: 64 },
+      color: (t) => {
+        const c = toColor(C.tee);
+        c.lerp(toColor(C.shirtDark), 0.25 * Math.max(0, 1 - t * 2.2));
+        return c;
+      },
+      innerColor: C.shirtDark,
+      rimColor: C.tee,
+      faceTint: 0.012,
+      uvMeters: 0.06,
       seed: 7,
     });
 
-    // ---- 立领：略微外翻的深色圈，前面开口 ----
+    // ---- 立领：外套本身的红色挡风领，前面开口，略外翻 ----
     const collar = makeLoftGeometry({
       keys: [
-        { p: [0, 1.35, -0.004], a: 0.14, b: 0.12 },
-        { p: [0, 1.42, -0.01], a: 0.124, b: 0.108 },
-        { p: [0, 1.472, -0.016], a: 0.128, b: 0.112 },
+        { p: [0, 1.4, -0.006], a: 0.11, b: 0.09 },
+        { p: [0, 1.452, -0.01], a: 0.096, b: 0.08 },
+        { p: [0, 1.505, -0.016], a: 0.1, b: 0.084 },
       ],
-      samples: 6,
-      segments: 16,
-      smooth: { crease: 48 },
-      gap: { center: HALF_PI, half: 0.78 },
-      thickness: 0.03,
-      color: C.collar,
-      innerColor: '#2a3043',
-      rimColor: C.collar,
-      jitter: 0.015,
-      faceTint: 0.05,
+      samples: 8,
+      segments: 24,
+      smooth: { crease: 64 },
+      gap: { center: FRONT, half: 0.56 },
+      thickness: 0.011,
+      color: (t) => toColor(C.jacket).lerp(toColor(C.collar), 0.45 + 0.25 * t),
+      innerColor: C.lining,
+      rimColor: C.jacketDark,
+      faceTint: 0.012,
       seed: 9,
     });
 
-    // ---- 衬衫翻领：左右两片小三角 ----
-    const collarFlap = makeBlobGeometry({ radius: 0.03, detail: 0, scale: [1.1, 1.4, 0.3], jitter: 0.04, color: C.shirt, seed: 11 });
-    // ---- 帽子（卷在后颈的兜帽） ----
-    const hood = makeBlobGeometry({ radius: 0.1, detail: 1, scale: [1.25, 0.6, 0.75], jitter: 0.1, color: C.collar, seed: 13 });
-    return { jacket, shirt, tee, collar, collarFlap, hood };
+    // ---- 后颈收起的兜帽卷 ----
+    const hood = makeBlobGeometry({
+      radius: 0.075, detail: 2, scale: [1.35, 0.52, 0.72], jitter: 0.04,
+      color: C.collar, smooth: true, seed: 13,
+    });
+
+    // ---- 袖口/下摆罗纹收边（用一圈短管表现，不是长垂线） ----
+    const hem = makeLoftGeometry({
+      keys: [
+        { p: [0, 0.822, 0.0], a: 0.177, b: 0.113 },
+        { p: [0, 0.845, 0.0], a: 0.178, b: 0.114 },
+      ],
+      samples: 3,
+      segments: 28,
+      smooth: { crease: 60 },
+      gap: { center: FRONT, half: 0.3 },
+      thickness: 0.013,
+      caps: false,
+      color: C.jacketDark,
+      innerColor: C.lining,
+      rimColor: C.jacketDark,
+      faceTint: 0.008,
+      seed: 15,
+    });
+
+    return { jacket, tee, collar, hood, hem };
   }, []);
 
-  // 口袋 / 拉链：左右对称
   const sides = [-1, 1];
   return (
     <group>
-      <FacetMesh geometry={geo.tee} side={2} texture={tex.tee} bumpScale={0.6} smooth />
-      <FacetMesh geometry={geo.shirt} side={2} texture={tex.shirt} bumpScale={0.8} smooth />
-      <FacetMesh geometry={geo.jacket} side={2} roughness={0.5} texture={tex.jacket} bumpScale={0.9} smooth />
-      <FacetMesh geometry={geo.collar} side={2} roughness={0.8} smooth />
-      {/* 后颈的兜帽卷 */}
-      <FacetMesh geometry={geo.hood} position={[CX, 1.445, -0.095]} rotation={[0.35, 0, 0]} />
-      {/* 衬衫翻领 */}
-      {sides.map((s) => (
-        <FacetMesh
-          key={s}
-          geometry={geo.collarFlap}
-          position={[CX + s * 0.062, 1.385, 0.1]}
-          rotation={[-0.3, s * 0.2, s * 0.55]}
-          castShadow={false}
-        />
-      ))}
+      <FacetMesh geometry={geo.tee} side={2} roughness={0.86} texture={tex.tee} bumpScale={0.35} smooth />
+      <FacetMesh geometry={geo.jacket} side={2} roughness={0.62} texture={tex.jacket} bumpScale={0.55} smooth />
+      <FacetMesh geometry={geo.hem} side={2} roughness={0.7} smooth />
+      <FacetMesh geometry={geo.collar} side={2} roughness={0.68} smooth />
+      <FacetMesh geometry={geo.hood} position={[0, 1.445, -0.082]} rotation={[0.32, 0, 0]} roughness={0.75} smooth />
 
-      {/* 外套细节：胸口斜拉链、腰部口袋盖、袖口魔术贴 */}
       {sides.map((s) => {
-        const chest = onJacket(s, 0.135, 1.13);
-        const pocket = onJacket(s, 0.135, 0.86);
+        const chest = onJacket(s, 0.098, 1.25);
+        const pocketTop = onJacket(s, 0.112, 1.02);
+        const pocketBot = onJacket(s, 0.1, 0.93);
+        const zipPull = onJacket(s, 0.045, 1.135, 0.014);
+        const midY = (pocketTop.position[1] + pocketBot.position[1]) / 2;
+        const dx = pocketTop.position[0] - pocketBot.position[0];
+        const dz = pocketTop.position[2] - pocketBot.position[2];
+        const angleZ = Math.atan2(dx, pocketTop.position[1] - pocketBot.position[1]);
+        void midY;
+        void dz;
         return (
           <group key={s}>
-            {/* 胸口拉链：略斜 */}
-            <mesh {...chest} castShadow={false}>
-              <boxGeometry args={[0.008, 0.16, 0.008]} />
-              <meshStandardMaterial color={C.lining} roughness={0.6} />
+            {/* 胸口短拉链口袋 */}
+            <mesh {...chest} rotation={[0, chest.rotation[1], 0.06 * s]} castShadow={false}>
+              <boxGeometry args={[0.006, 0.082, 0.006]} />
+              <meshStandardMaterial color={C.jacketDark} roughness={0.65} />
             </mesh>
-            {/* 腰部口袋盖 */}
-            <group position={pocket.position} rotation={pocket.rotation}>
+            <mesh {...zipPull} castShadow={false}>
+              <boxGeometry args={[0.009, 0.018, 0.007]} />
+              <meshStandardMaterial color={C.metal} roughness={0.45} metalness={0.35} />
+            </mesh>
+            {/* 腰部斜插口袋 / 袋盖 */}
+            <group position={[
+              (pocketTop.position[0] + pocketBot.position[0]) / 2,
+              midY,
+              (pocketTop.position[2] + pocketBot.position[2]) / 2,
+            ]} rotation={[0, chest.rotation[1], angleZ]}>
               <mesh castShadow={false}>
-                <boxGeometry args={[0.1, 0.014, 0.01]} />
-                <meshStandardMaterial color={C.jacketDark} roughness={0.7} flatShading />
+                <boxGeometry args={[0.008, Math.hypot(dx, pocketTop.position[1] - pocketBot.position[1]), 0.008]} />
+                <meshStandardMaterial color={C.jacketDark} roughness={0.68} />
               </mesh>
-              <mesh position={[0, -0.13, 0]} castShadow={false}>
-                <boxGeometry args={[0.008, 0.26, 0.007]} />
-                <meshStandardMaterial color={C.jacketDark} roughness={0.7} flatShading />
+              <mesh position={[0.004 * s, 0.058, 0.002]} rotation={[0, 0, 1.35 * s]} castShadow={false}>
+                <boxGeometry args={[0.056, 0.007, 0.007]} />
+                <meshStandardMaterial color={C.jacketDark} roughness={0.68} />
               </mesh>
             </group>
           </group>

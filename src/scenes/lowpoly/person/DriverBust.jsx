@@ -4,11 +4,12 @@ import { guardFrame } from '../../game/debug/reportError';
 import Arms from './Arms';
 import Head from './Head';
 import Torso from './Torso';
+import { BODY } from './anatomy';
 import { DRIVER_RIG } from './rigs';
 
 /** 与 Person 一致的上半身层级（从骨盆起） */
-const PELVIS = [0, 0.72, 0];
-const NECK = [0, 1.44, 0];
+const PELVIS = BODY.pelvisPivot;
+const NECK = BODY.neckPivot;
 
 /**
  * 主驾：头 + 躯干 + 双手（无腿、无背包、无武器）。
