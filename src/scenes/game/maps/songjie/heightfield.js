@@ -24,6 +24,12 @@ export function stepCenters() {
   return list;
 }
 
+/** 石阶中心线：一条缓慢左右摆动的山路，不是笔直一条。 */
+export function roadCenterX(z) {
+  const env = Math.cos(Math.min(1, Math.abs(z) / 60) * Math.PI * 0.5);
+  return (Math.sin((z + 76) * Math.PI / 76) * 3.4 + Math.sin((z + 76) * Math.PI / 38) * 0.8) * env;
+}
+
 export function terrainHeight(x, z) {
   const idx = Math.round((SOUTH - z) / STEP);
   const steps = Math.round((SOUTH - NORTH) / STEP);
@@ -32,9 +38,10 @@ export function terrainHeight(x, z) {
   const hollow = Math.exp(-((z + 16) * (z + 16)) / 260);
   along *= 1 - 0.7 * hollow;
   if (z < -48) along -= (-48 - z) * 0.045;
-  const bank = Math.max(0, Math.abs(x) - 10);
-  const side = Math.min(2.2, bank * 0.03);
-  if (Math.abs(x) < 5) return along;
+  const dx = Math.abs(x - roadCenterX(z));
+  const bank = Math.max(0, dx - 4.4);
+  const side = Math.min(2.6, bank * 0.06) + Math.sin(x * 0.3 + z * 0.19) * Math.min(0.35, bank * 0.025);
+  if (dx < 2.8) return along;
   return along + side;
 }
 

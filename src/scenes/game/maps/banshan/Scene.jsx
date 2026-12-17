@@ -1,16 +1,24 @@
 import { useFrame } from '@react-three/fiber';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Stand from '../../story/Stand';
 import { canLeaveInn, chapter, chapterView, leaveInn, startInn } from '../../story/chapter1';
 import { FxLight } from '../../fx/FxLight';
 import MapGate from '../MapGate';
+import FacetMesh from '../../../../lib/components/FacetMesh';
+import { propMesh } from '../kit/props';
 import { gateOf } from '../links';
 import { Piece, WoodFloor } from '../kit/Furnish';
 import RelicPiece from '../kit/relicPiece';
 import { ROOM } from './furnish';
+import HitemPreview from './HitemPreview';
 
 /** 通往门前山道的木牌。位置跟剧情热点共用一份坐标。 */
 const GATE_ROAD = gateOf('banshan', 'yudao');
+
+function Prop({ kind, ...props }) {
+  const geometry = useMemo(() => propMesh(kind), [kind]);
+  return <FacetMesh geometry={geometry} roughness={0.9} {...props} />;
+}
 
 function dressKey() {
   return `${chapter.beat}|${chapter.soup ? 1 : 0}|${chapter.letter ? 1 : 0}`;
@@ -29,6 +37,7 @@ function InnDress() {
   return (
     <group>
       {working ? <Piece kind="plank" position={[0.42, 0.92, 1.28]} rotation={[0, 0.25, 0]} /> : null}
+      {working ? <Piece kind="woodPlane" position={[-0.04, 0.92, 1.34]} rotation={[0, 0.35, 0]} /> : null}
       {working ? <Piece kind="shavings" position={[0.1, 0.93, 1.48]} /> : null}
       {beat === 'look' && soup === '0' ? <Piece kind="bowl" position={[3.35, 0.78, 3.02]} /> : null}
       {earringOut ? <RelicPiece kind="earring" position={[-0.55, 0.93, 1.58]} /> : null}
@@ -110,6 +119,19 @@ export default function BanshanScene() {
       <YardGate />
       <InnDress />
       <WanNing />
+      <HitemPreview />
+      <Prop kind="oilPot" position={[-1.0, 0.92, 1.52]} rotation={[0, 0.3, 0]} />
+      <Prop kind="redString" position={[1.02, 0.92, 1.5]} rotation={[0, 0.2, 0]} />
+      <Prop kind="saltPack" position={[0.92, 0.92, 1.18]} rotation={[0, -0.2, 0]} />
+      <Prop kind="jar" position={[5.0, 0, -3.95]} rotation={[0, 0.4, 0]} />
+      <Prop kind="basket" position={[4.75, 0, -3.35]} rotation={[0, 0.2, 0]} />
+      <Prop kind="rationPack" position={[3.78, 0, -3.7]} rotation={[0, 0.5, 0]} />
+      <Prop kind="teaPot" position={[3.72, 0.78, 3.03]} rotation={[0, 0.6, 0]} />
+      <Piece kind="oilLamp" position={[2.98, 0.78, 3.3]} />
+      <Prop kind="lantern" position={[1.85, 0, 7.0]} />
+      <Prop kind="basket" position={[3.15, 0, 7.18]} rotation={[0, 0.4, 0]} />
+      <Prop kind="crate" position={[-3.6, 0, 7.25]} rotation={[0, 0.2, 0]} />
+      <Prop kind="rationPack" position={[2.95, 0, 6.72]} rotation={[0, -0.3, 0]} />
     </group>
   );
 }

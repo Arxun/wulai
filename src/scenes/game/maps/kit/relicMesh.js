@@ -220,6 +220,35 @@ function jadeBook() {
   );
 }
 
+
+function mistPack() {
+  return build(
+    [
+      box(0.12, 0.07, 0.09, '#cfc4a2', 0, 0.035, 0),
+      box(0.13, 0.012, 0.1, '#8a6a40', 0, 0.075, 0),
+      box(0.012, 0.08, 0.1, '#7a5a36', 0, 0.04, 0),
+      box(0.045, 0.01, 0.06, '#6a4a2c', 0.03, 0.082, 0.01),
+    ],
+    96,
+  );
+}
+
+function steleHalf() {
+  const slab = new THREE.BoxGeometry(0.16, 0.24, 0.055).toNonIndexed();
+  slab.rotateZ(0.1);
+  slab.translate(0, 0.12, 0);
+  paintSolid(slab, '#8a8478');
+  return build(
+    [
+      box(0.22, 0.035, 0.09, '#6e6a62', 0, 0.018, 0),
+      slab,
+      box(0.012, 0.16, 0.01, '#5a554e', -0.025, 0.12, 0.032),
+      box(0.08, 0.012, 0.01, '#5a554e', 0.02, 0.08, 0.032),
+    ],
+    97,
+  );
+}
+
 const BUILD = {
   earring,
   letter,
@@ -236,6 +265,8 @@ const BUILD = {
   plaque,
   sheet,
   jadeBook,
+  mistPack,
+  steleHalf,
 };
 
 const cache = new Map();

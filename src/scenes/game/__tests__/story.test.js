@@ -189,6 +189,124 @@ describe('第一程 · 半山夜雨', () => {
   });
 });
 
+describe('第一程支线与第二程主线', () => {
+  it('老周的盐包、灯油壶、驱雾散和红绳线索能走完', async () => {
+    const { resetStory, advanceTalk, choose, currentLine, story } = await import('../story/storyStore');
+    const { chapter, interact } = await import('../story/chapter1');
+    const { hasRelic } = await import('../story/relics');
+    resetStory();
+    chapter.where = 'yudao';
+    chapter.beat = 'road';
+    chapter.fork = 'together';
+    interact('zhou');
+    while (story.talkId && !currentLine().choices) advanceTalk();
+    expect(currentLine().choices.map((c) => c.id)).toEqual(['help', 'pass']);
+    choose('help');
+    while (story.talkId) advanceTalk();
+    expect(chapter.zhouMet).toBe(true);
+    interact('zhouSalt');
+    while (story.talkId) advanceTalk();
+    expect(chapter.zhouSalt).toBe(true);
+    interact('zhouOil');
+    while (story.talkId) advanceTalk();
+    expect(chapter.zhouOil).toBe(true);
+    interact('zhou');
+    while (story.talkId && !currentLine().text.includes('驱雾散')) advanceTalk();
+    expect(currentLine().text).toContain('驱雾散');
+    while (story.talkId) advanceTalk();
+    expect(chapter.zhouDone).toBe(true);
+    expect(hasRelic('mistPack')).toBe(true);
+    resetStory();
+  });
+
+  it('松间石阶：老秦支线、旧客唤醒、谢孤鸿传武来', async () => {
+    const { resetStory, advanceTalk, choose, currentLine, story } = await import('../story/storyStore');
+    const { chapter, interact } = await import('../story/chapter1');
+    const { hasRelic, giveRelic } = await import('../story/relics');
+    resetStory();
+    chapter.where = 'songjie';
+    chapter.beat = 'song';
+    chapter.fork = 'together';
+    chapter.cleared = true;
+    interact('qin');
+    while (story.talkId && !currentLine().choices) advanceTalk();
+    expect(currentLine().choices.map((c) => c.id)).toEqual(['accept', 'later']);
+    choose('accept');
+    while (story.talkId && !currentLine().choices) advanceTalk();
+    expect(chapter.qinMet).toBe(true);
+    choose('leave');
+    while (story.talkId) advanceTalk();
+    interact('steleHalf');
+    while (story.talkId) advanceTalk();
+    expect(chapter.qinStele).toBe(true);
+    expect(hasRelic('steleHalf')).toBe(true);
+    interact('qin');
+    while (story.talkId) advanceTalk();
+    expect(chapter.qinDone).toBe(true);
+    expect(hasRelic('mistPack')).toBe(true);
+
+    giveRelic('rice');
+    interact('guest');
+    while (story.talkId && !currentLine().choices) advanceTalk();
+    choose('wake');
+    while (story.talkId) advanceTalk();
+    expect(chapter.woke).toBe(true);
+    expect(hasRelic('rice')).toBe(false);
+    expect(hasRelic('gleam')).toBe(true);
+
+    interact('wanning');
+    expect(currentLine().text).toContain('他就这样走了');
+    while (story.talkId && !currentLine().choices) advanceTalk();
+    expect(currentLine().choices.map((c) => c.id)).toContain('back');
+    choose('back');
+    while (story.talkId) advanceTalk();
+
+    interact('xie');
+    while (story.talkId && !currentLine().choices) advanceTalk();
+    expect(currentLine().choices.map((c) => c.id)).toContain('start');
+    choose('start');
+    while (story.talkId && !currentLine().choices) advanceTalk();
+    choose('r1a');
+    while (story.talkId && !currentLine().choices) advanceTalk();
+    choose('r3a');
+    while (story.talkId) advanceTalk();
+    expect(hasRelic('creed')).toBe(true);
+    expect(hasRelic('hunger')).toBe(true);
+
+    interact('xie');
+    expect(currentLine().choices.map((c) => c.id)).toEqual(['ask_wulai', 'ask_leave', 'ask_creed', 'back']);
+    choose('ask_creed');
+    while (story.talkId) advanceTalk();
+    resetStory();
+  });
+
+  it('旧客绕行会保留凉饭与山坳里的影子', async () => {
+    const { resetStory, advanceTalk, choose, currentLine, story } = await import('../story/storyStore');
+    const { chapter, interact } = await import('../story/chapter1');
+    const { hasRelic, giveRelic } = await import('../story/relics');
+    resetStory();
+    chapter.where = 'songjie';
+    chapter.beat = 'song';
+    chapter.fork = 'alone';
+    chapter.caught = true;
+    chapter.cleared = true;
+    giveRelic('rice');
+    interact('guest');
+    while (story.talkId && !currentLine().choices) advanceTalk();
+    choose('pass');
+    while (story.talkId) advanceTalk();
+    expect(chapter.woke).toBe(false);
+    expect(hasRelic('rice')).toBe(true);
+    interact('wanning');
+    expect(currentLine().text).toContain('刚刚那个碗');
+    while (story.talkId && !currentLine().choices) advanceTalk();
+    expect(currentLine().choices.map((c) => c.id)).toContain('back');
+    choose('back');
+    while (story.talkId) advanceTalk();
+    resetStory();
+  });
+});
+
 describe('台词脚本', () => {
   it('第一章的句子互相接得上，标记都落在正文里', async () => {
     const { checkScript } = await import('../story/script');

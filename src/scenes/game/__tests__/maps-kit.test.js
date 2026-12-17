@@ -32,7 +32,7 @@ describe('素材库 maps/kit', () => {
 
   it('家具是一套能再摆的模型，堂屋用的是同一份占地', async () => {
     const { FURNITURE_KINDS, FOOT, furnitureGeometry } = await import('../maps/kit/furniture');
-    for (const kind of ['squareTable', 'stool', 'bench', 'counter', 'cabinet', 'door', 'window', 'candle', 'rug', 'painting', 'plank', 'firewood', 'stove', 'bowl']) {
+    for (const kind of ['squareTable', 'stool', 'bench', 'counter', 'cabinet', 'door', 'window', 'candle', 'rug', 'painting', 'plank', 'firewood', 'stove', 'bowl', 'oilLamp', 'woodPlane', 'soupPot', 'ladle']) {
       expect(FURNITURE_KINDS).toContain(kind);
       const geo = furnitureGeometry(kind);
       expect(geo.attributes.color.count).toBe(geo.attributes.position.count);
@@ -52,7 +52,7 @@ describe('素材库 maps/kit', () => {
   it('摆进地图的信物是实体网格，不是一张立绘', async () => {
     const { RELIC_MESH_KINDS, relicGeometry } = await import('../maps/kit/relicMesh');
     expect(RELIC_MESH_KINDS).toEqual([
-      'earring', 'letter', 'rice', 'needle', 'jade', 'gourd', 'plantain', 'raincap', 'resin', 'seal', 'token', 'board', 'plaque', 'sheet', 'jadeBook',
+      'earring', 'letter', 'rice', 'needle', 'jade', 'gourd', 'plantain', 'raincap', 'resin', 'seal', 'token', 'board', 'plaque', 'sheet', 'jadeBook', 'mistPack', 'steleHalf',
     ]);
     for (const kind of RELIC_MESH_KINDS) {
       const geo = relicGeometry(kind);

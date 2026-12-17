@@ -2,9 +2,9 @@ import { useMemo } from 'react';
 import FacetMesh from '../../../../lib/components/FacetMesh';
 import { furnitureGeometry, woodFloorGeometry } from './furniture';
 
-function Flame() {
+function Flame({ y = 0.36 }) {
   return (
-    <mesh position={[0, 0.36, 0]}>
+    <mesh position={[0, y, 0]}>
       <sphereGeometry args={[0.018, 6, 6]} />
       <meshBasicMaterial color="#ffcc88" />
     </mesh>
@@ -18,7 +18,7 @@ export function Piece({ kind, ...props }) {
   return (
     <group {...props}>
       <FacetMesh geometry={geometry} roughness={cloth ? 0.96 : 0.84} />
-      {kind === 'candle' ? <Flame /> : null}
+      {kind === 'candle' ? <Flame /> : kind === 'oilLamp' ? <Flame y={0.36} /> : null}
     </group>
   );
 }

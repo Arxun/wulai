@@ -28,10 +28,12 @@ const SPEAKERS = {
   guest: { id: 'guest', name: '石阶滞影·旧客', portrait: '' },
   spirit: { id: 'spirit', name: '旧客', portrait: '' },
   xie: { id: 'xie', name: '谢孤鸿', portrait: publicUrl('/portraits/xie/xie.jpg') },
+  zhou: { id: 'zhou', name: '货郎老周', portrait: publicUrl('/portraits/zhou/zhou.jpg') },
+  qin: { id: 'qin', name: '守松人老秦', portrait: publicUrl('/portraits/qin/qin.jpg') },
   xiaowu: { id: 'xiaowu', name: '小武', portrait: '' },
 };
 
-export const FLAG_KEYS = ['fork', 'soup', 'earring', 'letter', 'metQing', 'metDoor', 'metYard', 'metTruth', 'coldRice', 'caught', 'woke'];
+export const FLAG_KEYS = ['fork', 'soup', 'earring', 'letter', 'metQing', 'metDoor', 'metYard', 'metTruth', 'coldRice', 'caught', 'woke', 'zhouMet', 'zhouSalt', 'zhouOil', 'zhouDone', 'zhouPass', 'qinMet', 'qinStele', 'qinDone'];
 
 const book = { lines: [...ch1.lines, ...ch2.lines, ...ch3.lines] };
 const KINDS = new Set(['say', 'narr', 'aside']);

@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "task_id": "wulai-chapter-outlines",
+  "state": "drafting",
+  "stale": false,
+  "knowledge_version": 2,
+  "active_artifacts": {
+    "brief": "files/work/wulai-chapter-outlines/brief-v1.md",
+    "impact_analysis": "files/work/wulai-chapter-outlines/impact-analysis-v1.md",
+    "outline": "files/work/wulai-chapter-outlines/outline-v1.md",
+    "draft": "files/work/wulai-chapter-outlines/drafts/chapter2-full-v1.md",
+    "review": null,
+    "final": null
+  },
+  "generation_unit": "第二章·松间石阶（完整游戏剧本）",
+  "approvals": [
+    {
+      "artifact": "files/work/wulai-chapter-outlines/brief-v1.md",
+      "decision": "approved",
+      "recorded_at": "2026-12-16T08:01:00Z",
+      "note": "用户 2026-12-16 回复“批准”，同意简报（含四结局、NPC/支线扩展与游戏剧本风格要求）。"
+    },
+    {
+      "artifact": "files/work/wulai-chapter-outlines/impact-analysis-v1.md",
+      "decision": "approved",
+      "recorded_at": "2026-12-16T08:01:00Z",
+      "note": "用户 2026-12-16 回复“批准”，同意影响分析。"
+    },
+    {
+      "artifact": "files/work/wulai-chapter-outlines/outline-v1.md",
+      "decision": "approved",
+      "recorded_at": "2026-12-16T08:01:00Z",
+      "note": "用户 2026-12-16 指示“先做序言和第一个章程就行”，批准本阶段序言+第一程范围的大纲。"
+    }
+  ],
+  "next_actions": [
+    "Review docs/story/《武来·请山》第二章·松间石阶.md and request revisions or approve next chapter"
+  ],
+  "updated_at": "2026-12-17T06:25:19Z"
+}

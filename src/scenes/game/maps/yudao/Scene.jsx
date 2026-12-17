@@ -4,6 +4,7 @@ import { MONSTER_KINDS } from '../../monsters/kinds';
 import Stand from '../../story/Stand';
 import { chapterView, leaveRoad, leaveToEast, leaveToWest, noteBoss, returnInn } from '../../story/chapter1';
 import { world } from '../../stores/combatStore';
+import { publicUrl } from '../../../../lib/publicUrl';
 import HeightMesh from '../HeightMesh';
 import MapGate from '../MapGate';
 import { gateOf } from '../links';
@@ -16,6 +17,7 @@ const GATE_INN = gateOf('yudao', 'banshan');
 const GATE_SONG = gateOf('yudao', 'songjie');
 const GATE_EAST = gateOf('yudao', 'yudao-east');
 const GATE_WEST = gateOf('yudao', 'yudao-west');
+const ZHOU = publicUrl('/portraits/zhou/zhou-stand.png');
 
 function WatchRoad() {
   const pack = roadMonsters();
@@ -48,6 +50,7 @@ export default function YudaoScene() {
     <group>
       <HeightMesh heightAt={terrainHeight} half={HALF} seg={40} paint={groundPaint} />
       <Watcher />
+      <Stand url={ZHOU} position={[6.0, terrainHeight(6.0, 4.7), 4.7]} />
       <WatchRoad />
       <MapGate {...GATE_INN} onEnter={returnInn} />
       <MapGate {...GATE_SONG} onEnter={leaveRoad} />

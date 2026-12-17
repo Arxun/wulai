@@ -27,14 +27,38 @@ function ribbon(x, z, slope, pathHalf, lowHex, highHex, pathHex) {
   c.multiplyScalar(shade(x, z));
 }
 
+function ribbonAt(x, z, slope, pathHalf, lowHex, highHex, pathHex, centerX = 0) {
+  const on = Math.abs(x - centerX) < pathHalf;
+  c.copy(on ? path.set(pathHex) : low.set(lowHex));
+  if (!on) c.lerp(high.set(highHex), Math.min(1, slope * 1.35));
+  c.multiplyScalar(shade(x, z));
+}
+
+export function paintRainAt(x, z, _y, slope, out, offset, centerX = 0) {
+  ribbonAt(x, z, slope, 2.7, '#55624c', '#6a6560', '#5e584e', centerX);
+  put(out, offset);
+}
+
 export function paintRain(x, z, _y, slope, out, offset) {
-  ribbon(x, z, slope, 2.7, '#55624c', '#6a6560', '#5e584e');
+  paintRainAt(x, z, _y, slope, out, offset, 0);
+}
+
+/** 横向山道（东/西岔路）：路心由 centerZ(x) 给出，用同一套雨天地面色。 */
+export function paintRainAcross(x, z, _y, slope, out, offset, centerZ = 0) {
+  const on = Math.abs(z - centerZ) < 2.7;
+  c.copy(on ? path.set('#5e584e') : low.set('#55624c'));
+  if (!on) c.lerp(high.set('#6a6560'), Math.min(1, slope * 1.35));
+  c.multiplyScalar(shade(x, z));
+  put(out, offset);
+}
+
+export function paintStepsAt(x, z, _y, slope, out, offset, centerX = 0) {
+  ribbonAt(x, z, slope, 2.5, '#3f4c3c', '#6a6560', '#8b8376', centerX);
   put(out, offset);
 }
 
 export function paintSteps(x, z, _y, slope, out, offset) {
-  ribbon(x, z, slope, 2.5, '#3f4c3c', '#6a6560', '#8b8376');
-  put(out, offset);
+  paintStepsAt(x, z, _y, slope, out, offset, 0);
 }
 
 export function paintVillage(x, z, _y, slope, out, offset) {
@@ -116,7 +140,7 @@ export const GROUND = {
 /** 每种地面建议搭配的素材。地图按自己的面积再改数量。 */
 export const BIOME_LAYERS = {
   rain: ['pine', 'birch', 'bush', 'fern', 'mushroom', 'fallenLog', 'stump', 'rock', 'moss', 'grass', 'leafPile', 'insect'],
-  steps: ['conifer', 'pine', 'deadTree', 'stump', 'fallenLog', 'fern', 'bush', 'rock', 'moss', 'grass'],
+  steps: ['conifer', 'ancientPine', 'pine', 'deadTree', 'stump', 'fallenLog', 'fern', 'bush', 'rock', 'moss', 'grass'],
   village: ['pine', 'broadleaf', 'bush', 'flower', 'grass', 'fence', 'hay', 'vegPatch', 'chicken', 'beast', 'rock'],
   snow: ['conifer', 'snowRock', 'snowBush', 'dryGrass'],
   glacier: ['iceRock', 'iceSpike', 'snowRock'],

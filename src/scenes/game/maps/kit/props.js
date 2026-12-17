@@ -11,6 +11,7 @@ const WOOD = '#5c4030';
 const DARK = '#3e2c22';
 const LEAF = '#3f6a32';
 const PALE = '#d8d4cc';
+const TOP = '#8d6244';
 
 function box(w, h, d, color, x, y, z) {
   const geo = new THREE.BoxGeometry(w, h, d).toNonIndexed();
@@ -371,6 +372,253 @@ function palm() {
   return build(parts, 70);
 }
 
+
+function basket() {
+  return build(
+    [
+      cyl(0.24, 0.19, 0.24, 8, '#b08a56', 0, 0.13, 0),
+      cyl(0.26, 0.25, 0.035, 8, '#8a6a40', 0, 0.26, 0),
+      cyl(0.21, 0.24, 0.025, 8, '#6d5234', 0, 0.1, 0),
+      box(0.025, 0.22, 0.025, '#7a5a36', -0.23, 0.34, 0),
+      box(0.025, 0.22, 0.025, '#7a5a36', 0.23, 0.34, 0),
+      box(0.46, 0.025, 0.025, '#7a5a36', 0, 0.45, 0),
+    ],
+    101,
+  );
+}
+
+function carryingPole() {
+  return build(
+    [
+      box(1.9, 0.035, 0.035, '#a88452', 0, 0.055, 0),
+      box(0.025, 0.16, 0.025, '#7a5a36', -0.78, 0.14, 0),
+      box(0.025, 0.16, 0.025, '#7a5a36', 0.78, 0.14, 0),
+      box(0.035, 0.035, 0.26, '#8a6a40', -0.78, 0.22, 0),
+      box(0.035, 0.035, 0.26, '#8a6a40', 0.78, 0.22, 0),
+    ],
+    102,
+  );
+}
+
+function saltPack() {
+  return build(
+    [
+      box(0.24, 0.15, 0.18, '#d6c7a2', 0, 0.08, 0),
+      box(0.26, 0.025, 0.2, '#8a6a40', 0, 0.165, 0),
+      box(0.025, 0.16, 0.19, '#7a5a36', 0, 0.08, 0),
+      box(0.18, 0.02, 0.015, '#6a4a2c', 0, 0.1, 0.095),
+    ],
+    103,
+  );
+}
+
+function oilPot() {
+  return build(
+    [
+      cyl(0.095, 0.12, 0.19, 8, '#8a6a3a', 0, 0.1, 0),
+      cyl(0.045, 0.058, 0.07, 6, '#7a5a30', 0, 0.22, 0),
+      cyl(0.06, 0.06, 0.02, 6, '#b08a48', 0, 0.265, 0),
+      box(0.045, 0.05, 0.14, '#8a6a3a', 0.13, 0.14, 0),
+      box(0.03, 0.16, 0.03, '#6a4a28', -0.12, 0.15, 0),
+      box(0.13, 0.025, 0.03, '#6a4a28', -0.18, 0.23, 0),
+    ],
+    104,
+  );
+}
+
+function rationPack() {
+  return build(
+    [
+      box(0.28, 0.16, 0.2, '#b7a27a', 0, 0.08, 0),
+      box(0.3, 0.04, 0.22, '#9a8458', 0, 0.17, 0),
+      box(0.05, 0.18, 0.22, '#6a4a2c', 0, 0.09, 0),
+      box(0.16, 0.025, 0.23, '#d2c49a', 0, 0.13, 0),
+    ],
+    105,
+  );
+}
+
+function redString() {
+  const coil = new THREE.TorusGeometry(0.08, 0.016, 5, 10).toNonIndexed();
+  coil.rotateX(Math.PI / 2);
+  coil.translate(0, 0.03, 0);
+  paintSolid(coil, '#a83a34');
+  return build([coil, box(0.1, 0.012, 0.018, '#b84a3a', 0.09, 0.025, 0.02)], 106);
+}
+
+function teaShed() {
+  const roof = new THREE.BoxGeometry(3.0, 0.12, 2.3).toNonIndexed();
+  roof.rotateZ(0.05);
+  roof.translate(0, 2.08, 0);
+  paintSolid(roof, '#4a4038');
+  const awning = new THREE.BoxGeometry(1.2, 0.05, 2.2).toNonIndexed();
+  awning.rotateZ(-0.25);
+  awning.translate(-1.55, 1.82, 0);
+  paintSolid(awning, '#6a5a48');
+  return build(
+    [
+      box(0.13, 2.05, 0.13, DARK, -1.25, 1.025, 0.85),
+      box(0.13, 2.05, 0.13, DARK, -1.25, 1.025, -0.85),
+      box(0.13, 2.05, 0.13, DARK, 1.25, 1.025, 0.85),
+      box(0.13, 2.05, 0.13, DARK, 1.25, 1.025, -0.85),
+      box(2.1, 1.05, 0.06, '#5c4332', 0, 0.54, -0.86),
+      box(1.45, 0.07, 0.4, '#6b4632', 0, 0.77, 0.55),
+      box(0.06, 0.75, 0.06, DARK, -0.62, 0.38, 0.55),
+      box(0.06, 0.75, 0.06, DARK, 0.62, 0.38, 0.55),
+      roof,
+      awning,
+    ],
+    107,
+  );
+}
+
+function teaTable() {
+  return build(
+    [
+      box(0.78, 0.06, 0.62, TOP, 0, 0.47, 0),
+      box(0.2, 0.06, 0.56, '#6d4c36', -0.46, 0.47, 0.04),
+      box(0.06, 0.44, 0.06, DARK, -0.34, 0.22, 0.22),
+      box(0.06, 0.44, 0.06, DARK, 0.32, 0.22, 0.22),
+      box(0.06, 0.44, 0.06, DARK, 0.32, 0.22, -0.22),
+      box(0.06, 0.3, 0.06, DARK, -0.34, 0.15, -0.22),
+      box(0.6, 0.035, 0.035, DARK, 0, 0.14, 0.2),
+    ],
+    108,
+  );
+}
+
+function teaBench() {
+  return build(
+    [
+      box(1.0, 0.055, 0.3, TOP, 0, 0.41, 0),
+      box(0.06, 0.38, 0.06, DARK, -0.4, 0.19, 0.1),
+      box(0.06, 0.38, 0.06, DARK, 0.4, 0.19, 0.1),
+      box(0.06, 0.38, 0.06, DARK, -0.4, 0.19, -0.1),
+      box(0.06, 0.38, 0.06, DARK, 0.4, 0.19, -0.1),
+      box(0.72, 0.035, 0.035, DARK, 0, 0.14, 0.11),
+    ],
+    109,
+  );
+}
+
+function teaPot() {
+  return build(
+    [
+      ball(0.13, '#5a4636', 0, 0.14, 0),
+      cyl(0.055, 0.06, 0.035, 8, '#4a382a', 0, 0.275, 0),
+      ball(0.025, '#3a2a20', 0, 0.305, 0),
+      box(0.05, 0.045, 0.18, '#5a4636', 0.13, 0.16, 0.04),
+      box(0.035, 0.11, 0.035, '#4a382a', -0.14, 0.15, 0),
+      box(0.11, 0.03, 0.035, '#4a382a', -0.19, 0.22, 0),
+    ],
+    110,
+  );
+}
+
+function clayStove() {
+  return build(
+    [
+      box(0.62, 0.42, 0.58, '#7a5a48', 0, 0.21, 0),
+      box(0.7, 0.06, 0.66, '#6a4a3a', 0, 0.45, 0),
+      box(0.24, 0.17, 0.03, '#1e1410', 0, 0.19, 0.295),
+      box(0.14, 0.06, 0.025, '#c45a22', 0, 0.13, 0.3),
+      cyl(0.1, 0.12, 0.13, 8, '#4a4038', 0.12, 0.55, 0),
+      cyl(0.055, 0.065, 0.02, 8, '#3a342e', 0.12, 0.625, 0),
+      box(0.03, 0.1, 0.2, '#4a4038', 0.26, 0.52, 0.02),
+    ],
+    111,
+  );
+}
+
+function paperLantern() {
+  return build(
+    [
+      box(0.055, 1.45, 0.055, DARK, 0, 0.725, 0),
+      box(0.36, 0.04, 0.04, DARK, 0.16, 1.38, 0),
+      box(0.25, 0.32, 0.25, '#e6c98a', 0.29, 1.19, 0),
+      box(0.29, 0.04, 0.29, DARK, 0.29, 1.37, 0),
+      box(0.29, 0.04, 0.29, DARK, 0.29, 1.02, 0),
+      box(0.02, 0.12, 0.02, '#6a5848', 0.29, 0.97, 0),
+    ],
+    112,
+  );
+}
+
+function brokenStele() {
+  const slab = new THREE.BoxGeometry(0.42, 0.95, 0.16).toNonIndexed();
+  slab.rotateZ(0.05);
+  slab.translate(-0.05, 0.58, 0);
+  paintSolid(slab, '#8a8478');
+  const chunk = new THREE.BoxGeometry(0.24, 0.28, 0.14).toNonIndexed();
+  chunk.rotateZ(-0.4);
+  chunk.translate(0.28, 0.2, 0.06);
+  paintSolid(chunk, '#7a746a');
+  return build(
+    [
+      box(0.58, 0.12, 0.3, '#6e6a62', 0, 0.06, 0),
+      slab,
+      chunk,
+      box(0.012, 0.5, 0.02, '#5a554e', -0.04, 0.55, 0.085),
+    ],
+    113,
+  );
+}
+
+function springPool() {
+  return build(
+    [
+      cyl(0.58, 0.66, 0.12, 10, '#6f6a60', 0, 0.06, 0),
+      cyl(0.48, 0.48, 0.03, 10, '#7f989c', 0, 0.135, 0),
+      ball(0.14, '#8a8478', 0.55, 0.08, 0.18),
+      ball(0.1, '#7a756c', -0.5, 0.06, -0.24),
+      ball(0.08, '#9a9488', 0.18, 0.05, -0.52),
+    ],
+    114,
+  );
+}
+
+
+function hollowStump() {
+  return build(
+    [
+      cyl(0.38, 0.48, 0.78, 8, '#6a4a32', 0, 0.39, 0),
+      cyl(0.32, 0.2, 0.04, 8, '#8a6a48', 0, 0.78, 0),
+      box(0.22, 0.26, 0.06, '#1e1610', 0, 0.46, 0.41),
+      cyl(0.16, 0.16, 0.05, 7, '#1e1610', 0, 0.79, 0),
+      box(0.12, 0.16, 0.18, '#5c4030', -0.42, 0.08, 0.12),
+      box(0.16, 0.13, 0.2, '#4e3424', 0.38, 0.065, -0.14),
+    ],
+    115,
+  );
+}
+
+
+function bamboo() {
+  const parts = [];
+  const stalks = [
+    [0, 0, 2.2, 0.0],
+    [0.16, 0.1, 1.9, 0.06],
+    [-0.15, 0.06, 1.75, -0.05],
+    [0.06, -0.14, 2.0, 0.04],
+    [-0.07, 0.17, 1.55, -0.03],
+  ];
+  for (const [x, z, h, tilt] of stalks) {
+    const geo = new THREE.CylinderGeometry(0.035, 0.05, h, 5, 1).toNonIndexed();
+    geo.translate(0, h / 2, 0);
+    geo.rotateZ(tilt);
+    geo.translate(x, 0, z);
+    paintSolid(geo, '#5e7b42');
+    parts.push(geo);
+    for (let k = 0; k < 3; k++) {
+      const ly = h * (0.45 + k * 0.18);
+      const lean = k % 2 ? 0.9 : -0.9;
+      const yaw = k * 2.1 + x * 4;
+      parts.push(leanCone(0.045, 0.58, k === 1 ? '#6f8f4e' : '#53743c', yaw, lean, x, ly, z));
+    }
+  }
+  return build(parts, 116);
+}
+
 const BUILD = {
   birch,
   deadTree,
@@ -413,21 +661,37 @@ const BUILD = {
   fish,
   butterfly,
   palm,
+  basket,
+  carryingPole,
+  saltPack,
+  oilPot,
+  rationPack,
+  redString,
+  teaShed,
+  teaTable,
+  teaBench,
+  teaPot,
+  clayStove,
+  paperLantern,
+  brokenStele,
+  springPool,
+  hollowStump,
+  bamboo,
 };
 
 export const PROP_SPEC = {
   birch: { block: 0.4, roughness: 0.86, sink: 0.1, scale: 1 },
-  deadTree: { block: 0.34, roughness: 0.9, sink: 0.08, scale: 1 },
-  stump: { block: 0.28, roughness: 0.9, sink: 0.02, scale: 1 },
-  bush: { block: 0.28, roughness: 0.9, sink: 0.04, scale: 1 },
-  thorn: { block: 0.22, roughness: 0.9, sink: 0.02, scale: 1 },
+  deadTree: { block: 0.48, roughness: 0.9, sink: 0.08, scale: 1 },
+  stump: { block: 0.36, roughness: 0.9, sink: 0.02, scale: 1 },
+  bush: { block: 0.38, roughness: 0.9, sink: 0.04, scale: 1 },
+  thorn: { block: 0.28, roughness: 0.9, sink: 0.02, scale: 1 },
   fern: { block: 0, roughness: 0.9, sink: 0, scale: 1 },
   mushroom: { block: 0, roughness: 0.86, sink: 0, scale: 1 },
   toadstool: { block: 0, roughness: 0.86, sink: 0, scale: 1 },
-  fallenLog: { block: 0.2, roughness: 0.9, sink: 0.02, scale: 1 },
-  roots: { block: 0.16, roughness: 0.9, sink: 0, scale: 1 },
-  berry: { block: 0.2, roughness: 0.88, sink: 0.02, scale: 1 },
-  cairn: { block: 0.24, roughness: 1, sink: 0.02, scale: 1 },
+  fallenLog: { block: 0.56, roughness: 0.9, sink: 0.02, scale: 1 },
+  roots: { block: 0.24, roughness: 0.9, sink: 0, scale: 1 },
+  berry: { block: 0.3, roughness: 0.88, sink: 0.02, scale: 1 },
+  cairn: { block: 0.34, roughness: 1, sink: 0.02, scale: 1 },
   fence: { block: 0.36, roughness: 0.88, sink: 0, scale: 1 },
   tool: { block: 0.1, roughness: 0.86, sink: 0, scale: 1 },
   milestone: { block: 0.16, roughness: 0.96, sink: 0, scale: 1 },
@@ -457,6 +721,22 @@ export const PROP_SPEC = {
   fish: { block: 0, roughness: 0.6, sink: 0, scale: 1 },
   butterfly: { block: 0, roughness: 0.6, sink: 0, scale: 1 },
   palm: { block: 0.28, roughness: 0.86, sink: 0.05, scale: 1 },
+  basket: { block: 0.24, roughness: 0.9, sink: 0.02, scale: 1 },
+  carryingPole: { block: 0.12, roughness: 0.9, sink: 0.01, scale: 1 },
+  saltPack: { block: 0, roughness: 0.86, sink: 0, scale: 1 },
+  oilPot: { block: 0.12, roughness: 0.76, sink: 0, scale: 1 },
+  rationPack: { block: 0, roughness: 0.86, sink: 0, scale: 1 },
+  redString: { block: 0, roughness: 0.8, sink: 0, scale: 1 },
+  teaShed: { block: 1.55, roughness: 0.9, sink: 0.02, scale: 1 },
+  teaTable: { block: 0.45, roughness: 0.9, sink: 0.02, scale: 1 },
+  teaBench: { block: 0.34, roughness: 0.9, sink: 0.02, scale: 1 },
+  teaPot: { block: 0.12, roughness: 0.86, sink: 0, scale: 1 },
+  clayStove: { block: 0.32, roughness: 0.95, sink: 0.01, scale: 1 },
+  paperLantern: { block: 0.12, roughness: 0.75, sink: 0, scale: 1 },
+  brokenStele: { block: 0.34, roughness: 0.95, sink: 0.02, scale: 1 },
+  springPool: { block: 0.56, roughness: 0.8, sink: 0.01, scale: 1 },
+  hollowStump: { block: 0.42, roughness: 0.92, sink: 0.02, scale: 1 },
+  bamboo: { block: 0.34, roughness: 0.86, sink: 0.02, scale: 1 },
 };
 
 const cache = new Map();

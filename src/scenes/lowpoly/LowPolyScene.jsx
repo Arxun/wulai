@@ -2,6 +2,7 @@ import { Environment, Lightformer } from '@react-three/drei';
 import PostFX from '../../lib/components/PostFX';
 import SkyDome from '../../lib/components/SkyDome';
 import { urlParam } from '../../lib/hooks/useUrlParams';
+import GlbHero from './GlbHero';
 import Person from './person/index';
 import { FxLightPool } from '../game/fx/FxLight';
 import Pines from './Pines';
@@ -18,7 +19,10 @@ const HAZE = '#d6dfe6';
  *  - 后处理：环境光遮蔽 + 抗锯齿 + 色调映射 + 暗角（?post=0 可关闭）
  */
 export default function LowPolyScene() {
-  const post = urlParam.bool('post', true);
+  // 默认展示多角度参考图重建的 GLB 小武；?hero=lowpoly 可回退程序化低模。
+  // GLB 烘焙纹理直接来自参考图，默认关后处理以保留原画色彩；需要时 ?post=1 打开。
+  const hero = urlParam.string('hero', 'glb');
+  const post = urlParam.bool('post', hero === 'lowpoly');
   return (
     <>
       <SkyDome top="#cdd9e3" horizon="#e6ebef" bottom="#cfd8de" />
@@ -59,7 +63,7 @@ export default function LowPolyScene() {
       <Terrain />
       <Railing />
       <Pines />
-      <Person />
+      {hero === 'lowpoly' ? <Person /> : <GlbHero />}
       {post && <PostFX />}
     </>
   );

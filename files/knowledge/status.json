@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "state": "knowledge_approved",
+  "candidate_version": 2,
+  "candidate_path": "files/knowledge/versions/v2/",
+  "approved_version": 2,
+  "approved_path": "files/knowledge/versions/v2/",
+  "source_files": [
+    {
+      "path": "files/source/wulai-v10.0-baseline.md",
+      "bytes": 51755,
+      "sha256": "f9f299680a39424f8dd58253a7d270a5c8a0d221e45cbaaff12adbfd0f0dd025"
+    },
+    {
+      "path": "files/source/user-decisions-2026-12-16.md",
+      "bytes": 1642,
+      "sha256": "baee9720bb6ddd80ae2d35ab5e073fa94c358d054f69dce291bfaf13c6a48330"
+    }
+  ],
+  "coverage": [
+    {
+      "source": "files/source/wulai-v10.0-baseline.md",
+      "range": "L1-L10",
+      "status": "covered"
+    },
+    {
+      "source": "files/source/wulai-v10.0-baseline.md",
+      "range": "L11-L45",
+      "status": "covered"
+    },
+    {
+      "source": "files/source/wulai-v10.0-baseline.md",
+      "range": "L46-L107",
+      "status": "covered"
+    },
+    {
+      "source": "files/source/wulai-v10.0-baseline.md",
+      "range": "L108-L199",
+      "status": "covered"
+    },
+    {
+      "source": "files/source/wulai-v10.0-baseline.md",
+      "range": "L200-L776",
+      "status": "covered"
+    },
+    {
+      "source": "files/source/wulai-v10.0-baseline.md",
+      "range": "L777-L793",
+      "status": "covered"
+    },
+    {
+      "source": "files/source/wulai-v10.0-baseline.md",
+      "range": "L794-L811",
+      "status": "covered"
+    },
+    {
+      "source": "files/source/wulai-v10.0-baseline.md",
+      "range": "L812-L829",
+      "status": "covered"
+    },
+    {
+      "source": "files/source/wulai-v10.0-baseline.md",
+      "range": "L830-L850",
+      "status": "covered"
+    },
+    {
+      "source": "files/source/wulai-v10.0-baseline.md",
+      "range": "L851-L855",
+      "status": "covered"
+    },
+    {
+      "source": "files/source/user-decisions-2026-12-16.md",
+      "range": "L1-L10",
+      "status": "covered"
+    }
+  ],
+  "open_question_count": 0,
+  "approvals": [
+    {
+      "artifact": "files/knowledge/versions/v2/",
+      "version": 2,
+      "decision": "approved",
+      "recorded_at": "2026-12-16T07:33:24Z",
+      "note": "用户 2026-12-16 逐项回复 8 个待确认问题并授权 4-8 由助手扩写，按回复生成 v2；视为批准知识 v2。"
+    }
+  ],
+  "approved_at": "2026-12-16T07:33:24Z",
+  "updated_at": "2026-12-16T07:33:24Z"
+}

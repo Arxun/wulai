@@ -1,4 +1,5 @@
-import { makeBlobGeometry, makeGrassGeometry, makeNeedlePadGeometry, makeRockGeometry } from '../../../../lib/geometry/organic';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { makeBlobGeometry, makeFlowerGeometry, makeGrassGeometry, makeNeedlePadGeometry, makeRockGeometry } from '../../../../lib/geometry/organic';
 import { makeBroadleafGeometry, makeConiferGeometry, makeHuangshanPine } from '../../../../lib/geometry/trees';
 import { PROP_SPEC, propMesh } from './props';
 
@@ -9,10 +10,13 @@ import { PROP_SPEC, propMesh } from './props';
  */
 const BLOCK = {
   pine: 0.72,
+  ancientPine: 1.12,
+  fir: 0.82,
+  maple: 0.72,
   conifer: 0.85,
   broadleaf: 0.8,
-  rock: 0.38,
-  boulder: 1.05,
+  rock: 0.55,
+  boulder: 1.15,
   snowRock: 0.42,
   lavaRock: 0.46,
   iceRock: 0.42,
@@ -25,24 +29,50 @@ const BLOCK = {
 
 const MESH = {
   pine: () => [
-    makeHuangshanPine({ height: 4.2, seed: 5, spread: 2.6 }),
-    makeHuangshanPine({ height: 3.4, seed: 6, spread: 2.2 }),
+    makeHuangshanPine({ height: 4.4, seed: 5, spread: 2.7 }),
+    makeHuangshanPine({ height: 3.5, seed: 6, spread: 2.3 }),
+    makeHuangshanPine({ height: 5.0, seed: 7, spread: 3.0 }),
+  ],
+  ancientPine: () => [
+    makeHuangshanPine({ height: 8.4, seed: 21, spread: 5.5 }),
+    makeHuangshanPine({ height: 7.0, seed: 22, spread: 4.6 }),
+    makeHuangshanPine({ height: 9.2, seed: 23, spread: 6.1 }),
+  ],
+  fir: () => [
+    makeConiferGeometry({ height: 8.6, radius: 1.45, tiers: 6, seed: 31, palette: { base: '#233e2a', tip: '#4d6f45' } }),
+    makeConiferGeometry({ height: 7.0, radius: 1.25, tiers: 5, seed: 32, palette: { base: '#27432c', tip: '#52764a' } }),
+    makeConiferGeometry({ height: 9.6, radius: 1.58, tiers: 6, seed: 33, palette: { base: '#20392a', tip: '#456944' } }),
+  ],
+  maple: () => [
+    makeBroadleafGeometry({ height: 5.2, seed: 41, palette: ['#7a4a32', '#8a5638', '#6a3d2a'] }),
+    makeBroadleafGeometry({ height: 4.4, seed: 42, palette: ['#845038', '#935d3c', '#6f412c'] }),
   ],
   conifer: () => [
-    makeConiferGeometry({ height: 7.2, radius: 1.7, tiers: 4, seed: 1 }),
-    makeConiferGeometry({ height: 5.6, radius: 1.45, tiers: 4, seed: 2, palette: { base: '#243e28', tip: '#4f7340' } }),
+    makeConiferGeometry({ height: 7.4, radius: 1.8, tiers: 5, seed: 1 }),
+    makeConiferGeometry({ height: 5.8, radius: 1.5, tiers: 5, seed: 2, palette: { base: '#243e28', tip: '#4f7340' } }),
+    makeConiferGeometry({ height: 6.6, radius: 1.65, tiers: 6, seed: 3, palette: { base: '#2b4428', tip: '#5e8446' } }),
   ],
   broadleaf: () => [
-    makeBroadleafGeometry({ height: 5.4, seed: 11 }),
-    makeBroadleafGeometry({ height: 4.4, seed: 12, palette: ['#5e7a38', '#6b8440', '#50682f'] }),
+    makeBroadleafGeometry({ height: 5.6, seed: 11 }),
+    makeBroadleafGeometry({ height: 4.5, seed: 12, palette: ['#5e7a38', '#6b8440', '#50682f'] }),
+    makeBroadleafGeometry({ height: 6.2, seed: 13, palette: ['#4f6d34', '#627f3e', '#46602e'] }),
   ],
-  rock: () => [
-    makeRockGeometry(31, 0.72, { color: '#7c7872', detail: 1 }),
-    makeRockGeometry(32, 0.58, { color: '#8a837a', detail: 1 }),
-  ],
+  rock: () => {
+    const cluster = [
+      makeRockGeometry(33, 0.66, { color: '#77736c', detail: 2 }),
+      makeRockGeometry(34, 0.46, { color: '#857f76', detail: 1 }).translate(0.42, 0.02, 0.12),
+      makeRockGeometry(35, 0.38, { color: '#6f6b64', detail: 1 }).translate(-0.34, 0.0, -0.2),
+    ];
+    return [
+      makeRockGeometry(31, 0.72, { color: '#7c7872', detail: 2 }),
+      makeRockGeometry(32, 0.58, { color: '#8a837a', detail: 1 }),
+      mergeGeometries(cluster, false),
+    ];
+  },
   boulder: () => [
-    makeRockGeometry(41, 0.8, { color: '#6e6a62', detail: 1 }),
+    makeRockGeometry(41, 0.8, { color: '#6e6a62', detail: 2 }),
     makeRockGeometry(42, 0.66, { color: '#827b71', detail: 1 }),
+    makeRockGeometry(43, 0.74, { color: '#767068', detail: 2 }),
   ],
   snowRock: () => [
     makeRockGeometry(51, 0.7, { color: '#d5dee6', detail: 1 }),
@@ -70,6 +100,9 @@ const MESH = {
 const DRAW = {
   pine: { roughness: 0.86, sink: 0.15, scale: 1 },
   conifer: { roughness: 0.86, sink: 0.2, scale: 1 },
+  fir: { roughness: 0.86, sink: 0.2, scale: 1 },
+  maple: { roughness: 0.88, sink: 0.18, scale: 1 },
+  ancientPine: { roughness: 0.86, sink: 0.28, scale: 1 },
   broadleaf: { roughness: 0.88, sink: 0.18, scale: 1 },
   rock: { roughness: 1, sink: 0.25, scale: 0.42 },
   boulder: { roughness: 1, sink: 0.35, scale: 1.35 },
@@ -98,7 +131,7 @@ export function drawSpec(kind) {
   return DRAW[kind];
 }
 
-const TUFTS = new Set(['grass', 'flower', 'dryGrass', 'bloodTuft', 'reed', 'leafPile']);
+const TUFTS = new Set(['grass', 'flower', 'dryGrass', 'bloodTuft', 'reed', 'leafPile', 'clover']);
 
 export function isTuft(kind) {
   return TUFTS.has(kind);
@@ -122,16 +155,25 @@ export function meshVariants(kind) {
 export function tuftGeometry(kind, points) {
   const at = points.map((p) => [p.x, p.y, p.z]);
   if (!at.length) return null;
-  if (kind === 'flower') {
+  if (kind === 'clover') {
     return makeGrassGeometry(at, {
-      blades: 4,
-      height: 0.42,
+      blades: 7,
+      height: 0.16,
+      seed: 37,
+      palette: ['#5f8a4a', '#6f9a56', '#4d7440', '#7fa862'],
+    });
+  }
+  if (kind === 'flower') {
+    return makeFlowerGeometry(at, {
+      blades: 7,
+      height: 0.46,
       seed: 17,
-      palette: ['#d2b0b4', '#e6d2a4', '#c9c4dc', '#8aaa6a'],
+      palette: ['#5f7a42', '#6f8a4b', '#4c6838', '#7f9655'],
+      petals: ['#f0e4c8', '#e4b9c2', '#d5c9ea', '#f2d08a', '#e8c0a0'],
     });
   }
   if (kind === 'dryGrass') {
-    return makeGrassGeometry(at, { blades: 5, height: 0.38, seed: 19, palette: ['#a89058', '#8c7844', '#c4a86c'] });
+    return makeGrassGeometry(at, { blades: 7, height: 0.42, seed: 19, palette: ['#a89058', '#8c7844', '#c4a86c'] });
   }
   if (kind === 'bloodTuft') {
     return makeGrassGeometry(at, { blades: 5, height: 0.46, seed: 23, palette: ['#6a2430', '#8a3040', '#4a1824'] });
@@ -140,7 +182,7 @@ export function tuftGeometry(kind, points) {
     return makeGrassGeometry(at, { blades: 6, height: 1.05, seed: 29, palette: ['#6a7a48', '#8a9a58', '#4e5c34'] });
   }
   if (kind === 'leafPile') {
-    return makeGrassGeometry(at, { blades: 6, height: 0.16, seed: 31, palette: ['#8a6844', '#6a4c30', '#a07850'] });
+    return makeGrassGeometry(at, { blades: 9, height: 0.18, seed: 31, palette: ['#8a6844', '#6a4c30', '#a07850'] });
   }
-  return makeGrassGeometry(at, { blades: 5, height: 0.46, seed: 13, palette: ['#6d8348', '#7e8c52', '#5c7340', '#8a9160'] });
+  return makeGrassGeometry(at, { blades: 9, height: 0.52, seed: 13, palette: ['#668044', '#78904e', '#57703c', '#8a9c5e', '#4e6538'] });
 }

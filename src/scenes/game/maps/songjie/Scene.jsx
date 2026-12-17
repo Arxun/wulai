@@ -11,7 +11,7 @@ import HeightMesh from '../HeightMesh';
 import MapGate from '../MapGate';
 import { gateOf } from '../links';
 import { groundPaint } from './dress';
-import { HALF, stepCenters, terrainHeight } from './heightfield';
+import { HALF, roadCenterX, stepCenters, terrainHeight } from './heightfield';
 
 /** 回门前山道的石碑、往不见村的石门。位置跟剧情热点共用一份坐标。 */
 const GATE_ROAD = gateOf('songjie', 'yudao');
@@ -19,6 +19,7 @@ const GATE_VILLAGE = gateOf('songjie', 'bujian');
 
 const WAN = publicUrl('/portraits/wanning/wanning-stand.png');
 const XIE = publicUrl('/portraits/xie/xie-stand.png');
+const QIN = publicUrl('/portraits/qin/qin-stand.png');
 const faceV = new THREE.Vector3();
 
 function release(mesh) {
@@ -87,8 +88,15 @@ function Steps() {
     im.receiveShadow = true;
     im.frustumCulled = false;
     const m = new THREE.Matrix4();
+    const q = new THREE.Quaternion();
+    const pos = new THREE.Vector3();
+    const scl = new THREE.Vector3(1, 1, 1);
     zs.forEach((z, i) => {
-      m.makeTranslation(0, terrainHeight(0, z) + 0.04, z);
+      const x = roadCenterX(z);
+      const slope = (roadCenterX(z - 0.5) - roadCenterX(z + 0.5)) / 1.0;
+      q.setFromEuler(new THREE.Euler(0, Math.atan(slope), 0));
+      pos.set(x, terrainHeight(x, z) + 0.04, z);
+      m.compose(pos, q, scl);
       im.setMatrixAt(i, m);
     });
     return im;
@@ -167,6 +175,7 @@ function Along() {
       <group position={[3.4, xieY, -40]}>
         <Stand url={XIE} position={[0, 0, 0]} />
       </group>
+      <Stand url={QIN} position={[8.55, terrainHeight(8.55, 29.75), 29.75]} />
     </group>
   );
 }

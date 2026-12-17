@@ -27,6 +27,14 @@ function cyl(rTop, rBot, h, seg, color, x, y, z) {
   return geo;
 }
 
+function ball(r, color, x, y, z) {
+  const geo = new THREE.IcosahedronGeometry(r, 0);
+  const out = geo.index ? geo.toNonIndexed() : geo;
+  out.translate(x, y, z);
+  paintSolid(out, color);
+  return out;
+}
+
 function build(parts, seed) {
   const geo = mergeGeometries(parts, false);
   applyFaceTint(geo, 0.05, seed);
@@ -281,6 +289,58 @@ function broom() {
   return build([box(0.03, 0.85, 0.03, '#c4a06a', 0, 0.42, 0), box(0.16, 0.04, 0.22, '#8a7048', 0, 0.08, 0)], 27);
 }
 
+
+function oilLamp() {
+  return build(
+    [
+      cyl(0.09, 0.075, 0.025, 8, DARK, 0, 0.012, 0),
+      cyl(0.024, 0.03, 0.22, 6, '#6a5848', 0, 0.14, 0),
+      cyl(0.105, 0.07, 0.05, 8, '#7a6652', 0, 0.27, 0),
+      cyl(0.012, 0.012, 0.055, 5, '#f3e6c8', 0, 0.32, 0),
+      box(0.05, 0.012, 0.015, '#c4a06a', 0.12, 0.13, 0),
+    ],
+    31,
+  );
+}
+
+function woodPlane() {
+  return build(
+    [
+      box(0.3, 0.065, 0.13, '#8d6244', 0, 0.035, 0),
+      box(0.045, 0.095, 0.14, DARK, -0.11, 0.035, 0),
+      box(0.035, 0.15, 0.055, WORN, 0.01, 0.115, 0),
+      box(0.14, 0.02, 0.14, '#b7b1a8', 0.08, 0.075, 0),
+      box(0.08, 0.02, 0.03, '#5c4030', 0.04, 0.14, 0.01),
+    ],
+    32,
+  );
+}
+
+function soupPot() {
+  return build(
+    [
+      cyl(0.165, 0.19, 0.22, 10, '#6a5044', 0, 0.11, 0),
+      cyl(0.195, 0.17, 0.04, 10, '#7a5a40', 0, 0.235, 0),
+      cyl(0.17, 0.17, 0.018, 10, '#8a7a62', 0, 0.26, 0),
+      ball(0.035, '#4a3428', 0, 0.3, 0),
+      box(0.05, 0.035, 0.17, '#5c4030', -0.2, 0.18, 0),
+      box(0.05, 0.035, 0.17, '#5c4030', 0.2, 0.18, 0),
+    ],
+    33,
+  );
+}
+
+function ladle() {
+  return build(
+    [
+      box(0.028, 0.032, 0.34, '#c4a06a', 0, 0.03, 0.09),
+      cyl(0.06, 0.045, 0.035, 8, '#8d6244', 0, 0.025, -0.09),
+      box(0.03, 0.025, 0.05, '#a88252', 0, 0.045, -0.12),
+    ],
+    34,
+  );
+}
+
 const BUILD = {
   squareTable,
   stool,
@@ -299,6 +359,10 @@ const BUILD = {
   bowl,
   vat,
   broom,
+  oilLamp,
+  woodPlane,
+  soupPot,
+  ladle,
 };
 
 /** 挡人的占地。窗户、挂画、地毯和台面上的小件不挡。 */

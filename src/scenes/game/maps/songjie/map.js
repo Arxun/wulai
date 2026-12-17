@@ -4,6 +4,7 @@ import { resolveDriveBlockers, resolvePlayerObstacles } from './obstacles';
 import Scatter from './Scatter';
 import Scene from './Scene';
 import { BORDER_OUT, HALF, SPAWN, SPAWN_DIST, SPAWN_PITCH, SPAWN_YAW, terrainHeight, terrainNormal } from './heightfield';
+import { songMonsters } from './spawns';
 
 /** 松间石阶 · 雨停后的松林，一级级往上。 */
 export default defineMap({
@@ -21,4 +22,5 @@ export default defineMap({
   resolveDriveBlockers,
   GameTerrain: Scene,
   Scatter,
+  buildMonsters: songMonsters,
 });

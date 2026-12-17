@@ -65,7 +65,7 @@ function trunk({ height, radius, lean = 0, seed, color = '#53412f', taper = 0.32
 export function makeConiferGeometry({
   height = 7,
   radius = 1.5,
-  tiers = 4,
+  tiers = 5,
   seed = 1,
   palette = { base: '#2f4a2c', tip: '#5d8445' },
 } = {}) {
@@ -76,14 +76,14 @@ export function makeConiferGeometry({
   const bottom = height * 0.2;
   for (let i = 0; i < tiers; i++) {
     const t = tiers > 1 ? i / (tiers - 1) : 0;
-    const r = radius * (1 - t * 0.72) * (0.92 + rnd() * 0.16);
+    const r = radius * (1 - t * 0.74) * (0.88 + rnd() * 0.24);
     const h = (height - bottom) * (0.46 - t * 0.14);
     // 最下层从 bottom 起，最上层的锥顶刚好到 height，层与层之间互相重叠
     const y = bottom + (height - bottom - h) * t;
-    const cone = new THREE.ConeGeometry(r, h, 12, 2);
+    const cone = new THREE.ConeGeometry(r, h, 10, 2);
     cone.translate(0, h / 2, 0);
     // 下层偏深、针尖偏亮
-    const shade = 0.78 + t * 0.3;
+    const shade = 0.74 + t * 0.34 + (rnd() - 0.5) * 0.06;
     paintByPosition(cone, (x, cy) =>
       base.clone().lerp(tip, THREE.MathUtils.clamp(cy / h, 0, 1) * 0.9).multiplyScalar(shade),
     );
@@ -101,12 +101,12 @@ export function makeConiferGeometry({
 export function makeHuangshanPine({ height = 4.2, seed = 1, spread = 2.6 } = {}) {
   const rnd = mulberry32(seed * 17 + 3);
   const parts = [trunk({ height: height * 0.72, radius: height * 0.055, lean: 0.18, seed, color: '#4a3b2f' })];
-  const branches = 3 + Math.floor(rnd() * 2);
+  const branches = 4 + Math.floor(rnd() * 2);
   const pads = [];
   for (let i = 0; i < branches; i++) {
     const az = (i / branches) * Math.PI * 2 + rnd() * 0.8;
     const y = height * (0.52 + rnd() * 0.4);
-    const len = spread * (0.55 + rnd() * 0.5);
+    const len = spread * (0.5 + rnd() * 0.58);
     const tipY = y + (rnd() - 0.3) * 0.5;
     // 横展的枝
     parts.push(
@@ -125,15 +125,16 @@ export function makeHuangshanPine({ height = 4.2, seed = 1, spread = 2.6 } = {})
         seed: seed * 7 + i,
       }),
     );
-    pads.push([Math.cos(az) * len, tipY + 0.06, Math.sin(az) * len, 0.45 + rnd() * 0.3]);
+    pads.push([Math.cos(az) * len, tipY + 0.06, Math.sin(az) * len, 0.42 + rnd() * 0.32]);
+    pads.push([Math.cos(az + 0.55) * len * 0.62, tipY + 0.2 + rnd() * 0.12, Math.sin(az + 0.55) * len * 0.62, 0.26 + rnd() * 0.2]);
   }
   // 顶部再来一簇
   pads.push([0, height * 0.95, 0, 0.5 + rnd() * 0.25]);
   for (let i = 0; i < pads.length; i++) {
     const [x, y, z, s] = pads[i];
-    const pad = makeNeedlePadGeometry(seed * 13 + i, 70, 0.9 * s, {
-      base: '#3f5c2b',
-      tip: '#88ab5c',
+    const pad = makeNeedlePadGeometry(seed * 13 + i, 88, 1.0 * s, {
+      base: i % 3 === 0 ? '#365026' : '#3f5c2b',
+      tip: i % 2 ? '#86aa5c' : '#95b76a',
     });
     pad.scale(1, 0.55, 1);
     pad.translate(x, y, z);
@@ -156,7 +157,7 @@ export function makeHuangshanPine({ height = 4.2, seed = 1, spread = 2.6 } = {})
 export function makeBroadleafGeometry({ height = 6, seed = 1, palette = ['#4f6b33', '#5c7a39', '#44602c'] } = {}) {
   const rnd = mulberry32(seed * 23 + 7);
   const parts = [trunk({ height: height * 0.55, radius: height * 0.045, lean: 0.12, seed, color: '#5a4836' })];
-  const blobs = 3 + Math.floor(rnd() * 2);
+  const blobs = 5 + Math.floor(rnd() * 3);
   const r0 = height * 0.3;
   for (let i = 0; i < blobs; i++) {
     const az = rnd() * Math.PI * 2;
@@ -171,7 +172,12 @@ export function makeBroadleafGeometry({ height = 6, seed = 1, palette = ['#4f6b3
       faceTint: 0.07,
       seed: seed * 5 + i,
     });
-    blob.translate(Math.cos(az) * d, height * (0.6 + rnd() * 0.3), Math.sin(az) * d);
+    blob.translate(Math.cos(az) * d, height * (0.56 + rnd() * 0.36), Math.sin(az) * d);
+    if (i % 2 === 0) {
+      const hi = makeBlobGeometry({ radius: rad * 0.52, detail: 1, scale: [1, 0.72, 1], jitter: 0.18, color: palette[(i + 1) % palette.length], faceTint: 0.08, seed: seed * 5 + i + 50 });
+      hi.translate(Math.cos(az + 0.4) * (d + r0 * 0.22), height * (0.72 + rnd() * 0.24), Math.sin(az + 0.4) * (d + r0 * 0.22));
+      parts.push(hi);
+    }
     parts.push(blob);
   }
   return combine(parts, 0.05, seed, { crease: 42 });

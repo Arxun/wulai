@@ -166,6 +166,36 @@ export const MONSTER_LAYOUT = {
       { g: 'bowl', p: [-0.3, 0.64, 0.26], rough: 0.7 },
     ],
   },
+  pineWraith: {
+    parts: [
+      { g: 'cloak', p: [0, 0.82, 0], rough: 0.92 },
+      { g: 'hem', p: [0, 0.18, 0.02], rough: 0.96 },
+      { g: 'head', p: [0, 1.5, 0.04], rough: 0.7 },
+      { g: 'wisp', p: [0.06, 1.58, 0.16], rough: 0.5 },
+      { g: 'leaf', p: [0.16, 1.24, 0.02], rough: 0.95 },
+      ...pair({ g: 'arm', rough: 0.9 }),
+    ],
+  },
+  mistVine: {
+    parts: [
+      { g: 'root', p: [0, 0.2, 0], rough: 1 },
+      { g: 'stem', rough: 0.92 },
+      { g: 'vine', p: [0.28, 0.72, 0.08], rough: 0.9 },
+      { g: 'vine', p: [-0.24, 0.95, 0.02], rough: 0.9 },
+      { g: 'leaf', p: [0.38, 1.04, 0.12], rough: 0.88 },
+      { g: 'leaf', p: [-0.18, 0.9, 0.04], rough: 0.88 },
+    ],
+  },
+  woodborer: {
+    parts: [
+      { g: 'shell', p: [0, 0.18, 0], rough: 0.7 },
+      { g: 'back', p: [0, 0.25, 0], rough: 0.65 },
+      { g: 'eye', p: [0.07, 0.25, 0.18], rough: 0.3 },
+      { g: 'eye', p: [-0.07, 0.25, 0.18], rough: 0.3 },
+      ...pair({ g: 'leg', p: [0.12, 0, 0.1], rough: 0.5 }),
+      ...pair({ g: 'leg', p: [0.12, 0, -0.08], rough: 0.5 }),
+    ],
+  },
 };
 
 const KEEP = ['position', 'normal', 'color'];

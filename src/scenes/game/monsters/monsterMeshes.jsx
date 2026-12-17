@@ -312,5 +312,52 @@ export function makeMonsterGeo() {
       hand: makeBlobGeometry({ radius: 0.07, detail: 0, scale: [1.05, 0.7, 0.85], jitter: 0.04, color: '#9aa098', seed: 638 }),
       bowl: makeBlobGeometry({ radius: 0.07, detail: 0, scale: [1.35, 0.32, 1.35], jitter: 0.03, color: '#d2c4ae', seed: 639 }),
     },
+    pineWraith: {
+      cloak: makeBlobGeometry({ radius: 0.3, detail: 1, scale: [0.78, 1.7, 0.5], jitter: 0.06, color: '#8b958c', seed: 641 }),
+      hem: makeBlobGeometry({ radius: 0.28, detail: 0, scale: [1.2, 0.32, 0.85], jitter: 0.08, color: '#5e6a5e', seed: 642 }),
+      head: makeBlobGeometry({ radius: 0.14, detail: 1, scale: [0.9, 1.15, 0.85], jitter: 0.04, color: '#b4c0b2', seed: 643 }),
+      wisp: makeBlobGeometry({ radius: 0.08, detail: 0, scale: [1.5, 0.45, 0.6], jitter: 0.05, color: '#d7e2d4', seed: 644 }),
+      leaf: makeBlobGeometry({ radius: 0.06, detail: 0, scale: [0.5, 1.6, 0.3], jitter: 0.06, color: '#4f6a40', seed: 645 }),
+      arm: loft(
+        [
+          { p: [0.18, 1.15, 0.02], a: 0.06 },
+          { p: [0.32, 0.84, 0.1], a: 0.05 },
+          { p: [0.38, 0.62, 0.18], a: 0.036 },
+        ],
+        '#7a8578',
+        646,
+        { samples: 5, segments: 5 },
+      ),
+    },
+    mistVine: {
+      root: makeBlobGeometry({ radius: 0.28, detail: 1, scale: [1.35, 0.48, 1.1], jitter: 0.14, color: '#6a5a48', seed: 651 }),
+      stem: loft(
+        [
+          { p: [0, 0.2, 0], a: 0.08 },
+          { p: [0.14, 0.68, 0.04], a: 0.055 },
+          { p: [0.34, 1.02, 0.1], a: 0.035 },
+        ],
+        '#9aa38e',
+        652,
+        { samples: 6, segments: 5 },
+      ),
+      vine: makeBlobGeometry({ radius: 0.07, detail: 0, scale: [1.8, 0.32, 0.4], jitter: 0.1, color: '#c4cbb8', seed: 653 }),
+      leaf: makeBlobGeometry({ radius: 0.06, detail: 0, scale: [0.55, 1.45, 0.32], jitter: 0.06, color: '#5a7a50', seed: 654 }),
+    },
+    woodborer: {
+      shell: makeBlobGeometry({ radius: 0.14, detail: 0, scale: [1.2, 0.65, 1.55], jitter: 0.05, color: '#4a3a2c', seed: 661 }),
+      back: makeBlobGeometry({ radius: 0.1, detail: 0, scale: [1.0, 0.3, 1.25], jitter: 0.04, color: '#6a5540', seed: 662 }),
+      eye: makeBlobGeometry({ radius: 0.028, detail: 0, scale: [1.1, 1, 0.8], jitter: 0.02, color: '#b7d7a8', seed: 663 }),
+      leg: loft(
+        [
+          { p: [0, 0.05, 0], a: 0.018 },
+          { p: [0.12, 0.02, 0.03], a: 0.014 },
+          { p: [0.2, 0, 0.01], a: 0.01 },
+        ],
+        '#3a2c20',
+        664,
+        { samples: 4, segments: 4 },
+      ),
+    },
   };
 }

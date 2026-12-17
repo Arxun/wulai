@@ -7,7 +7,12 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "白雾在两侧分开。石阶到这儿断了，坳里却卧着十几座夯土屋。屋檐挂着褪色的干草，门槛里头有灯，没有炊烟，也没有鸡鸣。",
-      "marks": [{ "type": "key", "text": "门槛" }],
+      "marks": [
+        {
+          "type": "key",
+          "text": "门槛"
+        }
+      ],
       "next": "village-alone"
     },
     {
@@ -16,8 +21,16 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "晚宁从另一条雾里赶到村口，鞋上全是泥。",
-      "marks": [{ "type": "name", "text": "晚宁" }],
-      "when": { "forkNot": "together", "flagNot": "caught" },
+      "marks": [
+        {
+          "type": "name",
+          "text": "晚宁"
+        }
+      ],
+      "when": {
+        "forkNot": "together",
+        "flagNot": "caught"
+      },
       "next": "village-2"
     },
     {
@@ -26,8 +39,15 @@
       "kind": "say",
       "speaker": "wanning",
       "text": "姐姐走过这片山坳，提过很多次。她没说过这儿有村子。",
-      "marks": [{ "type": "name", "text": "姐姐" }],
-      "when": { "fork": "together" },
+      "marks": [
+        {
+          "type": "name",
+          "text": "姐姐"
+        }
+      ],
+      "when": {
+        "fork": "together"
+      },
       "next": "village-2b"
     },
     {
@@ -60,7 +80,12 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "村口这块界碑被磨平了，一个字也没有。雾墙在碑后合着，石阶就断在碑前。",
-      "marks": [{ "type": "key", "text": "界碑" }]
+      "marks": [
+        {
+          "type": "key",
+          "text": "界碑"
+        }
+      ]
     },
     {
       "id": "door-1",
@@ -68,8 +93,15 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "须发花白的老人站在门框里，捧着粗陶碗往外递。脚尖抵着门槛内沿，碗递得吃力，人也不肯迈出来。",
-      "marks": [{ "type": "key", "text": "门槛" }],
-      "set": { "metDoor": true },
+      "marks": [
+        {
+          "type": "key",
+          "text": "门槛"
+        }
+      ],
+      "set": {
+        "metDoor": true
+      },
       "next": "door-2"
     },
     {
@@ -94,7 +126,12 @@
       "kind": "say",
       "speaker": "elder",
       "text": "这儿叫不见村。图册上不见，山外人也寻不见。天都观顺着村后那条小坡往上。",
-      "marks": [{ "type": "key", "text": "不见村" }],
+      "marks": [
+        {
+          "type": "key",
+          "text": "不见村"
+        }
+      ],
       "next": "door-4b"
     },
     {
@@ -103,7 +140,12 @@
       "kind": "say",
       "speaker": "elder",
       "text": "碑外的路，我指得给你们。人送不出去。走到那块碑外面，人就散了。",
-      "marks": [{ "type": "key", "text": "碑外面" }],
+      "marks": [
+        {
+          "type": "key",
+          "text": "碑外面"
+        }
+      ],
       "next": "door-5"
     },
     {
@@ -112,7 +154,16 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "晚宁的目光落下去。老人裤脚外的脚踝和脚是冷灰的石头，纹路像风化的岩，隐约还留着兽爪的轮廓。",
-      "marks": [{ "type": "key", "text": "石头" }, { "type": "name", "text": "晚宁" }]
+      "marks": [
+        {
+          "type": "key",
+          "text": "石头"
+        },
+        {
+          "type": "name",
+          "text": "晚宁"
+        }
+      ]
     },
     {
       "id": "door-again",
@@ -127,7 +178,9 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "窗边一个年轻妇人扶着窗棂编竹篓。地上的影子却不是完整的人，肩背和四肢边上浮着山鹿似的轮廓。",
-      "set": { "metYard": true },
+      "set": {
+        "metYard": true
+      },
       "next": "yard-2"
     },
     {
@@ -136,7 +189,12 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "孩童往自己家门槛外迈了半步。脚尖刚碰上沿，脚踝上的石纹裂开。孩子惊叫一声，猛地缩回门里。人没有散，只是跨不出这道门。",
-      "marks": [{ "type": "key", "text": "门槛" }],
+      "marks": [
+        {
+          "type": "key",
+          "text": "门槛"
+        }
+      ],
       "next": "yard-3"
     },
     {
@@ -145,7 +203,12 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "残魂和各自的旧居连在一起，跨出自己的家门很难。村口那块碑外面是另一层。出了碑，人才会散。",
-      "marks": [{ "type": "key", "text": "家门" }]
+      "marks": [
+        {
+          "type": "key",
+          "text": "家门"
+        }
+      ]
     },
     {
       "id": "yard-again",
@@ -160,8 +223,15 @@
       "kind": "say",
       "speaker": "qingwu",
       "text": "你们是从山外走上来的吗？我叫青芜。这匾里的松针晒了好些日子，总也晒不透。先喝碗凉白开歇歇脚。",
-      "marks": [{ "type": "name", "text": "青芜" }],
-      "set": { "metQing": true },
+      "marks": [
+        {
+          "type": "name",
+          "text": "青芜"
+        }
+      ],
+      "set": {
+        "metQing": true
+      },
       "next": "qing-met-2"
     },
     {
@@ -178,7 +248,12 @@
       "kind": "say",
       "speaker": "qingwu",
       "text": "我打记事起就在不见村。阿婆说我是山里捡来的。他们从不出门，我只能陪着晒松针，看村口那片不散的雾。不知道山外的云海是什么模样。",
-      "marks": [{ "type": "key", "text": "不见村" }]
+      "marks": [
+        {
+          "type": "key",
+          "text": "不见村"
+        }
+      ]
     },
     {
       "id": "qing-again",
@@ -193,7 +268,12 @@
       "kind": "say",
       "speaker": "qingwu",
       "text": "他说我是补山本源，要带我走。松针散了一地。我要是被他们抽走，这些人怎么办？",
-      "marks": [{ "type": "key", "text": "补山本源" }]
+      "marks": [
+        {
+          "type": "key",
+          "text": "补山本源"
+        }
+      ]
     },
     {
       "id": "village-wan",
@@ -208,8 +288,15 @@
       "kind": "say",
       "speaker": "wanning",
       "text": "你看清那些脚了吗？全是石头，影子里还带着兽形。我小时候听老人提过，五十年前这山里一场大劫，整座村子本该没了。",
-      "marks": [{ "type": "key", "text": "石头" }],
-      "set": { "metTruth": true },
+      "marks": [
+        {
+          "type": "key",
+          "text": "石头"
+        }
+      ],
+      "set": {
+        "metTruth": true
+      },
       "next": "village-truth-2"
     },
     {
@@ -218,7 +305,16 @@
       "kind": "say",
       "speaker": "xiaowu",
       "text": "谢孤鸿说，五十年前他没能把一个村子的人带回来。这座不见村，也许就是那个。他没说山把人藏起来。",
-      "marks": [{ "type": "name", "text": "谢孤鸿" }, { "type": "key", "text": "不见村" }],
+      "marks": [
+        {
+          "type": "name",
+          "text": "谢孤鸿"
+        },
+        {
+          "type": "key",
+          "text": "不见村"
+        }
+      ],
       "next": "village-truth-3"
     },
     {
@@ -227,7 +323,12 @@
       "kind": "say",
       "speaker": "wanning",
       "text": "若他们都是残魂，青芜又是谁？为什么只有她没有石化，还能在院里走动？",
-      "marks": [{ "type": "name", "text": "青芜" }]
+      "marks": [
+        {
+          "type": "name",
+          "text": "青芜"
+        }
+      ]
     },
     {
       "id": "village-hold",
@@ -242,7 +343,12 @@
       "kind": "say",
       "speaker": "wanning",
       "text": "谢孤鸿用身子卡住了村口。先上北面的步道，请山台在上头。别在这儿跟仙使耗。",
-      "marks": [{ "type": "key", "text": "请山台" }]
+      "marks": [
+        {
+          "type": "key",
+          "text": "请山台"
+        }
+      ]
     },
     {
       "id": "envoy-1",
@@ -250,7 +356,10 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "村界外已经站着那个人。袍子不沾泥，周身悬着金色法印。门里的人扶着门框，石脚抖得厉害。",
-      "fx": { "id": "envoy-arrival", "at": "envoy" },
+      "fx": {
+        "id": "envoy-arrival",
+        "at": "envoy"
+      },
       "next": "envoy-2"
     },
     {
@@ -259,7 +368,12 @@
       "kind": "say",
       "speaker": "envoy",
       "text": "旧约一纪将尽，守门之期将换。来城地基的旧伤也已逐渐显露。奉仙界法旨，接引补山本源归位，重新修补山体。",
-      "marks": [{ "type": "key", "text": "补山本源" }],
+      "marks": [
+        {
+          "type": "key",
+          "text": "补山本源"
+        }
+      ],
       "next": "envoy-3"
     },
     {
@@ -268,7 +382,12 @@
       "kind": "say",
       "speaker": "qingwu",
       "text": "补山本源……是在叫我吗？我不是捡来的孤女，我有自己的去处了？",
-      "marks": [{ "type": "key", "text": "补山本源" }],
+      "marks": [
+        {
+          "type": "key",
+          "text": "补山本源"
+        }
+      ],
       "next": "envoy-4"
     },
     {
@@ -277,7 +396,12 @@
       "kind": "say",
       "speaker": "wanning",
       "text": "她叫青芜，是这村里的姑娘。你们把她带走，要拿她做什么？",
-      "marks": [{ "type": "name", "text": "青芜" }],
+      "marks": [
+        {
+          "type": "name",
+          "text": "青芜"
+        }
+      ],
       "next": "envoy-5"
     },
     {
@@ -286,7 +410,12 @@
       "kind": "say",
       "speaker": "envoy",
       "text": "你本不属于此处。你是留在人间的补山本源。今日归位。谁挡，连同山私留下来的这些残魂，一并收回血海。",
-      "marks": [{ "type": "key", "text": "血海" }],
+      "marks": [
+        {
+          "type": "key",
+          "text": "血海"
+        }
+      ],
       "next": "envoy-6"
     },
     {
@@ -295,7 +424,12 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "青芜手里的竹匾掉在地上，青褐的松针散了一地。她腰间那根补衣服的旧银针轻轻一震，又暗下去。人若只是走出村子，夹缝还在。",
-      "marks": [{ "type": "name", "text": "青芜" }],
+      "marks": [
+        {
+          "type": "name",
+          "text": "青芜"
+        }
+      ],
       "next": "envoy-7"
     },
     {
@@ -304,8 +438,22 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "村界外钉着接引的符印，金光往她身上牵。界碑另一侧走来一个人。谢孤鸿挡在中间，腰间的酒葫芦还在，震得厉害。",
-      "fx": { "id": "envoy-reach", "at": "qing", "from": "envoy" },
-      "marks": [{ "type": "name", "text": "谢孤鸿" }, { "type": "item", "id": "gourd", "text": "酒葫芦" }],
+      "fx": {
+        "id": "envoy-reach",
+        "at": "qing",
+        "from": "envoy"
+      },
+      "marks": [
+        {
+          "type": "name",
+          "text": "谢孤鸿"
+        },
+        {
+          "type": "item",
+          "id": "gourd",
+          "text": "酒葫芦"
+        }
+      ],
       "next": "envoy-8"
     },
     {
@@ -314,7 +462,12 @@
       "kind": "say",
       "speaker": "xie",
       "text": "小子，听好。他们要抽的是她身上那份能补山的东西。硬抢的话，向山开口。带上她，去村后的请山台。",
-      "marks": [{ "type": "key", "text": "请山台" }],
+      "marks": [
+        {
+          "type": "key",
+          "text": "请山台"
+        }
+      ],
       "next": "envoy-9"
     },
     {
@@ -322,14 +475,30 @@
       "scene": "village",
       "kind": "narr",
       "speaker": "narr",
-      "text": "仙法印在他胸口。人撞在界碑旁，气息萎了，仍用身子卡住村口。旧银针还在青芜腰间。碎开的符印里落下一片山纹玉片。请山的台子在北面的步道上。",
-      "fx": { "id": "envoy-seal", "at": "xie", "from": "envoy" },
+      "text": "仙法印在他胸口。人撞在界碑旁，气息萎了，仍用身子卡住村口。旧银针还在青芜腰间。碎开的符印里落下一片山纹玉片。北面的步道通向请山台。",
+      "fx": {
+        "id": "envoy-seal",
+        "at": "xie",
+        "from": "envoy"
+      },
       "marks": [
-        { "type": "key", "text": "旧银针" },
-        { "type": "item", "id": "jade", "text": "山纹玉片" },
-        { "type": "key", "text": "请山" }
+        {
+          "type": "key",
+          "text": "旧银针"
+        },
+        {
+          "type": "item",
+          "id": "jade",
+          "text": "山纹玉片"
+        },
+        {
+          "type": "key",
+          "text": "请山台"
+        }
       ],
-      "give": ["jade"],
+      "give": [
+        "jade"
+      ],
       "beat": "envoy"
     },
     {
@@ -338,7 +507,12 @@
       "kind": "say",
       "speaker": "envoy",
       "text": "补山的位子还空着。我可以等。",
-      "marks": [{ "type": "key", "text": "补山" }],
+      "marks": [
+        {
+          "type": "key",
+          "text": "补山"
+        }
+      ],
       "next": "envoy-again-2"
     },
     {
@@ -347,7 +521,12 @@
       "kind": "say",
       "speaker": "xie",
       "text": "先上请山台。我在这儿拖着。",
-      "marks": [{ "type": "key", "text": "请山台" }]
+      "marks": [
+        {
+          "type": "key",
+          "text": "请山台"
+        }
+      ]
     }
   ]
 }

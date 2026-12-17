@@ -8,9 +8,18 @@ export const SPAWN = [0, 14];
 /** 面朝山道上方（-Z）。 */
 export const SPAWN_YAW = 0;
 
+/** 山道的中心线：中间微微摆动，两头贴近原本木牌/石碑的位置。 */
+export function roadCenterX(z) {
+  const env = Math.cos(Math.min(1, Math.abs(z) / 27) * Math.PI * 0.5);
+  return (Math.sin(z * 0.21 + 0.4) * 3.1 + Math.sin(z * 0.45 + 1.7) * 0.6) * env;
+}
+
 export function terrainHeight(x, z) {
-  const bank = Math.max(0, Math.abs(x) - 4.2);
-  return -z * 0.035 + Math.min(1.8, bank * 0.05);
+  const dx = Math.abs(x - roadCenterX(z));
+  const base = -z * 0.035 + Math.sin(z * 0.16 + 0.7) * 0.18 + Math.cos(x * 0.21 - 0.4) * 0.08;
+  const bank = Math.max(0, dx - 3.4);
+  const side = Math.min(2.2, bank * 0.07) + Math.sin(x * 0.33 + z * 0.17) * Math.min(0.32, bank * 0.02);
+  return base + side;
 }
 
 export function terrainNormal(x, z, eps) {

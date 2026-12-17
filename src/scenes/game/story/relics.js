@@ -88,8 +88,8 @@ export const RELICS = {
     color: '#9aa4ae',
     chapter: '第二程',
     icon: 'M10 4h12v24H10V4zm2 6h8v2h-8V10zm0 5h8v2h-8v-2z',
-    hint: '不可令山，唯可请山',
-    desc: '谢孤鸿教的那句。不是招式。一对山开口，仙魔都听得见，还要押上一样东西。',
+    hint: '借山风的一口气',
+    desc: '谢孤鸿教的战斗大招“武来”口诀。可反复使用，费力气。真正向山开口是另一回事：山听得见，不一定应；若应了，会从你身上拿走一样东西。',
   },
   hunger: {
     id: 'hunger',
@@ -128,7 +128,7 @@ export const RELICS = {
     icon: 'M16 4l9 12H7L16 4zm-5 16h10v3H11v-3z',
     plate: '/props/ui/prop-mountain-mark.png',
     hint: '山记住了这道声音',
-    desc: '请过山之后留在身上的印。不是能握在手里的兵器。',
+    desc: '向山开口之后留在身上的印。不是能握在手里的兵器。',
   },
   pact: {
     id: 'pact',
@@ -196,6 +196,26 @@ export const RELICS = {
     hint: '写着破封两个字',
     desc: '另一张还没签下去的契。纸是热的。',
   },
+  mistPack: {
+    id: 'mistPack',
+    name: '驱雾散',
+    color: '#b7c4a2',
+    chapter: '第一程',
+    icon: 'M10 8h12l2 6-8 12-8-12 2-6zm2 6h8v2h-8v-2z',
+    plate: '/props/ui/prop-mist-pack.png',
+    hint: '清苦药气的纸包',
+    desc: '老周塞的一小包驱雾散。雾大时撒一点，能让人清醒些。',
+  },
+  steleHalf: {
+    id: 'steleHalf',
+    name: '半截松风碑',
+    color: '#8a8478',
+    chapter: '第二程',
+    icon: 'M9 6h14v16H9V6zm2 5h10v2H11v-2zm0 4h7v2h-7v-2z',
+    plate: '/props/ui/prop-stele-half.png',
+    hint: '断口还沾着湿苔',
+    desc: '从倒木下找回的半截碑。上面残着一个“归”字。',
+  },
 };
 
 export const RELIC_ORDER = [
@@ -219,6 +239,8 @@ export const RELIC_ORDER = [
   'blade',
   'luBond',
   'moBond',
+  'mistPack',
+  'steleHalf',
 ];
 
 export function hasRelic(id) {

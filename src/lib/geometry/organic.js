@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { hash3, mulberry32 } from '../math/random';
 import { makeLoftGeometry } from './loft';
 import { smoothNormals } from './normals';
-import { applyFaceTint, paintByPosition, toColor } from './vertexColor';
+import { applyFaceTint, paintByPosition, paintSolid, toColor } from './vertexColor';
 
 /**
  * 程序化“有机体”几何生成：原木、松针簇、岩石、草丛、团块。
@@ -221,6 +221,48 @@ export function makeGrassGeometry(
       blade.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(up, dir));
       blade.translate(pt[0] + (rnd() - 0.5) * 0.05, pt[1], pt[2] + (rnd() - 0.5) * 0.05);
       parts.push(blade);
+    }
+  }
+  const merged = mergeGeometries(parts, false);
+  parts.forEach((p) => p.dispose());
+  return merged;
+}
+
+
+/**
+ * 野花丛：草叶 + 细茎 + 小花头。花头颜色按 palette 随机取。
+ * @param {number[][]} points 每丛的根部位置 [x,y,z]
+ * @param {object} [o]
+ */
+export function makeFlowerGeometry(
+  points,
+  {
+    blades = 6,
+    height = 0.42,
+    seed = 1,
+    palette = ['#5f7a42', '#6f8a4b', '#4c6838', '#7f9655'],
+    petals = ['#f0e4c8', '#e4b9c2', '#d5c9ea', '#f2d08a', '#e8c0a0'],
+  } = {},
+) {
+  const rnd = mulberry32(seed + 91);
+  const parts = [makeGrassGeometry(points, { blades, height: height * 0.8, seed, palette })];
+  for (const pt of points) {
+    const n = 2 + Math.floor(rnd() * 2);
+    for (let i = 0; i < n; i++) {
+      const h = height * (0.85 + rnd() * 0.45);
+      const bx = pt[0] + (rnd() - 0.5) * 0.16;
+      const bz = pt[2] + (rnd() - 0.5) * 0.16;
+      const stem = new THREE.CylinderGeometry(0.0045, 0.007, h, 4, 1).toNonIndexed();
+      stem.translate(bx, pt[1] + h / 2, bz);
+      paintSolid(stem, '#4f6a3a');
+      let head = new THREE.IcosahedronGeometry(0.032 + rnd() * 0.015, 0);
+      if (head.index) head = head.toNonIndexed();
+      head.scale(1.1, 0.52, 1.1);
+      head.translate(bx, pt[1] + h, bz);
+      const c = toColor(petals[Math.floor(rnd() * petals.length)]);
+      paintByPosition(head, () => c);
+      applyFaceTint(head, 0.1, seed + i + Math.floor(bx * 100));
+      parts.push(stem, head);
     }
   }
   const merged = mergeGeometries(parts, false);

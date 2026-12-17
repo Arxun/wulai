@@ -35,6 +35,9 @@ export function getDress() {
       { kind: 'rock', count: 6, seed: 403, minClear: 1.4, maxSlope: 0.7 },
       { kind: 'flower', count: 14, seed: 404, minClear: 0.6, maxSlope: 0.45 },
       { kind: 'grass', count: 22, seed: 405, minClear: 0.4, maxSlope: 0.5 },
+      { kind: 'clover', count: 10, seed: 406, minClear: 0.4, maxSlope: 0.45 },
+      { kind: 'fir', count: 4, seed: 408, minClear: 2.2, maxSlope: 0.5 },
+      { kind: 'maple', count: 3, seed: 409, minClear: 2.2, maxSlope: 0.45 },
     ],
     pins: [
       { kind: 'fence', x: -6.6, z: 9.6, rot: 0.5 },

@@ -37,6 +37,14 @@ export const chapter = {
   climbed: false,
   caught: false,
   woke: null,
+  zhouMet: false,
+  zhouSalt: false,
+  zhouOil: false,
+  zhouDone: false,
+  zhouPass: false,
+  qinMet: false,
+  qinStele: false,
+  qinDone: false,
 };
 
 function resetChapter() {
@@ -58,8 +66,17 @@ function resetChapter() {
   chapter.climbed = false;
   chapter.caught = false;
   chapter.woke = null;
+  chapter.zhouMet = false;
+  chapter.zhouSalt = false;
+  chapter.zhouOil = false;
+  chapter.zhouDone = false;
+  chapter.zhouPass = false;
+  chapter.qinMet = false;
+  chapter.qinStele = false;
+  chapter.qinDone = false;
   resetRelics();
   resetRoad?.();
+  resetSong?.();
   clearStoryFx();
 }
 
@@ -96,11 +113,15 @@ function drinkSoup() {
 }
 
 function lookEarring() {
+  if (chapter.beat === 'pack') {
+    playScript(chapter.earring ? 'inn-rack' : 'inn-earring');
+    return;
+  }
   playScript(chapter.earring ? 'inn-earring-again' : 'inn-earring');
 }
 
 function lookDoor() {
-  playScript('inn-door');
+  playScript(chapter.beat === 'pack' ? 'inn-door-pack' : 'inn-door');
 }
 
 function takeLetter() {
@@ -110,7 +131,7 @@ function takeLetter() {
 
 function finishPack() {
   if (chapter.beat !== 'pack') return;
-  playScript(chapter.fork === 'together' ? 'inn-pack-together-0' : 'inn-pack-alone');
+  playScript(chapter.fork === 'together' ? 'inn-pack-together-0' : 'inn-pack-alone-0');
 }
 
 export function leaveInn() {
@@ -140,10 +161,14 @@ export function interact(id) {
       else playScript('village-wan');
       return;
     }
+    if (chapter.where === 'songjie') {
+      talkSongWan();
+      return;
+    }
     if (chapter.beat === 'look') playScript('inn-wan-look');
     else if (chapter.beat === 'pack') playScript(chapter.fork === 'alone' ? 'inn-wan-pack-alone' : 'inn-wan-pack-together');
     else if (chapter.beat === 'ready') playScript(chapter.fork === 'together' ? 'inn-wan-ready-together' : 'inn-wan-ready-gone');
-    else if (chapter.beat === 'road') playScript('road-wan');
+    else if (chapter.beat === 'road') playScript(chapter.cleared ? 'road-clear' : 'road-wan');
     else if (chapter.beat === 'clear') playScript('road-clear');
     return;
   }
@@ -179,6 +204,90 @@ export function interact(id) {
     playScript('inn-rain');
     return;
   }
+  if (id === 'window') {
+    playScript('inn-window');
+    return;
+  }
+  if (id === 'innLook') {
+    playScript('inn-look');
+    return;
+  }
+  if (id === 'stovefire') {
+    playScript(chapter.beat === 'pack' ? 'inn-stovepot' : 'inn-stovefire');
+    return;
+  }
+  if (id === 'stovepot') {
+    playScript('inn-stovepot');
+    return;
+  }
+  if (id === 'cloth') {
+    playScript('inn-cloth');
+    return;
+  }
+  if (id === 'ledger') {
+    playScript('inn-ledger');
+    return;
+  }
+  if (id === 'woodpile') {
+    playScript('inn-woodpile');
+    return;
+  }
+  if (id === 'roadSign') {
+    playScript('road-sign-1');
+    return;
+  }
+  if (id === 'roadPine') {
+    playScript('road-pine-1');
+    return;
+  }
+  if (id === 'roadBeasts') {
+    playScript('road-beasts-1');
+    return;
+  }
+  if (id === 'zhou') {
+    talkZhou();
+    return;
+  }
+  if (id === 'zhouSalt') {
+    if (!chapter.zhouSalt) playScript('zhou-salt-1');
+    return;
+  }
+  if (id === 'zhouOil') {
+    if (!chapter.zhouOil) playScript('zhou-oil-1');
+    return;
+  }
+  if (id === 'zhouBasket') {
+    playScript('zhou-basket-1');
+    return;
+  }
+  if (id === 'zhouRope') {
+    playScript('zhou-rope-1');
+    return;
+  }
+  if (id === 'qin') {
+    talkQin();
+    return;
+  }
+  if (id === 'steleHalf') {
+    if (!chapter.qinStele && !chapter.qinDone) playScript('qin-stele-1');
+    return;
+  }
+  if (id === 'fallenLog') {
+    playScript('song-fallenlog');
+    return;
+  }
+  if (id === 'songNeedles') {
+    playScript('song-needles');
+    return;
+  }
+  if (id === 'fog') {
+    playScript(hasRelic('mistPack') ? 'song-fog-use' : 'song-fog-1');
+    return;
+  }
+  if (id === 'songBeasts') {
+    playScript('song-beasts-1');
+    return;
+  }
   if (id === 'soup') drinkSoup();
   else if (id === 'earring') lookEarring();
   else if (id === 'doorbed') lookDoor();
@@ -195,7 +304,7 @@ export function interact(id) {
   else if (id === 'song') leaveRoad();
   else if (id === 'backRoad') returnRoad();
   else if (id === 'toVillage') leaveSong();
-  else if (id === 'stele') playScript('song-stele');
+  else if (id === 'stele') playScript(chapter.qinDone ? 'song-stele-done' : 'song-stele');
   else if (id === 'hole') lookHole();
   else if (id === 'spring') playScript('song-spring');
   else if (id === 'guest') talkGuest();
@@ -307,11 +416,33 @@ function talkGuest() {
 }
 
 function talkXie() {
-  playScript(hasRelic('creed') ? 'song-xie-again' : 'song-xie-1');
+  playScript(hasRelic('creed') ? 'song-xie-after-hub' : 'song-xie-1');
+}
+
+function talkZhou() {
+  if (chapter.zhouPass) playScript('zhou-passed-again');
+  else if (!chapter.zhouMet) playScript('zhou-1');
+  else if (chapter.zhouDone) playScript('zhou-again');
+  else if (chapter.zhouSalt && chapter.zhouOil) playScript('zhou-reward-0');
+  else if (chapter.zhouSalt || chapter.zhouOil) playScript('zhou-one-1');
+  else playScript('zhou-wait-1');
+}
+
+function talkQin() {
+  if (!chapter.qinMet) playScript('qin-1');
+  else if (chapter.qinDone) playScript('qin-again');
+  else if (chapter.qinStele) playScript('qin-reward-1');
+  else playScript('qin-hub');
+}
+
+function talkSongWan() {
+  if (chapter.woke === true) playScript('song-after-wake-1');
+  else if (chapter.woke === false) playScript('song-after-pass-1');
+  else playScript('song-wan-hub');
 }
 
 function lookEdge() {
-  playScript(chapter.fork === 'together' || chapter.caught ? 'song-north' : 'song-north-quiet');
+  playScript(chapter.woke === false ? 'song-north-pass' : 'song-north');
 }
 
 export function spots() {
@@ -322,6 +453,16 @@ export function spots() {
     list.push({ id: 'toEast', label: '往山道东', ...hotspotOf('yudao', 'toEast') });
     list.push({ id: 'toWest', label: '往山道西', ...hotspotOf('yudao', 'toWest') });
     list.push({ id: 'song', label: '往松间石阶', ...hotspotOf('yudao', 'song') });
+    list.push({ id: 'roadSign', label: '旧路标', x: 2.9, z: -6 });
+    list.push({ id: 'roadPine', label: '松针', x: -3.8, z: 12 });
+    list.push({ id: 'roadBeasts', label: '石阶上的动静', x: 1.2, z: 14.5 });
+    list.push({ id: 'zhou', label: '货郎老周', x: 6.0, z: 4.7 });
+    if (chapter.zhouMet && !chapter.zhouPass && !chapter.zhouDone) {
+      if (!chapter.zhouSalt) list.push({ id: 'zhouSalt', label: '盐包', x: 6.2, z: 4.05 });
+      if (!chapter.zhouOil) list.push({ id: 'zhouOil', label: '灯油壶', x: 6.55, z: 5.3 });
+      list.push({ id: 'zhouBasket', label: '货筐', x: 5.45, z: 4.3 });
+      if (chapter.zhouSalt) list.push({ id: 'zhouRope', label: '红绳', x: 5.75, z: 5.0 });
+    }
     return list;
   }
   if (chapter.where === 'yudao-east') {
@@ -339,14 +480,21 @@ export function spots() {
   if (chapter.where === 'songjie') {
     const list = [
       { id: 'backRoad', label: '回门前山道', ...hotspotOf('songjie', 'backRoad') },
+      { id: 'wanning', label: '晚宁', x: 2.2, z: 18 },
       { id: 'stele', label: '断碑', x: -3.4, z: 44 },
       { id: 'hole', label: '树洞', x: -6.2, z: 16 },
       { id: 'spring', label: '冷泉', x: 6.2, z: 2 },
       { id: 'xie', label: '谢孤鸿', x: 3.4, z: -40 },
+      { id: 'qin', label: '守松人老秦', x: 8.55, z: 29.75 },
       { id: 'edge', label: '雾里的村子', x: 0, z: -60 },
       { id: 'toVillage', label: '往不见村', ...hotspotOf('songjie', 'toVillage') },
+      { id: 'songNeedles', label: '湿松针', x: 4.8, z: 10 },
+      { id: 'fog', label: '深雾', x: 0.8, z: 6 },
+      { id: 'fallenLog', label: '倒木', x: -5.8, z: 26 },
+      { id: 'songBeasts', label: '雾里的动静', x: 0.4, z: 34 },
     ];
     if (chapter.woke !== true) list.push({ id: 'guest', label: '旧客', x: 0.2, z: -16 });
+    if (!chapter.qinStele && !chapter.qinDone) list.push({ id: 'steleHalf', label: '半截松风碑', x: -4.85, z: 43.6 });
     return list;
   }
   if (chapter.where === 'bujian') {
@@ -379,6 +527,17 @@ export function spots() {
   if (chapter.beat === 'look' || chapter.beat === 'pack') {
     list.push({ id: 'earring', label: '柜台', x: 0.9, z: 2.05 });
     list.push({ id: 'doorbed', label: '卧房', x: -0.2, z: -3.9 });
+    list.push({ id: 'window', label: '木窗', x: -5.0, z: 0.2 });
+    list.push({ id: 'cloth', label: '旧布', x: 4.6, z: -1.6 });
+    list.push({ id: 'ledger', label: '账本', x: -0.8, z: 1.5 });
+  }
+  if (chapter.beat === 'look') {
+    list.push({ id: 'innLook', label: '堂屋', x: 1.8, z: 0.9 });
+    list.push({ id: 'stovefire', label: '灶火', x: 3.55, z: -2.3 });
+  }
+  if (chapter.beat === 'pack') {
+    list.push({ id: 'stovefire', label: '汤罐', x: 3.55, z: -2.3 });
+    list.push({ id: 'woodpile', label: '柴堆', x: -4.2, z: -3.2 });
   }
   if (chapter.beat === 'pack' && !chapter.letter) list.push({ id: 'letter', label: '灶台缝', x: 4.15, z: -2.4 });
   if (chapter.beat === 'pack') list.push({ id: 'wait', label: chapter.fork === 'alone' ? '等到寅时' : '在堂屋等她', x: 1.2, z: 3.2 });
@@ -476,9 +635,14 @@ export function noteBoss(boss, dist, fullHp, quiet) {
 }
 
 let resetRoad = null;
+let resetSong = null;
 
 export function bindRoadReset(fn) {
   resetRoad = fn;
+}
+
+export function bindSongReset(fn) {
+  resetSong = fn;
 }
 
 export function resetChapterForTests() {
