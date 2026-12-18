@@ -7,6 +7,7 @@ import Person from './person/index';
 import { FxLightPool } from '../game/fx/FxLight';
 import Pines from './Pines';
 import Railing from './Railing';
+import RigHero from './RigHero';
 import Terrain from './Terrain';
 
 /** 雾 / 地平线的颜色：天空、远山、雾要用同一个色，层次才会融在一起 */
@@ -18,10 +19,8 @@ const HAZE = '#d6dfe6';
  *  - 程序化环境（Lightformer 摆几块柔光板，不依赖任何 HDR 文件），给墨镜 / 靴子等高光材质提供反射
  *  - 后处理：环境光遮蔽 + 抗锯齿 + 色调映射 + 暗角（?post=0 可关闭）
  */
-export default function LowPolyScene() {
-  // 默认展示多角度参考图重建的 GLB 小武；?hero=lowpoly 可回退程序化低模。
+export default function LowPolyScene({ hero, rigAction, rigWeapon }) {
   // GLB 烘焙纹理直接来自参考图，默认关后处理以保留原画色彩；需要时 ?post=1 打开。
-  const hero = urlParam.string('hero', 'glb');
   const post = urlParam.bool('post', hero === 'lowpoly');
   return (
     <>
@@ -63,7 +62,7 @@ export default function LowPolyScene() {
       <Terrain />
       <Railing />
       <Pines />
-      {hero === 'lowpoly' ? <Person /> : <GlbHero />}
+      {hero === 'rig' ? <RigHero action={rigAction} weapon={rigWeapon} /> : hero === 'lowpoly' ? <Person /> : <GlbHero />}
       {post && <PostFX />}
     </>
   );

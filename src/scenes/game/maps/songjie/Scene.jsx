@@ -5,13 +5,20 @@ import { publicUrl } from '../../../../lib/publicUrl';
 import Stand from '../../story/Stand';
 import { chapter, leaveSong, returnRoad } from '../../story/chapter1';
 import { hasRelic } from '../../story/relics';
-import { world } from '../../stores/combatStore';
+import { combat, world } from '../../stores/combatStore';
+import GridGround from '../kit/GridGround';
+import Meadow from '../kit/Meadow';
 import RelicPiece from '../kit/relicPiece';
-import HeightMesh from '../HeightMesh';
+import StoneBridge from '../kit/StoneBridge';
+import Stream from '../kit/Stream';
 import MapGate from '../MapGate';
 import { gateOf } from '../links';
-import { groundPaint } from './dress';
-import { HALF, roadCenterX, stepCenters, terrainHeight } from './heightfield';
+import { getMeadow, groundPaint } from './dress';
+import { BRIDGE, CREEK, GRID_X, GRID_Z, bridgeEnds, groundHeight, roadCenterX, stepCenters, terrainHeight } from './heightfield';
+import FarVillage from './FarVillage';
+
+/** 松林底下暗，草色压一档。 */
+const SHADE_GREEN = ['#3c4a36', '#4d5f40', '#62714a'];
 
 /** 回门前山道的石碑、往不见村的石门。位置跟剧情热点共用一份坐标。 */
 const GATE_ROAD = gateOf('songjie', 'yudao');
@@ -118,7 +125,6 @@ function Marks() {
   });
   const steleY = terrainHeight(-3.4, 44);
   const holeY = terrainHeight(-6.2, 16);
-  const springY = terrainHeight(6.2, 2);
   const guestY = terrainHeight(0.2, -16);
   return (
     <group>
@@ -136,10 +142,6 @@ function Marks() {
           <RelicPiece kind="resin" castShadow={false} />
         </group>
       </group>
-      <mesh position={[6.2, springY + 0.04, 2]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[0.85, 16]} />
-        <meshStandardMaterial color="#8aa0a4" roughness={0.35} metalness={0.05} />
-      </mesh>
       <group ref={guest} position={[0.2, guestY, -16]}>
         <Face map={guestTex} position={[0, 0.95, 0]} size={[0.72, 1.15]} />
       </group>
@@ -180,13 +182,49 @@ function Along() {
   );
 }
 
+/** 南段石阶到旧客前面这一截是深雾。站太久会迷向、慢慢磨血，撒驱雾散就退开。 */
+function DeepMist() {
+  const dwell = useRef(0);
+  useEffect(() => () => {
+    world.mistLost = false;
+    world.mistClear = 0;
+  }, []);
+  useFrame((_, dt) => {
+    const step = Math.min(dt, 0.05);
+    if (world.paused) return;
+    if (world.mistClear > 0) {
+      world.mistClear = Math.max(0, world.mistClear - step);
+      world.mistLost = false;
+      dwell.current = 0;
+      return;
+    }
+    const off = Math.abs(world.x - roadCenterX(world.z));
+    const inFog = world.z < 50 && world.z > -8 && off < 7.5;
+    dwell.current = inFog ? dwell.current + step : Math.max(0, dwell.current - step * 1.5);
+    const lost = dwell.current > 16;
+    if (lost && !world.mistLost) {
+      combat.toast = '雾太浓了，脚步有点偏';
+      combat.toastAge = 2.2;
+    }
+    world.mistLost = lost;
+    if (lost && !combat.dead) combat.hp = Math.max(1, combat.hp - step * 0.55);
+  });
+  return null;
+}
+
 export default function SongjieScene() {
+  const [deckWest, deckEast] = bridgeEnds();
   return (
     <group>
-      <HeightMesh heightAt={terrainHeight} half={HALF} seg={64} paint={groundPaint} />
+      <GridGround heightAt={groundHeight} xs={GRID_X} zs={GRID_Z} paint={groundPaint} />
+      <Meadow points={getMeadow()} palette={SHADE_GREEN} />
+      <Stream points={CREEK} heightAt={groundHeight} step={1.2} color="#63858a" shallow="#a6bcb8" />
+      <StoneBridge deck={BRIDGE} y0={deckWest} y1={deckEast} />
+      <FarVillage />
       <Steps />
       <Marks />
       <Along />
+      <DeepMist />
       <MapGate {...GATE_ROAD} onEnter={returnRoad} />
       <MapGate {...GATE_VILLAGE} onEnter={leaveSong} />
     </group>

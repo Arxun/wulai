@@ -72,7 +72,7 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "土屋的门一扇扇打开。有人在门里笑着招呼喝茶，脚却停在青石门槛里边。",
-      "beat": "hearth"
+      "next": "village-4a"
     },
     {
       "id": "bound-1",
@@ -85,7 +85,8 @@
           "type": "key",
           "text": "界碑"
         }
-      ]
+      ],
+      "next": "bound-2"
     },
     {
       "id": "door-1",
@@ -146,7 +147,7 @@
           "text": "碑外面"
         }
       ],
-      "next": "door-5"
+      "next": "door-4c"
     },
     {
       "id": "door-5",
@@ -163,14 +164,15 @@
           "type": "name",
           "text": "晚宁"
         }
-      ]
+      ],
+      "next": "door-5b"
     },
     {
       "id": "door-again",
       "scene": "village",
       "kind": "say",
       "speaker": "elder",
-      "text": "茶还热着。我出不去。你们也别在村里久留。"
+      "text": "茶还热着。我出不去。你们路过时，替我多看一眼村里的人。"
     },
     {
       "id": "yard-1",
@@ -180,8 +182,7 @@
       "text": "窗边一个年轻妇人扶着窗棂编竹篓。地上的影子却不是完整的人，肩背和四肢边上浮着山鹿似的轮廓。",
       "set": {
         "metYard": true
-      },
-      "next": "yard-2"
+      }
     },
     {
       "id": "yard-2",
@@ -253,7 +254,8 @@
           "type": "key",
           "text": "不见村"
         }
-      ]
+      ],
+      "next": "qing-met-4"
     },
     {
       "id": "qing-again",
@@ -360,7 +362,7 @@
         "id": "envoy-arrival",
         "at": "envoy"
       },
-      "next": "envoy-2"
+      "next": "envoy-1b"
     },
     {
       "id": "envoy-2",
@@ -374,7 +376,7 @@
           "text": "补山本源"
         }
       ],
-      "next": "envoy-3"
+      "next": "envoy-2b"
     },
     {
       "id": "envoy-3",
@@ -416,7 +418,7 @@
           "text": "血海"
         }
       ],
-      "next": "envoy-6"
+      "next": "envoy-5b"
     },
     {
       "id": "envoy-6",
@@ -430,7 +432,7 @@
           "text": "青芜"
         }
       ],
-      "next": "envoy-7"
+      "next": "envoy-6b"
     },
     {
       "id": "envoy-7",
@@ -454,7 +456,7 @@
           "text": "酒葫芦"
         }
       ],
-      "next": "envoy-8"
+      "next": "envoy-7b"
     },
     {
       "id": "envoy-8",
@@ -468,7 +470,7 @@
           "text": "请山台"
         }
       ],
-      "next": "envoy-9"
+      "next": "envoy-8b"
     },
     {
       "id": "envoy-9",
@@ -499,7 +501,8 @@
       "give": [
         "jade"
       ],
-      "beat": "envoy"
+      "beat": "envoy",
+      "next": "envoy-10"
     },
     {
       "id": "envoy-again-1",
@@ -527,6 +530,1298 @@
           "text": "请山台"
         }
       ]
+    },
+    {
+      "id": "village-4a",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "villager",
+      "text": "哎哟，真来客人了。别光站着，进来坐。茶刚温上。",
+      "next": "village-4b"
+    },
+    {
+      "id": "village-4b",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "妇人端着粗陶碗站在门里，孩童扒着门框探头。每个人脚尖都落在门槛内沿，没有人迈出来。",
+      "next": "village-4c"
+    },
+    {
+      "id": "village-4c",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "这村子……怎么连大人都只站在门里？",
+      "next": "village-4d"
+    },
+    {
+      "id": "village-4d",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "先别急着问。看看他们的脚，再看看他们的影子。",
+      "next": "village-4e"
+    },
+    {
+      "id": "village-4e",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "村道拐角支着旧木桌和竹凳，井台边放着水桶，巷口地上有一道被踩得发白的浅痕。屋檐下挂着干松果，没有鸟来啄。",
+      "next": "village-4f"
+    },
+    {
+      "id": "village-4f",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "先找人问问路。",
+      "beat": "hearth"
+    },
+    {
+      "id": "bound-2",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "碑背有极浅的刻痕，只剩一个“归”字的半边。苔线绕着碑脚，像每天有人经过，却没人跨过去。"
+    },
+    {
+      "id": "door-4c",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "您说碑外走不出去。试着走过吗？",
+      "next": "door-4d"
+    },
+    {
+      "id": "door-4d",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "elder",
+      "text": "不用试。村里人都知道。出了那块碑，脚就不是自己的了，人就像晒干的松针，风一吹就散。",
+      "next": "door-4e"
+    },
+    {
+      "id": "door-4e",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "elder",
+      "text": "我们都待在这里。有屋子住，有热饭吃，有街坊说话，够了。",
+      "next": "door-4f"
+    },
+    {
+      "id": "door-4f",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "从来没想过出去看看？",
+      "next": "door-4g"
+    },
+    {
+      "id": "door-4g",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "elder",
+      "text": "后生，外头的天，哪有村里好。村里安稳。",
+      "next": "door-4h"
+    },
+    {
+      "id": "door-4h",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他嘴上说安稳。手却把空碗攥得很紧。",
+      "next": "door-5"
+    },
+    {
+      "id": "door-5b",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "他不是不想出门迎客。他是出不去。",
+      "next": "door-6"
+    },
+    {
+      "id": "door-6",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "elder",
+      "text": "后生，帮老朽个忙。前些日子风大，村里三块门牌被吹落了：一块在晒场石磨旁，一块在村西沟渠边，一块在荒废祠堂后。我这腿脚弯不下去，你路过时替我留意一眼。",
+      "next": "door-7",
+      "set": {
+        "sideDoors": "open"
+      }
+    },
+    {
+      "id": "door-7",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "我们帮你找回来。"
+    },
+    {
+      "id": "door-plates-wait",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "elder",
+      "text": "三块门牌还没找齐。晒场、村西沟渠边、荒废祠堂后，都替我看看。"
+    },
+    {
+      "id": "door-plates-done-0",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "三块旧门牌摆在门槛上，泥擦干净了。老村长一块一块摸过去，念出上面的姓。",
+      "next": "door-plates-done-1",
+      "set": {
+        "sideDoors": "done"
+      }
+    },
+    {
+      "id": "door-plates-done-1",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "elder",
+      "text": "陈家的，满家的，周家的……都回来了。门前有了名字，他们回家时就不会走错门。",
+      "next": "door-plates-done-2"
+    },
+    {
+      "id": "door-plates-done-2",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "elder",
+      "text": "后山岩壁那边，前些日雷响，裂了一块青石。你们要上请山台，路过看看。",
+      "next": "door-plates-done-3"
+    },
+    {
+      "id": "door-plates-done-3",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "我们记下了。"
+    },
+    {
+      "id": "qing-met-4",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "你脚上没有石头，影子里也没有兽形。",
+      "next": "qing-met-5"
+    },
+    {
+      "id": "qing-met-5",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "阿婆说我是山里捡来的。我也没见过山外的云海。",
+      "next": "qing-met-6"
+    },
+    {
+      "id": "qing-met-6",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "云是白的，一大片，会从山底下飘过去。有时候像海，有时候像棉花。",
+      "next": "qing-met-7"
+    },
+    {
+      "id": "qing-met-7",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "真的？那等你出了村，替我看看。",
+      "next": "qing-met-8"
+    },
+    {
+      "id": "qing-met-8",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "她腰间的布囊里露出一截旧银针。针身普通，针尾被磨得发亮。",
+      "next": "qing-met-9"
+    },
+    {
+      "id": "qing-met-9",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "那是阿桑姨给我的旧针，平时缝衣、缝鞋。针尾磨得光光的，扎人也疼。",
+      "next": "qing-met-10"
+    },
+    {
+      "id": "qing-met-10",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "我们会路过村后的小坡，去看看天都观的路。",
+      "next": "qing-met-11"
+    },
+    {
+      "id": "qing-met-11",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "村后那条坡，我从小看到大，从没上去过。"
+    },
+    {
+      "id": "asang-1",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "村道拐角，一个靠在土墙边的缝补摊。旧木桌上摊着蓝染布、线轴、几件改到一半的旧衣；一名三十来岁的妇人坐在小竹凳上，低头给一只小布鞋缝鞋底。",
+      "next": "asang-2",
+      "set": {
+        "metAsang": true
+      }
+    },
+    {
+      "id": "asang-2",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "asang",
+      "text": "哎哟，真来客人了。别光站着，进来坐。衣服湿了吧？脱下来我给你燎一燎，不收钱。",
+      "next": "asang-3"
+    },
+    {
+      "id": "asang-3",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "不必麻烦。我们只是路过。",
+      "next": "asang-4"
+    },
+    {
+      "id": "asang-4",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "asang",
+      "text": "路过也能坐。这村里平日里，能从巷头走到巷尾的活人声音，就我们几个，听都听熟了。",
+      "next": "asang-5"
+    },
+    {
+      "id": "asang-5",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你给别人缝衣服？",
+      "next": "asang-6"
+    },
+    {
+      "id": "asang-6",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "asang",
+      "text": "补衣，缝鞋。谁家衣角开了、鞋底薄了，都拿我这儿来。手脚闲着也是闲着。",
+      "next": "asang-7"
+    },
+    {
+      "id": "asang-7",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "asang",
+      "text": "青芜那丫头的手艺还是我教的。她比我手巧，针脚细，就是老扎到自己手指头。",
+      "next": "asang-8"
+    },
+    {
+      "id": "asang-8",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "asang",
+      "text": "我那根粗针刚才还在这儿，线轴也不见了……后生，你帮我留意一眼？许是滚到巷口石阶那边，或者井台边上了。",
+      "next": "asang-9"
+    },
+    {
+      "id": "asang-9",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "asang",
+      "text": "还有桌边那筐小鞋，等会儿有空，帮我顺路送到村口木凳上去。给孩子们备的。",
+      "next": "asang-10"
+    },
+    {
+      "id": "asang-10",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "孩子们……在村口？",
+      "next": "asang-11"
+    },
+    {
+      "id": "asang-11",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "asang",
+      "text": "小满他们爱在村口附近跑。鞋得先放着，等他们玩够了回来穿。",
+      "next": "asang-12",
+      "set": {
+        "sideShoes": "open"
+      }
+    },
+    {
+      "id": "asang-12",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "她说“孩子们”的时候，像在说穿鞋的人很快会回来。"
+    },
+    {
+      "id": "asang-wait",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "asang",
+      "text": "落针许在巷口石阶边，线轴许在井台边。找到了先把小鞋送到村口木凳去。"
+    },
+    {
+      "id": "asang-reward-0",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小武把找回来的针、线轴和空篮放回摊上。阿桑把筐里最后一只小鞋补完，轻轻拍了拍。",
+      "next": "asang-reward-1"
+    },
+    {
+      "id": "asang-reward-1",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "asang",
+      "text": "都送到了？好，好。你瞧这针脚，青芜小时候学得比谁都快……她那时手小，扎破了也不哭，只咬着嘴唇再缝。",
+      "next": "asang-reward-2",
+      "set": {
+        "sideShoes": "done"
+      }
+    },
+    {
+      "id": "asang-reward-2",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "asang",
+      "text": "这旧针线包你拿着。路上针线用得上，也替我记着她。",
+      "next": "asang-reward-3",
+      "give": [
+        "oldSewingKit"
+      ]
+    },
+    {
+      "id": "asang-reward-3",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "旧蓝染布缝的小包，里面是几根针和一卷线。"
+    },
+    {
+      "id": "asang-again",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "asang",
+      "text": "路上小心。青芜那丫头……替我看好她。"
+    },
+    {
+      "id": "xiaoman-1",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "村道中段，一个七八岁模样的男孩抱着半截竹竿从巷子里冲出来，差点撞上小武。他脚上一只布鞋鞋头开着口，跑到离村口还有一大段的地方猛地刹住脚。",
+      "next": "xiaoman-2",
+      "set": {
+        "metXiaoman": true
+      }
+    },
+    {
+      "id": "xiaoman-2",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaoman",
+      "text": "你是山外来的？你见过云吗？是不是白的，一大片一大片，会从山底下飘过去？",
+      "next": "xiaoman-3"
+    },
+    {
+      "id": "xiaoman-3",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "见过。有时候像海，有时候像棉花。",
+      "next": "xiaoman-4"
+    },
+    {
+      "id": "xiaoman-4",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaoman",
+      "text": "我就知道阿婆没骗我！我想放风筝。放得高高的，比屋檐还高，就能看到云了！",
+      "next": "xiaoman-5"
+    },
+    {
+      "id": "xiaoman-5",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你的鞋都开了，怎么不找你阿桑姨补？",
+      "next": "xiaoman-6"
+    },
+    {
+      "id": "xiaoman-6",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaoman",
+      "text": "昨天跑快了。阿桑姨说鞋太多，还没补到我。她说等我脚不长了，就给我做双新的。",
+      "next": "xiaoman-7"
+    },
+    {
+      "id": "xiaoman-7",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaoman",
+      "text": "你会做风筝吗？我有竹篾，可是没有纸。阿桑姨的旧纸都拿去纳鞋底了。你们要是帮我找到纸，我就能糊个大的！",
+      "next": "xiaoman-8"
+    },
+    {
+      "id": "xiaoman-8",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "村外风大。放飞要小心。",
+      "next": "xiaoman-9"
+    },
+    {
+      "id": "xiaoman-9",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaoman",
+      "text": "我不去村外，就在村道上放！纸鸢飞得比屋檐高，我就能看见云了！",
+      "set": {
+        "sideKite": "open"
+      }
+    },
+    {
+      "id": "xiaoman-wait",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaoman",
+      "text": "纸在晒场边，竹篾在篱笆院后。找到就来找我！"
+    },
+    {
+      "id": "kite-fly-1",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小武把旧纸和竹篾放到小满面前。晚宁蹲下帮他把竹篾弯成骨架，青芜拿浆糊细细糊纸。",
+      "next": "kite-fly-2",
+      "set": {
+        "sideKite": "done"
+      }
+    },
+    {
+      "id": "kite-fly-2",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "骨架别太软，风一吹就歪。",
+      "next": "kite-fly-3"
+    },
+    {
+      "id": "kite-fly-3",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "纸边多抹一点浆糊，不然飞到半空就破了。",
+      "next": "kite-fly-4"
+    },
+    {
+      "id": "kite-fly-4",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaoman",
+      "text": "好了好了！我要放了——！",
+      "next": "kite-fly-5"
+    },
+    {
+      "id": "kite-fly-5",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小满举着纸鸢跑过村道，纸鸢摇摇晃晃升过屋檐。线放到尽头时，纸鸢忽然像撞上一道看不见的墙，猛地一沉，落回村道上。",
+      "next": "kite-fly-6"
+    },
+    {
+      "id": "kite-fly-6",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaoman",
+      "text": "……它怎么飞不过去？",
+      "next": "kite-fly-7"
+    },
+    {
+      "id": "kite-fly-7",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "不是风筝飞不过去。是这村子，不让我们出去。",
+      "next": "kite-fly-8"
+    },
+    {
+      "id": "kite-fly-8",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "等我们弄明白村外的事。总有一天，让风把它送过界碑。",
+      "next": "kite-fly-9"
+    },
+    {
+      "id": "kite-fly-9",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaoman",
+      "text": "那说好了！你们走的时候，替我看看云！",
+      "next": "kite-fly-10"
+    },
+    {
+      "id": "kite-fly-10",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小满把线轴小心收进怀里，仰头看着雾里的村口。"
+    },
+    {
+      "id": "xiaoman-again",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaoman",
+      "text": "你们要走了吗？记得替我看云！很大很大的云！"
+    },
+    {
+      "id": "shaichang-1",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "村西晒场，几户人家把竹匾并排架在木架上。竹筛里的松针青褐潮湿，手摸上去有一层凉意。木架下掉着几根断松枝，没有人捡。",
+      "next": "shaichang-2"
+    },
+    {
+      "id": "shaichang-2",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "松针铺得很薄，翻得很勤，可每一根都沉甸甸的，像刚从雨里捞出来。风从屋檐下穿过，竹匾轻响，松针却一根也没被吹干。"
+    },
+    {
+      "id": "shaichang-again",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "晒场上的松针还是潮的。这村子像一直停在刚下过雨的那一刻。"
+    },
+    {
+      "id": "quest-plate-chen",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "晒场石磨旁躺着一块旧木门牌，沾着泥。反面刻着一个“陈”字。"
+    },
+    {
+      "id": "quest-kite-paper",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "晒场边的木架下压着几张旧纸，边角发黄，还能用。小武把它收好。"
+    },
+    {
+      "id": "citang-1",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "村西尽头，一座荒废祠堂，门楣上旧木匾被青苔吃掉大半，只余一个模糊的“祠”字。院子里散着灰白落叶，却没有香火味。墙根有几道模糊的兽形黑影低着头来回走，不叫，也不扑人。",
+      "next": "citang-2"
+    },
+    {
+      "id": "citang-2",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "兽形残影贴着墙根游荡，像在替谁守着门。祠堂后侧的墙根下，泥土里露出一点旧木牌的角。"
+    },
+    {
+      "id": "citang-again",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "供桌空空的，只有一只积灰的旧香炉。墙根的兽形残影已经散了。"
+    },
+    {
+      "id": "quest-plate-zhou",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "祠堂后墙根下压着一块门牌，背面刻着一个“周”字。"
+    },
+    {
+      "id": "well-1",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "井台的石沿被水磨得发亮。井绳很新，井水清澈，可水面没有倒映出天空，只倒映一圈灰白雾膜。"
+    },
+    {
+      "id": "quest-spool",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "井台边的石缝里卡着一只木线轴，缠着半卷粗线。"
+    },
+    {
+      "id": "alley-1",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "巷口的青石阶边散着几根断松枝。走到离村口还有几步远的地方，脚下像被什么轻轻一挡。"
+    },
+    {
+      "id": "quest-sewing-needle",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "巷口石阶的缝里露出一截针尾，是一根磨得发亮的粗针。"
+    },
+    {
+      "id": "quest-plate-man",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "村西沟渠边的落叶下露出一角木牌，上面刻着一个“满”字。"
+    },
+    {
+      "id": "quest-bamboo",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "篱笆院后的墙根下靠着一截干竹，劈成几条正好做风筝骨架。"
+    },
+    {
+      "id": "quest-shoes-bench",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小武把一筐小鞋放在村口木凳上。鞋底一只只纳得密密实实，像是给每天都会跑回来的孩子备的。"
+    },
+    {
+      "id": "envoy-1b",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "村子没有变暗。只是所有声音忽然被压低了。竹筛停了，针线停了，巷子里跑动的孩子也没有再跑。",
+      "next": "envoy-1c"
+    },
+    {
+      "id": "envoy-1c",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "村界之外，有人踩着金光，像踩着一件早就写好的公文。",
+      "next": "envoy-2"
+    },
+    {
+      "id": "envoy-2b",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "elder",
+      "text": "白岑仙使。你要接引谁？",
+      "next": "envoy-2c"
+    },
+    {
+      "id": "envoy-2c",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "envoy",
+      "text": "山妃。补山者。旧约轮换已启动，该归位了。",
+      "next": "envoy-3"
+    },
+    {
+      "id": "envoy-5b",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "你们不是来认我回家的。你们是要把我身上的什么拿走。",
+      "next": "envoy-5c"
+    },
+    {
+      "id": "envoy-5c",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "envoy",
+      "text": "取回本源，补山旧伤，天下皆安。你会不记得这些。对你不算苦。",
+      "next": "envoy-5d"
+    },
+    {
+      "id": "envoy-5d",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "她不记得，就不算苦？",
+      "next": "envoy-5e"
+    },
+    {
+      "id": "envoy-5e",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "问过她愿不愿意没有？",
+      "next": "envoy-5f"
+    },
+    {
+      "id": "envoy-5f",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "envoy",
+      "text": "山留下了他们五十年，已是逾矩。今日还往回取，是天理。你若让开，我当没听见你刚才的话。",
+      "next": "envoy-5g"
+    },
+    {
+      "id": "envoy-5g",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "那你当没听见好了。",
+      "next": "envoy-6"
+    },
+    {
+      "id": "envoy-6b",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "白岑抬手。三枚接引符印在村界外分开，落向村口、村道侧面、村后小坡方向，光丝从符印中心牵向青芜。",
+      "next": "envoy-6c"
+    },
+    {
+      "id": "envoy-6c",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "光丝在动……它在往我这边拉。",
+      "next": "envoy-7"
+    },
+    {
+      "id": "envoy-7b",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小武跨出村界一步，脚底有轻微凉意，但没有崩解。三处符印分别在村口界碑外、村道侧石壁、村后小坡岩台上亮着金光。",
+      "next": "envoy-7c"
+    },
+    {
+      "id": "envoy-7c",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "envoy",
+      "text": "凡人碰不得契约。退回去。",
+      "next": "envoy-7d"
+    },
+    {
+      "id": "envoy-7d",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "我不是来碰契约的。我是来拆的。",
+      "next": "envoy-7e"
+    },
+    {
+      "id": "envoy-7e",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "小武，看他的袖子！抬手就是要震！",
+      "next": "envoy-7f"
+    },
+    {
+      "id": "envoy-7f",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "我听得见它在响……像有人拿针一下一下扎我。",
+      "next": "envoy-7g"
+    },
+    {
+      "id": "envoy-7g",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "envoy",
+      "text": "你在拆她的归路。",
+      "next": "envoy-7h"
+    },
+    {
+      "id": "envoy-7h",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "她的路，她自己走。",
+      "next": "envoy-7i"
+    },
+    {
+      "id": "envoy-7i",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "第一处符印在村口界碑外裂开，第二处在村道侧石壁前碎散，第三处在村后小坡岩台上断成两截。三根金色光丝同时断开，像被剪断的线头落回地面。",
+      "next": "envoy-7j"
+    },
+    {
+      "id": "envoy-7j",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "小武，我不怕疼。你拆。",
+      "next": "envoy-7k"
+    },
+    {
+      "id": "envoy-7k",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "envoy",
+      "text": "三处都断了……接引断了。",
+      "next": "envoy-8"
+    },
+    {
+      "id": "envoy-8b",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "envoy",
+      "text": "谢孤鸿。五十年前你拦过一次，今日还要拦？",
+      "next": "envoy-8c"
+    },
+    {
+      "id": "envoy-8c",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xie",
+      "text": "上次没拦住。这回……总得把话说完。",
+      "next": "envoy-9"
+    },
+    {
+      "id": "envoy-10",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "envoy",
+      "text": "接引既断，今日不必再取。旧约未竟，山妃终要归位。你们拦得了一时，拦不住一纪。",
+      "next": "envoy-11"
+    },
+    {
+      "id": "envoy-11",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "等我们站到山前，你再问山同不同意。",
+      "next": "envoy-12"
+    },
+    {
+      "id": "envoy-12",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "envoy",
+      "text": "山会听见你。你最好想清楚，自己付得起什么。",
+      "next": "envoy-13"
+    },
+    {
+      "id": "envoy-13",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "白岑和身后仙箓人影化作几缕金线退入村界外雾中。金色威压散去，村子里的竹筛声重新响了一下，又停住。",
+      "next": "envoy-14"
+    },
+    {
+      "id": "envoy-14",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "村口界碑内侧，村民们从各自门前围到村口，有人把孩子揽在怀里；没有人跨出村口。谢孤鸿靠坐在界碑外侧，捂着胸口。",
+      "next": "envoy-15"
+    },
+    {
+      "id": "envoy-15",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "elder",
+      "text": "青芜……你是我们看着长大的。不管外头的人说你是谁，在村里，你就是青芜。",
+      "next": "envoy-16"
+    },
+    {
+      "id": "envoy-16",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "周伯，他们说我是山妃。是补山本源。我住在这里，是不是因为我，你们才出不去？",
+      "next": "envoy-17"
+    },
+    {
+      "id": "envoy-17",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "elder",
+      "text": "这村子在五十年前就这样了。跟你没关系。后生，仙使刚才说，去请山台。我们走不出去，你们能走。去问问山……问问它，我们这些人，还算不算人。",
+      "next": "envoy-18"
+    },
+    {
+      "id": "envoy-18",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "我也去。",
+      "next": "envoy-19"
+    },
+    {
+      "id": "envoy-19",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你刚被接引仪式扯过，身子还稳吗？",
+      "next": "envoy-20"
+    },
+    {
+      "id": "envoy-20",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "留在村里，仙使下次还会来。我不想再等别人来替我选。",
+      "next": "envoy-21"
+    },
+    {
+      "id": "envoy-21",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "好。一起。",
+      "next": "envoy-22"
+    },
+    {
+      "id": "envoy-22",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "我走前面。小武，你扶着点她。",
+      "next": "envoy-23"
+    },
+    {
+      "id": "envoy-23",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "青芜回头看了一眼晒松针的小院。竹匾还架在那里，松针散了一地。她没有回去收，只把手在围裙上攥了攥。",
+      "next": "envoy-24"
+    },
+    {
+      "id": "envoy-24",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "等我回来再晒。",
+      "next": "envoy-25"
+    },
+    {
+      "id": "envoy-25",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "村后的小坡通向山脊。风从上面吹下来，带着一点高处的凉，也带着更远的云气。",
+      "next": "envoy-26"
+    },
+    {
+      "id": "envoy-26",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "上面……是什么？",
+      "next": "envoy-27"
+    },
+    {
+      "id": "envoy-27",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "不知道。去问问。",
+      "next": "envoy-28"
+    },
+    {
+      "id": "envoy-28",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你刚才不是说，要去问山吗？",
+      "next": "envoy-29"
+    },
+    {
+      "id": "envoy-29",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "我说的是问。山答不答，是另一回事。",
+      "next": "envoy-30"
+    },
+    {
+      "id": "envoy-30",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "雾更浓了。山脊上有风。风上面，是请山台。"
+    },
+    {
+      "id": "needle-pick-1",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "界碑内侧尘土里，旧银针在断落的金丝旁安静躺着。针身很轻，针尾磨得发亮，一点神光也没有。",
+      "next": "needle-pick-2",
+      "give": [
+        "needle"
+      ],
+      "set": {
+        "needleTaken": true
+      }
+    },
+    {
+      "id": "needle-pick-2",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "那是阿桑姨给我的针……怎么掉出来了。",
+      "next": "needle-pick-3"
+    },
+    {
+      "id": "needle-pick-3",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "你的。",
+      "next": "needle-pick-4"
+    },
+    {
+      "id": "needle-pick-4",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "它在响的时候，我身上像有条线被扯着。你先替我收着吧。我拿着它，总觉得还在被人牵。",
+      "next": "needle-pick-5"
+    },
+    {
+      "id": "needle-pick-5",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "好。我先收着。"
+    },
+    {
+      "id": "xie-after-1",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "你早就知道不见村？",
+      "next": "xie-after-2"
+    },
+    {
+      "id": "xie-after-2",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xie",
+      "text": "五十年前，我没能把一个村子的人带回来。后来才知道，有的人不是死了就能走。我在这山里转了五十年，找到的也只是几道影子、几碗凉饭、一个出不去的村子。",
+      "next": "xie-after-3"
+    },
+    {
+      "id": "xie-after-3",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "山能让他们出去吗？",
+      "next": "xie-after-4"
+    },
+    {
+      "id": "xie-after-4",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xie",
+      "text": "山能听见。可山不是许愿的。你开口，它要是应了，就会从你身上拿走一样东西。",
+      "next": "xie-after-5"
+    },
+    {
+      "id": "xie-after-5",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "什么都可以拿走？",
+      "next": "xie-after-6"
+    },
+    {
+      "id": "xie-after-6",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xie",
+      "text": "记忆，感官，念想，或者一部分魂魄。它不问你能不能给。你们想好再来。",
+      "next": "xie-after-7"
+    },
+    {
+      "id": "xie-after-7",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "她不一定愿意被抽走。我们没时间想了。",
+      "next": "xie-after-8"
+    },
+    {
+      "id": "xie-after-8",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xie",
+      "text": "那就去。把话说清楚，别替别人拿主意。我在这儿拖着。"
+    },
+    {
+      "id": "seal-wait",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "这处符印还连着别的。先拆已经松动的那一处。"
+    },
+    {
+      "id": "seal-1",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "村口界碑外的符印裂开，金线断了一截。另外两处还亮着。"
+    },
+    {
+      "id": "seal-2",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "村道侧面的符印碎了。坡下那处开始发颤。"
+    },
+    {
+      "id": "seal-3",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "三处符印都碎了。仙法印撞上谢孤鸿胸口，人被砸到界碑旁，仍用身子卡住村口。北头的石碑通向黄山步道。"
+    },
+    {
+      "id": "stone-foot",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "这人双脚是冷灰的石头，神情惊惶。刀砍上去，夹缝把人弹开。只能安抚，或者绕开。"
+    },
+    {
+      "id": "yard-woman",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "年轻村妇扶着窗棂编竹篓。她还没俯身，地上的影子先低了下去，肩背上浮出山鹿似的角。那兽形不凶，缩在她脚边。",
+      "next": "yard-woman-2"
+    },
+    {
+      "id": "yard-woman-2",
+      "scene": "village",
+      "kind": "aside",
+      "speaker": "xiaowu",
+      "text": "石脚、兽影……这村子的每个人，都像被什么拼在一起，又没拼全。"
+    },
+    {
+      "id": "yard-woman-again",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "她还在编竹篓。影子比人先动，兽角先低下去。"
+    },
+    {
+      "id": "yard-child",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "孩童往自家门槛外迈了半步。脚尖刚碰上沿，脚踝上的石纹裂开。孩子惊叫一声，猛地缩回门里。"
+    },
+    {
+      "id": "yard-child-again",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "孩童缩在门后，不再看门槛外面。脚踝上的裂纹还在。"
+    },
+    {
+      "id": "lane-beans",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "beanwife",
+      "text": "累不累？饿不饿？外头有什么好。走到离村口两三步，脚自己就转回来了。"
+    },
+    {
+      "id": "lane-chair",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "门口两个汉子修一把旧木椅。榫头敲了半天，还是没敲进去。"
+    },
+    {
+      "id": "lane-sitter",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "有人坐在门槛上望着村口，一坐很久。不问你为什么来，只问你累不累。"
+    },
+    {
+      "id": "stone-alley",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "stoneAlley",
+      "text": "外面来的……不要进巷子……巷子窄，挤……脚在响……",
+      "next": "stone-alley-2"
+    },
+    {
+      "id": "stone-alley-2",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "我们只是路过。你站稳。",
+      "next": "stone-alley-3"
+    },
+    {
+      "id": "stone-alley-3",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小武按住他的肩。灰雾淡了些。他退回门框边，喘着气。刀砍上去只会被弹开，人不会倒。"
+    },
+    {
+      "id": "stone-alley-calm",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "stoneAlley",
+      "text": "对不住……我闻着外头的风了。名字……忘了。周伯记得。你们要是出去，别走远。"
+    },
+    {
+      "id": "stone-slope",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "stoneSlope",
+      "text": "坡上风大。你们别上去。上面有路，可我们走不了。",
+      "next": "stone-slope-2"
+    },
+    {
+      "id": "stone-slope-2",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "上面是什么地方？",
+      "next": "stone-slope-3"
+    },
+    {
+      "id": "stone-slope-3",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "stoneSlope",
+      "text": "老辈人叫它请山台。站上去，山能听见你说话。可山听见了，是要收东西的。别去。",
+      "marks": [{ "type": "key", "text": "请山台" }]
+    },
+    {
+      "id": "stone-slope-calm",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "stoneSlope",
+      "text": "请山台在上头。别怪我们挡路。脚一响，人就站不稳。"
     }
   ]
 }

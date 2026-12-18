@@ -4,6 +4,8 @@ import SkyDome from '../../lib/components/SkyDome';
 import { getGamePerf } from './config/perf';
 import IdleDeferredLoad from './IdleDeferredLoad';
 import FloatTexts from './FloatTexts';
+import HitSparks from './skills/fx/HitSparks';
+import ImpactFx from './skills/fx/ImpactFx';
 import Loot from './Loot';
 import BloodStain from './fx/BloodStain';
 import SkidMarks from './SkidMarks';
@@ -16,6 +18,7 @@ import { WulaiCrater } from './skills/fx';
 import { Monsters } from './monsters';
 import GameDiagnostics from './GameDiagnostics';
 import SkillFxWarmup from './SkillFxWarmup';
+import MoveHold from './debug/MoveHold';
 import PerfProbe from './debug/PerfProbe';
 import { FxLightPool } from './fx/FxLight';
 import StoryFx from './fx/StoryFx';
@@ -78,6 +81,7 @@ function placeIfAsked() {
 }
 
 const PERF_PARAM = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('perf') : null;
+const HOLD_PARAM = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('hold') : null;
 
 function GameSceneInner() {
   const lightRef = useRef();
@@ -115,6 +119,7 @@ function GameSceneInner() {
       <GameDiagnostics />
       <SkillFxWarmup />
       {PERF_PARAM && <PerfProbe auto={PERF_PARAM === 'auto'} />}
+      {HOLD_PARAM && <MoveHold />}
       <SkyDome top={sky.top} horizon={sky.horizon} bottom={sky.bottom} radius={sky.radius} />
       <fog attach="fog" args={fog} />
 
@@ -151,6 +156,8 @@ function GameSceneInner() {
       <IdleDeferredLoad />
       <Loot />
       <FloatTexts />
+      <HitSparks />
+      <ImpactFx />
       <SkidMarks ref={skidRef} />
       <BloodStain />
       <SpeedLines ref={lineRef} />

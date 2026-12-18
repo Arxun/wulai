@@ -27,7 +27,9 @@ description: 武来（mountain-3d）的剧情舞台做法：地图目录与按�
 - 不见村 `bujian`：松间石阶北头
 - 黄山步道 `huangshan`：第四程上山的路。仙使说完，从不见村北口上去，南口可以回来。画面仍用它自己的 `Scatter`，不要改成素材库。请山台上的祈请、谢孤鸿拦人还不在这张路上演
 
-每张图自己的目录里放 `env.js`、`heightfield.js`、`obstacles.js`、`Scene.jsx`、`map.js`、`index.js`。户外的树、石、草、花不要在场景里手摆方块，用 `maps/kit/`：`dressMap` 按这张图的面积和路撒点，`Field` 合批画出来，碰撞用同一份点。地面用 `HeightMesh` 的 `paint`，配色在 `kit/biomes.js`。雪、冰川、熔岩、血海的地面和素材已经在库里，写到那一程再铺，不要提前铺到雨路和村子上。`GameScene` 只渲染当前 `loadedMap()` 的地形。雾和灯留在场景根上，不要挂进会随地图卸掉的 group。黄山步道仍用自己的 `Scatter`，不要为了统一去改它的画面。室内的桌、凳、柜、门、窗、地板、烛台、地毯、挂画用 `maps/kit/furniture.js`，用 `Piece` 摆。半山居的摆放在 `banshan/furnish.js`，碰撞跟这份摆放走。更多场景名字在 `maps/kit/catalog.js`，同一类外形共用 `props.js` 里的一个模型。沙漠、沼泽、海岸、遗迹、雪和熔岩先留在库里，不要铺到第一章的雨路和村子上。
+每张图自己的目录里放 `env.js`、`heightfield.js`、`obstacles.js`、`Scene.jsx`、`map.js`、`index.js`；户外图还有 `dress.js`（撒点和地面着色）、`Scatter.jsx`、`spawns.js`，固定点（药、热点、怪的位置）记在 `layout.js`。户外的树、石、草、花不要在场景里手摆方块，用 `maps/kit/`：`dressMap` 按这张图的面积和路撒点，`Field` 合批画出来，碰撞用同一份点。
+
+地面分两种。门前山道、松间石阶、山道东、山道西、不见村用 `kit/GridGround.jsx`：不等距网格一直铺到 `HALF + BORDER_OUT`，自带土石细节贴图，顶点色写在各图 `dress.js` 的 `groundPaint` 里；成片的草用 `kit/Meadow.jsx`，溪用 `kit/Stream.jsx`，桥用 `kit/StoneBridge.jsx`。配色在各图的 `groundPaint`，不见村的底色仍从 `kit/biomes.js` 的 `paintVillage` 起笔。新扩的户外图走第一种。边界不做成方框：山道东西是一圈弯的石坎加山壁，挡人的线和看得见的坎是同一个函数；大图是外圈山壁，路口留豁口。地形、边界、水、草的具体做法、预算和验证见 `.cursor/skills/wulai-map-terrain/SKILL.md`，改地形之前先读它。雪、冰川、熔岩、血海的地面和素材已经在库里，写到那一程再铺，不要提前铺到雨路和村子上。`GameScene` 只渲染当前 `loadedMap()` 的地形。雾和灯留在场景根上，不要挂进会随地图卸掉的 group。黄山步道仍用自己的 `Scatter`，不要为了统一去改它的画面。室内的桌、凳、柜、门、窗、地板、烛台、地毯、挂画用 `maps/kit/furniture.js`，用 `Piece` 摆。半山居的摆放在 `banshan/furnish.js`，碰撞跟这份摆放走。更多场景名字在 `maps/kit/catalog.js`，同一类外形共用 `props.js` 里的一个模型。沙漠、沼泽、海岸、遗迹、雪和熔岩先留在库里，不要铺到第一章的雨路和村子上。
 
 `maps/ground.js` 把高度、边界、出生点转给已加载的那张图。图还没进来时，高度返回 0，避免存档和掉落在加载前炸掉。
 

@@ -158,7 +158,7 @@ export default function CombatHud({ mobileCompact = false, onOpenMenu }) {
           <div className="chud-pots">
             <b
               className={`hp${quickCount ? ' own' : ''}`}
-              title={`${quickPot.name} · 回血 +${quickPot.hp}（点头像在背包里换）`}
+              title={`${quickPot.name} · ${(quickPot.kind || 'hp') === 'mp' ? `回蓝 +${quickPot.mp}` : `回血 +${quickPot.hp}`}（点头像在背包里换）`}
               onClick={() => usePotion()}
             >
               Q {quickPot.name} ×{quickCount}

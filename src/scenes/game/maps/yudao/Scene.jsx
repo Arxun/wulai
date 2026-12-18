@@ -1,15 +1,19 @@
 import { useFrame } from '@react-three/fiber';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import * as THREE from 'three';
 import { MONSTER_KINDS } from '../../monsters/kinds';
 import Stand from '../../story/Stand';
 import { chapterView, leaveRoad, leaveToEast, leaveToWest, noteBoss, returnInn } from '../../story/chapter1';
 import { world } from '../../stores/combatStore';
 import { publicUrl } from '../../../../lib/publicUrl';
-import HeightMesh from '../HeightMesh';
+import GridGround from '../kit/GridGround';
+import Meadow from '../kit/Meadow';
+import StoneBridge from '../kit/StoneBridge';
+import Stream from '../kit/Stream';
 import MapGate from '../MapGate';
 import { gateOf } from '../links';
-import { groundPaint } from './dress';
-import { HALF, terrainHeight } from './heightfield';
+import { getMeadow, groundPaint } from './dress';
+import { BRIDGE, CREEK, GRID_X, GRID_Z, bridgeEnds, groundHeight, roadCenterX, terrainHeight } from './heightfield';
 import { roadMonsters } from './spawns';
 
 /** 回半山居的木牌、往松间石阶的石碑。位置跟剧情热点共用一份坐标。 */
@@ -45,10 +49,53 @@ function Watcher() {
   return <Stand url={pose.url} position={[pose.x, y, pose.z]} yaw={pose.yaw} />;
 }
 
+/** 南口檐外和北头石阶尽头各铺一段青石板，中间打怪的那一截还是土路。 */
+function Flagstones() {
+  const mesh = useMemo(() => {
+    const zs = [];
+    for (let z = 27; z <= 60; z += 2.2) zs.push(z, -z);
+    const geo = new THREE.BoxGeometry(4.4, 0.1, 1.7);
+    const mat = new THREE.MeshStandardMaterial({ color: '#8f887c', roughness: 0.94 });
+    const im = new THREE.InstancedMesh(geo, mat, zs.length);
+    im.receiveShadow = true;
+    im.frustumCulled = false;
+    const m = new THREE.Matrix4();
+    const q = new THREE.Quaternion();
+    const e = new THREE.Euler();
+    const pos = new THREE.Vector3();
+    const scl = new THREE.Vector3();
+    zs.forEach((z, i) => {
+      const x = roadCenterX(z) + Math.sin(z * 1.7) * 0.25;
+      const rise = (terrainHeight(x, z - 0.8) - terrainHeight(x, z + 0.8)) / 1.6;
+      e.set(Math.atan(rise), Math.sin(z * 2.3) * 0.05, 0);
+      q.setFromEuler(e);
+      pos.set(x, terrainHeight(x, z) + 0.03, z);
+      scl.set(0.9 + (Math.sin(z * 3.1) + 1) * 0.08, 1, 1);
+      m.compose(pos, q, scl);
+      im.setMatrixAt(i, m);
+    });
+    return im;
+  }, []);
+  useEffect(
+    () => () => {
+      mesh.geometry.dispose();
+      mesh.material.dispose();
+      mesh.dispose();
+    },
+    [mesh],
+  );
+  return <primitive object={mesh} />;
+}
+
 export default function YudaoScene() {
+  const [deckWest, deckEast] = bridgeEnds();
   return (
     <group>
-      <HeightMesh heightAt={terrainHeight} half={HALF} seg={40} paint={groundPaint} />
+      <GridGround heightAt={groundHeight} xs={GRID_X} zs={GRID_Z} paint={groundPaint} />
+      <Flagstones />
+      <Meadow points={getMeadow()} />
+      <Stream points={CREEK} heightAt={groundHeight} step={1.25} color="#5f7f86" shallow="#9fb4b4" />
+      <StoneBridge deck={BRIDGE} y0={deckWest} y1={deckEast} />
       <Watcher />
       <Stand url={ZHOU} position={[6.0, terrainHeight(6.0, 4.7), 4.7]} />
       <WatchRoad />

@@ -23,7 +23,7 @@ export const CHAPTER_PLATES = [
     index: '第三程',
     title: '不见村',
     src: '/props/zhangjie/3bujiancun.jpg',
-    maps: ['bujian'],
+    maps: ['bujian', 'bujian-edge'],
   },
   {
     id: 'ch4',

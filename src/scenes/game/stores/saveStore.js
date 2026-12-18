@@ -1,13 +1,21 @@
 import { terrainHeight } from '../maps/ground';
 import { DEFAULT_MAP_ID, MAPS, enterMap, getMapId } from '../maps/registry';
-import { RELIC_ORDER, applyRelics, relicSnapshot } from '../story/relics';
+import { MATS, RELIC_ORDER, applyMats, applyRelics, matSnapshot, relicSnapshot } from '../story/relics';
 import { hasSu7, setSu7Owned } from '../story/ride';
 import { syncCarFromPlayer, vehicle } from '../vehicles/runtime';
 import { resetMoves } from '../../../lib/animation/combatMoves';
 import { drift } from './driftStore';
 import { peekPlayerState } from './gameSession';
 import {
+  ACCESSORIES,
+  ACCESSORY_ORDER,
+  ARMORS,
+  ARMOR_ORDER,
+  BUFF_ITEMS,
+  BUFF_ORDER,
   LEVEL_MAX,
+  PERMANENT_ITEMS,
+  PERMANENT_ORDER,
   POTION_ORDER,
   POTIONS,
   WEAPON_ORDER,
@@ -59,6 +67,38 @@ export function normalizeSlot(raw) {
   for (const id of POTION_ORDER) pots[id] = clamp(Math.round(num(srcPots[id], 0)), 0, 99);
   let quickPot = POTIONS[raw.quickPot] ? raw.quickPot : 'hp';
   if (!pots[quickPot]) quickPot = POTION_ORDER.find((id) => pots[id] > 0) || 'hp';
+  // 永久成长药：属性加成上限固定为各项封顶总和；背包计数 0..该药 cap。
+  const srcPermanent = raw.permanent && typeof raw.permanent === 'object' ? raw.permanent : {};
+  const permanent = {
+    maxHp: clamp(Math.round(num(srcPermanent.maxHp, 0)), 0, 8 * PERMANENT_ITEMS.bodyDew.amount),
+    maxMp: clamp(Math.round(num(srcPermanent.maxMp, 0)), 0, 5 * PERMANENT_ITEMS.spiritDew.amount),
+    atk: clamp(Math.round(num(srcPermanent.atk, 0)), 0, 5 * PERMANENT_ITEMS.edgeSand.amount),
+    def: clamp(Math.round(num(srcPermanent.def, 0)), 0, 5 * PERMANENT_ITEMS.guardPowder.amount),
+  };
+  const srcPermanentPots = raw.permanentPots && typeof raw.permanentPots === 'object' ? raw.permanentPots : {};
+  const permanentPots = {};
+  for (const id of PERMANENT_ORDER) {
+    permanentPots[id] = clamp(Math.round(num(srcPermanentPots[id], 0)), 0, PERMANENT_ITEMS[id].cap);
+  }
+  // 衣甲/配饰：旧档没有这两栏时默认只有初始布衣、无配饰。
+  const ownedArmor = {};
+  const srcOwnedArmor = raw.ownedArmor && typeof raw.ownedArmor === 'object' ? raw.ownedArmor : {};
+  for (const id of ARMOR_ORDER) if (srcOwnedArmor[id]) ownedArmor[id] = true;
+  if (!Object.keys(ownedArmor).length) ownedArmor.cloth = true;
+  let armor = typeof raw.armor === 'string' ? raw.armor : 'cloth';
+  if (armor && !ownedArmor[armor]) armor = Object.keys(ownedArmor)[0] || '';
+  const ownedAccessory = {};
+  const srcOwnedAccessory = raw.ownedAccessory && typeof raw.ownedAccessory === 'object' ? raw.ownedAccessory : {};
+  for (const id of ACCESSORY_ORDER) if (srcOwnedAccessory[id]) ownedAccessory[id] = true;
+  let accessory = typeof raw.accessory === 'string' ? raw.accessory : '';
+  if (accessory && !ownedAccessory[accessory]) accessory = '';
+  const buffPots = {};
+  const srcBuffPots = raw.buffPots && typeof raw.buffPots === 'object' ? raw.buffPots : {};
+  for (const id of BUFF_ORDER) buffPots[id] = clamp(Math.round(num(srcBuffPots[id], 0)), 0, 99);
+  const armorMeta = ARMORS[armor] || null;
+  const accessoryMeta = ACCESSORIES[accessory] || null;
+  const maxHpWithGear = stats.maxHp + permanent.maxHp + (armorMeta?.maxHp || 0) + (accessoryMeta?.maxHp || 0);
+  const maxMpWithGear = stats.maxMp + permanent.maxMp + (armorMeta?.maxMp || 0) + (accessoryMeta?.maxMp || 0);
   const skills = [];
   const srcSkills = Array.isArray(raw.skills) ? raw.skills : SKILL_IDS;
   for (const id of srcSkills) {
@@ -71,7 +111,14 @@ export function normalizeSlot(raw) {
   const relics = {};
   const srcRelics = raw.relics && typeof raw.relics === 'object' ? raw.relics : {};
   for (const id of RELIC_ORDER) {
-    if (srcRelics[id]) relics[id] = 1;
+    if (!srcRelics[id]) continue;
+    relics[id] = id === 'mistPack' ? Math.max(1, Math.round(num(srcRelics[id], 1))) : 1;
+  }
+  const mats = {};
+  const srcMats = raw.mats && typeof raw.mats === 'object' ? raw.mats : {};
+  for (const id of Object.keys(MATS)) {
+    const n = Math.round(num(srcMats[id], 0));
+    if (n > 0) mats[id] = n;
   }
   return {
     savedAt: num(raw.savedAt, Date.now()),
@@ -79,13 +126,21 @@ export function normalizeSlot(raw) {
     place: MAPS[map].label,
     level,
     xp: Math.max(0, Math.round(num(raw.xp, 0))),
-    hp: clamp(num(raw.hp, stats.maxHp), 1, stats.maxHp),
-    mp: clamp(num(raw.mp, stats.maxMp), 0, stats.maxMp),
+    hp: clamp(num(raw.hp, maxHpWithGear), 1, maxHpWithGear),
+    mp: clamp(num(raw.mp, maxMpWithGear), 0, maxMpWithGear),
     weapon,
     owned,
+    armor,
+    ownedArmor,
+    accessory,
+    ownedAccessory,
+    buffPots,
     pots,
     quickPot,
+    permanent,
+    permanentPots,
     relics,
+    mats,
     skills,
     x,
     /** 高度只是参考：换图读档时按目标图的地形重算 */
@@ -139,8 +194,15 @@ export function captureSave() {
     mp: combat.mp,
     weapon: combat.weapon,
     owned: combat.owned,
+    armor: combat.armor,
+    ownedArmor: combat.ownedArmor,
+    accessory: combat.accessory,
+    ownedAccessory: combat.ownedAccessory,
+    buffPots: combat.buffPots,
     pots: combat.pots,
     quickPot: combat.quickPot,
+    permanent: combat.permanent,
+    permanentPots: combat.permanentPots,
     skills: combat.skills,
     x: s.pos.x,
     y: s.pos.y,
@@ -152,6 +214,7 @@ export function captureSave() {
     map: getMapId(),
     su7: hasSu7(),
     relics: relicSnapshot(),
+    mats: matSnapshot(),
     inCar: vehicle.inCar && hasSu7(),
     nitro: drift.nitro,
     nitroDist: drift.dist,
@@ -181,9 +244,18 @@ export async function applySave(slot) {
   combat.mp = data.mp;
   combat.weapon = data.weapon;
   combat.owned = { ...data.owned };
+  combat.armor = data.armor;
+  combat.ownedArmor = { ...data.ownedArmor };
+  combat.accessory = data.accessory;
+  combat.ownedAccessory = { ...data.ownedAccessory };
+  combat.buffPots = { ...data.buffPots };
+  combat.buffs = { atk: 0, def: 0, maxHp: 0, mpRegen: 0 };
   combat.pots = { ...data.pots };
   combat.quickPot = data.quickPot;
+  combat.permanent = { ...data.permanent };
+  combat.permanentPots = { ...data.permanentPots };
   applyRelics(data.relics);
+  applyMats(data.mats);
   combat.skills = data.skills.slice();
   combat.dead = false;
   combat.deathAge = 0;

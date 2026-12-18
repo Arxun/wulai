@@ -1,18 +1,34 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { publicUrl } from '../../lib/publicUrl';
-import { RELIC_ORDER, RELICS, hasRelic } from './story/relics';
+import { MATS, RELIC_ORDER, RELICS, hasRelic, matCount, matSnapshot, readyRecipesFor, relicCount, takeMat, tryCraft } from './story/relics';
+import { canSprinkle, drinkCraft, sprinkle } from './story/mist';
 import { SKILL_BINDS } from './skills/binds';
 import { SAVE_PAGE_SIZE, SAVE_PAGES, loadSlot, readBook, saveToSlot } from './stores/saveStore';
 import {
+  ACCESSORIES,
+  ACCESSORY_ORDER,
+  ARMORS,
+  ARMOR_ORDER,
+  BUFF_ITEMS,
+  BUFF_ORDER,
+  PERMANENT_ITEMS,
+  PERMANENT_ORDER,
   POTION_ORDER,
   POTIONS,
   WEAPON_ORDER,
   WEAPONS,
   combat,
+  equipAccessory,
+  equipArmor,
   equipWeapon,
   liveStats,
+  permanentUsed,
   setQuickPotion,
+  unequipAccessory,
+  unequipArmor,
   unequipWeapon,
+  useBuffItem,
+  usePermanentItem,
   usePotion,
   world,
 } from './stores/combatStore';
@@ -150,6 +166,9 @@ function SaveScreen({ onClose }) {
             <p className="sysmenu__desc">
               剧情 {RELIC_ORDER.filter((id) => slot.relics?.[id]).map((id) => RELICS[id].name).join('、') || '无'}
             </p>
+            <p className="sysmenu__desc">
+              永久成长 生命+{slot.permanent?.maxHp || 0} · 攻+{slot.permanent?.atk || 0} · 防+{slot.permanent?.def || 0} · 法力+{slot.permanent?.maxMp || 0}
+            </p>
             <p className="sysmenu__desc">已学技能 {skillNames(slot.skills)}</p>
           </>
         ) : (
@@ -169,10 +188,17 @@ function SaveScreen({ onClose }) {
 }
 
 function bagSignature() {
-  let sig = `${combat.weapon}|${combat.quickPot}|${combat.level}|${Math.ceil(combat.hp)}|${combat.dead ? 1 : 0}|`;
+  let sig = `${combat.weapon}|${combat.armor}|${combat.accessory}|${combat.quickPot}|${combat.level}|${Math.ceil(combat.hp)}|${combat.dead ? 1 : 0}|`;
   for (const id of WEAPON_ORDER) sig += combat.owned[id] ? '1' : '0';
+  for (const id of ARMOR_ORDER) sig += combat.ownedArmor?.[id] ? '1' : '0';
+  for (const id of ACCESSORY_ORDER) sig += combat.ownedAccessory?.[id] ? '1' : '0';
   for (const id of POTION_ORDER) sig += `|${combat.pots[id] || 0}`;
-  for (const id of RELIC_ORDER) sig += hasRelic(id) ? '1' : '0';
+  for (const id of PERMANENT_ORDER) sig += `|${combat.permanentPots?.[id] || 0}`;
+  for (const id of BUFF_ORDER) sig += `|${combat.buffPots?.[id] || 0}`;
+  for (const key of ['maxHp', 'maxMp', 'atk', 'def']) sig += `|${combat.permanent?.[key] || 0}`;
+  for (const key of ['atk', 'def', 'maxHp', 'mpRegen']) sig += `|${Math.ceil((combat.buffs?.[key] || 0) * 10)}`;
+  for (const id of RELIC_ORDER) sig += relicCount(id);
+  for (const id of Object.keys(MATS)) sig += `|${matCount(id)}`;
   return sig;
 }
 
@@ -181,14 +207,45 @@ function ownedItems() {
   for (const id of WEAPON_ORDER) {
     if (combat.owned[id]) list.push({ kind: 'weapon', id });
   }
+  for (const id of ARMOR_ORDER) {
+    if (combat.ownedArmor?.[id]) list.push({ kind: 'armor', id });
+  }
+  for (const id of ACCESSORY_ORDER) {
+    if (combat.ownedAccessory?.[id]) list.push({ kind: 'accessory', id });
+  }
   for (const id of POTION_ORDER) {
     const count = combat.pots[id] || 0;
     if (count > 0) list.push({ kind: 'potion', id, count });
   }
+  for (const id of PERMANENT_ORDER) {
+    const count = combat.permanentPots?.[id] || 0;
+    if (count > 0) list.push({ kind: 'permanent', id, count });
+  }
+  for (const id of BUFF_ORDER) {
+    const count = combat.buffPots?.[id] || 0;
+    if (count > 0) list.push({ kind: 'buff', id, count });
+  }
   for (const id of RELIC_ORDER) {
-    if (hasRelic(id)) list.push({ kind: 'relic', id });
+    if (hasRelic(id)) list.push({ kind: 'relic', id, count: relicCount(id) });
+  }
+  for (const id of Object.keys(matSnapshot())) {
+    list.push({ kind: 'mat', id, count: matCount(id) });
   }
   return list;
+}
+
+function inBagTab(it, tab) {
+  if (tab === 'gear') return it.kind === 'weapon' || it.kind === 'armor' || it.kind === 'accessory';
+  if (tab === 'mat') {
+    if (it.kind === 'mat') return !USABLE_MATS.has(it.id);
+    return it.kind === 'relic' && CRAFT_RELICS.has(it.id);
+  }
+  if (tab === 'item') {
+    if (it.kind === 'potion' || it.kind === 'permanent' || it.kind === 'buff') return true;
+    if (it.kind === 'mat') return USABLE_MATS.has(it.id);
+    return it.kind === 'relic' && USABLE_RELICS.has(it.id);
+  }
+  return it.kind === 'relic' && !CRAFT_RELICS.has(it.id) && !USABLE_RELICS.has(it.id);
 }
 
 function itemKey(it) {
@@ -198,16 +255,29 @@ function itemKey(it) {
 const BAG_TABS = [
   { id: 'gear', label: '装备' },
   { id: 'item', label: '道具' },
+  { id: 'mat', label: '材料' },
   { id: 'relic', label: '剧情' },
 ];
 
-function bagKind(tab) {
-  if (tab === 'gear') return 'weapon';
-  if (tab === 'relic') return 'relic';
-  return 'potion';
+/** 拿去合成的信物，不进剧情页。 */
+const CRAFT_RELICS = new Set(['plantain', 'mushroom']);
+/** 合成或支线拿到的消耗品，放在道具页里使用。 */
+const USABLE_RELICS = new Set(['mistPack']);
+const USABLE_MATS = new Set(['packedRation', 'mossWater', 'phosphor']);
+
+function gearMeta(kind, id) {
+  if (kind === 'weapon') return WEAPONS[id];
+  if (kind === 'armor') return ARMORS[id];
+  return ACCESSORIES[id];
 }
 
-/** 每种武器一个剪影，药共用瓶形，颜色用 --c。只在菜单打开时挂上，不进每帧。 */
+function isWorn(kind, id) {
+  if (kind === 'weapon') return combat.weapon === id;
+  if (kind === 'armor') return combat.armor === id;
+  return combat.accessory === id;
+}
+
+/** 格子里的小图：矢量剪影，颜色用 --c。武器是地上那根立着的形状，药是小瓶。大图只在右侧详情里加载。 */
 const WEAPON_ICON = {
   wood: 'M14 2h4v3h-1.2v22h-1.6V5H14V2z',
   iron: 'M15 2h2v20h3v2h-8v-2h3V10L9 6.5 10.2 5 15 8.2V2z',
@@ -218,11 +288,21 @@ const WEAPON_ICON = {
 };
 
 function ItemIcon({ kind, id }) {
-  const d = kind === 'potion'
-    ? 'M13 2h6v4h-1l1 3.2c2.4 1.2 4 3.6 4 6.3 0 4-3.1 7.5-7 7.5s-7-3.5-7-7.5c0-2.7 1.6-5.1 4-6.3L14 6h-1V2z'
-    : kind === 'relic'
-      ? RELICS[id].icon
-      : WEAPON_ICON[id] || WEAPON_ICON.wood;
+  const d = kind === 'permanent'
+    ? PERMANENT_ITEMS[id]?.icon || 'M13 2h6v4h-1l1 3.2c2.4 1.2 4 3.6 4 6.3 0 4-3.1 7.5-7 7.5s-7-3.5-7-7.5c0-2.7 1.6-5.1 4-6.3L14 6h-1V2z'
+    : kind === 'buff'
+      ? BUFF_ITEMS[id]?.icon || 'M13 2h6v4h-1l1 3.2c2.4 1.2 4 3.6 4 6.3 0 4-3.1 7.5-7 7.5s-7-3.5-7-7.5c0-2.7 1.6-5.1 4-6.3L14 6h-1V2z'
+      : kind === 'potion'
+        ? 'M13 2h6v4h-1l1 3.2c2.4 1.2 4 3.6 4 6.3 0 4-3.1 7.5-7 7.5s-7-3.5-7-7.5c0-2.7 1.6-5.1 4-6.3L14 6h-1V2z'
+        : kind === 'relic'
+          ? RELICS[id].icon
+          : kind === 'mat'
+            ? MATS[id].icon
+            : kind === 'armor'
+              ? ARMORS[id]?.icon || WEAPON_ICON.wood
+              : kind === 'accessory'
+                ? ACCESSORIES[id]?.icon || WEAPON_ICON.wood
+                : WEAPON_ICON[id] || WEAPON_ICON.wood;
   return (
     <svg className="sysmenu-icon" viewBox="0 0 32 32" aria-hidden>
       <path fill="currentColor" d={d} />
@@ -241,56 +321,80 @@ function BagScreen() {
   useEffect(() => {
     const items = ownedItems();
     setSelected((cur) => {
-      if (items.some((it) => itemKey(it) === cur)) return cur;
-      const pool = items.filter((it) => it.kind === bagKind(bagTab));
-      return itemKey(pool[0] || items[0]);
+      const pool = items.filter((it) => inBagTab(it, bagTab));
+      if (pool.some((it) => itemKey(it) === cur)) return cur;
+      return pool[0] ? itemKey(pool[0]) : '';
     });
   }, [sig, bagTab]);
 
   const refresh = () => setSig(bagSignature());
   const items = ownedItems();
-  const weapons = items.filter((it) => it.kind === 'weapon');
-  const potions = items.filter((it) => it.kind === 'potion');
-  const relics = items.filter((it) => it.kind === 'relic');
+  const gear = items.filter((it) => inBagTab(it, 'gear'));
+  const consumables = items.filter((it) => inBagTab(it, 'item'));
+  const materials = items.filter((it) => inBagTab(it, 'mat'));
+  const relics = items.filter((it) => inBagTab(it, 'relic'));
   const current = items.find((it) => itemKey(it) === selected) || null;
   const s = liveStats();
   const equipped = WEAPONS[combat.weapon];
   const quick = POTIONS[combat.quickPot];
   const quickCount = quick ? combat.pots[quick.id] || 0 : 0;
-  const hpFull = combat.hp >= s.maxHp - 0.5;
 
   const selectKey = (key) => () => setSelected(key);
 
-  const shown = bagTab === 'gear' ? weapons : bagTab === 'relic' ? relics : potions;
-  const emptyText = bagTab === 'gear' ? '还没有装备' : bagTab === 'relic' ? '还没有剧情道具' : '还没有道具';
+  const shown = bagTab === 'gear' ? gear : bagTab === 'mat' ? materials : bagTab === 'relic' ? relics : consumables;
+  const emptyText = bagTab === 'gear' ? '还没有装备' : bagTab === 'mat' ? '还没有材料' : bagTab === 'relic' ? '还没有剧情道具' : '还没有道具';
 
   return (
     <div className="sysmenu__stage">
       <div className="sysmenu__main">
-        <section className="sysmenu__equip" aria-label="当前装备">
+        <section className="sysmenu__equip" aria-label={bagTab === 'item' ? '快捷道具' : bagTab === 'gear' ? '当前装备' : '状态'}>
           <div className="sysmenu-slots">
-            <button
-              type="button"
-              className={`sysmenu-cell${equipped ? '' : ' empty'}${selected === `weapon:${equipped?.id}` ? ' on' : ''}`}
-              style={equipped ? { '--c': equipped.color } : undefined}
-              aria-label={equipped ? `装备 ${equipped.name}` : '装备 未装备'}
-              title={equipped ? equipped.name : '未装备'}
-              onClick={equipped ? selectKey(`weapon:${equipped.id}`) : undefined}
-            >
-              {equipped ? <ItemIcon kind="weapon" id={equipped.id} /> : <span className="sysmenu-cell__empty">空</span>}
-              <i>装备</i>
-            </button>
-            <button
-              type="button"
-              className={`sysmenu-cell${quickCount ? '' : ' empty'}${selected === `potion:${quick?.id}` ? ' on' : ''}`}
-              style={quickCount ? { '--c': quick.color } : undefined}
-              aria-label={quickCount ? `快捷键 ${quick.name}` : '快捷键 未设置'}
-              title={quickCount ? `${quick.name} ×${quickCount}` : '没有可喝的药'}
-              onClick={quickCount ? selectKey(`potion:${quick.id}`) : undefined}
-            >
-              {quickCount ? <ItemIcon kind="potion" id={quick.id} /> : <span className="sysmenu-cell__empty">空</span>}
-              <i>Q</i>
-            </button>
+            {bagTab === 'gear' && (
+              <>
+                <button
+                  type="button"
+                  className={`sysmenu-cell${equipped ? '' : ' empty'}${selected === `weapon:${equipped?.id}` ? ' on' : ''}`}
+                  style={equipped ? { '--c': equipped.color } : undefined}
+                  aria-label={equipped ? `装备 ${equipped.name}` : '装备 未装备'}
+                  title={equipped ? equipped.name : '未装备'}
+                  onClick={equipped ? selectKey(`weapon:${equipped.id}`) : undefined}
+                >
+                  {equipped ? <ItemIcon kind="weapon" id={equipped.id} /> : <span className="sysmenu-cell__empty">空</span>}
+                  <i>装备</i>
+                </button>
+                {['armor', 'accessory'].map((kind) => {
+                  const id = kind === 'armor' ? combat.armor : combat.accessory;
+                  const meta = id ? gearMeta(kind, id) : null;
+                  return (
+                    <button
+                      key={kind}
+                      type="button"
+                      className={`sysmenu-cell${meta ? '' : ' empty'}${selected === `${kind}:${id}` ? ' on' : ''}`}
+                      style={meta ? { '--c': meta.color } : undefined}
+                      aria-label={meta ? `${kind === 'armor' ? '衣甲' : '配饰'} ${meta.name}` : `${kind === 'armor' ? '衣甲' : '配饰'} 未装备`}
+                      title={meta ? meta.name : '未装备'}
+                      onClick={meta ? selectKey(`${kind}:${meta.id}`) : undefined}
+                    >
+                      {meta ? <ItemIcon kind={kind} id={meta.id} /> : <span className="sysmenu-cell__empty">空</span>}
+                      <i>{kind === 'armor' ? '甲' : '饰'}</i>
+                    </button>
+                  );
+                })}
+              </>
+            )}
+            {bagTab === 'item' && (
+              <button
+                type="button"
+                className={`sysmenu-cell${quickCount ? '' : ' empty'}${selected === `potion:${quick?.id}` ? ' on' : ''}`}
+                style={quickCount ? { '--c': quick.color } : undefined}
+                aria-label={quickCount ? `快捷键 ${quick.name}` : '快捷键 未设置'}
+                title={quickCount ? `${quick.name} ×${quickCount}` : '没有可喝的药'}
+                onClick={quickCount ? selectKey(`potion:${quick.id}`) : undefined}
+              >
+                {quickCount ? <ItemIcon kind="potion" id={quick.id} /> : <span className="sysmenu-cell__empty">空</span>}
+                <i>Q</i>
+              </button>
+            )}
           </div>
           <dl className="sysmenu-stats">
             <div>
@@ -331,12 +435,12 @@ function BagScreen() {
           <div className="sysmenu__grid" aria-label={bagTab === 'gear' ? '装备' : bagTab === 'relic' ? '剧情道具' : '道具'}>
             {bagTab === 'gear' &&
               shown.map((it) => {
-                const w = WEAPONS[it.id];
+                const w = gearMeta(it.kind, it.id);
                 const on = selected === itemKey(it);
-                const worn = combat.weapon === it.id;
+                const worn = isWorn(it.kind, it.id);
                 return (
                   <button
-                    key={it.id}
+                    key={itemKey(it)}
                     type="button"
                     className={`sysmenu-cell${on ? ' on' : ''}`}
                     style={{ '--c': w.color }}
@@ -345,19 +449,27 @@ function BagScreen() {
                     title={w.name}
                     onClick={selectKey(itemKey(it))}
                   >
-                    <ItemIcon kind="weapon" id={it.id} />
+                    <ItemIcon kind={it.kind} id={it.id} />
                     {worn && <i>装</i>}
                   </button>
                 );
               })}
-            {bagTab === 'item' &&
+            {(bagTab === 'item' || bagTab === 'mat' || bagTab === 'relic') &&
               shown.map((it) => {
-                const p = POTIONS[it.id];
+                const p = it.kind === 'permanent'
+                  ? PERMANENT_ITEMS[it.id]
+                  : it.kind === 'buff'
+                    ? BUFF_ITEMS[it.id]
+                    : it.kind === 'mat'
+                      ? MATS[it.id]
+                      : it.kind === 'relic'
+                        ? RELICS[it.id]
+                        : POTIONS[it.id];
                 const on = selected === itemKey(it);
-                const bound = combat.quickPot === it.id;
+                const bound = it.kind === 'potion' && combat.quickPot === it.id;
                 return (
                   <button
-                    key={it.id}
+                    key={itemKey(it)}
                     type="button"
                     className={`sysmenu-cell${on ? ' on' : ''}`}
                     style={{ '--c': p.color }}
@@ -366,28 +478,9 @@ function BagScreen() {
                     title={`${p.name} ×${it.count}`}
                     onClick={selectKey(itemKey(it))}
                   >
-                    <ItemIcon kind="potion" id={it.id} />
-                    <em>×{it.count}</em>
+                    <ItemIcon kind={it.kind} id={it.id} />
+                    {(it.count > 1 || it.kind === 'potion' || it.kind === 'mat') && <em>×{it.count || 1}</em>}
                     {bound && <i>Q</i>}
-                  </button>
-                );
-              })}
-            {bagTab === 'relic' &&
-              shown.map((it) => {
-                const r = RELICS[it.id];
-                const on = selected === itemKey(it);
-                return (
-                  <button
-                    key={it.id}
-                    type="button"
-                    className={`sysmenu-cell${on ? ' on' : ''}`}
-                    style={{ '--c': r.color }}
-                    aria-pressed={on}
-                    aria-label={r.name}
-                    title={r.name}
-                    onClick={selectKey(itemKey(it))}
-                  >
-                    <ItemIcon kind="relic" id={it.id} />
                   </button>
                 );
               })}
@@ -398,28 +491,97 @@ function BagScreen() {
 
       <aside className="sysmenu__detail" aria-label="物品介绍">
           {!current && <p className="sysmenu__empty">选择一件物品</p>}
-          {current?.kind === 'weapon' && (
-            <WeaponDetail
+          {(current?.kind === 'weapon' || current?.kind === 'armor' || current?.kind === 'accessory') && (
+            <GearDetail
+              kind={current.kind}
               id={current.id}
               onEquip={() => {
-                if (equipWeapon(current.id)) refresh();
+                const ok = current.kind === 'weapon'
+                  ? equipWeapon(current.id)
+                  : current.kind === 'armor'
+                    ? equipArmor(current.id)
+                    : equipAccessory(current.id);
+                if (ok) refresh();
               }}
               onUnequip={() => {
-                if (unequipWeapon()) refresh();
+                const ok = current.kind === 'weapon'
+                  ? unequipWeapon()
+                  : current.kind === 'armor'
+                    ? unequipArmor()
+                    : unequipAccessory();
+                if (ok) refresh();
               }}
             />
           )}
-          {current?.kind === 'relic' && <RelicDetail id={current.id} />}
+          {current?.kind === 'relic' && <RelicDetail id={current.id} onUse={() => { if (sprinkle(current.id)) refresh(); }} />}
+          {current?.kind === 'mat' && (
+            <MatDetail
+              id={current.id}
+              count={current.count}
+              onUse={() => { if (sprinkle('phosphor')) refresh(); }}
+              onEat={() => {
+                if (current.id === 'mossWater') {
+                  if (!takeMat('mossWater')) return;
+                  drinkCraft({ heal: 10, clearSlow: true });
+                } else if (!takeMat('packedRation')) return;
+                else drinkCraft({ heal: 15 });
+                refresh();
+              }}
+            />
+          )}
+          {readyRecipesFor(current?.id).map((recipe) => (
+            <div key={recipe.id} className="sysmenu__actions">
+              <button
+                type="button"
+                onClick={() => {
+                  const made = tryCraft(recipe.id);
+                  if (!made) return;
+                  if (made.heal) drinkCraft(made);
+                  else if (made.out) {
+                    combat.toast = `合成了${made.name} · 已放进背包`;
+                    combat.toastAge = 1.6;
+                  } else if (made.potion) {
+                    combat.pots[made.potion] = Math.min(99, (combat.pots[made.potion] || 0) + 1);
+                    combat.toast = `合成了${made.name} · 已放进背包`;
+                    combat.toastAge = 1.6;
+                  } else {
+                    combat.toast = `合成了${made.name}`;
+                    combat.toastAge = 1.6;
+                  }
+                  refresh();
+                }}
+              >
+                合成{recipe.name}
+              </button>
+            </div>
+          ))}
           {current?.kind === 'potion' && (
             <PotionDetail
               id={current.id}
               count={current.count}
-              hpFull={hpFull}
               onUse={() => {
                 if (usePotion(current.id)) refresh();
               }}
               onQuick={() => {
                 if (setQuickPotion(current.id)) refresh();
+              }}
+            />
+          )}
+          {current?.kind === 'permanent' && (
+            <PermanentDetail
+              id={current.id}
+              count={current.count}
+              onUse={() => {
+                if (usePermanentItem(current.id)) refresh();
+              }}
+            />
+          )}
+          {current?.kind === 'buff' && (
+            <BuffDetail
+              id={current.id}
+              count={current.count}
+              onUse={() => {
+                if (useBuffItem(current.id)) refresh();
               }}
             />
           )}
@@ -485,15 +647,37 @@ function SkillScreen({ pc }) {
   );
 }
 
-function WeaponDetail({ id, onEquip, onUnequip }) {
-  const w = WEAPONS[id];
-  const worn = combat.weapon === id;
+function gearBonusText(kind, item) {
+  const bits = [];
+  if (kind === 'weapon') bits.push(`攻击 +${item.atk}`);
+  if (kind === 'armor') {
+    if (item.def) bits.push(`防御 +${item.def}`);
+    if (item.maxHp) bits.push(`最大生命 +${item.maxHp}`);
+    if (item.maxMp) bits.push(`最大法力 +${item.maxMp}`);
+  }
+  if (kind === 'accessory') {
+    if (item.maxHp) bits.push(`最大生命 +${item.maxHp}`);
+    if (item.maxMp) bits.push(`最大法力 +${item.maxMp}`);
+    if (item.atk) bits.push(`攻击 +${item.atk}`);
+    if (item.def) bits.push(`防御 +${item.def}`);
+    if (item.healBoost) bits.push(`恢复药效果 +${Math.round(item.healBoost * 100)}%`);
+    if (item.slowResist) bits.push(`减速时间 -${Math.round(item.slowResist * 100)}%`);
+    if (item.fogBoost) bits.push(`清雾时间 +${Math.round(item.fogBoost * 100)}%`);
+  }
+  return bits.join(' · ');
+}
+
+function GearDetail({ kind, id, onEquip, onUnequip }) {
+  const item = gearMeta(kind, id);
+  const worn = isWorn(kind, id);
+  const label = kind === 'weapon' ? '装备' : kind === 'armor' ? '衣甲' : '配饰';
   return (
     <>
-      <p className="sysmenu__kind">装备</p>
-      <h3 style={{ color: w.color }}>{w.name}</h3>
-      <p className="sysmenu__stat">攻击 +{w.atk}</p>
-      <p className="sysmenu__desc">{w.desc}</p>
+      <p className="sysmenu__kind">{label}</p>
+      <h3 style={{ color: item.color }}>{item.name}</h3>
+      {item.plate && <img className="sysmenu__plate" src={publicUrl(item.plate)} alt={item.name} />}
+      <p className="sysmenu__stat">{gearBonusText(kind, item)}</p>
+      <p className="sysmenu__desc">{item.hint ? `${item.hint}。` : ''}{item.desc}</p>
       <div className="sysmenu__actions">
         <button type="button" disabled={worn} onClick={onEquip}>
           {worn ? '已装备' : '装备'}
@@ -506,32 +690,105 @@ function WeaponDetail({ id, onEquip, onUnequip }) {
   );
 }
 
-function RelicDetail({ id }) {
+function RelicDetail({ id, onUse }) {
   const r = RELICS[id];
+  const usable = id === 'mistPack';
   return (
     <>
-      <p className="sysmenu__kind">剧情道具</p>
+      <p className="sysmenu__kind">{usable ? `道具 · ${relicCount(id)} 包` : '剧情道具'}</p>
       <h3 style={{ color: r.color }}>{r.name}</h3>
-      <p className="sysmenu__stat">不能装备，也不能使用</p>
+      <p className="sysmenu__stat">{usable ? '在松间石阶的深雾里撒开' : '不能装备，也不能使用'}</p>
       {r.plate && <img className="sysmenu__plate" src={publicUrl(r.plate)} alt={r.name} />}
       <p className="sysmenu__desc">{r.hint}。{r.desc}</p>
+      {usable && (
+        <div className="sysmenu__actions">
+          <button type="button" disabled={!canSprinkle(id)} onClick={onUse}>撒下</button>
+        </div>
+      )}
     </>
   );
 }
 
-function PotionDetail({ id, count, hpFull, onUse, onQuick }) {
-  const p = POTIONS[id];
-  const bound = combat.quickPot === id;
-  const cantDrink = combat.dead || hpFull;
+function MatDetail({ id, count, onUse, onEat }) {
+  const item = MATS[id];
   return (
     <>
-      <p className="sysmenu__kind">丹药 · 持有 {count}</p>
+      <p className="sysmenu__kind">{USABLE_MATS.has(id) ? '道具' : '材料'} · {count}</p>
+      <h3 style={{ color: item.color }}>{item.name}</h3>
+      {item.plate && <img className="sysmenu__plate" src={publicUrl(item.plate)} alt={item.name} />}
+      <p className="sysmenu__desc">{item.hint}。{item.desc}</p>
+      {id === 'phosphor' && (
+        <div className="sysmenu__actions">
+          <button type="button" disabled={!canSprinkle('phosphor')} onClick={onUse}>撒开压雾</button>
+        </div>
+      )}
+      {(id === 'packedRation' || id === 'mossWater') && (
+        <div className="sysmenu__actions">
+          <button type="button" disabled={count < 1 || combat.dead} onClick={onEat}>{id === 'mossWater' ? '喝下' : '吃下'}</button>
+        </div>
+      )}
+    </>
+  );
+}
+
+function PermanentDetail({ id, count, onUse }) {
+  const p = PERMANENT_ITEMS[id];
+  const used = permanentUsed(id);
+  const full = used >= p.cap;
+  const label = { maxHp: '最大生命', maxMp: '最大法力', atk: '攻击', def: '防御' }[p.stat] || p.stat;
+  return (
+    <>
+      <p className="sysmenu__kind">永久成长药 · 持有 {count}</p>
       <h3 style={{ color: p.color }}>{p.name}</h3>
-      <p className="sysmenu__stat">恢复 {p.hp} 点生命</p>
+      {p.plate && <img className="sysmenu__plate" src={publicUrl(p.plate)} alt={p.name} />}
+      <p className="sysmenu__stat">永久{label} +{p.amount} · 已服用 {used}/{p.cap}</p>
+      <p className="sysmenu__desc">{p.hint}。{p.desc}</p>
+      <div className="sysmenu__actions">
+        <button type="button" disabled={combat.dead || full || count <= 0} onClick={onUse}>
+          {combat.dead ? '无法服用' : full ? '已到上限' : '服用'}
+        </button>
+      </div>
+    </>
+  );
+}
+
+function BuffDetail({ id, count, onUse }) {
+  const p = BUFF_ITEMS[id];
+  const left = combat.buffs?.[p.stat] || 0;
+  const label = { atk: '攻击', def: '防御', maxHp: '最大生命', mpRegen: '回蓝' }[p.stat] || p.stat;
+  return (
+    <>
+      <p className="sysmenu__kind">临时增益药 · 持有 {count}</p>
+      <h3 style={{ color: p.color }}>{p.name}</h3>
+      {p.plate && <img className="sysmenu__plate" src={publicUrl(p.plate)} alt={p.name} />}
+      <p className="sysmenu__stat">{label} +{Math.round(p.amount * 100)}% · 持续 {p.duration} 秒</p>
+      <p className="sysmenu__desc">{p.hint}。{p.desc}</p>
+      <div className="sysmenu__actions">
+        <button type="button" disabled={combat.dead || count <= 0 || left > 0} onClick={onUse}>
+          {combat.dead ? '无法服用' : left > 0 ? `同类药力剩 ${Math.ceil(left)} 秒` : '服用'}
+        </button>
+      </div>
+    </>
+  );
+}
+
+function PotionDetail({ id, count, onUse, onQuick }) {
+  const p = POTIONS[id];
+  const bound = combat.quickPot === id;
+  const isMp = (p.kind || 'hp') === 'mp';
+  const s = liveStats();
+  const full = isMp ? combat.mp >= s.maxMp - 0.5 : combat.hp >= s.maxHp - 0.5;
+  const cantDrink = combat.dead || full;
+  return (
+    <>
+      <p className="sysmenu__kind">{isMp ? '回蓝药' : '回血药'} · 持有 {count}</p>
+      <h3 style={{ color: p.color }}>{p.name}</h3>
+      {p.plate && <img className="sysmenu__plate" src={publicUrl(p.plate)} alt={p.name} />}
+      <p className="sysmenu__stat">恢复 {isMp ? p.mp : p.hp} 点{isMp ? '法力' : '生命'}</p>
       <p className="sysmenu__desc">{p.desc}</p>
       <div className="sysmenu__actions">
         <button type="button" disabled={cantDrink} onClick={onUse}>
-          {combat.dead ? '无法服用' : hpFull ? '生命已满' : '服用'}
+          {combat.dead ? '无法服用' : full ? (isMp ? '法力已满' : '生命已满') : '服用'}
         </button>
         <button type="button" disabled={bound} onClick={onQuick}>
           {bound ? '已设为 Q 键' : '设为快捷键'}

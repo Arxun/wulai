@@ -24,6 +24,8 @@ tools/cast/build.sh qingwu /tmp/a.glb hair head   # 只重建头发和头，几�
 
 游戏里用：在 `src/scenes/game/story/cast.js` 给这个人写 `model` 和 `height`（米）。
 
+目前 `public/models/cast/` 只发布用距离场雕刻的 `qingwu.glb`。青芜的原立绘仍在 `public/portraits/qingwu/qingwu-stand.png`；晚宁、谢孤鸿、陆沉在场景里用各自的立绘，和对话头像共用人物目录。小禾不在主线里，保留生成脚本作为示例，默认把 GLB 写到系统临时目录。
+
 ## 做一个新角色
 
 1. **量比例。** 在立绘上量头顶、下巴、眼、肩、腰、手、下摆、脚底的像素位置，乘一个比例换成米。脚底 y = 0，人面朝 +Z，+X 是她的左手。

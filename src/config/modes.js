@@ -23,6 +23,11 @@ export const MODES = {
 /** 默认进入武来游戏 */
 export const DEFAULT_MODE = 'game';
 
+/** 低多边形默认展示可动小武；保留显式回退入口。 */
+export function resolveLowPolyHero(hero) {
+  return hero === 'glb' || hero === 'lowpoly' ? hero : 'rig';
+}
+
 /*
  * —— 已下线（代码保留在 src/scenes/_legacy/，恢复时在 MODES 中取消注释并改 App.jsx）——
  *

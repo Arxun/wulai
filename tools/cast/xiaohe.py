@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from tempfile import gettempdir
 
 import numpy as np
 
@@ -19,8 +20,7 @@ from sculptkit import (
     smax, smin, smoothstep, surface_z, tube, unit,
 )
 
-ROOT = Path(__file__).resolve().parents[2]
-OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "public/models/cast/xiaohe.glb"
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(gettempdir()) / "xiaohe.glb"
 
 # ---- 颜色（sRGB 0~255） ----
 SKIN = (253, 211, 188)

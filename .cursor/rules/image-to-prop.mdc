@@ -1,0 +1,48 @@
+---
+description: 场景物件、建筑、怪物先出概念图，再用本机 TripoSR 转网格，Blender 减面贴地后以 glb 进图加载
+alwaysApply: true
+---
+
+# 物件建模：先出图，再转三维
+
+新建或重做场景里的建筑、道具、怪物时走下面这条。不要用方块、圆柱堆一个交差的模型。
+
+已经绑好的小武（`public/models/hero/`）和低多边形首屏人物（`src/scenes/lowpoly/person/`）有自己的规范，不要用这条推倒重做，除非用户明确要求换模型。
+
+## 1. 先出一张概念图
+
+单独一个物体，四分之三视角，完整入画。平的浅灰背景，不要人、不要树、不要地面、不要雾和光效、不要字。背景要好抠。
+
+## 2. 用本机 TripoSR 转网格
+
+权重在 `tools/image-to-3d/weights/model.ckpt`。没有单独的 tripo 命令，就用这里的 TripoSR。先从边角把背景抠成遮罩（白 = 物体），再转：
+
+```bash
+cd tools/image-to-3d
+export PYTHONPATH="$PWD/pylib"
+python3.11 -m i23d generate --backend triposr \
+  --image <图> --mask <遮罩> \
+  --out-dir <输出目录> --name <名字> \
+  --resolution 256 --device mps --chunk 4096 \
+  --preview-dir <输出目录>
+```
+
+`python3.11` 在 `~/.local/bin/python3.11`。先看转台预览，门或正面朝 +Z 再往下做。
+
+## 3. 用 Blender 收成能进游戏的模型
+
+Blender：`~/Applications/Blender.app/Contents/MacOS/Blender`。运行前 `PYTHONPATH="$HOME/Applications/blender-numpy-1.26.4"`，参数 `--background --python-use-system-env`。
+
+- 减面到大约八千到一万面。一个物件一个 draw call。
+- 原点放在底面中心，底面贴 y = 0。按场景里的真实高度等比缩放（村屋量级的祠堂是 2.65 米高）。
+- 正面朝游戏的 +Z（Blender 里是 -Y）。
+- 导出 glb，带顶点色，不要贴大图。不要 Draco，也不要 `gltf-transform optimize`。
+
+参照：`public/models/bujian/shrine.glb`，约九千面、220KB。
+
+## 4. 进场景
+
+- 文件放 `public/models/<地图>/<名字>.glb`，用 `publicUrl` 取地址。不要 `import` 这个 glb，避免打进首屏包。
+- `useGLTF(url, false)`，并 `useGLTF.preload(url, false)`。`false` 是关掉 Draco，避免去拉解码器。
+- 只把这个物件包在自己的 `Suspense` 里，地图其余部分不要跟着停。
+- 金属度 0，粗糙度 1。碰撞盒跟模型包围盒一致，人能走到门口，不要留一圈看不见的墙。

@@ -25,6 +25,11 @@ const SPEAKERS = {
   envoy: { id: 'envoy', name: '仙使', portrait: publicUrl('/portraits/envoy/envoy.jpg') },
   elder: { id: 'elder', name: '老村长', portrait: publicUrl('/portraits/villager/elder.jpg') },
   villager: { id: 'villager', name: '门里的人', portrait: '' },
+  asang: { id: 'asang', name: '阿桑', portrait: publicUrl('/portraits/asang/asang.jpg') },
+  xiaoman: { id: 'xiaoman', name: '小满', portrait: publicUrl('/portraits/xiaoman/xiaoman.jpg') },
+  beanwife: { id: 'beanwife', name: '剥豆的老妇', portrait: publicUrl('/portraits/beanwife/beanwife.jpg') },
+  stoneAlley: { id: 'stoneAlley', name: '石脚村民', portrait: publicUrl('/portraits/stonealley/stonealley.jpg') },
+  stoneSlope: { id: 'stoneSlope', name: '石脚村民', portrait: publicUrl('/portraits/stoneslope/stoneslope.jpg') },
   guest: { id: 'guest', name: '石阶滞影·旧客', portrait: '' },
   spirit: { id: 'spirit', name: '旧客', portrait: '' },
   xie: { id: 'xie', name: '谢孤鸿', portrait: publicUrl('/portraits/xie/xie.jpg') },
@@ -33,7 +38,7 @@ const SPEAKERS = {
   xiaowu: { id: 'xiaowu', name: '小武', portrait: '' },
 };
 
-export const FLAG_KEYS = ['fork', 'soup', 'earring', 'letter', 'metQing', 'metDoor', 'metYard', 'metTruth', 'coldRice', 'caught', 'woke', 'zhouMet', 'zhouSalt', 'zhouOil', 'zhouDone', 'zhouPass', 'qinMet', 'qinStele', 'qinDone'];
+export const FLAG_KEYS = ['fork', 'soup', 'earring', 'letter', 'metQing', 'metDoor', 'metYard', 'metTruth', 'metAsang', 'metXiaoman', 'sideDoors', 'sideShoes', 'sideKite', 'needleTaken', 'coldRice', 'caught', 'woke', 'zhouMet', 'zhouSalt', 'zhouOil', 'zhouDone', 'zhouPass', 'qinMet', 'qinStele', 'qinDone'];
 
 const book = { lines: [...ch1.lines, ...ch2.lines, ...ch3.lines] };
 const KINDS = new Set(['say', 'narr', 'aside']);

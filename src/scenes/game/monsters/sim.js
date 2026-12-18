@@ -4,6 +4,7 @@ import { craterHit, hitTest, moveOf, MOVES } from '../../../lib/animation/combat
 import {
   bang,
   combat,
+  noteHit,
   fx,
   gainXp,
   liveStats,
@@ -17,6 +18,7 @@ import { mapHalf, pickMonsterSpot, terrainHeight } from '../maps/ground';
 /** 只引 runtime，避免经 vehicles/index 拉起 Su7Car 与 DriverBust 的循环依赖 */
 import { vehicle } from '../vehicles/runtime';
 import { MONSTER_KINDS } from './kinds';
+import { rollStoryMats } from '../story/relics';
 
 export const DEATH_FADE = 3;
 const HP_BAR_DIST = 42;
@@ -108,6 +110,7 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame }) {
 
   m.cd = Math.max(0, m.cd - dt);
   m.hurt = Math.max(0, m.hurt - dtRaw * 2.4);
+  m.stun = Math.max(0, (m.stun || 0) - dtRaw);
 
   const playerTarget = !vehicle.inCar;
 
@@ -119,7 +122,10 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame }) {
       const dmg = rollDamage(me.atk * mv.mult, spec.def);
       m.hp -= dmg;
       m.hurt = world.move === 'whirl' ? 0.34 : mv.mult >= 1.5 ? 0.5 : 0.36;
+      m.stun = mv.mult >= 1.5 ? 0.12 : 0.07;
       m.hitLock = mv.hitLock;
+      const face = world.yaw || 0;
+      noteHit(m.x, m.y + 1.05, m.z, Math.sin(face), Math.cos(face));
       spawnFloat(m.x, m.y + 1.55 * spec.scale, m.z, `-${dmg}`, mv.color, mv.mult >= 1.5 ? 1.35 : 1.08);
       bang({
         shake: world.move === 'whirl' ? 0.18 : 0.2 + mv.mult * 0.1,
@@ -132,6 +138,7 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame }) {
         m.respawn = bossRespawnDelay(spec);
         gainXp(spec.xp);
         rollDrops(spec.drop, m.x, m.z);
+        rollStoryMats(spec.storyDrop);
         return;
       }
     }
@@ -151,6 +158,7 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame }) {
         m.respawn = bossRespawnDelay(spec);
         gainXp(spec.xp);
         rollDrops(spec.drop, m.x, m.z);
+        rollStoryMats(spec.storyDrop);
         return;
       }
     }
@@ -169,6 +177,10 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame }) {
       const nx = tx / Math.max(dist, 0.2);
       const nz = tz / Math.max(dist, 0.2);
       takeHit(dmg);
+      if (m.kind === 'moss' || m.kind === 'mistVine') {
+        const resist = liveStats().slowResist || 0;
+        combat.slow = Math.max(combat.slow, 3.2 * (1 - resist));
+      }
       if (!world.lock) bang({ knockX: nx * 6.4, knockZ: nz * 6.4 });
       m.cd = spec.cd;
     }
@@ -189,7 +201,7 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame }) {
     }
   }
   const len = Math.hypot(tx, tz);
-  if (len > 0.15 && dist > spec.range * 0.85) {
+  if (!m.stun && len > 0.15 && dist > spec.range * 0.85) {
     const step = spec.speed * dt;
     m.x += (tx / len) * step;
     m.z += (tz / len) * step;

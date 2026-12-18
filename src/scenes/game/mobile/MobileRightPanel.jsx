@@ -75,6 +75,7 @@ export default function MobileRightPanel() {
     whirlCd: 0,
     dead: false,
     quickPot: combat.quickPot,
+    potKind: POTIONS[combat.quickPot]?.kind || 'hp',
     potCount: 0,
   });
 
@@ -90,6 +91,7 @@ export default function MobileRightPanel() {
           whirlCd: combat.whirlCd,
           dead: combat.dead,
           quickPot: combat.quickPot,
+          potKind: POTIONS[combat.quickPot]?.kind || 'hp',
           potCount: combat.pots[combat.quickPot] || 0,
         }),
       80,
@@ -242,11 +244,11 @@ export default function MobileRightPanel() {
                 type="button"
                 className={`mobile-skills__btn mobile-skills__btn--orbit mobile-pot-btn${snap.potCount > 0 ? ' own' : ''}`}
                 style={{ left: pos.left, top: pos.top }}
-                aria-label={`${POTIONS[snap.quickPot]?.name || '血药'} ×${snap.potCount}`}
+                aria-label={`${POTIONS[snap.quickPot]?.name || '恢复药'} ×${snap.potCount}`}
                 disabled={snap.dead || snap.potCount <= 0}
                 onPointerDown={tapPotion}
               >
-                血
+                {snap.potKind === 'mp' ? '蓝' : '血'}
               </button>
             );
           }

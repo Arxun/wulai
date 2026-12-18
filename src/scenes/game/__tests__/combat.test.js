@@ -5,20 +5,41 @@ import { FX_LIGHT_SLOTS, pickFxLights, requestFxLight, resetFxLights } from '../
 import { MONSTER_KINDS } from '../monsters/kinds';
 import { BOOST_TIME, NITRO_MAX, drift, resetDrift, tryActivateNitro } from '../stores/driftStore';
 import {
+  ACCESSORIES,
+  ACCESSORY_ORDER,
+  ARMORS,
+  ARMOR_ORDER,
+  BUFF_ITEMS,
+  BUFF_ORDER,
+  PERMANENT_ITEMS,
+  PERMANENT_ORDER,
   POTION_ORDER,
   POTIONS,
   WEAPONS,
   combat,
+  equipAccessory,
+  equipArmor,
   equipWeapon,
+  grantAccessory,
+  grantArmor,
+  grantBuffItem,
+  grantPermanentItem,
   grantWeapon,
   liveStats,
   loot,
+  mpRegenRate,
+  permanentUsed,
   resetCombat,
   setQuickPotion,
   spawnLoot,
   statsAt,
+  tickBuffs,
   tryPickup,
+  unequipAccessory,
+  unequipArmor,
   unequipWeapon,
+  useBuffItem,
+  usePermanentItem,
   usePotion,
   world,
 } from '../stores/combatStore';
@@ -112,26 +133,36 @@ describe('背包 stores/combatStore：血药与换武器', () => {
     combat.hp = hp;
   };
 
-  it('血药按档位登记，回血量逐档变大，颜色齐全', () => {
-    expect(POTION_ORDER.length).toBeGreaterThanOrEqual(3);
+  it('恢复药按血/蓝分档，回血量逐档变大，颜色齐全', () => {
+    expect(POTION_ORDER.length).toBeGreaterThanOrEqual(5);
     expect(Object.keys(POTIONS).sort()).toEqual([...POTION_ORDER].sort());
-    let prev = 0;
-    for (const id of POTION_ORDER) {
+    let prevHp = 0;
+    for (const id of POTION_ORDER.filter((pid) => (POTIONS[pid].kind || 'hp') !== 'mp')) {
       const p = POTIONS[id];
       expect(p.id).toBe(id);
       expect(p.name).toBeTruthy();
-      expect(p.hp).toBeGreaterThan(prev);
+      expect(p.hp).toBeGreaterThan(prevHp);
       expect(p.color).toMatch(/^#[0-9a-f]{6}$/i);
       expect(p.glow).toMatch(/^#[0-9a-f]{6}$/i);
-      prev = p.hp;
+      prevHp = p.hp;
     }
+    let prevMp = 0;
+    for (const id of POTION_ORDER.filter((pid) => POTIONS[pid].kind === 'mp')) {
+      const p = POTIONS[id];
+      expect(p.mp).toBeGreaterThan(prevMp);
+      prevMp = p.mp;
+    }
+    expect(prevMp).toBeGreaterThan(0);
   });
 
-  it('怪物掉落表里的每一项都是已登记的武器或血药，概率在 (0, 1]', () => {
+  it('怪物掉落表里的每一项都是已登记的装备/药品/增益或材料，概率在 (0, 1]', () => {
     const dropped = new Set();
     for (const [kind, def] of Object.entries(MONSTER_KINDS)) {
       for (const [id, p] of Object.entries(def.drop)) {
-        expect(WEAPONS[id] || POTIONS[id], `${kind} 掉落 ${id}`).toBeTruthy();
+        expect(
+          WEAPONS[id] || POTIONS[id] || ARMORS[id] || ACCESSORIES[id] || BUFF_ITEMS[id],
+          `${kind} 掉落 ${id}`,
+        ).toBeTruthy();
         expect(p).toBeGreaterThan(0);
         expect(p).toBeLessThanOrEqual(1);
         dropped.add(id);
@@ -154,7 +185,7 @@ describe('背包 stores/combatStore：血药与换武器', () => {
   });
 
   it('回血不会超过生命上限', () => {
-    const { maxHp } = statsAt(combat.level);
+    const { maxHp } = liveStats();
     combat.pots.hpBig = 1;
     hurtTo(maxHp - 5);
     expect(usePotion('hpBig')).toBe(true);
@@ -288,5 +319,136 @@ describe('背包 stores/combatStore：血药与换武器', () => {
     expect(read('../GameHud.jsx')).toMatch(/Escape/);
     expect(read('../hero/Player.jsx')).toMatch(/world\.paused/);
     expect(read('../monsters/Monsters.jsx')).toMatch(/world\.paused/);
+  });
+
+  it('永久成长药：极稀有数据齐全，服用后永久加属性且存档字段独立于等级', () => {
+    expect(PERMANENT_ORDER).toEqual(['bodyDew', 'edgeSand', 'guardPowder', 'spiritDew']);
+    for (const id of PERMANENT_ORDER) {
+      const item = PERMANENT_ITEMS[id];
+      expect(item.name).toBeTruthy();
+      expect(item.amount).toBeGreaterThan(0);
+      expect(item.cap).toBeGreaterThan(0);
+      expect(item.color).toMatch(/^#[0-9a-f]{6}$/i);
+    }
+    const before = liveStats();
+    expect(grantPermanentItem('bodyDew')).toBe(true);
+    expect(combat.permanentPots.bodyDew).toBe(1);
+    expect(usePermanentItem('bodyDew')).toBe(true);
+    expect(combat.permanent.maxHp).toBe(15);
+    expect(liveStats().maxHp).toBe(before.maxHp + 15);
+    expect(permanentUsed('bodyDew')).toBe(1);
+
+    expect(grantPermanentItem('edgeSand')).toBe(true);
+    const atkBefore = liveStats().atk;
+    expect(usePermanentItem('edgeSand')).toBe(true);
+    expect(liveStats().atk).toBe(atkBefore + 2);
+    expect(combat.permanentPots.edgeSand).toBe(0);
+    expect(combat.permanent.maxHp).toBe(15); // 等级/装备不改写永久加成
+  });
+
+  it('永久成长药不能超过全局上限，也不能无货服用', () => {
+    expect(usePermanentItem('bodyDew')).toBe(false);
+    for (let i = 0; i < 8; i += 1) {
+      expect(grantPermanentItem('bodyDew')).toBe(true);
+      expect(usePermanentItem('bodyDew')).toBe(true);
+    }
+    expect(permanentUsed('bodyDew')).toBe(8);
+    expect(grantPermanentItem('bodyDew')).toBe(false);
+    expect(usePermanentItem('bodyDew')).toBe(false);
+    expect(combat.permanent.maxHp).toBe(120);
+
+    // 服用一份加攻后，等级变化不会丢掉永久加成
+    expect(grantPermanentItem('edgeSand')).toBe(true);
+    expect(usePermanentItem('edgeSand')).toBe(true);
+    expect(liveStats().permanentAtk).toBe(2);
+    combat.level = 10;
+    expect(liveStats().atk).toBe(statsAt(10).atk + WEAPONS.wood.atk + 2);
+  });
+
+  it('蓝药可用 Q/菜单服用，回蓝不超过上限', () => {
+    expect(POTIONS.mp.kind).toBe('mp');
+    combat.pots.mp = 1;
+    combat.mp = 5;
+    expect(usePotion('mp')).toBe(true);
+    expect(combat.mp).toBe(5 + POTIONS.mp.mp);
+    expect(combat.pots.mp).toBe(0);
+    // 满蓝不浪费
+    combat.pots.mpBig = 1;
+    const s = liveStats();
+    combat.mp = s.maxMp;
+    expect(usePotion('mpBig')).toBe(false);
+    expect(combat.pots.mpBig).toBe(1);
+  });
+
+  it('衣甲与配饰：默认布衣、获得装备卸下、属性合并与上限 clamp', () => {
+    expect(ARMOR_ORDER.length).toBeGreaterThanOrEqual(6);
+    expect(ACCESSORY_ORDER.length).toBeGreaterThanOrEqual(4);
+    expect(combat.armor).toBe('cloth');
+    expect(combat.ownedArmor.cloth).toBe(true);
+    const base = liveStats();
+    expect(base.def).toBe(statsAt(1).def + ARMORS.cloth.def);
+    expect(base.maxHp).toBe(statsAt(1).maxHp + ARMORS.cloth.maxHp);
+
+    expect(grantArmor('leather')).toBe(true);
+    expect(grantArmor('leather')).toBe(false);
+    expect(equipArmor('leather')).toBe(true);
+    expect(liveStats().def).toBe(statsAt(1).def + ARMORS.leather.def);
+    expect(unequipArmor()).toBe(true);
+    expect(combat.armor).toBe('');
+    expect(equipArmor('leather')).toBe(true);
+
+    expect(grantAccessory('zhouKnot')).toBe(true);
+    expect(equipAccessory('zhouKnot')).toBe(true);
+    expect(liveStats().maxHp).toBe(statsAt(1).maxHp + ARMORS.leather.maxHp + ACCESSORIES.zhouKnot.maxHp);
+    expect(equipAccessory('nope')).toBe(false);
+    expect(unequipAccessory()).toBe(true);
+    expect(combat.accessory).toBe('');
+  });
+
+  it('配饰里的针线包提高恢复效果，旧梦灯延长清雾', async () => {
+    grantAccessory('asangKit');
+    equipAccessory('asangKit');
+    combat.pots.hp = 1;
+    combat.hp = 1;
+    expect(usePotion('hp')).toBe(true);
+    expect(combat.hp).toBe(1 + Math.round(POTIONS.hp.hp * (1 + ACCESSORIES.asangKit.healBoost)));
+    expect(liveStats().healBoost).toBeCloseTo(0.1);
+
+    resetCombat();
+    grantAccessory('oldDreamLamp');
+    equipAccessory('oldDreamLamp');
+    expect(liveStats().fogBoost).toBeCloseTo(0.1);
+  });
+
+  it('临时增益药：同类不叠加、计时结束失效、死亡清空', () => {
+    expect(BUFF_ORDER.length).toBeGreaterThanOrEqual(4);
+    expect(grantBuffItem('atkPowder', 2)).toBe(true);
+    const atk0 = liveStats().atk;
+    expect(useBuffItem('atkPowder')).toBe(true);
+    expect(liveStats().atk).toBe(Math.round(atk0 * (1 + BUFF_ITEMS.atkPowder.amount)));
+    expect(useBuffItem('atkPowder')).toBe(false); // 同类药力还在
+    expect(combat.buffPots.atkPowder).toBe(1);
+    // 另一类可以叠加
+    expect(grantBuffItem('defOintment')).toBe(true);
+    expect(useBuffItem('defOintment')).toBe(true);
+    tickBuffs(BUFF_ITEMS.atkPowder.duration + 0.1);
+    expect(combat.buffs.atk).toBe(0);
+    expect(liveStats().atk).toBe(atk0);
+
+    expect(grantBuffItem('focusIncense')).toBe(true);
+    expect(useBuffItem('focusIncense')).toBe(true);
+    expect(mpRegenRate()).toBeGreaterThan(2.2);
+    combat.hp = 1;
+    expect(usePotion('hp')).toBe(true);
+    // 死亡清空所有临时增益
+    resetCombat();
+    grantBuffItem('giantSoup');
+    useBuffItem('giantSoup');
+    combat.hp = 1;
+    return import('../stores/combatStore').then(({ takeHit }) => {
+      takeHit(99999);
+      expect(combat.dead).toBe(true);
+      expect(combat.buffs).toEqual({ atk: 0, def: 0, maxHp: 0, mpRegen: 0 });
+    });
   });
 });

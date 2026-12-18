@@ -7,6 +7,6 @@ export const HERO = {
   id: 'xiaowu',
   name: HERO_NAME,
   height: 1.78,
-  /** 低模 Person + LOCO_RIG，驾车时隐藏并由 DriverBust 代替 */
-  model: 'lowpoly/person',
+  /** 蒙皮版 xiaowu-rig.glb。驾车时隐藏，车上仍用 DriverBust */
+  model: 'hero/xiaowu-rig',
 };

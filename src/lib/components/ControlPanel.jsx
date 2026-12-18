@@ -3,6 +3,7 @@
  *
  * items 的元素：
  *   { type: 'slider', label, value, min, max, step, onChange }
+ *   { type: 'select', label, options: [{ value, label }], value, onChange }
  *   { type: 'button', label, onClick, active? }
  *   { type: 'group', items: [...] }     // 同一组按钮挨在一起（比如模式切换）
  * 任一项可以带 `hidden: true` 来隐藏。
@@ -18,6 +19,15 @@ export default function ControlPanel({ items, className = 'panel', keyboardFocus
 function renderItem(item, index, keyboardFocus) {
   const tab = keyboardFocus ? undefined : -1;
   switch (item.type) {
+    case 'select':
+      return (
+        <label key={index} className="panel-select">
+          {item.label}
+          <select tabIndex={tab} value={item.value} onChange={(e) => item.onChange(e.target.value)}>
+            {item.options.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
+      );
     case 'slider':
       return (
         <label key={index}>

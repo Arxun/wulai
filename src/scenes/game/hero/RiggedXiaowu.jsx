@@ -1,0 +1,233 @@
+import { useGLTF } from '@react-three/drei';
+import { useFrame, useThree } from '@react-three/fiber';
+import { useEffect, useId, useMemo, useRef } from 'react';
+import { AnimationMixer, LoopRepeat, MeshBasicMaterial } from 'three';
+import { clone } from 'three/addons/utils/SkeletonUtils.js';
+import { moveProgress } from '../../../lib/animation/combatMoves';
+import { normalizeModel } from '../../../lib/three/normalizeModel';
+import { publicUrl } from '../../../lib/publicUrl';
+import { makeWeaponMesh } from '../equipment/weaponModels';
+import { runWhenIdle } from '../lib/runWhenIdle';
+import { combat, world } from '../stores/combatStore';
+import { vehicle } from '../vehicles/runtime';
+import { makeWeaponPreviewFx } from '../../lowpoly/weaponPreviewFx';
+import { attackClipPhase, gaitCycleMeters, playbackFor, weaponFxPhase } from './rigPlayback';
+
+const MODEL = publicUrl('/models/hero/xiaowu-rig.glb?v=moves-2');
+// 双手握的时候把武器绕握柄转四分之一圈，刃口朝着挥出去的方向，不是拿刀面拍人。
+const EDGE_TURN = -Math.PI / 2;
+
+function chainVisible(obj) {
+  let node = obj;
+  while (node) {
+    if (!node.visible) return false;
+    node = node.parent;
+  }
+  return true;
+}
+
+export default function RiggedXiaowu({ ghost = false }) {
+  const gltf = useGLTF(MODEL, false);
+  const getThree = useThree((state) => state.get);
+  const lightKey = useId();
+  const outer = useRef();
+  const fx = useRef(null);
+  const shown = useRef({ id: '', anchor: null, mesh: null });
+  const playState = useRef({ clip: '', action: null });
+  const sample = useRef({ ready: false, x: 0, z: 0, phase: 0, death: 0 });
+  const compact = useRef(null);
+  const ghostMat = useMemo(() => (ghost ? new MeshBasicMaterial({
+    color: '#ffb24a',
+    transparent: true,
+    opacity: 0.32,
+    depthWrite: false,
+  }) : null), [ghost]);
+
+  const actor = useMemo(() => {
+    const root = clone(gltf.scene);
+    normalizeModel(root, 1.78);
+    root.traverse((obj) => {
+      if (!obj.isSkinnedMesh) return;
+      obj.frustumCulled = false;
+      obj.castShadow = !ghost;
+      obj.receiveShadow = !ghost;
+      if (ghostMat) obj.material = ghostMat;
+    });
+    const mixer = new AnimationMixer(root);
+    const actions = Object.fromEntries(gltf.animations.map((clip) => [clip.name, mixer.clipAction(clip)]));
+    return {
+      root,
+      mixer,
+      actions,
+      motion: root.getObjectByName('Motion'),
+      carry: root.getObjectByName('RightWeaponAnchor'),
+      sword: root.getObjectByName('WeaponEdge'),
+    };
+  }, [gltf, ghost, ghostMat]);
+
+  useEffect(() => () => {
+    actor.mixer.stopAllAction();
+    actor.mixer.uncacheRoot(actor.root);
+    shown.current.mesh?.geometry.dispose();
+    if (!ghostMat) shown.current.mesh?.material.dispose();
+    ghostMat?.dispose();
+  }, [actor, ghostMat]);
+
+  useEffect(() => {
+    if (ghost) return undefined;
+    let alive = true;
+    compact.current = window.matchMedia('(max-width: 600px), (pointer: coarse)');
+    const frame = requestAnimationFrame(() => {
+      void runWhenIdle(() => {
+        if (!alive) return;
+        const { gl, camera, scene } = getThree();
+        const effect = makeWeaponPreviewFx(lightKey);
+        try {
+          effect.warm(gl, camera);
+        } catch (error) {
+          effect.dispose();
+          throw error;
+        }
+        scene.add(effect.root);
+        fx.current = effect;
+      }, { timeout: 800 }).catch((error) => console.error('[小武·武器特效]', error));
+    });
+    return () => {
+      alive = false;
+      cancelAnimationFrame(frame);
+      fx.current?.dispose();
+      fx.current = null;
+      compact.current = null;
+    };
+  }, [ghost, getThree, lightKey]);
+
+  function mountWeapon(id, anchor) {
+    const current = shown.current;
+    if (current.id === id && current.anchor === anchor) return current.mesh;
+    current.mesh?.removeFromParent();
+    current.mesh?.geometry.dispose();
+    if (!ghostMat) current.mesh?.material.dispose();
+    current.mesh = null;
+    current.id = id;
+    current.anchor = anchor;
+    if (!id || !anchor) return null;
+    const mesh = makeWeaponMesh(id);
+    if (ghostMat) {
+      // 法相手里的是同一件武器的金色虚影，不投影。
+      mesh.material.dispose();
+      mesh.material = ghostMat;
+      mesh.castShadow = false;
+    }
+    mesh.scale.setScalar(1 / actor.root.scale.x);
+    if (anchor === actor.sword) mesh.position.y = .012;
+    anchor.add(mesh);
+    current.mesh = mesh;
+    return mesh;
+  }
+
+  function play(name, mode) {
+    const next = actor.actions[name] || actor.actions.Idle;
+    const state = playState.current;
+    if (state.action === next) return next;
+    const previous = state.action;
+    const fade = mode === 'sync' ? .06 : .14;
+    if (previous) previous.fadeOut(fade);
+    next.reset().setLoop(LoopRepeat, Infinity);
+    if (previous) next.fadeIn(fade);
+    else next.setEffectiveWeight(1);
+    next.play();
+    state.clip = name;
+    state.action = next;
+    return next;
+  }
+
+  useFrame((_, raw) => {
+    const node = outer.current;
+    if (!node) return;
+    if (!ghost) node.visible = !vehicle.inCar;
+    // 法相平时藏着，但手里的武器要先挂好：着色器预热时它得在场，不然第一次放大招才编译。
+    if (ghost) mountWeapon(combat.weapon || '', actor.sword)?.rotation.set(0, EDGE_TURN, 0);
+    if (!chainVisible(node)) return;
+    const dt = Math.min(raw, .05);
+    const parent = node.parent;
+    const remembered = sample.current;
+    let step = 0;
+    if (!ghost && parent) {
+      if (remembered.ready) {
+        step = Math.hypot(parent.position.x - remembered.x, parent.position.z - remembered.z);
+      }
+      remembered.x = parent.position.x;
+      remembered.z = parent.position.z;
+      remembered.ready = true;
+    }
+    const dead = !ghost && combat.dead;
+    if (dead) remembered.death = Math.min(1, remembered.death + dt / .45);
+    else remembered.death = 0;
+    node.rotation.x = remembered.death * 1.15;
+    node.position.y = remembered.death * -.35;
+
+    const swinging = !ghost && (world.swing > 0 || world.heavy > 0);
+    const weapon = combat.weapon || '';
+    const plan = dead
+      ? { clip: 'Idle', mode: 'hold', anchor: null, loops: 1, hold: 0 }
+      : ghost
+        ? { clip: 'SkillWulai', mode: 'sync', anchor: 'twoHand', loops: 1, hold: 0 }
+        : playbackFor({
+          moving: !!world.moving, pace: world.pace || 0, gait: playState.current.clip,
+          air: world.air, weapon, move: world.move, swinging,
+        });
+    const action = play(plan.clip, plan.mode);
+    const duration = action.getClip().duration;
+    const gait = /Walk|Jog|Run/.test(plan.clip);
+    if (plan.mode === 'loop' && gait) {
+      // timeScale 0 leaves the mixer on its first frame, so the body slides
+      // without a step. A positive scale lets the clip actually play.
+      const gaitData = actor.root.userData.walkSpeed ? actor.root.userData : actor.root.children[0]?.userData || {};
+      const authored = plan.clip.startsWith('Run') ? gaitData.runSpeed : gaitData.walkSpeed;
+      const cycle = gaitCycleMeters(plan.clip, authored);
+      const speed = step / Math.max(dt, 1 / 120);
+      action.enabled = true;
+      action.paused = false;
+      action.setEffectiveWeight(1);
+      const clipSpeed = duration > 0 ? cycle / duration : 0;
+      // Walk is about 2.6x the authored clip, run about 3.2x. The cap has to
+      // reach that, or the feet lag and the body looks like it is sliding.
+      action.timeScale = clipSpeed > 0 ? Math.min(3.4, Math.max(0.8, speed / clipSpeed)) : 1;
+    } else if (plan.mode === 'loop') {
+      action.timeScale = 1;
+    } else {
+      action.timeScale = 0;
+      action.setEffectiveWeight(1);
+      const progress = ghost || plan.mode === 'sync' ? moveProgress(world) : plan.hold;
+      const phase = plan.mode === 'hold' ? plan.hold : attackClipPhase(world.move, progress) * plan.loops;
+      action.time = (phase % 1) * duration;
+    }
+    actor.mixer.update(dt);
+    // Gait clips rock the hips over the planted foot. Attacks must not walk
+    // the mesh off the hit capsule, so only those offsets are removed.
+    if (actor.motion && !/Walk|Jog|Run/.test(plan.clip)) {
+      actor.motion.position.x = 0;
+      actor.motion.position.z = 0;
+    }
+    const anchor = plan.anchor === 'carry' ? actor.carry : plan.anchor === 'twoHand' ? actor.sword : null;
+    const mesh = mountWeapon(weapon, anchor);
+    if (mesh) mesh.rotation.set(0, anchor === actor.sword ? EDGE_TURN : 0, 0);
+    const effect = fx.current;
+    if (!effect) return;
+    effect.equip(plan.anchor ? weapon : '', mesh);
+    if (effect.ready) {
+      const whirling = world.move === 'whirl' && world.swing > 0;
+      if (whirling) remembered.whirl = ((remembered.whirl || 0) + dt / 0.42) % 1;
+      const slash = whirling
+        ? remembered.whirl
+        : swinging && plan.mode === 'sync' ? weaponFxPhase(world.move, moveProgress(world)) : -1;
+      effect.update(dt, getThree().camera, slash, compact.current?.matches ?? false);
+    }
+  });
+
+  return (
+    <group ref={outer}>
+      <primitive object={actor.root} />
+    </group>
+  );
+}

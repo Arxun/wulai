@@ -1,13 +1,17 @@
+import { hash3 } from '../../../../lib/math/random';
 import { paintVillage } from '../kit/biomes';
 import { dressMap } from '../kit/dress';
-import { ribbonClear } from '../kit/place';
+import { meadowPoints } from '../kit/place';
+import { lin, mixInto } from '../kit/paint';
+import { overEdge, smoothstep } from '../kit/terrain';
+import { BRIDGE, CREEK_BED, HALF, edgeOver, groundHeight, terrainHeight } from './heightfield';
 import { HOUSES, VILLAGE } from './layout';
-import { HALF, terrainHeight } from './heightfield';
 
 const AVOID = [
   { x: 0, z: 12, r: 4 },
-  { x: 0, z: 20.2, r: 3.4 },
-  { x: 0, z: -20.2, r: 2.4 },
+  { x: 0, z: 32, r: 3.2 },
+  { x: 0, z: -32, r: 3.2 },
+  { x: 0, z: -27, r: 2.4 },
   { x: VILLAGE.well.x, z: VILLAGE.well.z, r: 1.6 },
   { x: VILLAGE.rack.x, z: VILLAGE.rack.z, r: 1.8 },
   { x: VILLAGE.stele.x, z: VILLAGE.stele.z, r: 1.5 },
@@ -19,25 +23,42 @@ const AVOID = [
   { x: VILLAGE.elder.x, z: VILLAGE.elder.z, r: 3.2 },
   { x: VILLAGE.yard.x, z: VILLAGE.yard.z, r: 2.6 },
   { x: VILLAGE.child.x, z: VILLAGE.child.z, r: 1.6 },
+  { x: BRIDGE.x, z: BRIDGE.z, r: 3.2 },
   ...HOUSES.map((h) => ({ x: h.x, z: h.z, r: Math.max(h.w, h.d) * 0.7 })),
 ];
+
+function walkClear(x, z) {
+  const street = Math.abs(x) - 2.4;
+  return Math.max(0, Math.min(street, CREEK_BED.clear(x, z)));
+}
+
+function onRim(x, z) {
+  const o = edgeOver(x, z);
+  if (o < 1.2 || o > 12) return 0;
+  if (Math.abs(x) < 6 && Math.abs(z) > 16) return 0;
+  return o;
+}
+
+const RIM = { half: HALF + 8, edge: 0, maxSlope: 2, minClear: 1, avoid: [] };
 
 export function getDress() {
   return dressMap('bujian', {
     half: HALF,
     heightAt: terrainHeight,
-    clearAt: (x) => ribbonClear(x, 2.2),
+    clearAt: walkClear,
     avoid: AVOID,
     layers: [
-      { kind: 'pine', count: 8, seed: 401, minClear: 2.2, maxSlope: 0.55 },
-      { kind: 'broadleaf', count: 5, seed: 402, minClear: 2.4, maxSlope: 0.4 },
-      { kind: 'bush', count: 6, seed: 407, minClear: 1.5, maxSlope: 0.45 },
-      { kind: 'rock', count: 6, seed: 403, minClear: 1.4, maxSlope: 0.7 },
-      { kind: 'flower', count: 14, seed: 404, minClear: 0.6, maxSlope: 0.45 },
-      { kind: 'grass', count: 22, seed: 405, minClear: 0.4, maxSlope: 0.5 },
-      { kind: 'clover', count: 10, seed: 406, minClear: 0.4, maxSlope: 0.45 },
-      { kind: 'fir', count: 4, seed: 408, minClear: 2.2, maxSlope: 0.5 },
-      { kind: 'maple', count: 3, seed: 409, minClear: 2.2, maxSlope: 0.45 },
+      { kind: 'pine', count: 6, seed: 401, minClear: 2.4, maxSlope: 0.55 },
+      { kind: 'broadleaf', count: 6, seed: 402, minClear: 2.2, maxSlope: 0.5 },
+      { kind: 'bush', count: 10, seed: 407, minClear: 1.4, maxSlope: 0.6 },
+      { kind: 'rock', count: 8, seed: 403, minClear: 1.3, maxSlope: 0.8 },
+      { kind: 'flower', count: 16, seed: 404, minClear: 0.6, maxSlope: 0.5 },
+      { kind: 'grass', count: 24, seed: 405, minClear: 0.4, maxSlope: 0.55 },
+      { kind: 'clover', count: 12, seed: 406, minClear: 0.4, maxSlope: 0.5 },
+      { kind: 'fern', count: 14, seed: 410, minClear: 0.6, maxSlope: 0.7 },
+      { kind: 'leafPile', count: 10, seed: 411, minClear: 0.6, maxSlope: 0.6 },
+      { kind: 'conifer', count: 48, seed: 412, clearAt: onRim, ...RIM },
+      { kind: 'boulder', count: 16, seed: 413, clearAt: onRim, ...RIM },
     ],
     pins: [
       { kind: 'fence', x: -6.6, z: 9.6, rot: 0.5 },
@@ -57,8 +78,51 @@ export function getDress() {
       { kind: 'vegPatch', x: -11.2, z: -1.2 },
       { kind: 'vegPatch', x: 11.2, z: -4.4 },
       { kind: 'scarecrow', x: 11.0, z: -3.2 },
+      { kind: 'rock', x: -17.4, z: -4.6, s: 1.1, rot: 0.4 },
+      { kind: 'rock', x: -13.2, z: -3.2, s: 0.9, rot: 1.6 },
+      { kind: 'fern', x: -14.2, z: 2.4, s: 1.1, rot: 0.8 },
+      { kind: 'moss', x: -16.2, z: 6.5, s: 1.0, rot: 0.2 },
     ],
   });
 }
 
-export const groundPaint = paintVillage;
+let meadow = null;
+
+export function getMeadow() {
+  if (!meadow) {
+    meadow = meadowPoints({
+      count: 1600,
+      seed: 421,
+      heightAt: groundHeight,
+      pick: (rnd) => [(rnd() * 2 - 1) * 28, (rnd() * 2 - 1) * 30],
+      allow: (x, z) => {
+        if (edgeOver(x, z) > 1.5 || CREEK_BED.clear(x, z) < 0.4) return 0;
+        if (Math.abs(x) < 2.6 && Math.abs(z) < 24) return 0;
+        for (let i = 0; i < AVOID.length; i++) {
+          if (Math.hypot(x - AVOID[i].x, z - AVOID[i].z) < AVOID[i].r) return 0;
+        }
+        return 0.85;
+      },
+    });
+  }
+  return meadow;
+}
+
+const BED = lin('#4a524c');
+const BANK = lin('#6a6256');
+
+export function groundPaint(x, z, y, slope, out, offset) {
+  paintVillage(x, z, y, slope, out, offset);
+  const wet = Math.min(1, CREEK_BED.wet(x, z) / 0.55);
+  mixInto(out, offset, BED, wet * 0.85);
+  mixInto(out, offset, BANK, (1 - wet) * smoothstep(0.2, 1.4, CREEK_BED.clear(x, z) < 1.2 ? 1.2 - CREEK_BED.clear(x, z) : 0) * 0.45);
+  const shade = 0.9 + hash3(Math.floor(x * 2), Math.floor(z * 2), 1, 4) * 0.12;
+  out[offset] *= shade;
+  out[offset + 1] *= shade;
+  out[offset + 2] *= shade;
+  if (overEdge(x, z, HALF - 4) > 2) {
+    out[offset] *= 0.92;
+    out[offset + 1] *= 0.93;
+    out[offset + 2] *= 0.95;
+  }
+}

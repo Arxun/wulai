@@ -19,7 +19,7 @@ export const MONSTER_KINDS = {
     hpY: 0.85,
     count: 54,
     zone: { height: [-14, 6], minPath: 3.2, maxSlope: 0.42 },
-    drop: { hp: 0.5 },
+    drop: { hp: 0.5, strawCloak: 0.02 },
   },
   fox: {
     name: '雾狸',
@@ -37,7 +37,7 @@ export const MONSTER_KINDS = {
     hpY: 1.05,
     count: 42,
     zone: { height: [5, 16], minPath: 4, maxSlope: 0.46 },
-    drop: { iron: 0.22, hp: 0.42, hpMid: 0.08 },
+    drop: { iron: 0.22, hp: 0.42, hpMid: 0.08, mp: 0.18, padded: 0.02, zhouKnot: 0.02 },
   },
   crow: {
     name: '赤鸦',
@@ -55,7 +55,7 @@ export const MONSTER_KINDS = {
     hpY: 1.2,
     count: 33,
     zone: { height: [14, 26], minPath: 4.2, maxSlope: 0.55 },
-    drop: { frost: 0.16, hp: 0.3, hpMid: 0.12 },
+    drop: { frost: 0.16, hp: 0.3, hpMid: 0.12, mp: 0.16, leather: 0.02 },
   },
   golem: {
     name: '岩灵',
@@ -73,7 +73,7 @@ export const MONSTER_KINDS = {
     hpY: 1.75,
     count: 24,
     zone: { height: [22, 36], minPath: 4.5, maxSlope: 0.62 },
-    drop: { ember: 0.2, hp: 0.35, hpMid: 0.3 },
+    drop: { ember: 0.2, hp: 0.35, hpMid: 0.3, mpBig: 0.12, leather: 0.04, daoRobe: 0.03 },
   },
   oni: {
     name: '山魈',
@@ -91,7 +91,7 @@ export const MONSTER_KINDS = {
     hpY: 2.05,
     count: 12,
     zone: { height: [30, 72], minPath: 5, maxSlope: 0.7, near: [-72, -66, 42] },
-    drop: { storm: 0.32, ember: 0.2, hpMid: 1, hpBig: 0.12 },
+    drop: { storm: 0.32, ember: 0.2, hpMid: 1, hpBig: 0.12, mpBig: 0.1, atkPowder: 0.12, defOintment: 0.12, xiaomanSpool: 0.03, oldDreamLamp: 0.03 },
   },
   /** 东北角 Boss：约 Lv10+、中装以上较稳 */
   titan: {
@@ -113,7 +113,7 @@ export const MONSTER_KINDS = {
     leash: 10,
     respawnSec: [110, 165],
     zone: { height: [-99, 99], minPath: 0, maxSlope: 0.92, anchor: [118, -118] },
-    drop: { storm: 0.38, blood: 0.18, hpMid: 1, hpBig: 0.6 },
+    drop: { storm: 0.38, blood: 0.18, hpMid: 1, hpBig: 0.6, giantSoup: 0.15, focusIncense: 0.12, cityMail: 0.06, daoRobe: 0.05, xuanyiLeaf: 0.05 },
   },
   /** 东南角 Boss */
   wyrm: {
@@ -135,7 +135,7 @@ export const MONSTER_KINDS = {
     leash: 10,
     respawnSec: [110, 165],
     zone: { height: [-99, 99], minPath: 0, maxSlope: 0.92, anchor: [118, 118] },
-    drop: { ember: 0.32, blood: 0.22, hpMid: 1, hpBig: 0.6 },
+    drop: { ember: 0.32, blood: 0.22, hpMid: 1, hpBig: 0.6, giantSoup: 0.12, focusIncense: 0.1, bloodVest: 0.06, asangKit: 0.04, zhouKnot: 0.04 },
   },
   /** 第一程山道。count 为 0，不进黄山的随机分布，只在门前山道按点摆。 */
   moss: {
@@ -154,6 +154,7 @@ export const MONSTER_KINDS = {
     hpY: 0.7,
     count: 0,
     drop: { hp: 0.25 },
+    storyDrop: { wetMoss: 0.7, coin: 0.4 },
   },
   mite: {
     name: '雾虱',
@@ -171,6 +172,43 @@ export const MONSTER_KINDS = {
     hpY: 0.55,
     count: 0,
     drop: {},
+    storyDrop: { miteSac: 0.65, pineNeedle: 0.35 },
+  },
+  /** 第三程：数值按《分章节怪物与Boss数值表》V0.2 重定，模型/技能仍待补 */
+  shade: {
+    name: '畜形残影',
+    hp: 180,
+    mp: 0,
+    atk: 34,
+    def: 8,
+    xp: 60,
+    aggro: 9,
+    range: 1.7,
+    speed: 2.8,
+    cd: 1.0,
+    scale: 0.85,
+    radius: 0.4,
+    hpY: 0.7,
+    leash: 4,
+    count: 0,
+    drop: { hp: 0.35 },
+  },
+  brink: {
+    name: '界外游魂',
+    hp: 240,
+    mp: 0,
+    atk: 38,
+    def: 10,
+    xp: 80,
+    aggro: 9,
+    range: 1.9,
+    speed: 1.5,
+    cd: 1.2,
+    scale: 1,
+    radius: 0.42,
+    hpY: 1.4,
+    count: 0,
+    drop: { hp: 0.4 },
   },
   wraith: {
     name: '雨绊魂',
@@ -188,6 +226,7 @@ export const MONSTER_KINDS = {
     hpY: 1.45,
     count: 0,
     drop: { hp: 0.4 },
+    storyDrop: { cloth: 0.55, halfRation: 0.5 },
   },
   guest: {
     name: '石阶滞影·旧客',
@@ -226,6 +265,7 @@ export const MONSTER_KINDS = {
     hpY: 1.55,
     count: 0,
     drop: { hp: 0.35 },
+    storyDrop: { straw: 0.6, ash: 0.45 },
   },
   mistVine: {
     name: '雾缠枝',
@@ -243,6 +283,7 @@ export const MONSTER_KINDS = {
     hpY: 1.05,
     count: 0,
     drop: { hp: 0.25 },
+    storyDrop: { vine: 0.7, core: 0.4 },
   },
   woodborer: {
     name: '夜行蠹',
@@ -260,5 +301,6 @@ export const MONSTER_KINDS = {
     hpY: 0.45,
     count: 0,
     drop: {},
+    storyDrop: { shell: 0.55, phosphor: 0.4 },
   },
 };

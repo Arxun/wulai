@@ -59,8 +59,6 @@ export const CAST = [
     id: 'xiaohe',
     name: '小禾',
     portrait: publicUrl('/portraits/xiaohe/xiaohe.jpg'),
-    model: publicUrl('/models/cast/xiaohe.glb'),
-    height: 1.48,
     lines: [
       { text: '剑比我高，先这么背着。' },
       { text: '往上有云。云底下看人，会看走眼。' },

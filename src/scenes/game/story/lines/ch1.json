@@ -237,49 +237,14 @@
           "next": "inn-wan-ask-alone"
         },
         {
-          "id": "ask_soup",
-          "label": "这汤熬了多久？",
-          "next": "inn-wan-ask-soup"
-        },
-        {
           "id": "ask_window",
           "label": "你在修什么？",
           "next": "inn-wan-ask-window"
         },
         {
-          "id": "ask_name",
-          "label": "还没问姑娘怎么称呼。",
-          "next": "inn-wan-ask-name"
-        },
-        {
-          "id": "ask_guest",
-          "label": "这店平时客人多吗？",
-          "next": "inn-wan-ask-guest"
-        },
-        {
           "id": "ask_mountain",
           "label": "这山上，除了天都观，还有什么？",
           "next": "inn-wan-ask-mountain"
-        },
-        {
-          "id": "ask_rain",
-          "label": "雨什么时候能停？",
-          "next": "inn-wan-ask-rain"
-        },
-        {
-          "id": "ask_stay",
-          "label": "你为什么让我进来？",
-          "next": "inn-wan-ask-stay"
-        },
-        {
-          "id": "ask_taste",
-          "label": "汤很好喝。",
-          "next": "inn-wan-ask-taste"
-        },
-        {
-          "id": "ask_plane",
-          "label": "你这把木刨看着很旧。",
-          "next": "inn-wan-ask-plane"
         },
         {
           "id": "back",
@@ -329,38 +294,6 @@
       "next": "inn-wan-look"
     },
     {
-      "id": "inn-wan-ask-soup",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "这汤熬了多久？",
-      "next": "inn-wan-ask-soup-1"
-    },
-    {
-      "id": "inn-wan-ask-soup-1",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "午后就开始炖了。萝卜干和山菌都要慢慢煮，急了不进味。",
-      "next": "inn-wan-ask-soup-2"
-    },
-    {
-      "id": "inn-wan-ask-soup-2",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "难怪。",
-      "next": "inn-wan-ask-soup-3"
-    },
-    {
-      "id": "inn-wan-ask-soup-3",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "好喝就喝完。碗别剩底。",
-      "next": "inn-wan-look"
-    },
-    {
       "id": "inn-wan-ask-window",
       "scene": "inn",
       "kind": "say",
@@ -401,92 +334,6 @@
       "next": "inn-wan-look"
     },
     {
-      "id": "inn-wan-ask-name",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "还没问姑娘怎么称呼。",
-      "next": "inn-wan-ask-name-1"
-    },
-    {
-      "id": "inn-wan-ask-name-1",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "晚宁。晚上安静的晚，安宁的宁。",
-      "marks": [
-        {
-          "type": "name",
-          "text": "晚宁"
-        }
-      ],
-      "next": "inn-wan-ask-name-2"
-    },
-    {
-      "id": "inn-wan-ask-name-2",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "我叫小武。",
-      "next": "inn-wan-ask-name-3"
-    },
-    {
-      "id": "inn-wan-ask-name-3",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "嗯。",
-      "next": "inn-wan-ask-name-4"
-    },
-    {
-      "id": "inn-wan-ask-name-4",
-      "scene": "inn",
-      "kind": "narr",
-      "speaker": "narr",
-      "text": "她没有追问“哪个武”。她只是又低下头修窗。木刨声继续响起来。",
-      "next": "inn-wan-look"
-    },
-    {
-      "id": "inn-wan-ask-guest",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "这店平时客人多吗？",
-      "next": "inn-wan-ask-guest-1"
-    },
-    {
-      "id": "inn-wan-ask-guest-1",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "不多。上山的人少，下山的人更少。有时候一个月也见不到几个生面孔。",
-      "next": "inn-wan-ask-guest-2"
-    },
-    {
-      "id": "inn-wan-ask-guest-2",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "那你们靠什么营生？",
-      "next": "inn-wan-ask-guest-3"
-    },
-    {
-      "id": "inn-wan-ask-guest-3",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "靠山。靠过路的人。靠自己两只手。",
-      "next": "inn-wan-ask-guest-4"
-    },
-    {
-      "id": "inn-wan-ask-guest-4",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "……也是。",
-      "next": "inn-wan-look"
-    },
-    {
       "id": "inn-wan-ask-mountain",
       "scene": "inn",
       "kind": "say",
@@ -524,126 +371,6 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "她没有再解释。雨敲在屋檐上，滴答滴答。",
-      "next": "inn-wan-look"
-    },
-    {
-      "id": "inn-wan-ask-rain",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "雨什么时候能停？",
-      "next": "inn-wan-ask-rain-1"
-    },
-    {
-      "id": "inn-wan-ask-rain-1",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "山雨说不准。有时下一夜，有时下三天。停了也未必能走。雾会接上来。",
-      "next": "inn-wan-ask-rain-2"
-    },
-    {
-      "id": "inn-wan-ask-rain-2",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "那你明天怎么上山？",
-      "next": "inn-wan-ask-rain-3"
-    },
-    {
-      "id": "inn-wan-ask-rain-3",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "寅时走。雾起来之前，路还能认。",
-      "next": "inn-wan-look"
-    },
-    {
-      "id": "inn-wan-ask-stay",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "你刚才说本店不接待过路客。为什么又让我进来？",
-      "next": "inn-wan-ask-stay-1"
-    },
-    {
-      "id": "inn-wan-ask-stay-1",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "雨太大了。总不能真看人死在门口，晦气。",
-      "next": "inn-wan-ask-stay-2"
-    },
-    {
-      "id": "inn-wan-ask-stay-2",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "……多谢。",
-      "next": "inn-wan-ask-stay-3"
-    },
-    {
-      "id": "inn-wan-ask-stay-3",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "谢过了。喝汤。",
-      "next": "inn-wan-ask-stay-4"
-    },
-    {
-      "id": "inn-wan-ask-stay-4",
-      "scene": "inn",
-      "kind": "aside",
-      "speaker": "narr",
-      "text": "她说“晦气”的时候，声音比刚才低。",
-      "next": "inn-wan-look"
-    },
-    {
-      "id": "inn-wan-ask-taste",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "汤很好喝。",
-      "next": "inn-wan-ask-taste-1"
-    },
-    {
-      "id": "inn-wan-ask-taste-1",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "山里东西，谈不上好喝。能暖身子就行。",
-      "next": "inn-wan-look"
-    },
-    {
-      "id": "inn-wan-ask-plane",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "你这把木刨看着很旧。",
-      "next": "inn-wan-ask-plane-1"
-    },
-    {
-      "id": "inn-wan-ask-plane-1",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "用了很多年了。姐姐找人打的。木头吸了潮会胀，窗料、门板、梁，隔段时间都要修。",
-      "next": "inn-wan-ask-plane-2"
-    },
-    {
-      "id": "inn-wan-ask-plane-2",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "你姐姐也会木工？",
-      "next": "inn-wan-ask-plane-3"
-    },
-    {
-      "id": "inn-wan-ask-plane-3",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "她修得比我好。",
       "next": "inn-wan-look"
     },
     {
@@ -836,11 +563,6 @@
       "text": "你还想问什么？",
       "choices": [
         {
-          "id": "ask_report",
-          "label": "你有没有下山找人帮忙？",
-          "next": "inn-sister-ask-report"
-        },
-        {
           "id": "ask_temple",
           "label": "天都观有没有派人来看过？",
           "next": "inn-sister-ask-temple"
@@ -856,58 +578,11 @@
           "next": "inn-sister-ask-letter"
         },
         {
-          "id": "ask_fear",
-          "label": "一个人上山，你不怕？",
-          "next": "inn-sister-ask-fear"
-        },
-        {
-          "id": "ask_burden",
-          "label": "我若跟着去，会不会给你添麻烦？",
-          "next": "inn-sister-ask-burden"
-        },
-        {
-          "id": "ask_time",
-          "label": "到天都观要走多久？",
-          "next": "inn-sister-ask-time"
-        },
-        {
           "id": "back",
           "label": "不问了。",
           "next": "inn-sister-3"
         }
       ]
-    },
-    {
-      "id": "inn-sister-ask-report",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "你有没有下山找人帮忙？",
-      "next": "inn-sister-ask-report-2"
-    },
-    {
-      "id": "inn-sister-ask-report-2",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "山下最近的镇子来回要一天。观里的人说会留意。“会留意”这种话，我等不起。",
-      "next": "inn-sister-ask-report-3"
-    },
-    {
-      "id": "inn-sister-ask-report-3",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "所以你要自己去。",
-      "next": "inn-sister-ask-report-4"
-    },
-    {
-      "id": "inn-sister-ask-report-4",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "嗯。",
-      "next": "inn-sister-hub"
     },
     {
       "id": "inn-sister-ask-temple",
@@ -987,86 +662,6 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "她说这话时，目光落在柜台上那扇修到一半的木窗上。",
-      "next": "inn-sister-hub"
-    },
-    {
-      "id": "inn-sister-ask-fear",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "一个人上山，你不怕？",
-      "next": "inn-sister-ask-fear-2"
-    },
-    {
-      "id": "inn-sister-ask-fear-2",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "怕。",
-      "next": "inn-sister-ask-fear-3"
-    },
-    {
-      "id": "inn-sister-ask-fear-3",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "但姐姐可能还在等我。",
-      "next": "inn-sister-hub"
-    },
-    {
-      "id": "inn-sister-ask-burden",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "我若跟着去，会不会给你添麻烦？",
-      "next": "inn-sister-ask-burden-2"
-    },
-    {
-      "id": "inn-sister-ask-burden-2",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "你认得路吗？",
-      "next": "inn-sister-ask-burden-3"
-    },
-    {
-      "id": "inn-sister-ask-burden-3",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "不认得。",
-      "next": "inn-sister-ask-burden-4"
-    },
-    {
-      "id": "inn-sister-ask-burden-4",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "那就别乱走，跟着我。",
-      "next": "inn-sister-ask-burden-5"
-    },
-    {
-      "id": "inn-sister-ask-burden-5",
-      "scene": "inn",
-      "kind": "narr",
-      "speaker": "narr",
-      "text": "她没有说“好”，也没有说“谢谢”。但她没有拒绝。",
-      "next": "inn-sister-hub"
-    },
-    {
-      "id": "inn-sister-ask-time",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "到天都观要走多久？",
-      "next": "inn-sister-ask-time-2"
-    },
-    {
-      "id": "inn-sister-ask-time-2",
-      "scene": "inn",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "走得快，天亮前能翻过松间石阶。走得慢，就不好说。雾要是起来，绕一天也绕不出去。",
       "next": "inn-sister-hub"
     },
     {
@@ -2403,14 +1998,14 @@
       "scene": "huangshan",
       "kind": "narr",
       "speaker": "narr",
-      "text": "步道从谷底绕上去。北头的雾后面，才是请山台。"
+      "text": "青芜跟在晚宁半步后头，三个人沿着村后小坡走上谷底。步道从谷底绕上去，北头的雾后面，才是请山台。"
     },
     {
       "id": "peak-look",
       "scene": "huangshan",
       "kind": "narr",
       "speaker": "narr",
-      "text": "雾在北头合上了。台子还在上面，这一段路先走到这儿。"
+      "text": "三个人在雾前站了一会儿。台子还在上头，这一段路先走到这儿。"
     },
     {
       "id": "zhou-reward-0",

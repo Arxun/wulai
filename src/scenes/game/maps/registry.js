@@ -13,6 +13,7 @@ export const MAPS = {
   'yudao-west': { id: 'yudao-west', label: '山道西', load: () => import('./yudao-west') },
   songjie: { id: 'songjie', label: '松间石阶', load: () => import('./songjie') },
   bujian: { id: 'bujian', label: '不见村', load: () => import('./bujian') },
+  'bujian-edge': { id: 'bujian-edge', label: '村界外', load: () => import('./bujian-edge') },
   huangshan: { id: 'huangshan', label: '黄山步道', load: () => import('./huangshan') },
 };
 

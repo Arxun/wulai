@@ -2,12 +2,13 @@ import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import { returnFromEast } from '../../story/chapter1';
 import { hasRelic } from '../../story/relics';
+import GridGround from '../kit/GridGround';
+import Meadow from '../kit/Meadow';
 import RelicPiece from '../kit/relicPiece';
-import HeightMesh from '../HeightMesh';
 import MapGate from '../MapGate';
 import { gateOf } from '../links';
-import { groundPaint } from './dress';
-import { HALF, terrainHeight } from './heightfield';
+import { getMeadow, groundPaint } from './dress';
+import { GRID, terrainHeight } from './heightfield';
 import { HERB } from './layout';
 
 const GATE = gateOf('yudao-east', 'yudao');
@@ -28,7 +29,8 @@ function Plantain() {
 export default function EastScene() {
   return (
     <group>
-      <HeightMesh heightAt={terrainHeight} half={HALF} seg={28} paint={groundPaint} />
+      <GridGround heightAt={terrainHeight} xs={GRID} zs={GRID} paint={groundPaint} />
+      <Meadow points={getMeadow()} />
       <Plantain />
       <MapGate {...GATE} onEnter={returnFromEast} />
     </group>

@@ -75,6 +75,7 @@ export default function GameHud({ mobileActive = false }) {
           vehicleReady: vehicle.ready,
           hasCar: hasSu7(),
           dead: combat.dead,
+          mist: world.mistLost,
           toast: combat.toastAge > 0 ? combat.toast : '',
         }),
       50,
@@ -102,6 +103,7 @@ export default function GameHud({ mobileActive = false }) {
       {/* 屏幕四周两层放射疾风线，错开转速，叠在一起更密 */}
       <Dialogue mobile={mobileActive} />
       <div className={`hurtflash${v.hurt > 0 ? ' on' : ''}`} />
+      <div className={`mistveil${v.mist ? ' on' : ''}`} />
       <div className={`skillflash${v.skill > 0 ? ' on' : ''}`} />
       <WulaiTitle />
       <DeathQuote />

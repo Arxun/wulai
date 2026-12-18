@@ -70,6 +70,17 @@ describe('第一程 · 半山夜雨', () => {
     resetStory();
   });
 
+  it('试招页不播开场对白，人可以直接动', async () => {
+    const { prepareDrill, chapter } = await import('../story/chapter1');
+    const { story, resetStory } = await import('../story/storyStore');
+    resetStory();
+    prepareDrill();
+    expect(chapter.started).toBe(true);
+    expect(chapter.beat).toBe('road');
+    expect(story.talkId).toBe('');
+    resetStory();
+  });
+
   it('读档还没落定，客店先不开场', async () => {
     const { resetStory } = await import('../story/storyStore');
     const { startInn, chapter, noteLoadedPlace } = await import('../story/chapter1');
@@ -184,6 +195,110 @@ describe('第一程 · 半山夜雨', () => {
     await returnVillage();
     expect(getMapId()).toBe('bujian');
     expect(LINKS.bujian.land.north.z).toBeLessThan(0);
+    resetStory();
+    await loadMap('banshan');
+  });
+
+  it('不见村三条支线能接能交，对话菜单不会卡住', async () => {
+    const { resetStory, advanceTalk, story } = await import('../story/storyStore');
+    const { chapter, interact, spots } = await import('../story/chapter1');
+    const { hasRelic } = await import('../story/relics');
+    const { loadMap } = await import('../maps/registry');
+    const done = () => {
+      let guard = 0;
+      while (story.talkId && guard++ < 80) advanceTalk();
+      expect(story.talkId).toBe('');
+    };
+    resetStory();
+    chapter.where = 'bujian';
+    chapter.beat = 'hearth';
+    chapter.fork = 'together';
+    await loadMap('bujian');
+
+    interact('threshold');
+    done();
+    expect(chapter.metDoor).toBe(true);
+    expect(chapter.sideDoors).toBe('open');
+
+    interact('asang');
+    done();
+    expect(chapter.metAsang).toBe(true);
+    expect(chapter.sideShoes).toBe('open');
+
+    interact('xiaoman');
+    done();
+    expect(chapter.metXiaoman).toBe(true);
+    expect(chapter.sideKite).toBe('open');
+
+    interact('shaichang');
+    done(); // 门牌·陈
+    interact('yard');
+    done(); // 竹篾
+    interact('yard');
+    done(); // 门牌·满
+    interact('shaichang');
+    done(); // 旧纸
+    interact('citang');
+    done(); // 门牌·周
+    interact('alley');
+    done(); // 落针
+    interact('well');
+    done(); // 线轴
+
+    expect(spots().some((s) => s.id === 'bench')).toBe(true);
+    interact('bench');
+    done();
+
+    interact('threshold');
+    done();
+    expect(chapter.sideDoors).toBe('done');
+
+    interact('asang');
+    done();
+    expect(chapter.sideShoes).toBe('done');
+    expect(hasRelic('oldSewingKit')).toBe(true);
+
+    interact('xiaoman');
+    done();
+    expect(chapter.sideKite).toBe('done');
+    resetStory();
+    await loadMap('banshan');
+  });
+
+  it('不见村仙使战后：可拾缝针、与谢孤鸿道别，再离村', async () => {
+    const { resetStory, advanceTalk, currentLine, story } = await import('../story/storyStore');
+    const { chapter, interact, spots, leaveVillage } = await import('../story/chapter1');
+    const { hasRelic } = await import('../story/relics');
+    const { loadMap } = await import('../maps/registry');
+    const done = () => {
+      let guard = 0;
+      while (story.talkId && guard++ < 200) advanceTalk();
+      expect(story.talkId).toBe('');
+    };
+    resetStory();
+    chapter.where = 'bujian';
+    chapter.beat = 'hearth';
+    chapter.fork = 'together';
+    chapter.metQing = true;
+    chapter.metDoor = true;
+    await loadMap('bujian');
+
+    interact('envoy');
+    done();
+    expect(chapter.beat).toBe('envoy');
+    expect(hasRelic('jade')).toBe(true);
+    expect(hasRelic('needle')).toBe(false);
+    expect(spots().some((s) => s.id === 'needlePickup')).toBe(true);
+
+    interact('needlePickup');
+    done();
+    expect(chapter.needleTaken).toBe(true);
+    expect(hasRelic('needle')).toBe(true);
+    expect(spots().some((s) => s.id === 'needlePickup')).toBe(false);
+
+    interact('xie');
+    expect(currentLine().text).toContain('不见村');
+    done();
     resetStory();
     await loadMap('banshan');
   });
@@ -341,5 +456,40 @@ describe('剧情道具', () => {
     expect(normalizeSlot({ level: 1 }).relics).toEqual({});
     resetRelics();
     expect(hasRelic('rice')).toBe(false);
+  });
+
+  it('车前草和雨蘑菇能合成驱雾散，湿苔和清水能煮清苔水', async () => {
+    const { giveMat, giveRelic, hasRelic, matCount, readyRecipesFor, relicCount, resetRelics, tryCraft } = await import('../story/relics');
+    resetRelics();
+    giveRelic('plantain');
+    giveRelic('mushroom');
+    expect(readyRecipesFor('plantain').map((recipe) => recipe.id)).toEqual(['mist-herb']);
+    expect(readyRecipesFor('cloth')).toEqual([]);
+    giveMat('wetMoss');
+    expect(readyRecipesFor('wetMoss')).toEqual([]);
+    expect(tryCraft('mist-herb')?.relic).toBe('mistPack');
+    expect(hasRelic('plantain')).toBe(false);
+    expect(hasRelic('mushroom')).toBe(false);
+    expect(relicCount('mistPack')).toBe(1);
+    giveRelic('mushroom');
+    giveMat('miteSac');
+    expect(tryCraft('mist-mite')?.relic).toBe('mistPack');
+    expect(relicCount('mistPack')).toBe(2);
+    giveMat('wetMoss');
+    giveMat('water');
+    expect(tryCraft('moss-water')?.out).toBe('mossWater');
+    expect(matCount('mossWater')).toBe(1);
+    expect(tryCraft('moss-water')).toBe(false);
+    // 松针 + 清水 -> 清心露（产出蓝药，由使用方放进背包）
+    giveMat('pineNeedle');
+    giveMat('water');
+    giveMat('cloth');
+    giveMat('halfRation');
+    expect(tryCraft('ration')?.out).toBe('packedRation');
+    expect(matCount('packedRation')).toBe(1);
+    expect(matCount('cloth')).toBe(0);
+    expect(tryCraft('mp-dew')?.potion).toBe('mp');
+    expect(tryCraft('mp-dew')).toBe(false);
+    resetRelics();
   });
 });

@@ -359,5 +359,12 @@ export function makeMonsterGeo() {
         { samples: 4, segments: 4 },
       ),
     },
+    shade: {
+      body: makeBlobGeometry({ radius: 0.38, detail: 0, scale: [1.65, 0.38, 0.72], jitter: 0.03, color: '#16181e', seed: 701 }),
+      neck: makeBlobGeometry({ radius: 0.1, detail: 0, scale: [0.65, 1.15, 0.55], jitter: 0.02, color: '#12141a', seed: 702 }),
+      head: makeBlobGeometry({ radius: 0.14, detail: 0, scale: [0.62, 0.7, 1.4], jitter: 0.02, color: '#101218', seed: 703 }),
+      ear: makeBlobGeometry({ radius: 0.05, detail: 0, scale: [0.3, 1.5, 0.35], jitter: 0.02, color: '#1a1e28', seed: 704 }),
+      tail: makeBlobGeometry({ radius: 0.07, detail: 0, scale: [0.35, 0.3, 2.1], jitter: 0.02, color: '#0e1016', seed: 705 }),
+    },
   };
 }

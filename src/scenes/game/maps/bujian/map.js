@@ -4,6 +4,7 @@ import { resolveDriveBlockers, resolvePlayerObstacles } from './obstacles';
 import Scatter from './Scatter';
 import Scene from './Scene';
 import { BORDER_OUT, HALF, SPAWN, SPAWN_DIST, SPAWN_PITCH, SPAWN_YAW, terrainHeight, terrainNormal } from './heightfield';
+import { villageMonsters } from './spawns';
 
 /** 不见村 · 雾薄处的夹缝村子。村北接黄山步道。 */
 export default defineMap({
@@ -21,4 +22,5 @@ export default defineMap({
   resolveDriveBlockers,
   GameTerrain: Scene,
   Scatter,
+  buildMonsters: villageMonsters,
 });

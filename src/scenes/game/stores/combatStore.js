@@ -1,5 +1,27 @@
 import { MOVES, resetMoves } from '../../../lib/animation/combatMoves';
 import { getMapId } from '../maps/registry';
+import {
+  ACCESSORIES,
+  ACCESSORY_ORDER,
+  ARMORS,
+  ARMOR_ORDER,
+  BUFF_ITEMS,
+  BUFF_ORDER,
+  MP_POTIONS,
+  MP_POTION_ORDER,
+} from './itemDefs';
+
+// 新物品表从 itemDefs 统一导出，旧调用方仍从 combatStore 取，避免两套数据。
+export {
+  ACCESSORIES,
+  ACCESSORY_ORDER,
+  ARMORS,
+  ARMOR_ORDER,
+  BUFF_ITEMS,
+  BUFF_ORDER,
+  MP_POTIONS,
+  MP_POTION_ORDER,
+} from './itemDefs';
 
 /**
  * 战斗数值：等级 / 经验 / 攻防血蓝 / 装备 / 掉落 / 飘字。
@@ -39,12 +61,12 @@ export function statsAt(level) {
 
 /** 武器表。atk 是加算；color 只给背包格子上色用。 */
 export const WEAPONS = {
-  wood: { id: 'wood', name: '木质登山杖', atk: 10, color: '#e4d0a4', hint: '出门随便砍的一根', desc: '山路上随手折下的木杖。不趁手，但出门总比空着手强。' },
-  iron: { id: 'iron', name: '玄铁短戟', atk: 28, color: '#c5cdd6', hint: '路边铁匠随手打的', desc: '铁匠铺里打出来的短戟，分量压手，戳出去比木杖疼得多。' },
-  frost: { id: 'frost', name: '霜华杖', atk: 48, color: '#b7e7ff', hint: '杖头结着不化的冰', desc: '杖头凝着一层不化的霜。打在身上先是疼，接着是麻。' },
-  ember: { id: 'ember', name: '赤焰矛', atk: 76, color: '#ff7a2a', hint: '矛尖一直在烧', desc: '矛尖常年烧着。靠近时能感到热气，刺中会多带一层灼痛。' },
-  storm: { id: 'storm', name: '雷纹刀', atk: 118, color: '#9ecbff', hint: '刃上走着细雷', desc: '刀身刻着雷纹，挥起来有细碎的电光顺着刃走。' },
-  blood: { id: 'blood', name: '血棘魔剑', atk: 156, color: '#ff2040', hint: '刃上长着会动的血刺', desc: '剑脊上生着会动的血刺。拿着它的时候，手心总是热的。' },
+  wood: { id: 'wood', name: '木质登山杖', atk: 10, color: '#e4d0a4', plate: '/props/ui/gear-wood.png', hint: '出门随便砍的一根', desc: '山路上随手折下的木杖。不趁手，但出门总比空着手强。' },
+  iron: { id: 'iron', name: '玄铁短戟', atk: 28, color: '#c5cdd6', plate: '/props/ui/gear-iron.png', hint: '路边铁匠随手打的', desc: '铁匠铺里打出来的短戟，分量压手，戳出去比木杖疼得多。' },
+  frost: { id: 'frost', name: '霜华杖', atk: 48, color: '#b7e7ff', plate: '/props/ui/gear-frost.png', hint: '杖头结着不化的冰', desc: '杖头凝着一层不化的霜。打在身上先是疼，接着是麻。' },
+  ember: { id: 'ember', name: '赤焰矛', atk: 76, color: '#ff7a2a', plate: '/props/ui/gear-ember.png', hint: '矛尖一直在烧', desc: '矛尖常年烧着。靠近时能感到热气，刺中会多带一层灼痛。' },
+  storm: { id: 'storm', name: '雷纹刀', atk: 118, color: '#9ecbff', plate: '/props/ui/gear-storm.png', hint: '刃上走着细雷', desc: '刀身刻着雷纹，挥起来有细碎的电光顺着刃走。' },
+  blood: { id: 'blood', name: '血棘魔剑', atk: 156, color: '#ff2040', plate: '/props/ui/gear-blood.png', hint: '刃上长着会动的血刺', desc: '剑脊上生着会动的血刺。拿着它的时候，手心总是热的。' },
 };
 
 export const WEAPON_ORDER = ['wood', 'iron', 'frost', 'ember', 'storm', 'blood'];
@@ -58,23 +80,98 @@ export const MP_REGEN_PER_SEC = MP_REGEN_BASE * 0.7;
  * color / glow 是瓶身和光晕的颜色，地上的掉落物和背包格子共用。
  */
 export const POTIONS = {
-  hp: { id: 'hp', name: '回血丹', hp: 72, color: '#d63a32', glow: '#ff6a55', hint: '山脚药铺的寻常丹药', desc: '山脚药铺随处可买的丹药。苦，但能把伤口慢慢合上。' },
-  hpMid: { id: 'hpMid', name: '凝元丹', hp: 180, color: '#e0942a', glow: '#ffc266', hint: '精怪身上才摸得到', desc: '从精怪身上搜出来的丹药，药力比寻常回血丹厚实一截。' },
-  hpBig: { id: 'hpBig', name: '还魂丹', hp: 420, color: '#a04ae0', glow: '#d49bff', hint: '只有大妖才舍得带', desc: '大妖才带在身上的丹药。一口气灌下去，像把人从鬼门关拽回来。' },
+  hp: { id: 'hp', kind: 'hp', name: '回血丹', hp: 72, mp: 0, color: '#d63a32', glow: '#ff6a55', plate: '/props/ui/pot-hp.png', hint: '山脚药铺的寻常丹药', desc: '山脚药铺随处可买的丹药。苦，但能把伤口慢慢合上。' },
+  hpMid: { id: 'hpMid', kind: 'hp', name: '凝元丹', hp: 180, mp: 0, color: '#e0942a', glow: '#ffc266', plate: '/props/ui/pot-hpmid.png', hint: '精怪身上才摸得到', desc: '从精怪身上搜出来的丹药，药力比寻常回血丹厚实一截。' },
+  hpBig: { id: 'hpBig', kind: 'hp', name: '还魂丹', hp: 420, mp: 0, color: '#a04ae0', glow: '#d49bff', plate: '/props/ui/pot-hpbig.png', hint: '只有大妖才舍得带', desc: '大妖才带在身上的丹药。一口气灌下去，像把人从鬼门关拽回来。药力是救人，不是起死回生。' },
+  ...MP_POTIONS,
 };
 
-export const POTION_ORDER = ['hp', 'hpMid', 'hpBig'];
+export const POTION_ORDER = ['hp', 'hpMid', 'hpBig', ...MP_POTION_ORDER];
 
-const START_POTS = { hp: 1, hpMid: 0, hpBig: 0 };
+const START_POTS = { hp: 1, hpMid: 0, hpBig: 0, mp: 0, mpBig: 0 };
+
+/**
+ * 永久成长药：极难获取，只能由主线首通 / 隐藏支线 / 关键探索的剧情脚本发放；
+ * 不可合成、不可从普通怪刷、不可用旧铜钱购买。每份给固定永久属性，cap 为全局上限。
+ * 数据与存档字段先上线，具体投放条件由后续章节脚本用 grantPermanentItem() 发放。
+ */
+export const PERMANENT_ITEMS = {
+  bodyDew: {
+    id: 'bodyDew',
+    name: '淬骨露',
+    stat: 'maxHp',
+    amount: 15,
+    cap: 8,
+    color: '#d9b8a0',
+    icon: 'M13 3h6v4h-1v3.2c2.4 1.2 4 3.6 4 6.3 0 4-3.1 7.5-7 7.5s-7-3.5-7-7.5c0-2.7 1.6-5.1 4-6.3V7h-1V3z',
+    plate: '/props/ui/perm-dew.png',
+    hint: '山泉淬骨的章节奇物',
+    desc: '极难寻得的一小瓶淬骨山露。服下永久增加 15 点最大生命，全局最多服用 8 次（共 +120）。不可合成，也不在寻常掉落里。',
+  },
+  edgeSand: {
+    id: 'edgeSand',
+    name: '砺锋砂',
+    stat: 'atk',
+    amount: 2,
+    cap: 5,
+    color: '#c0c8d2',
+    icon: 'M6 24h20v4H6v-4zm3-4l11-15 3 2-9 13H9zm9-14l3-4 2 1.5-2.5 3.5L18 6z',
+    plate: '/props/ui/perm-sand.png',
+    hint: '磨剑用的旧砂',
+    desc: '极难寻得的一小匣砺锋旧砂。服下永久增加 2 点攻击，全局最多服用 5 次（共 +10）。不可合成，也不在寻常掉落里。',
+  },
+  guardPowder: {
+    id: 'guardPowder',
+    name: '固元散',
+    stat: 'def',
+    amount: 1,
+    cap: 5,
+    color: '#b8c0a8',
+    icon: 'M16 4l10 4v8c0 6-4 10-10 12C10 26 6 22 6 16V8l10-4zm0 4l-6 2.4V16c0 4 2.4 6.8 6 8.4 3.6-1.6 6-4.4 6-8.4V10.4L16 8z',
+    plate: '/props/ui/perm-guard.png',
+    hint: '固本培元的老方',
+    desc: '极难寻得的一小包固元散。服下永久增加 1 点防御，全局最多服用 5 次（共 +5）。不可合成，也不在寻常掉落里。',
+  },
+  spiritDew: {
+    id: 'spiritDew',
+    name: '澄神露',
+    stat: 'maxMp',
+    amount: 4,
+    cap: 5,
+    color: '#9ab8c8',
+    icon: 'M16 4c5 7 7 11 7 15a7 7 0 0 1-14 0c0-4 2-8 7-15zm0 5c-2.4 3.4-4 6-4 10a4 4 0 0 0 8 0c0-4-1.6-6.6-4-10z',
+    plate: '/props/ui/perm-spirit.png',
+    hint: '澄心静气的一滴',
+    desc: '极难寻得的一小瓶澄神露。服下永久增加 4 点最大法力，全局最多服用 5 次（共 +20）。不可合成，也不在寻常掉落里。',
+  },
+};
+
+export const PERMANENT_ORDER = ['bodyDew', 'edgeSand', 'guardPowder', 'spiritDew'];
+
+const STAT_LABEL = { maxHp: '最大生命', maxMp: '最大法力', atk: '攻击', def: '防御' };
 
 export const combat = {
   level: 1,
   xp: 0,
-  hp: BASE.hp,
-  mp: BASE.mp,
+  hp: BASE.hp + ARMORS.cloth.maxHp,
+  mp: BASE.mp + ARMORS.cloth.maxMp,
   weapon: 'wood',
   owned: { wood: true },
+  /** 衣甲槽（默认粗布短褐）与已拥有衣甲 */
+  armor: 'cloth',
+  ownedArmor: { cloth: true },
+  /** 配饰槽（支线纪念/小便利，不是神器） */
+  accessory: '',
+  ownedAccessory: {},
+  /** 临时增益药剩余秒数：{ atk, def, maxHp, mpRegen }；不存档 */
+  buffs: { atk: 0, def: 0, maxHp: 0, mpRegen: 0 },
+  /** 背包里还没喝的临时增益药 */
+  buffPots: { atkPowder: 0, defOintment: 0, giantSoup: 0, focusIncense: 0 },
   pots: { ...START_POTS },
+  /** 永久成长药已经服下的属性加成（不随等级/装备变化） */
+  permanent: { maxHp: 0, maxMp: 0, atk: 0, def: 0 },
+  /** 背包里还没服用的永久成长药数量 */
+  permanentPots: { bodyDew: 0, edgeSand: 0, guardPowder: 0, spiritDew: 0 },
   /** Q 键喝的血药 id，在背包里选 */
   quickPot: 'hp',
   toast: '',
@@ -92,6 +189,8 @@ export const combat = {
   whirlCd: 0,
   /** 已学会的技能 id。现在开局四种都会，存档会把这份记下来 */
   skills: ['attack', 'skill', 'whirl', 'wulai'],
+  /** 苔缠、雾缠枝缠上之后的迟滞，秒。清苔水清掉。 */
+  slow: 0,
 };
 
 /** 地上的掉落物。Loot.jsx 每帧读这份。 */
@@ -108,6 +207,8 @@ export const fx = {
   knockZ: 0,
   /** K 砸中时屏幕金闪 */
   skill: 0,
+  /** 打中时沿刀口飞出的火花 */
+  sparks: [],
 };
 
 let lootUid = 1;
@@ -120,7 +221,15 @@ export function resetCombat() {
   combat.mp = BASE.mp;
   combat.weapon = 'wood';
   combat.owned = { wood: true };
+  combat.armor = 'cloth';
+  combat.ownedArmor = { cloth: true };
+  combat.accessory = '';
+  combat.ownedAccessory = {};
+  combat.buffs = { atk: 0, def: 0, maxHp: 0, mpRegen: 0 };
+  combat.buffPots = { atkPowder: 0, defOintment: 0, giantSoup: 0, focusIncense: 0 };
   combat.pots = { ...START_POTS };
+  combat.permanent = { maxHp: 0, maxMp: 0, atk: 0, def: 0 };
+  combat.permanentPots = { bodyDew: 0, edgeSand: 0, guardPowder: 0, spiritDew: 0 };
   combat.quickPot = 'hp';
   combat.toast = '';
   combat.toastAge = 0;
@@ -139,8 +248,12 @@ export function resetCombat() {
   fx.knockX = 0;
   fx.knockZ = 0;
   fx.skill = 0;
+  fx.sparks.length = 0;
   loot.length = 0;
   floats.length = 0;
+  const initial = liveStats();
+  combat.hp = initial.maxHp;
+  combat.mp = initial.maxMp;
   spawnMapStarterLoot();
 }
 
@@ -154,14 +267,132 @@ export function spawnMapStarterLoot() {
 
 export function liveStats() {
   const s = statsAt(combat.level);
-  const w = WEAPONS[combat.weapon];
+  const w = WEAPONS[combat.weapon] || null;
+  const perm = combat.permanent || { maxHp: 0, maxMp: 0, atk: 0, def: 0 };
+  const armor = ARMORS[combat.armor] || null;
+  const acc = ACCESSORIES[combat.accessory] || null;
+  let maxHp = s.maxHp + (perm.maxHp || 0) + (armor?.maxHp || 0) + (acc?.maxHp || 0);
+  let maxMp = s.maxMp + (perm.maxMp || 0) + (armor?.maxMp || 0) + (acc?.maxMp || 0);
+  let atk = s.atk + (w ? w.atk : 0) + (perm.atk || 0) + (acc?.atk || 0);
+  let def = s.def + (perm.def || 0) + (armor?.def || 0) + (acc?.def || 0);
+  const buffs = combat.buffs || { atk: 0, def: 0, maxHp: 0, mpRegen: 0 };
+  if ((buffs.atk || 0) > 0) atk = Math.round(atk * (1 + BUFF_ITEMS.atkPowder.amount));
+  if ((buffs.def || 0) > 0) def = Math.round(def * (1 + BUFF_ITEMS.defOintment.amount));
+  if ((buffs.maxHp || 0) > 0) maxHp = Math.round(maxHp * (1 + BUFF_ITEMS.giantSoup.amount));
   return {
     ...s,
-    atk: s.atk + (w ? w.atk : 0),
+    maxHp,
+    maxMp,
+    atk,
+    def,
     weaponAtk: w ? w.atk : 0,
     weaponName: w ? w.name : '未装备',
+    armorName: armor ? armor.name : '未装备',
+    accessoryName: acc ? acc.name : '未装备',
+    healBoost: acc?.healBoost || 0,
+    slowResist: acc?.slowResist || 0,
+    fogBoost: acc?.fogBoost || 0,
+    permanentAtk: perm.atk || 0,
+    permanentDef: perm.def || 0,
     xpNeed: xpToNext(combat.level),
   };
+}
+
+/** 当前每秒回蓝（含凝神香临时增益）。 */
+export function mpRegenRate() {
+  const buffs = combat.buffs || {};
+  return MP_REGEN_PER_SEC * ((buffs.mpRegen || 0) > 0 ? 1 + BUFF_ITEMS.focusIncense.amount : 1);
+}
+
+/** 每帧扣临时增益药的剩余时间；药效结束时把临时上限收回并 clamp 当前血蓝。 */
+export function tickBuffs(dt) {
+  const buffs = combat.buffs;
+  if (!buffs || !(dt > 0)) return;
+  let ended = false;
+  for (const key of ['atk', 'def', 'maxHp', 'mpRegen']) {
+    if ((buffs[key] || 0) > 0) {
+      buffs[key] = Math.max(0, buffs[key] - dt);
+      if (buffs[key] === 0) ended = true;
+    }
+  }
+  if (ended) {
+    const s = liveStats();
+    combat.hp = Math.min(combat.hp, s.maxHp);
+    combat.mp = Math.min(combat.mp, s.maxMp);
+  }
+}
+
+export function grantBuffItem(id, n = 1) {
+  if (!BUFF_ITEMS[id] || !(n > 0)) return false;
+  const held = combat.buffPots?.[id] || 0;
+  combat.buffPots[id] = Math.min(99, held + Math.round(n));
+  combat.toast = `获得 ${BUFF_ITEMS[id].name}`;
+  combat.toastAge = 2.2;
+  return true;
+}
+
+/** 喝下临时增益药：同类药力还在时不能续喝；死亡或读档后清空。 */
+export function useBuffItem(id) {
+  const item = BUFF_ITEMS[id];
+  if (!item || combat.dead) return false;
+  if ((combat.buffPots?.[id] || 0) <= 0) return false;
+  if ((combat.buffs?.[item.stat] || 0) > 0) {
+    combat.toast = `${item.name}的药力还没散`;
+    combat.toastAge = 1.8;
+    return false;
+  }
+  combat.buffPots[id] -= 1;
+  combat.buffs[item.stat] = item.duration;
+  if (item.stat === 'maxHp') {
+    const s = liveStats();
+    combat.hp = Math.min(s.maxHp, combat.hp + Math.round(s.maxHp * 0.1));
+  }
+  const label = { atk: '攻击', def: '防御', maxHp: '最大生命', mpRegen: '回蓝' }[item.stat] || item.stat;
+  const pct = Math.round(item.amount * 100);
+  combat.toast = `服下${item.name} · ${label} +${pct}% · ${item.duration}秒`;
+  combat.toastAge = 2.6;
+  return true;
+}
+
+/** 已服用的次数（按永久加成折算，存档只需保存 permanent 四项）。 */
+export function permanentUsed(id) {
+  const item = PERMANENT_ITEMS[id];
+  if (!item) return 0;
+  return Math.round((combat.permanent?.[item.stat] || 0) / item.amount);
+}
+
+/** 发放永久成长药到背包（章节脚本/首通/隐藏支线用；普通掉落不要调用）。 */
+export function grantPermanentItem(id, n = 1) {
+  const item = PERMANENT_ITEMS[id];
+  if (!item || !(n > 0)) return false;
+  const used = permanentUsed(id);
+  const held = combat.permanentPots?.[id] || 0;
+  const room = Math.max(0, item.cap - used - held);
+  if (room <= 0) return false;
+  const add = Math.min(room, Math.round(n));
+  combat.permanentPots[id] = held + add;
+  combat.toast = `获得 ${item.name} · ${add} 份（极稀有）`;
+  combat.toastAge = 3.2;
+  return true;
+}
+
+/** 服用永久成长药：消耗一份，永久增加属性；达到全局上限后不能再服。 */
+export function usePermanentItem(id) {
+  const item = PERMANENT_ITEMS[id];
+  if (!item || combat.dead) return false;
+  if ((combat.permanentPots?.[id] || 0) <= 0) return false;
+  if (permanentUsed(id) >= item.cap) {
+    combat.toast = `${item.name}已到服用上限`;
+    combat.toastAge = 2.2;
+    return false;
+  }
+  combat.permanentPots[id] -= 1;
+  combat.permanent[item.stat] = (combat.permanent[item.stat] || 0) + item.amount;
+  if (item.stat === 'maxHp') combat.hp = Math.min(liveStats().maxHp, combat.hp + item.amount);
+  if (item.stat === 'maxMp') combat.mp = Math.min(liveStats().maxMp, combat.mp + item.amount);
+  combat.toast = `服下${item.name} · 永久${STAT_LABEL[item.stat]}+${item.amount}（${permanentUsed(id)}/${item.cap}）`;
+  combat.toastAge = 3;
+  return true;
 }
 
 /** 伤害：攻 - 防×0.55，至少 1，再抖 15% */
@@ -180,7 +411,7 @@ export function gainXp(amount) {
     up += 1;
   }
   if (up) {
-    const s = statsAt(combat.level);
+    const s = liveStats();
     combat.hp = s.maxHp;
     combat.mp = s.maxMp;
     combat.toast = up > 1 ? `连升 ${up} 级！现在 ${combat.level} 级` : `升级！${combat.level} 级`;
@@ -205,6 +436,7 @@ export function takeHit(dmg) {
     combat.deathStain = { x: world.x, y: world.y, z: world.z, age: 0 };
     combat.toast = '';
     combat.toastAge = 0;
+    combat.buffs = { atk: 0, def: 0, maxHp: 0, mpRegen: 0 };
     resetMoves(world);
     world.lock = false;
     world.striking = false;
@@ -216,7 +448,7 @@ export function takeHit(dmg) {
 }
 
 export function healTo(frac = 0.55) {
-  const s = statsAt(combat.level);
+  const s = liveStats();
   combat.hp = Math.max(combat.hp, Math.round(s.maxHp * frac));
   combat.mp = Math.max(combat.mp, Math.round(s.maxMp * 0.4));
   combat.dead = false;
@@ -250,6 +482,66 @@ export function unequipWeapon() {
   return true;
 }
 
+function clampVitalsToStats() {
+  const s = liveStats();
+  combat.hp = Math.min(combat.hp, s.maxHp);
+  combat.mp = Math.min(combat.mp, s.maxMp);
+}
+
+export function grantArmor(id) {
+  if (!ARMORS[id] || combat.ownedArmor?.[id]) return false;
+  combat.ownedArmor[id] = true;
+  combat.toast = `获得 ${ARMORS[id].name} · 头像背包里装备`;
+  combat.toastAge = 3.6;
+  return true;
+}
+
+export function equipArmor(id) {
+  if (!ARMORS[id] || !combat.ownedArmor?.[id]) return false;
+  combat.armor = id;
+  combat.toast = `装备 ${ARMORS[id].name}`;
+  combat.toastAge = 1.6;
+  clampVitalsToStats();
+  return true;
+}
+
+export function unequipArmor() {
+  const a = ARMORS[combat.armor];
+  if (!a) return false;
+  combat.armor = '';
+  combat.toast = `卸下 ${a.name}`;
+  combat.toastAge = 1.6;
+  clampVitalsToStats();
+  return true;
+}
+
+export function grantAccessory(id) {
+  if (!ACCESSORIES[id] || combat.ownedAccessory?.[id]) return false;
+  combat.ownedAccessory[id] = true;
+  combat.toast = `获得 ${ACCESSORIES[id].name} · 头像背包里装备`;
+  combat.toastAge = 3.6;
+  return true;
+}
+
+export function equipAccessory(id) {
+  if (!ACCESSORIES[id] || !combat.ownedAccessory?.[id]) return false;
+  combat.accessory = id;
+  combat.toast = `装备 ${ACCESSORIES[id].name}`;
+  combat.toastAge = 1.6;
+  clampVitalsToStats();
+  return true;
+}
+
+export function unequipAccessory() {
+  const a = ACCESSORIES[combat.accessory];
+  if (!a) return false;
+  combat.accessory = '';
+  combat.toast = `卸下 ${a.name}`;
+  combat.toastAge = 1.6;
+  clampVitalsToStats();
+  return true;
+}
+
 /**
  * Q 槽里的药没货了，就换成背包里还有的最低一档（先喝便宜的）。
  * 什么药都没有时保持原选择。返回是否换了。
@@ -271,17 +563,30 @@ export function setQuickPotion(id) {
   return true;
 }
 
-/** 喝一瓶血药。不传 id 就喝 Q 槽里选的那种。 */
+/** 喝一瓶恢复药（血药或蓝药）。不传 id 就喝 Q 槽里选的那种。 */
 export function usePotion(id = combat.quickPot) {
   const pot = POTIONS[id];
   if (combat.dead || !pot) return false;
   if ((combat.pots[id] || 0) <= 0) return false;
-  const s = statsAt(combat.level);
-  if (combat.hp >= s.maxHp - 0.5) return false;
+  const s = liveStats();
+  const kind = pot.kind || 'hp';
+  const cap = kind === 'mp' ? s.maxMp : s.maxHp;
+  const cur = kind === 'mp' ? combat.mp : combat.hp;
+  if (cur >= cap - 0.5) return false;
   combat.pots[id] -= 1;
-  const add = Math.min(pot.hp, s.maxHp - combat.hp);
-  combat.hp += add;
-  spawnFloat(world.x, world.y + 1.7, world.z, `+${Math.round(add)}`, '#7dff9a', 1.05);
+  const boost = 1 + (s.healBoost || 0);
+  const raw = kind === 'mp' ? (pot.mp || 0) : (pot.hp || 0);
+  const add = Math.min(Math.round(raw * boost), cap - cur);
+  if (kind === 'mp') combat.mp += add;
+  else combat.hp += add;
+  spawnFloat(
+    world.x,
+    world.y + 1.7,
+    world.z,
+    `+${Math.round(add)}`,
+    kind === 'mp' ? '#6ab8ff' : '#7dff9a',
+    1.05,
+  );
   combat.toast = `喝下${pot.name} +${Math.round(add)}`;
   combat.toastAge = 1.8;
   if (refillQuickPot()) {
@@ -304,8 +609,9 @@ export function spawnLoot(x, z, id) {
 export function rollDrops(table, x, z) {
   if (!table) return;
   for (const [id, p] of Object.entries(table)) {
-    if (id === 'mp') continue;
     if (WEAPONS[id] && combat.owned[id]) continue;
+    if (ARMORS[id] && combat.ownedArmor?.[id]) continue;
+    if (ACCESSORIES[id] && combat.ownedAccessory?.[id]) continue;
     if (Math.random() < p) spawnLoot(x, z, id);
   }
 }
@@ -325,6 +631,18 @@ export function tryPickup(x, z) {
       combat.toast =
         combat.quickPot === pot.id ? `捡到${pot.name} · 按 Q 使用` : `捡到${pot.name} · 已放进背包`;
       combat.toastAge = 2.6;
+    } else if (BUFF_ITEMS[it.id]) {
+      grantBuffItem(it.id, 1);
+    } else if (ARMORS[it.id]) {
+      if (!grantArmor(it.id)) {
+        combat.toast = '已经有这件衣甲了';
+        combat.toastAge = 1.4;
+      }
+    } else if (ACCESSORIES[it.id]) {
+      if (!grantAccessory(it.id)) {
+        combat.toast = '已经有这件配饰了';
+        combat.toastAge = 1.4;
+      }
     } else if (!grantWeapon(it.id)) {
       combat.toast = '已经有这件武器了';
       combat.toastAge = 1.4;
@@ -346,6 +664,13 @@ export function spawnFloat(x, y, z, text, color, scale = 1) {
     jx: (Math.random() - 0.5) * 0.5,
   });
   if (floats.length > 28) floats.shift();
+}
+
+export function noteHit(x, y, z, dx, dz) {
+  fx.sparks.push({
+    x, y, z, dx, dz, age: 0, life: 0.3,
+  });
+  if (fx.sparks.length > 10) fx.sparks.shift();
 }
 
 export function bang({ shake = 0.16, stop = 0.04, knockX = 0, knockZ = 0 } = {}) {
@@ -387,6 +712,9 @@ export const world = {
   craterArmed: false,
   /** 砸地后留在世界里的岩浆坑 */
   crater: { on: false, x: 0, y: 0, z: 0, r: 6.5, age: 0 },
+  /** 深雾里迷向。驱雾散把它按下去。 */
+  mistLost: false,
+  mistClear: 0,
 };
 
 export const SWING_TIME = MOVES.stab.time;

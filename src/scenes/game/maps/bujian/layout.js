@@ -29,3 +29,6 @@ export const VILLAGE = {
   stele: { x: -4.2, z: 10.6 },
   well: { x: 2.4, z: -6.2 },
 };
+
+/** 村西尽头的荒废祠堂。门朝南，人站在门槛外。尺寸是模型落地后的包围盒。 */
+export const SHRINE = { x: -11.4, z: -6.4, w: 3.09, d: 3.08 };

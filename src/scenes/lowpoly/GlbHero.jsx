@@ -8,8 +8,8 @@ const HERO_HEIGHT = 1.78;
 
 /**
  * 小武的 GLB 展示模型。
- * 用的是外部平台 HiTem3D 生成的完整 3D 模型（原文件 public/models/cast/hitem3d.glb，
- * 约 36 万面 + 4096² UV 贴图），比本地 SDF/TripoSR 方案精细得多，这里直接加载同一份拷贝。
+ * 基于 HiTem3D 生成的原模，离线微调头部姿态和视线，
+ * 保留原拓扑（约 36 万面）、UV 和 4096² 贴图分辨率。
  * 低多边形展示场景用；游戏内走跑跳仍走程序化骨骼模型。
  */
 export default function GlbHero() {

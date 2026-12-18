@@ -10,7 +10,6 @@ import { gateOf } from '../links';
 import { Piece, WoodFloor } from '../kit/Furnish';
 import RelicPiece from '../kit/relicPiece';
 import { ROOM } from './furnish';
-import HitemPreview from './HitemPreview';
 
 /** 通往门前山道的木牌。位置跟剧情热点共用一份坐标。 */
 const GATE_ROAD = gateOf('banshan', 'yudao');
@@ -71,6 +70,31 @@ function WanNing() {
   return <Stand url={pose.url} position={[pose.x, 0, pose.z]} yaw={pose.yaw} />;
 }
 
+/** 南门口：门框、门槛和两扇向屋里敞开的木门。门扇不挡路，也不做碰撞。 */
+function InnDoor() {
+  const jamb = '#3a261c';
+  const leaf = '#7a5340';
+  const panel = '#5a3b2c';
+  const lintel = '#c4a574';
+  return (
+    <group position={[0, 0, 6.15]}>
+      <Box position={[-1.32, WALL_H / 2, 0]} args={[0.22, WALL_H, 0.36]} color={jamb} />
+      <Box position={[1.32, WALL_H / 2, 0]} args={[0.22, WALL_H, 0.36]} color={jamb} />
+      <Box position={[0, 1.96, 0]} args={[2.86, 0.22, 0.42]} color={jamb} />
+      <Box position={[0, 2.12, 0.08]} args={[3.15, 0.1, 0.56]} color={lintel} roughness={0.72} />
+      <Box position={[0, 0.045, 0.06]} args={[2.5, 0.07, 0.62]} color="#6d5344" />
+      {[-1, 1].map((side) => (
+        <group key={side} position={[side * 1.2, 0, -0.02]} rotation={[0, side * 1.15, 0]}>
+          <Box position={[-side * 0.42, 0.96, 0]} args={[0.84, 1.78, 0.055]} color={leaf} />
+          <Box position={[-side * 0.42, 0.62, 0.03]} args={[0.62, 0.58, 0.02]} color={panel} />
+          <Box position={[-side * 0.42, 1.38, 0.03]} args={[0.62, 0.48, 0.02]} color={panel} />
+          <Box position={[-side * 0.78, 0.96, 0.04]} args={[0.045, 0.16, 0.03]} color="#d2c6b4" roughness={0.45} />
+        </group>
+      ))}
+    </group>
+  );
+}
+
 function YardGate() {
   const [open, setOpen] = useState(() => canLeaveInn());
   useFrame(() => {
@@ -105,6 +129,7 @@ export default function BanshanScene() {
       <Box position={[0, WALL_H / 2, -4.85]} args={[11.6, WALL_H, 0.28]} color="#a07858" />
       <Box position={[-3.6, WALL_H / 2, 6.15]} args={[4.4, WALL_H, 0.28]} color="#3b2c22" />
       <Box position={[3.6, WALL_H / 2, 6.15]} args={[4.4, WALL_H, 0.28]} color="#3b2c22" />
+      <InnDoor />
 
       {ROOM.map((it, i) => (
         <Piece
@@ -119,7 +144,6 @@ export default function BanshanScene() {
       <YardGate />
       <InnDress />
       <WanNing />
-      <HitemPreview />
       <Prop kind="oilPot" position={[-1.0, 0.92, 1.52]} rotation={[0, 0.3, 0]} />
       <Prop kind="redString" position={[1.02, 0.92, 1.5]} rotation={[0, 0.2, 0]} />
       <Prop kind="saltPack" position={[0.92, 0.92, 1.18]} rotation={[0, -0.2, 0]} />

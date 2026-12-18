@@ -1,18 +1,23 @@
 import { MONSTER_KINDS } from '../../monsters/kinds';
 import { bindSongReset } from '../../story/chapter1';
-import { terrainHeight } from './heightfield';
+import { roadCenterX, terrainHeight } from './heightfield';
 
-/** 松间石阶的雾道怪。松风残魂/雾缠枝/夜行蠹按点摆，不进黄山随机分布。 */
-const SPOTS = [
-  ['pineWraith', -3.2, 34],
-  ['pineWraith', 3.0, 22],
-  ['mistVine', 4.6, 44],
-  ['mistVine', -4.8, 8],
-  ['woodborer', 2.4, 18],
-  ['woodborer', -2.4, 18],
-  ['woodborer', 1.8, -8],
-  ['woodborer', -2.1, -8.6],
+/** 沿着石阶两侧散开。茶亭、旧客和谢孤鸿脚边不摆。 */
+const ALONG = [
+  ['pineWraith', 48, 1],
+  ['woodborer', 44, -1],
+  ['mistVine', 40, -1],
+  ['woodborer', 34, 1],
+  ['pineWraith', 22, -1],
+  ['woodborer', 18, 1],
+  ['mistVine', 14, 1],
+  ['woodborer', 10, -1],
+  ['pineWraith', 6, 1],
+  ['woodborer', 2, -1],
+  ['mistVine', -4, -1],
 ];
+
+const SPOTS = ALONG.map(([kind, z, side]) => [kind, roadCenterX(z) + side * 4.6, z]);
 
 function make(id, kind, x, z) {
   const spec = MONSTER_KINDS[kind];

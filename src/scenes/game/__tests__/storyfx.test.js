@@ -54,13 +54,13 @@ describe('剧情特效', () => {
     expect(list[0].x).toBeCloseTo(VILLAGE.envoy.x);
     expect(list[0].z).toBeCloseTo(VILLAGE.envoy.z);
     let guard = 0;
-    while (story.scriptId !== 'envoy-7' && story.talkId && guard++ < 12) advanceTalk();
+    while (story.scriptId !== 'envoy-7' && story.talkId && guard++ < 200) advanceTalk();
     const reach = storyFxList().find((item) => item.id === 'envoy-reach');
     expect(reach, '金光探喉').toBeTruthy();
     expect(reach.x).toBeCloseTo(VILLAGE.qing.x);
     expect(reach.fromX).toBeCloseTo(VILLAGE.envoy.x);
     expect(reach.fromZ).toBeCloseTo(VILLAGE.envoy.z);
-    while (story.scriptId !== 'envoy-9' && story.talkId && guard++ < 20) advanceTalk();
+    while (story.scriptId !== 'envoy-9' && story.talkId && guard++ < 200) advanceTalk();
     const seal = storyFxList().find((item) => item.id === 'envoy-seal');
     expect(seal, '法印撞胸').toBeTruthy();
     expect(seal.x).toBeCloseTo(VILLAGE.xie.x);

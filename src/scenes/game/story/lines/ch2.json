@@ -505,6 +505,54 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "茶亭檐下挂着一盏旧纸灯。泥炉上温着水，缺角木桌上放着一只粗陶碗。",
+      "next": "qin-talk-1"
+    },
+    {
+      "id": "qin-talk-1",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "你一个人在这儿守了多少年？这古道又通到哪儿？",
+      "next": "qin-talk-2"
+    },
+    {
+      "id": "qin-talk-2",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "qin",
+      "text": "记不清了。年轻时给寺观送过柴，后来腿脚不好，就留下守松、看碑。古道翻过松林，该是天都观的后山；可这些年雾重，路越走越少。有些地方明明记得是路，再走就没了。",
+      "next": "qin-talk-3"
+    },
+    {
+      "id": "qin-talk-3",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "雾里那些影子、藤、虫，都是什么？",
+      "next": "qin-talk-4"
+    },
+    {
+      "id": "qin-talk-4",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "qin",
+      "text": "死了没走干净的、被雾养大的、被朽木招来的。山里东西多，不一定都害人。你不去招惹，它们也懒得理你。真正要当心的，不是这些。",
+      "next": "qin-talk-5"
+    },
+    {
+      "id": "qin-talk-5",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "那是什么？",
+      "next": "qin-talk-6"
+    },
+    {
+      "id": "qin-talk-6",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "qin",
+      "text": "是活人放不下的东西。",
       "next": "qin-hub"
     },
     {
@@ -512,47 +560,17 @@
       "scene": "song",
       "kind": "say",
       "speaker": "qin",
-      "text": "你还想问什么？",
+      "text": "半截碑还在倒木底下，别忘了。你还想问什么？",
       "choices": [
         {
-          "id": "ask_home",
-          "label": "你一个人住在这松林里？",
-          "next": "qin-ask-home"
-        },
-        {
-          "id": "ask_road",
-          "label": "这条松风古道，往上通到哪儿？",
-          "next": "qin-ask-road"
-        },
-        {
           "id": "ask_oldguest",
-          "label": "前面石阶上有个影子，总说要赶在暮色前回家。你见过吗？",
+          "label": "前面石阶上那个影子……",
           "next": "qin-ask-oldguest"
         },
         {
           "id": "ask_xie",
-          "label": "前面古松下有个喝酒的大叔，你认识吗？",
+          "label": "古松下喝酒的大叔，你认识吗？",
           "next": "qin-ask-xie"
-        },
-        {
-          "id": "ask_fog",
-          "label": "雾里那些影子、藤、虫，都是什么？",
-          "next": "qin-ask-fog"
-        },
-        {
-          "id": "ask_years",
-          "label": "你在这里守了多少年了？",
-          "next": "qin-ask-years"
-        },
-        {
-          "id": "ask_xie_drink",
-          "label": "你见过谢孤鸿喝酒吗？",
-          "next": "qin-ask-xie-drink"
-        },
-        {
-          "id": "ask_quest",
-          "label": "半截碑的事，我记着了。",
-          "next": "qin-wait"
         },
         {
           "id": "leave",
@@ -560,38 +578,6 @@
           "next": "qin-leave"
         }
       ]
-    },
-    {
-      "id": "qin-ask-home",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "你一个人住在这松林里？",
-      "next": "qin-ask-home-2"
-    },
-    {
-      "id": "qin-ask-home-2",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "qin",
-      "text": "住习惯了。年轻时给寺观里送过柴，后来腿脚不好，就留下守松、看碑。山下有山下的热闹，山里有山里的清静。就是雾大。",
-      "next": "qin-hub"
-    },
-    {
-      "id": "qin-ask-road",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "这条松风古道，往上通到哪儿？",
-      "next": "qin-ask-road-2"
-    },
-    {
-      "id": "qin-ask-road-2",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "qin",
-      "text": "翻过松林，该是天都观的后山。可这些年雾重，路越走越少。有些地方，明明记得是路，再走就没了。",
-      "next": "qin-hub"
     },
     {
       "id": "qin-ask-oldguest",
@@ -638,95 +624,7 @@
       "scene": "song",
       "kind": "say",
       "speaker": "qin",
-      "text": "姓谢的那个？他比你来得早，比我住得还久。那人身上有个洞，拿酒堵着。堵了很多年了。别问他为什么喝那么多。",
-      "next": "qin-hub"
-    },
-    {
-      "id": "qin-ask-fog",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "雾里那些影子、藤、虫，都是什么？",
-      "next": "qin-ask-fog-2"
-    },
-    {
-      "id": "qin-ask-fog-2",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "qin",
-      "text": "死了没走干净的、被雾养大的、被朽木招来的。山里东西多，不一定都害人。你不去招惹，它们也懒得理你。但真正要当心的，不是这些。",
-      "next": "qin-ask-fog-3"
-    },
-    {
-      "id": "qin-ask-fog-3",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "那是什么？",
-      "next": "qin-ask-fog-4"
-    },
-    {
-      "id": "qin-ask-fog-4",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "qin",
-      "text": "是活人放不下的东西。",
-      "next": "qin-hub"
-    },
-    {
-      "id": "qin-ask-years",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "你在这里守了多少年了？",
-      "next": "qin-ask-years-2"
-    },
-    {
-      "id": "qin-ask-years-2",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "qin",
-      "text": "记不清了。腿脚好的时候我往山上送柴，后来走不动远路，就搭了这个棚子。山里的路要有人看着。不然走的人多了，就找不到路了。",
-      "next": "qin-ask-years-3"
-    },
-    {
-      "id": "qin-ask-years-3",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "谁走？活人？",
-      "next": "qin-ask-years-4"
-    },
-    {
-      "id": "qin-ask-years-4",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "qin",
-      "text": "都有。活人，死人，还有那些不知道自己死了的。",
-      "next": "qin-hub"
-    },
-    {
-      "id": "qin-ask-xie-drink",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "你见过谢孤鸿喝酒吗？",
-      "next": "qin-ask-xie-drink-2"
-    },
-    {
-      "id": "qin-ask-xie-drink-2",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "qin",
-      "text": "见过。他喝酒不是贪杯，是压着。不过你别劝他戒。有些人的酒，不是酒。",
-      "next": "qin-hub"
-    },
-    {
-      "id": "qin-wait",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "qin",
-      "text": "半截碑还在倒木底下。找到它，我这心里才算踏实。",
+      "text": "姓谢的那个？他比你来得早，比我住得还久。那人身上有个洞，拿酒堵着。他喝酒不是贪杯，是压着。别劝他戒——有些人的酒，不是酒。",
       "next": "qin-hub"
     },
     {
@@ -2100,7 +1998,7 @@
       "scene": "song",
       "kind": "say",
       "speaker": "wanning",
-      "text": "想问什么？",
+      "text": "雾还没散。想问什么？",
       "choices": [
         {
           "id": "tog",
@@ -2113,49 +2011,9 @@
           "next": "song-wan-alone-1"
         },
         {
-          "id": "spirits",
-          "label": "这些也是人变的？",
-          "next": "song-wan-spirits-1"
-        },
-        {
-          "id": "vine",
-          "label": "这藤蔓看着不像山里的东西。",
-          "next": "song-wan-vine-1"
-        },
-        {
-          "id": "bugs",
-          "label": "虫子也吃人？",
-          "next": "song-wan-bugs-1"
-        },
-        {
-          "id": "qin",
-          "label": "前面那木棚里住着个老人家。他说自己守松、看碑。",
-          "next": "song-wan-qin-1"
-        },
-        {
           "id": "fog",
           "label": "这雾什么时候能散？",
           "next": "song-wan-fog-1"
-        },
-        {
-          "id": "oldguest",
-          "label": "他真的是以前常来店里的客人？",
-          "next": "song-wan-oldguest-1"
-        },
-        {
-          "id": "xie",
-          "label": "你觉得谢孤鸿是什么人？",
-          "next": "song-wan-xie-1"
-        },
-        {
-          "id": "after_xie",
-          "label": "谢孤鸿说的五十年前……",
-          "next": "song-after-xie-1"
-        },
-        {
-          "id": "village",
-          "label": "那村子里有人住吗？",
-          "next": "song-wan-village-1"
         },
         {
           "id": "back",
@@ -2229,86 +2087,6 @@
       "next": "song-wan-hub"
     },
     {
-      "id": "song-wan-spirits-1",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "这些也是人变的？",
-      "next": "song-wan-spirits-2"
-    },
-    {
-      "id": "song-wan-spirits-2",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "不是所有的都记得自己是谁。有些只是风把死前的念头吹散了，又带着走。你别去打它们就没事。挡路了才打。",
-      "next": "song-wan-hub"
-    },
-    {
-      "id": "song-wan-vine-1",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "这藤蔓看着不像山里的东西。",
-      "next": "song-wan-vine-2"
-    },
-    {
-      "id": "song-wan-vine-2",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "山里怪东西多了。你当它是会咬人的草就行。别让根须缠脚。",
-      "next": "song-wan-hub"
-    },
-    {
-      "id": "song-wan-bugs-1",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "虫子也吃人？",
-      "next": "song-wan-bugs-2"
-    },
-    {
-      "id": "song-wan-bugs-2",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "不吃人。咬一口疼两天。你一下打一群，别慢慢戳。",
-      "next": "song-wan-hub"
-    },
-    {
-      "id": "song-wan-qin-1",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "前面那木棚里住着个老人家。他说自己守松、看碑。",
-      "next": "song-wan-qin-2"
-    },
-    {
-      "id": "song-wan-qin-2",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "老秦？我小时候好像见过。姐姐说他一直住在山上。他还记得我吗？",
-      "next": "song-wan-qin-3"
-    },
-    {
-      "id": "song-wan-qin-3",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "他问你是不是半山居的丫头。",
-      "next": "song-wan-qin-4"
-    },
-    {
-      "id": "song-wan-qin-4",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "……那他记性还不坏。",
-      "next": "song-wan-hub"
-    },
-    {
       "id": "song-wan-fog-1",
       "scene": "song",
       "kind": "say",
@@ -2338,70 +2116,6 @@
       "kind": "say",
       "speaker": "wanning",
       "text": "住山里的，不知道路怎么活。",
-      "next": "song-wan-hub"
-    },
-    {
-      "id": "song-wan-oldguest-1",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "他真的是以前常来店里的客人？",
-      "next": "song-wan-oldguest-2"
-    },
-    {
-      "id": "song-wan-oldguest-2",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "嗯。他每次来都坐靠门那张桌子。点两样小菜，吃得很慢。有一次下大雨，他等了很久才走。说家里有人等他吃饭。",
-      "next": "song-wan-oldguest-3"
-    },
-    {
-      "id": "song-wan-oldguest-3",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "后来就再没来？",
-      "next": "song-wan-oldguest-4"
-    },
-    {
-      "id": "song-wan-oldguest-4",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "后来就再没来。",
-      "next": "song-wan-hub"
-    },
-    {
-      "id": "song-wan-xie-1",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "你觉得他是什么人？",
-      "next": "song-wan-xie-2"
-    },
-    {
-      "id": "song-wan-xie-2",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "不像好人，也不像坏人。像个欠了很多债还没还的人。他说五十年前没能把一个村子的人带回来……他说那时候，眼睛不像喝醉的。",
-      "next": "song-wan-xie-3"
-    },
-    {
-      "id": "song-wan-xie-3",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "你信他？",
-      "next": "song-wan-xie-4"
-    },
-    {
-      "id": "song-wan-xie-4",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "信一半。至少他教的武来，不像是骗人的。",
       "next": "song-wan-hub"
     },
     {
@@ -2442,38 +2156,6 @@
       "kind": "aside",
       "speaker": "narr",
       "text": "武来。向山开口。山会收走一样东西。小武下意识握了一下拳。他还没想好要问山什么。可他知道，总有一天他得站在山前开口。",
-      "next": "song-wan-hub"
-    },
-    {
-      "id": "song-wan-village-1",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "那村子里有人住吗？",
-      "next": "song-wan-village-2"
-    },
-    {
-      "id": "song-wan-village-2",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "看不见炊烟，也闻不到饭味。可屋舍又不像荒了很久。上去看看就知道了。",
-      "next": "song-wan-village-3"
-    },
-    {
-      "id": "song-wan-village-3",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "你小心点。",
-      "next": "song-wan-village-4"
-    },
-    {
-      "id": "song-wan-village-4",
-      "scene": "song",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "你也是。",
       "next": "song-wan-hub"
     },
     {

@@ -7,7 +7,8 @@ import { urlParam } from './lib/hooks/useUrlParams';
 // 二期暂时停用低多边形参考照片；恢复时把本文件里带「参考照片停用」的注释一起放开
 // import { REFERENCE_PHOTO } from './config/assets';
 import { GAME_TITLE } from './config/lore';
-import { DEFAULT_MODE, MODES } from './config/modes';
+import { DEFAULT_MODE, MODES, resolveLowPolyHero } from './config/modes';
+import { resolveRigWeapon, rigWeaponSlot, RIG_PREVIEW_WEAPONS } from './config/rigPreviewWeapons';
 import { beginGameLoad, noteGameLoadStage, resetGameLoad } from './scenes/game/stores/gameLoadingStore';
 import HomeScreen from './scenes/home/HomeScreen';
 import { isGamePerfMobile, setGamePerfMobile } from './scenes/game/config/perf';
@@ -24,9 +25,10 @@ const LowPolyScene = lazy(() => import('./scenes/lowpoly/LowPolyScene'));
 const MobileGameFrame = lazy(() => import('./scenes/game/mobile/MobileGameFrame'));
 const MobileRotateFab = lazy(() => import('./scenes/game/mobile/MobileRotateFab'));
 const MobileViewRotator = lazy(() => import('./scenes/game/mobile/MobileViewRotator'));
+const lowPolyHero = resolveLowPolyHero(urlParam.string('hero'));
 
 /** 渲染当前模式的场景（画布配置来自 MODES） */
-function ModeCanvas({ mode, autoRotate, controlsRef, canvasKey = 'normal', mobileLayoutSync = false }) {
+function ModeCanvas({ mode, autoRotate, controlsRef, canvasKey = 'normal', mobileLayoutSync = false, rigAction, rigWeapon }) {
   const cfg = MODES[mode];
   const isGame = mode === 'game';
   const [perf, setPerf] = useState(null);
@@ -70,7 +72,7 @@ function ModeCanvas({ mode, autoRotate, controlsRef, canvasKey = 'normal', mobil
       )}
       {mode === 'lowpoly' && (
         <Suspense fallback={null}>
-          <LowPolyScene />
+          <LowPolyScene hero={lowPolyHero} rigAction={rigAction} rigWeapon={rigWeapon} />
           <OrbitControls
             ref={controlsRef}
             makeDefault
@@ -88,14 +90,32 @@ function ModeCanvas({ mode, autoRotate, controlsRef, canvasKey = 'normal', mobil
   );
 }
 
+const RIG_ACTIONS = {
+  idle: '站立', walk: '走路', jog: '小跑', run: '奔跑', runarmed: '持械奔跑', jump: '跳跃',
+  look: '转头点头', hands: '手指开合', control: '键盘移动',
+};
+const RIG_COMBAT_ACTIONS = {
+  straight: '直拳', hook: '摆拳', kick: '前踢', swordhold: '双手持剑', swordslash: '跨步斜斩',
+  seal: '单手推诀', mountain: '双手引山',
+};
+const RIG_WEAPON_OPTIONS = [
+  { value: '', label: '随动作默认' },
+  ...Object.entries(RIG_PREVIEW_WEAPONS).map(([value, label]) => ({ value, label })),
+];
+
 export default function App() {
   const controlsRef = useRef();
   const initialMode = MODES[urlParam.string('mode')] ? urlParam.string('mode') : DEFAULT_MODE;
   const [mode, setMode] = useState(initialMode);
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState(() => initialMode === 'game' && urlParam.bool('drill'));
   // 参考照片停用
   // const [showRef, setShowRef] = useState(urlParam.bool('ref', true));
   const [autoRotate, setAutoRotate] = useState(urlParam.bool('auto', mode === 'lowpoly'));
+  const [rigAction, setRigAction] = useState(() => {
+    const action = urlParam.string('action');
+    return Object.hasOwn(RIG_ACTIONS, action) || Object.hasOwn(RIG_COMBAT_ACTIONS, action) ? action : 'idle';
+  });
+  const [rigWeapon, setRigWeapon] = useState(() => resolveRigWeapon(urlParam.string('weapon')));
   // 参考照片停用
   // const [overlay, setOverlay] = useState(urlParam.number('overlay', 0));
   const gameMobile = useGameMobile();
@@ -107,6 +127,7 @@ export default function App() {
   const cfg = MODES[mode];
   const isGame = mode === 'game';
   const isLowPoly = mode === 'lowpoly';
+  const rigPreview = isLowPoly && lowPolyHero === 'rig';
   const mobileGame = isGame && gameMobile.active;
   if (isGamePerfMobile() !== mobileGame) setGamePerfMobile(mobileGame);
   const pageBox = usePageBox(pageRef, mobileGame);
@@ -181,6 +202,26 @@ export default function App() {
         onClick: () => setMode(key),
       })),
     },
+    ...(rigPreview ? [RIG_ACTIONS, RIG_COMBAT_ACTIONS].map((actions) => ({
+      type: 'group',
+      items: Object.entries(actions).map(([key, label]) => ({
+        type: 'button',
+        label,
+        active: key === rigAction,
+        onClick: () => setRigAction(key),
+      })),
+    })) : []),
+    {
+      type: 'select',
+      label: '预览武器',
+      options: RIG_WEAPON_OPTIONS,
+      value: rigWeapon,
+      onChange: (id) => {
+        setRigWeapon(id);
+        if (id && !rigWeaponSlot(rigAction)) setRigAction('swordhold');
+      },
+      hidden: !rigPreview,
+    },
     // 参考照片停用
     // {
     //   type: 'slider',
@@ -245,7 +286,7 @@ export default function App() {
           </Suspense>
         ) : (
           <>
-            <ModeCanvas mode={mode} autoRotate={autoRotate} controlsRef={controlsRef} />
+            <ModeCanvas mode={mode} autoRotate={autoRotate} controlsRef={controlsRef} rigAction={rigAction} rigWeapon={rigWeapon} />
             {gameUi}
           </>
         )}
@@ -263,8 +304,10 @@ export default function App() {
         */}
         {!isGame && <span className="tag">{cfg.tag}</span>}
 
-        <ControlPanel items={panelItems} keyboardFocus={!isGame} />
-        <div className="hint">{cfg.hint}</div>
+        <ControlPanel items={panelItems} keyboardFocus={!isGame} className={rigPreview ? 'panel rig-panel' : 'panel'} />
+        <div className="hint">
+          {rigPreview && rigAction === 'control' ? 'WASD / 方向键移动 · Shift 小跑 · 空格跳跃' : cfg.hint}
+        </div>
       </div>
     </>
   );

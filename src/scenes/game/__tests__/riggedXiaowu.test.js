@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { MOVES } from '../../../lib/animation/combatMoves';
+import {
+  advanceGaitPhase, attackClipPhase, CONTACT, gaitCycleMeters, playbackFor, weaponFxPhase,
+} from '../hero/rigPlayback';
+
+describe('主线小武蒙皮', () => {
+  it('每招都有对应的骨骼动作，判定时间仍由招式表决定', () => {
+    const clips = new Set();
+    for (const id of Object.keys(MOVES)) {
+      const play = playbackFor({ speed: 0, air: false, weapon: 'wood', move: id, swinging: true });
+      expect(play.mode, id).toBe('sync');
+      expect(play.clip, id).toMatch(/^(Combo|Air|Skill)[A-Za-z]+$/);
+      expect(play.anchor, id).toBe('twoHand');
+      clips.add(play.clip);
+      // 动作进度就是招式进度：刃落到位的那一刻必须在出伤窗口里。
+      const hit = CONTACT[id];
+      if (hit) {
+        expect(hit, id).toBeGreaterThanOrEqual(MOVES[id].strike[0]);
+        expect(hit, id).toBeLessThanOrEqual(MOVES[id].strike[1]);
+        expect(weaponFxPhase(id, hit), id).toBeCloseTo(0.46, 5);
+      }
+      expect(attackClipPhase(id, 0.37)).toBe(0.37);
+      expect(attackClipPhase(id, 1)).toBeLessThan(1);
+    }
+    // 一招一段，不再共用同一段斜斩。
+    expect(clips.size).toBe(Object.keys(MOVES).length);
+    const baked = readFileSync(new URL('../../../../public/models/hero/xiaowu-rig.glb', import.meta.url));
+    const json = JSON.parse(baked.toString('utf8', 20, 20 + baked.readUInt32LE(12)));
+    const names = new Set(json.animations.map((clip) => clip.name));
+    for (const clip of clips) expect(names.has(clip), clip).toBe(true);
+    expect(playbackFor({ weapon: 'wood' })).toMatchObject({ clip: 'IdleArmed', anchor: 'carry' });
+    expect(playbackFor({ moving: true, pace: .1, weapon: 'wood' })).toMatchObject({ clip: 'WalkArmed', anchor: 'carry' });
+    expect(playbackFor({ moving: true, pace: 1, weapon: 'wood' }).clip).toBe('RunArmed');
+    expect(playbackFor({ moving: true, pace: .2, gait: 'RunArmed', weapon: 'wood' }).clip).toBe('WalkArmed');
+    expect(playbackFor({ moving: true, pace: .5, gait: 'WalkArmed', weapon: '' }).clip).toBe('Walk');
+    expect(playbackFor({ moving: true, pace: .9, weapon: '' }).clip).toBe('Run');
+    const walkCycle = gaitCycleMeters('WalkArmed', 1.06);
+    expect(advanceGaitPhase(0, 2.8 / 60, walkCycle)).toBeGreaterThan(0);
+    expect(advanceGaitPhase(0, 2.8 / 60, walkCycle)).toBeLessThan(.05);
+    expect(advanceGaitPhase(.2, 8, walkCycle)).toBe(.2);
+    expect(gaitCycleMeters('RunArmed', 2.33)).toBeCloseTo(2.33 * .66, 2);
+    expect(playbackFor({ air: true, weapon: 'iron' }).clip).toBe('Jump');
+  });
+
+  it('场上的身体换成蒙皮模型，旧低模不再被主角和大招法相引用', () => {
+    const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
+    expect(read('../hero/Player.jsx')).toContain('<RiggedXiaowu />');
+    expect(read('../hero/Player.jsx')).not.toContain('lowpoly/person');
+    expect(read('../skills/fx/WulaiUlt.jsx')).toContain('<RiggedXiaowu ghost />');
+    expect(read('../skills/fx/WulaiUlt.jsx')).not.toContain('lowpoly/person');
+  });
+});

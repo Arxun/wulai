@@ -6,6 +6,7 @@ import FacetMesh from '../../lib/components/FacetMesh';
 import { makeBlobGeometry } from '../../lib/geometry/organic';
 import { makeLoftGeometry } from '../../lib/geometry/loft';
 import { POTIONS, loot, spawnMapStarterLoot } from './stores/combatStore';
+import { ACCESSORIES, ARMORS, BUFF_ITEMS } from './stores/itemDefs';
 import { terrainHeight } from './maps/ground';
 
 /**
@@ -171,9 +172,9 @@ function LootMesh({ id, geo }) {
     );
   }
   // 各档血药共用同一个瓶子几何体，只换材质颜色（uniform），不会多编译着色器
-  const pot = POTIONS[id] || POTIONS.hp;
-  const tint = id === 'mp' ? '#3d8adf' : pot.color;
-  const glow = id === 'mp' ? '#7ecbff' : pot.glow;
+  const def = POTIONS[id] || ARMORS[id] || ACCESSORIES[id] || BUFF_ITEMS[id] || POTIONS.hp;
+  const tint = id === 'mp' ? '#3d8adf' : def.color;
+  const glow = id === 'mp' ? '#7ecbff' : (def.glow || def.color);
   return (
     <group>
       <FacetMesh geometry={geo.bottle} roughness={0.25} metalness={0.15} tint={tint} />
@@ -185,7 +186,8 @@ function LootMesh({ id, geo }) {
 
 function LootItem({ item, geo }) {
   const group = useRef();
-  const ring = POTIONS[item.id]?.glow || (item.id === 'mp' ? '#6cb6ff' : '#ffd166');
+  const meta = POTIONS[item.id] || ARMORS[item.id] || ACCESSORIES[item.id] || BUFF_ITEMS[item.id];
+  const ring = meta?.glow || meta?.color || (item.id === 'mp' ? '#6cb6ff' : '#ffd166');
 
   useFrame(({ clock }) => {
     const g = group.current;

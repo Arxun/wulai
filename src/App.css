@@ -155,6 +155,33 @@
   margin-right: 4px;
 }
 
+.rig-panel .panel-group {
+  flex-wrap: wrap;
+  min-width: 0;
+  margin-right: 0;
+}
+
+.rig-panel button {
+  white-space: nowrap;
+}
+
+.rig-panel .panel-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.rig-panel .panel-select select {
+  min-width: 7em;
+  border: 1px solid #ffffff80;
+  border-radius: 6px;
+  background: #303538;
+  color: #fff;
+  padding: 3px 4px;
+  font: inherit;
+}
+
 /* ---- 游戏模式右上角：召唤载具 + 漂移 / 氮气 ---- */
 .hud-dock {
   position: absolute;
@@ -448,6 +475,19 @@
 }
 
 .hurtflash.on {
+  opacity: 1;
+}
+
+.mistveil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 45%, transparent 28%, rgba(210, 216, 214, 0.55) 100%);
+  transition: opacity 0.4s linear;
+}
+
+.mistveil.on {
   opacity: 1;
 }
 
@@ -1257,8 +1297,8 @@ html.gpu-accel .wulai-bits {
 }
 
 .sysmenu-icon {
-  width: 46%;
-  height: 46%;
+  width: 62%;
+  height: 62%;
   color: var(--c, #fff);
   filter: drop-shadow(0 0 4px color-mix(in srgb, var(--c, #fff) 55%, transparent));
 }

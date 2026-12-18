@@ -196,7 +196,19 @@ export const MONSTER_LAYOUT = {
       ...pair({ g: 'leg', p: [0.12, 0, -0.08], rough: 0.5 }),
     ],
   },
+  shade: {
+    parts: [
+      { g: 'body', p: [0, 0.26, 0], rough: 0.96 },
+      { g: 'neck', p: [0, 0.42, 0.22], rough: 0.96 },
+      { g: 'head', p: [0, 0.5, 0.42], rough: 0.94 },
+      { g: 'ear', p: [-0.07, 0.66, 0.36], rough: 0.96 },
+      { g: 'ear', p: [0.07, 0.66, 0.36], rough: 0.96 },
+      { g: 'tail', p: [0, 0.3, -0.42], rough: 0.96 },
+    ],
+  },
 };
+
+MONSTER_LAYOUT.brink = MONSTER_LAYOUT.wraith;
 
 const KEEP = ['position', 'normal', 'color'];
 const _e = new THREE.Euler();
@@ -250,6 +262,7 @@ function bakePart(src, matrix) {
  * @returns {Record<string, { rough:number, geometry:THREE.BufferGeometry }[]>}
  */
 export function buildMonsterBatches(geoByKind = makeMonsterGeo()) {
+  if (!geoByKind.brink) geoByKind.brink = geoByKind.wraith;
   const out = {};
   for (const [kind, layout] of Object.entries(MONSTER_LAYOUT)) {
     const geo = geoByKind[kind];

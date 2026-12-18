@@ -18,8 +18,7 @@ import { interact } from '../story/chapter1';
 import { mobileLayout } from '../mobile/mobileLayoutStore';
 import { mobileView } from '../mobile/mobileViewStore';
 import { pointerDeltaForView } from '../mobile/viewRotationCoords';
-import Person from '../../lowpoly/person/index';
-import { LOCO_RIG } from '../../lowpoly/person/rigs';
+import RiggedXiaowu from './RiggedXiaowu';
 import { ULT_SKILL_NAME } from '../../../config/lore';
 import { activeMap } from '../maps/registry';
 import { yawFacingAway } from '../maps/place';
@@ -70,8 +69,9 @@ import {
   DEATH_RESPAWN_SEC,
   fx,
   healTo,
-  MP_REGEN_PER_SEC,
-  statsAt,
+  liveStats,
+  mpRegenRate,
+  tickBuffs,
   tryPickup,
   usePotion,
   world,
@@ -470,9 +470,10 @@ export default function Player({ lightRef, skidRef, lineRef }) {
     if (combat.toastAge > 0) combat.toastAge = Math.max(0, combat.toastAge - dt);
     if (combat.wulaiCd > 0) combat.wulaiCd = Math.max(0, combat.wulaiCd - dt);
     if (combat.whirlCd > 0) combat.whirlCd = Math.max(0, combat.whirlCd - dt);
+    tickBuffs(dt);
     if (!combat.dead) {
-      const st = statsAt(combat.level);
-      combat.mp = Math.min(st.maxMp, combat.mp + dt * MP_REGEN_PER_SEC);
+      const st = liveStats();
+      combat.mp = Math.min(st.maxMp, combat.mp + dt * mpRegenRate());
     }
 
     if (combat.dead) {
@@ -523,6 +524,8 @@ export default function Player({ lightRef, skidRef, lineRef }) {
       s.knock.set(0, 0, 0);
       drift.speed = 0;
       drift.sliding = false;
+      world.moving = false;
+      world.pace = 0;
       poseRef.current = deathPose(s.deathFall);
       if (group.current) {
         group.current.visible = true;
@@ -598,11 +601,13 @@ export default function Player({ lightRef, skidRef, lineRef }) {
     s.runMix = Math.max(holdRun, boosting ? 1 : 0);
     // 站着蓄力才会越蹲越慢；边跑边蓄保持原速，松手才能跳得更远
     const plant = s.charging && !s.air && prevSpeed < 0.8 && !moving ? 1 - 0.82 * s.charge : 1;
+    if (combat.slow > 0) combat.slow = Math.max(0, combat.slow - dt);
     const topSpeed =
       lerp(WALK_SPEED, RUN_SPEED, s.runMix) *
       (boosting ? BOOST_MULT : 1) *
       (inCar ? activeVehicleSpeedMult() : 1) *
-      plant;
+      plant *
+      (combat.slow > 0 ? 0.72 : 1);
 
     if (s.air) {
       // 空中：水平速度原样带着走。还按着方向的话只转朝向，不改快慢。
@@ -630,6 +635,10 @@ export default function Player({ lightRef, skidRef, lineRef }) {
     } else {
       const grip = drifting ? DRIFT_GRIP : boosting ? 16 : moving ? 11 : 13;
       s.vel.lerp(tmp.want, 1 - Math.exp(-grip * dt));
+      if (world.mistLost && !inCar) {
+        s.vel.x += Math.cos(s.camYaw) * 0.9 * dt;
+        s.vel.z -= Math.sin(s.camYaw) * 0.9 * dt;
+      }
     }
     // 击退单独滑，不写进 vel，不然朝向会跟着速度转过去、背对怪物
     if (fx.knockX || fx.knockZ) {
@@ -823,6 +832,8 @@ export default function Player({ lightRef, skidRef, lineRef }) {
         else group.current.quaternion.slerp(q, 1 - Math.exp(-12 * dt));
       }
     }
+    world.moving = !inCar && (moving || drifting);
+    world.pace = world.moving ? s.runMix : 0;
     } // !combat.dead 移动 / 姿态
 
     const ground = terrainHeight(s.pos.x, s.pos.z);
@@ -947,6 +958,9 @@ export default function Player({ lightRef, skidRef, lineRef }) {
         vy: s.vy,
         vz: s.vel.z,
         air: s.air,
+        moving: world.moving,
+        pace: world.pace,
+        keys: [...keys.current].join(','),
         charge: s.charge,
         inCar: vehicle.inCar,
         driveSpeed: vehicle.driveSpeed,
@@ -989,7 +1003,7 @@ export default function Player({ lightRef, skidRef, lineRef }) {
 
   return (
     <group ref={group}>
-      <Person poseRef={poseRef} rig={LOCO_RIG} />
+      <RiggedXiaowu />
       <group ref={fxWrap}>
         <AttackFx />
         <HeavySkillFx />

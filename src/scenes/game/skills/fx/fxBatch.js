@@ -36,8 +36,11 @@ export function makeFxBatch(geometry, material, colors, { opacity = 1, alpha = t
   }
   const items = Array.from({ length: count }, () => new FxParticle(opacity));
 
-  function sync() {
-    for (let i = 0; i < count; i++) {
+  /** 传 used 时只写前 used 颗并只画这么多，省掉没出场的粒子；不传就是整批，mesh.count 不动 */
+  function sync(used) {
+    const n = used === undefined ? count : Math.min(count, used);
+    if (used !== undefined) mesh.count = n;
+    for (let i = 0; i < n; i++) {
       const p = items[i];
       p.updateMatrix();
       mesh.setMatrixAt(i, p.matrix);

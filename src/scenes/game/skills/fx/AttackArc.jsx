@@ -18,7 +18,7 @@ export default function AttackArc() {
     const j = world.swing > 0;
     if (light.current) {
       light.current.visible = j;
-      if (j) light.current.material.opacity = world.striking ? 0.55 : 0.22;
+      if (j) light.current.material.opacity = world.striking ? 0.12 : 0.05;
     }
     // K 的地面范围交给 HeavySkillFx 的冲击波，这里不再叠一块黄扇
     if (heavy.current) heavy.current.visible = false;

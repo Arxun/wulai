@@ -7,7 +7,7 @@ import { enterMap, loadedMap, MAPS, takePlaceRequest } from '../maps/registry';
  */
 describe('地图契约 maps/contract', () => {
   it('目录里每张图只有 id、label、load，模块要进图才挂上', () => {
-    expect(Object.keys(MAPS).sort()).toEqual(['banshan', 'bujian', 'huangshan', 'songjie', 'yudao', 'yudao-east', 'yudao-west']);
+    expect(Object.keys(MAPS).sort()).toEqual(['banshan', 'bujian', 'bujian-edge', 'huangshan', 'songjie', 'yudao', 'yudao-east', 'yudao-west']);
     for (const [id, entry] of Object.entries(MAPS)) {
       expect(Object.keys(entry).sort(), id).toEqual(['id', 'label', 'load']);
       expect(entry.id, id).toBe(id);
