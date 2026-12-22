@@ -2,6 +2,7 @@ import { terrainHeight } from '../maps/ground';
 import { DEFAULT_MAP_ID, MAPS, enterMap, getMapId } from '../maps/registry';
 import { MATS, RELIC_ORDER, applyMats, applyRelics, matSnapshot, relicSnapshot } from '../story/relics';
 import { hasSu7, setSu7Owned } from '../story/ride';
+import { applyChapter, snapshotChapter } from '../story/chapter1';
 import { syncCarFromPlayer, vehicle } from '../vehicles/runtime';
 import { resetMoves } from '../../../lib/animation/combatMoves';
 import { drift } from './driftStore';
@@ -141,6 +142,7 @@ export function normalizeSlot(raw) {
     permanentPots,
     relics,
     mats,
+    chapter: raw.chapter && typeof raw.chapter === 'object' ? raw.chapter : null,
     skills,
     x,
     /** 高度只是参考：换图读档时按目标图的地形重算 */
@@ -215,6 +217,7 @@ export function captureSave() {
     su7: hasSu7(),
     relics: relicSnapshot(),
     mats: matSnapshot(),
+    chapter: snapshotChapter(),
     inCar: vehicle.inCar && hasSu7(),
     nitro: drift.nitro,
     nitroDist: drift.dist,
@@ -256,6 +259,7 @@ export async function applySave(slot) {
   combat.permanentPots = { ...data.permanentPots };
   applyRelics(data.relics);
   applyMats(data.mats);
+  applyChapter(data.chapter, data.map, data.relics);
   combat.skills = data.skills.slice();
   combat.dead = false;
   combat.deathAge = 0;

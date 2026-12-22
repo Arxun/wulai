@@ -187,7 +187,7 @@ describe('大图的草地', () => {
     for (let o = 0; o < pts.length; o += MEADOW_STRIDE) {
       const x = pts[o];
       const z = pts[o + 2];
-      expect(Math.abs(x - hf.roadCenterX(z))).toBeGreaterThan(4.4);
+      expect(hf.pathDist(x, z)).toBeGreaterThan(4.4);
       expect(hf.CREEK_BED.clear(x, z)).toBeGreaterThan(0);
     }
   });

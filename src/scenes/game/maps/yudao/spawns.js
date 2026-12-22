@@ -1,5 +1,5 @@
 import { MONSTER_KINDS } from '../../monsters/kinds';
-import { bindRoadReset } from '../../story/chapter1';
+import { bindGuestMites, bindRoadReset } from '../../story/chapter1';
 import { terrainHeight } from './heightfield';
 
 const SPOTS = [
@@ -60,4 +60,29 @@ export function resetRoadMonsters() {
   list = null;
 }
 
+export function rallyGuestMites() {
+  const pack = roadMonsters();
+  const spec = MONSTER_KINDS.mite;
+  let n = 0;
+  for (const m of pack) {
+    if (m.kind !== 'mite') continue;
+    if (!m.dead && Math.hypot(m.x - 0.2, m.z + 15.5) < 8) {
+      n += 1;
+      continue;
+    }
+    if (!m.dead) continue;
+    m.dead = false;
+    m.hp = spec.hp;
+    m.fade = 0;
+    m.x = 0.2 + (n - 1) * 1.15;
+    m.z = -14.1;
+    m.homeX = m.x;
+    m.homeZ = m.z;
+    m.y = terrainHeight(m.x, m.z);
+    n += 1;
+    if (n >= 3) break;
+  }
+}
+
 bindRoadReset(resetRoadMonsters);
+bindGuestMites(rallyGuestMites);

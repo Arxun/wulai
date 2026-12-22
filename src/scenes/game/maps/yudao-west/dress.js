@@ -12,6 +12,7 @@ const AVOID = [
   { x: SPAWN[0], z: SPAWN[1], r: 2 },
   { x: HERB.x, z: HERB.z, r: 1.6 },
   { x: MOSS.x, z: MOSS.z, r: 1.2 },
+  { x: -9, z: 0, r: 1.6 },
   ...SPOTS.map(([, x, z]) => ({ x, z, r: 1.2 })),
 ];
 
@@ -77,8 +78,8 @@ export function getDress() {
       ...ringPins(GLADE, { kind: 'boulder', count: 20, seed: 61, out: [0.9, 2.0], size: [1.0, 1.9], skip: atMouth }),
       ...ringPins(GLADE, { kind: 'rock', count: 18, seed: 67, out: [0.2, 1.1], size: [1.1, 2.2], skip: atMouth }),
       ...ringPins(GLADE, { kind: 'fern', count: 16, seed: 71, out: [-0.6, 0.6], size: [0.9, 1.3], skip: atMouth }),
-      // 坡下西南角一片竹子，把那一段边收成竹篱
-      ...ringPins(GLADE, { kind: 'bamboo', count: 10, seed: 73, out: [0.4, 2.2], size: [0.85, 1.2], from: 1.9, to: 2.9 }),
+      // 坡下西南角用村界外那丛 Blender 竹子收边。一丛就有四米宽，离岔路再让开一截。
+      ...ringPins(GLADE, { kind: 'bamboo', count: 5, seed: 73, out: [2.0, 3.2], size: [0.92, 1.12], from: 1.9, to: 2.9, skip: (x, z) => Math.abs(z - trailZ(x)) < 5.6 }),
     ],
   });
 }
@@ -95,7 +96,7 @@ export function getMeadow() {
       pick: (rnd) => [(rnd() * 2 - 1) * 18.5, (rnd() * 2 - 1) * 16.5],
       allow: (x, z) => {
         const o = edgeOver(x, z);
-        if (o > 2.2 || Math.hypot(x - HERB.x, z - HERB.z) < 0.9) return 0;
+        if (o > 2.2 || Math.hypot(x - HERB.x, z - HERB.z) < 1.1 || Math.hypot(x - MOSS.x, z - MOSS.z) < 0.8) return 0;
         return smoothstep(1.6, 3.4, Math.abs(z - trailZ(x))) * (o > 0 ? 0.45 : 1);
       },
     });

@@ -11,6 +11,7 @@ export const STORY_FX = {
   'envoy-arrival': { duration: 5.6, label: '接引光柱' },
   'envoy-reach': { duration: 2.6, label: '金光探喉' },
   'envoy-seal': { duration: 2.2, label: '法印撞胸' },
+  'guest-mist': { duration: 2.8, label: '残影散雾' },
 };
 
 export function storyFxSpec(id) {

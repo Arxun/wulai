@@ -4,7 +4,7 @@ import { dressMap } from '../kit/dress';
 import { meadowPoints } from '../kit/place';
 import { bankPins, overEdge, smoothstep } from '../kit/terrain';
 import { hash3 } from '../../../../lib/math/random';
-import { BRIDGE, CREEK_BED, HALF, groundHeight, roadCenterX, terrainHeight } from './heightfield';
+import { BRIDGE, CREEK_BED, FORKS, HALF, edgeOver, groundHeight, pathDist, roadCenterX, terrainHeight } from './heightfield';
 
 const AVOID = [
   { x: 0, z: 58, r: 5 },
@@ -20,26 +20,34 @@ const AVOID = [
   { x: 0, z: -60, r: 3 },
   { x: 9.2, z: 30, r: 3.8 },
   { x: -8.6, z: -34, r: 2.2 },
+  { x: -3.0, z: -32.4, r: 1.8 },
+  { x: -18, z: 52, r: 1.8 },
+  { x: 16, z: 50, r: 1.8 },
+  { x: 12, z: -52, r: 1.8 },
+  { x: -14.4, z: -3.2, r: 1.8 },
+  { x: -22, z: 36, r: 1.8 },
   { x: 8.4, z: 12, r: 2.2 },
   { x: BRIDGE.x, z: BRIDGE.z, r: 3.6 },
   { x: 31, z: -27, r: 4.2 },
 ];
 
-/** 离人要走的地方多远：石阶和冷泉溪，取近的那个。 */
+/** 离人要走的地方多远：石阶、岔路和冷泉溪，取近的那个。 */
 function walkClear(x, z) {
-  return Math.max(0, Math.min(Math.abs(x - roadCenterX(z)) - 4.4, CREEK_BED.clear(x, z)));
+  return Math.max(0, Math.min(pathDist(x, z) - 4.4, CREEK_BED.clear(x, z)));
 }
 
 /** 黄山松长在石阶两侧看得见的地方，再远就是雾，交给便宜的冷杉。 */
 function nearRoad(x, z) {
-  return Math.abs(x - roadCenterX(z)) > 26 ? 0 : walkClear(x, z);
+  return pathDist(x, z) > 26 ? 0 : walkClear(x, z);
 }
 
-/** 走不到的外圈。南头石阶的豁口和北头石门外的洼地留空。 */
+/** 走不到的外圈。南头石阶的豁口留空；北口石门两侧可以落石头。 */
 function onRim(x, z) {
-  if (overEdge(x, z, HALF - 5) <= 0) return 0;
   const ax = Math.abs(x);
   if (z > ax && ax < 6) return 0;
+  if (z < -73 && ax < 1.8) return 0;
+  if (edgeOver(x, z) > 0.4) return 9;
+  if (overEdge(x, z, HALF - 5) <= 0) return 0;
   if (z < 0 && -z > ax && ax < 30) return 0;
   return 9;
 }
@@ -59,7 +67,7 @@ function nearAvoid(x, z) {
     if (Math.hypot(x - AVOID[i].x, z - AVOID[i].z) < AVOID[i].r) return true;
   }
   // 溪西岸贴着石阶，湿石别压到石阶边上
-  return Math.abs(x - roadCenterX(z)) < 4.3;
+  return pathDist(x, z) < 4.3;
 }
 
 export function getDress() {
@@ -81,8 +89,12 @@ export function getDress() {
       { kind: 'paperLantern', x: 7.85, z: 29.0, rot: 0.25 },
       { kind: 'basket', x: 10.35, z: 31.0, rot: 0.5 },
       { kind: 'brokenStele', x: -4.85, z: 43.6, rot: 0.3 },
-      { kind: 'bamboo', x: 7.8, z: 27.0, s: 1.0, rot: 0.2 },
-      { kind: 'bamboo', x: 10.6, z: 32.2, s: 0.9, rot: 0.5 },
+      { kind: 'boulder', x: -2.45, z: -76.15, s: 1.35, rot: 0.4 },
+      { kind: 'boulder', x: 2.5, z: -75.9, s: 1.4, rot: 1.1 },
+      { kind: 'boulder', x: -3.65, z: -76.35, s: 1.25, rot: 0.8 },
+      { kind: 'boulder', x: 3.7, z: -76.2, s: 1.3, rot: 1.6 },
+      { kind: 'bamboo', x: 11.8, z: 24.8, s: 0.95, rot: 0.2 },
+      { kind: 'bamboo', x: 12.6, z: 34.4, s: 0.9, rot: 0.5 },
       // 泉眼边的湿石
       { kind: 'rock', x: 8.3, z: 2.9, s: 1.25, rot: 0.7 },
       { kind: 'rock', x: 7.6, z: 4.1, s: 0.9, rot: 2.1 },
@@ -127,6 +139,12 @@ export function getMeadow() {
       seed: 341,
       heightAt: groundHeight,
       pick: (rnd) => {
+        if (rnd() < 0.22) {
+          const fork = FORKS[Math.floor(rnd() * FORKS.length)];
+          const p = fork[Math.floor(rnd() * fork.length)];
+          const side = rnd() < 0.5 ? -1 : 1;
+          return [p[0] + side * (3.2 + rnd() * 6), p[1] + (rnd() - 0.5) * 3];
+        }
         const side = rnd() < 0.5 ? -1 : 1;
         const z = -76 + rnd() * 154;
         return [roadCenterX(z) + side * (4.4 + rnd() * 7), z];
@@ -146,7 +164,7 @@ const BED = new THREE.Color('#434a48').toArray();
 
 /** 石阶照旧；溪床是湿的深色砾石。 */
 export function groundPaint(x, z, y, slope, out, offset) {
-  paintStepsAt(x, z, y, slope, out, offset, roadCenterX(z));
+  paintStepsAt(x, z, y, slope, out, offset, pathDist(x, z) < 2.5 ? x : 1e6);
   const wet = Math.min(1, CREEK_BED.wet(x, z) / 0.55) * 0.85;
   if (!wet) return;
   for (let c = 0; c < 3; c++) out[offset + c] += (BED[c] - out[offset + c]) * wet;

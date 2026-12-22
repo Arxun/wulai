@@ -1,11 +1,7 @@
 import { bindEdgeReset } from '../../story/chapter1';
 import { MONSTER_KINDS } from '../../monsters/kinds';
 import { terrainHeight } from './heightfield';
-
-const SPOTS = [
-  ['brink', 6.4, 9],
-  ['brink', -6.8, -4],
-];
+import { SPOTS } from './layout';
 
 function make(id, kind, x, z) {
   const spec = MONSTER_KINDS[kind];

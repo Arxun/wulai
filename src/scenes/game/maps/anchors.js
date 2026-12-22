@@ -5,6 +5,16 @@ import { VILLAGE } from './bujian/layout';
  * 没有这个名字就不放特效，不猜位置。
  */
 export const STORY_ANCHORS = {
+  yudao: {
+    guest: { x: 0.2, z: -15.5 },
+  },
+  songjie: {
+    guest: { x: 0.2, z: -16 },
+    xie: { x: 3.4, z: -40 },
+  },
+  banshan: {
+    inn: { x: 0, z: 1.2 },
+  },
   bujian: {
     envoy: VILLAGE.envoy,
     qing: VILLAGE.qing,

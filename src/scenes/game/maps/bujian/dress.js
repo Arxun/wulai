@@ -5,7 +5,7 @@ import { meadowPoints } from '../kit/place';
 import { lin, mixInto } from '../kit/paint';
 import { overEdge, smoothstep } from '../kit/terrain';
 import { BRIDGE, CREEK_BED, HALF, edgeOver, groundHeight, terrainHeight } from './heightfield';
-import { HOUSES, VILLAGE } from './layout';
+import { HOUSES, SHRINE, VILLAGE } from './layout';
 
 const AVOID = [
   { x: 0, z: 12, r: 4 },
@@ -24,12 +24,26 @@ const AVOID = [
   { x: VILLAGE.yard.x, z: VILLAGE.yard.z, r: 2.6 },
   { x: VILLAGE.child.x, z: VILLAGE.child.z, r: 1.6 },
   { x: BRIDGE.x, z: BRIDGE.z, r: 3.2 },
-  ...HOUSES.map((h) => ({ x: h.x, z: h.z, r: Math.max(h.w, h.d) * 0.7 })),
+  { x: SHRINE.x, z: SHRINE.z, r: 7.2 },
+  ...HOUSES.map((h) => ({ x: h.x, z: h.z, r: Math.max(h.w, h.d) * 0.62 })),
 ];
 
+function lane(x, z, ax, az, bx, bz, half) {
+  const dx = bx - ax;
+  const dz = bz - az;
+  const len = Math.hypot(dx, dz) || 1;
+  const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (len * len)));
+  return Math.hypot(x - (ax + dx * t), z - (az + dz * t)) - half;
+}
+
 function walkClear(x, z) {
-  const street = Math.abs(x) - 2.4;
-  return Math.max(0, Math.min(street, CREEK_BED.clear(x, z)));
+  let clear = Math.abs(x) - 2.6;
+  clear = Math.min(clear, lane(x, z, -2.2, -4.0, -23.8, -4.2, 1.5));
+  for (const house of HOUSES) {
+    const doorZ = house.z + house.d / 2 + 0.4;
+    clear = Math.min(clear, lane(x, z, 0, doorZ, house.x, doorZ, 1.15));
+  }
+  return Math.max(0, Math.min(clear, CREEK_BED.clear(x, z)));
 }
 
 function onRim(x, z) {
@@ -61,25 +75,25 @@ export function getDress() {
       { kind: 'boulder', count: 16, seed: 413, clearAt: onRim, ...RIM },
     ],
     pins: [
-      { kind: 'fence', x: -6.6, z: 9.6, rot: 0.5 },
-      { kind: 'fence', x: -5.2, z: 8.8, rot: 0.2 },
-      { kind: 'fence', x: -7.4, z: -2.4, rot: 1.1 },
+      { kind: 'fence', x: -5.0, z: 10.4, rot: 0.5 },
+      { kind: 'fence', x: -4.2, z: 9.6, rot: 0.2 },
+      { kind: 'fence', x: -5.2, z: -1.6, rot: 1.1 },
       { kind: 'fence', x: -3.8, z: -1.4, rot: 0.7 },
-      { kind: 'fence', x: 6.8, z: 2.4, rot: 0.4 },
-      { kind: 'fence', x: 7.8, z: 1.5, rot: 1.0 },
-      { kind: 'hay', x: -6.4, z: 10.2 },
+      { kind: 'fence', x: 5.4, z: 4.4, rot: 0.4 },
+      { kind: 'fence', x: 6.2, z: 3.6, rot: 1.0 },
+      { kind: 'hay', x: -5.2, z: 10.8 },
       { kind: 'hay', x: -3.6, z: -1.0 },
-      { kind: 'jar', x: -9.4, z: 9.2 },
-      { kind: 'jar', x: 7.2, z: 2.8 },
-      { kind: 'crate', x: 7.8, z: -6.6 },
-      { kind: 'woodpile', x: -10.6, z: 2.2 },
+      { kind: 'jar', x: -6.2, z: 10.6 },
+      { kind: 'jar', x: 6.4, z: 4.6 },
+      { kind: 'crate', x: 6.2, z: -6.2 },
+      { kind: 'woodpile', x: -5.6, z: 2.2 },
       { kind: 'millstone', x: 2.6, z: -3.2 },
-      { kind: 'lantern', x: -8.8, z: 9.2 },
-      { kind: 'vegPatch', x: -11.2, z: -1.2 },
+      { kind: 'lantern', x: -6.0, z: 10.4 },
+      { kind: 'vegPatch', x: -5.4, z: -1.0 },
       { kind: 'vegPatch', x: 11.2, z: -4.4 },
       { kind: 'scarecrow', x: 11.0, z: -3.2 },
-      { kind: 'rock', x: -17.4, z: -4.6, s: 1.1, rot: 0.4 },
-      { kind: 'rock', x: -13.2, z: -3.2, s: 0.9, rot: 1.6 },
+      { kind: 'rock', x: -17.6, z: -6.4, s: 1.1, rot: 0.4 },
+      { kind: 'rock', x: -13.2, z: -2.2, s: 0.9, rot: 1.6 },
       { kind: 'fern', x: -14.2, z: 2.4, s: 1.1, rot: 0.8 },
       { kind: 'moss', x: -16.2, z: 6.5, s: 1.0, rot: 0.2 },
     ],
@@ -94,10 +108,11 @@ export function getMeadow() {
       count: 1600,
       seed: 421,
       heightAt: groundHeight,
-      pick: (rnd) => [(rnd() * 2 - 1) * 28, (rnd() * 2 - 1) * 30],
+      pick: (rnd) => [(rnd() * 2 - 1) * 36, (rnd() * 2 - 1) * 30],
       allow: (x, z) => {
         if (edgeOver(x, z) > 1.5 || CREEK_BED.clear(x, z) < 0.4) return 0;
-        if (Math.abs(x) < 2.6 && Math.abs(z) < 24) return 0;
+        if (roadMask(x, z) < 0.35) return 0;
+        if (Math.hypot(x - SHRINE.x, z - SHRINE.z) < 7.0) return 0;
         for (let i = 0; i < AVOID.length; i++) {
           if (Math.hypot(x - AVOID[i].x, z - AVOID[i].z) < AVOID[i].r) return 0;
         }
@@ -111,8 +126,26 @@ export function getMeadow() {
 const BED = lin('#4a524c');
 const BANK = lin('#6a6256');
 
+const ROAD = lin('#8a7354');
+const ROAD_EDGE = lin('#6f624c');
+
+function roadMask(x, z) {
+  let d = Math.abs(x) - 2.15;
+  d = Math.min(d, lane(x, z, -2.2, -4.0, -23.8, -4.2, 1.35));
+  for (const house of HOUSES) {
+    const doorZ = house.z + house.d / 2 + 0.35;
+    d = Math.min(d, lane(x, z, 0, doorZ, house.x, doorZ, 1.05));
+  }
+  return d;
+}
+
 export function groundPaint(x, z, y, slope, out, offset) {
   paintVillage(x, z, y, slope, out, offset);
+  const road = roadMask(x, z);
+  if (road < 0.55) {
+    mixInto(out, offset, ROAD, smoothstep(0.55, -0.15, road) * 0.92);
+    mixInto(out, offset, ROAD_EDGE, smoothstep(0.55, 0.15, road) * 0.35);
+  }
   const wet = Math.min(1, CREEK_BED.wet(x, z) / 0.55);
   mixInto(out, offset, BED, wet * 0.85);
   mixInto(out, offset, BANK, (1 - wet) * smoothstep(0.2, 1.4, CREEK_BED.clear(x, z) < 1.2 ? 1.2 - CREEK_BED.clear(x, z) : 0) * 0.45);

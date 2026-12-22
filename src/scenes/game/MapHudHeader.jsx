@@ -1,6 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { MAPS, getMapId, loadedMap, subscribeMap } from './maps/registry';
 import { world } from './stores/combatStore';
+import { peekPlayerState } from './stores/gameSession';
+
+/** 镜头回到正北。世界 -Z 为北，camYaw 为 0。 */
+function faceNorth() {
+  const s = peekPlayerState();
+  if (s) s.camYaw = 0;
+  world.camYaw = 0;
+}
 
 /**
  * 左上角：指北针 + 当前地图名称 + 坐标。
@@ -42,7 +50,7 @@ export default function MapHudHeader() {
 
   return (
     <div className="hud-map" aria-label={`地图：${label}`}>
-      <span className="hud-compass" aria-hidden>
+      <button type="button" className="hud-compass" aria-label="恢复正北朝向" title="恢复正北朝向" onClick={faceNorth}>
         <svg ref={roseRef} className="hud-compass__rose" viewBox="0 0 30 30">
           <text x="15" y="9" textAnchor="middle" className="hud-compass__n">
             N
@@ -50,7 +58,7 @@ export default function MapHudHeader() {
           <polygon points="15,10 18,16 12,16" fill="#ff5a4a" />
           <polygon points="12,16 18,16 15,24" fill="rgba(230,236,242,0.85)" />
         </svg>
-      </span>
+      </button>
       <span className="hud-map__name">{label}</span>
       <span ref={coordRef} className="hud-map__coord" />
     </div>

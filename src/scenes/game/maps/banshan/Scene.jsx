@@ -1,7 +1,8 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useState } from 'react';
 import Stand from '../../story/Stand';
-import { canLeaveInn, chapter, chapterView, leaveInn, startInn } from '../../story/chapter1';
+import { canLeaveInn, chapter, chapterView, leaveInn, noteInnWander, startInn } from '../../story/chapter1';
+import { world } from '../../stores/combatStore';
 import { FxLight } from '../../fx/FxLight';
 import MapGate from '../MapGate';
 import FacetMesh from '../../../../lib/components/FacetMesh';
@@ -54,6 +55,13 @@ function Box({ position, args, color, roughness = 0.86 }) {
       <meshStandardMaterial color={color} roughness={roughness} />
     </mesh>
   );
+}
+
+function InnWander() {
+  useFrame(() => {
+    noteInnWander(world.x, world.z);
+  });
+  return null;
 }
 
 function WanNing() {
@@ -143,6 +151,7 @@ export default function BanshanScene() {
 
       <YardGate />
       <InnDress />
+      <InnWander />
       <WanNing />
       <Prop kind="oilPot" position={[-1.0, 0.92, 1.52]} rotation={[0, 0.3, 0]} />
       <Prop kind="redString" position={[1.02, 0.92, 1.5]} rotation={[0, 0.2, 0]} />

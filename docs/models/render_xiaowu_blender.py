@@ -1,9 +1,6 @@
-"""在 Blender 4.5 LTS 里导入小武 GLB，渲染四视图并保存 .blend。
-本机 macOS 13 上 Blender 自带 numpy 加载失败（Symbol not found: _cblas_caxpy$NEWLAPACK），
-已把 numpy 1.26.4 装到 ~/Applications/blender-numpy-1.26.4，用外部 numpy 绕开：
-  PYTHONPATH="$HOME/Applications/blender-numpy-1.26.4" \
-    "$HOME/Applications/Blender.app/Contents/MacOS/Blender" --background --factory-startup \
-    --python-use-system-env --python docs/models/render_xiaowu_blender.py
+"""在 Blender 5.3 里导入小武 GLB，渲染四视图并保存 .blend。
+  "$HOME/Applications/Blender.app/Contents/MacOS/Blender" --background --factory-startup \
+    --python docs/models/render_xiaowu_blender.py
 输出：xiaowu-blender-{front,three_quarter,side,back}.png 与 xiaowu.blend
 """
 import bpy, math, os
@@ -61,9 +58,9 @@ def look_at(obj, target):
     direction = Vector(target) - obj.location
     obj.rotation_euler = direction.to_track_quat('-Z', 'Y').to_euler()
 
-# 引擎：EEVEE Next（Metal 可用时），否则 Cycles CPU
+# 引擎：EEVEE，否则 Cycles CPU
 try:
-    scene.render.engine = 'BLENDER_EEVEE_NEXT'
+    scene.render.engine = 'BLENDER_EEVEE'
 except Exception:
     scene.render.engine = 'CYCLES'
     scene.cycles.samples = 32

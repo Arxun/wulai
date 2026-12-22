@@ -257,13 +257,8 @@ export function resetCombat() {
   spawnMapStarterLoot();
 }
 
-/** 西北角固定掉落：「血棘魔剑」，需走近拾取 */
-export function spawnMapStarterLoot() {
-  if (getMapId() !== 'huangshan') return;
-  if (combat.owned.blood) return;
-  if (loot.some((it) => it.id === 'blood')) return;
-  spawnLoot(-120, -120, 'blood');
-}
+/** 黄山步道已经是第四程的山脊步道，不再往西北角丢自由区的剑。 */
+export function spawnMapStarterLoot() {}
 
 export function liveStats() {
   const s = statsAt(combat.level);

@@ -23,6 +23,35 @@ import { rollStoryMats } from '../story/relics';
 export const DEATH_FADE = 3;
 const HP_BAR_DIST = 42;
 const FAR_SIM = 78;
+/** 界外游魂攻击：前摇收到第 8 帧，第 16 帧推出，整段 28 帧 / 30fps */
+export const RIG_ATTACK = { dur: 28 / 30, hit: 16 / 30 };
+
+function strikePlayer(m, spec, dist, tx, tz, resetCd = true) {
+  const dmg = rollDamage(spec.atk, liveStats().def);
+  const nx = tx / Math.max(dist, 0.2);
+  const nz = tz / Math.max(dist, 0.2);
+  takeHit(dmg);
+  if (m.kind === 'moss' || m.kind === 'mistVine') {
+    const resist = liveStats().slowResist || 0;
+    combat.slow = Math.max(combat.slow, 3.2 * (1 - resist));
+  }
+  if (!world.lock) bang({ knockX: nx * 6.4, knockZ: nz * 6.4 });
+  if (resetCd) m.cd = spec.cd;
+}
+
+function tickRigAttack(m, spec, dist, tx, tz, dt) {
+  m.swing = Math.max(0, (m.swing || 0) - dt);
+  if (m.swing <= 0 && dist < spec.range && m.cd <= 0) {
+    m.swing = RIG_ATTACK.dur;
+    m.swingHit = false;
+    m.swingId = (m.swingId || 0) + 1;
+    m.cd = spec.cd;
+  }
+  if (m.swing > 0 && !m.swingHit && m.swing <= RIG_ATTACK.dur - RIG_ATTACK.hit) {
+    if (dist < spec.range * 1.15) strikePlayer(m, spec, dist, tx, tz, false);
+    m.swingHit = true;
+  }
+}
 
 const _axis = new THREE.Vector3(0, 1, 0);
 const _look = new THREE.Quaternion();
@@ -119,7 +148,8 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame }) {
     const bodyR = (spec.radius || 0.5) * spec.scale;
     if (playerTarget && m.hitLock <= 0 && hitTest(world, m.x, m.z, bodyR)) {
       const me = liveStats();
-      const dmg = rollDamage(me.atk * mv.mult, spec.def);
+      let dmg = rollDamage(me.atk * mv.mult, spec.def);
+      if (m.kind === 'guest' && m.guarded) dmg = Math.max(1, Math.round(dmg * 0.22));
       m.hp -= dmg;
       m.hurt = world.move === 'whirl' ? 0.34 : mv.mult >= 1.5 ? 0.5 : 0.36;
       m.stun = mv.mult >= 1.5 ? 0.12 : 0.07;
@@ -147,7 +177,8 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame }) {
     if (playerTarget && m.hp > 0 && m.burnLock <= 0 && craterHit(world, m.x, m.z, bodyR)) {
       const pit = MOVES.wulai;
       const me = liveStats();
-      const dmg = rollDamage(me.atk * (pit.craterMult || 0.5), spec.def);
+      let dmg = rollDamage(me.atk * (pit.craterMult || 0.5), spec.def);
+      if (m.kind === 'guest' && m.guarded) dmg = Math.max(1, Math.round(dmg * 0.22));
       m.hp -= dmg;
       m.hurt = 0.28;
       m.burnLock = pit.craterTick || 0.5;
@@ -164,6 +195,7 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame }) {
     }
   }
 
+  m.moving = false;
   let tx = 0;
   let tz = 0;
   if (m.hold) {
@@ -172,36 +204,49 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame }) {
   } else if (playerTarget && dist < spec.aggro && !combat.dead) {
     tx = px - m.x;
     tz = pz - m.z;
-    if (dist < spec.range && m.cd <= 0) {
-      const dmg = rollDamage(spec.atk, liveStats().def);
-      const nx = tx / Math.max(dist, 0.2);
-      const nz = tz / Math.max(dist, 0.2);
-      takeHit(dmg);
-      if (m.kind === 'moss' || m.kind === 'mistVine') {
-        const resist = liveStats().slowResist || 0;
-        combat.slow = Math.max(combat.slow, 3.2 * (1 - resist));
-      }
-      if (!world.lock) bang({ knockX: nx * 6.4, knockZ: nz * 6.4 });
-      m.cd = spec.cd;
+    if (spec.rig) {
+      tickRigAttack(m, spec, dist, tx, tz, dt);
+    } else if (dist < spec.range && m.cd <= 0) {
+      strikePlayer(m, spec, dist, tx, tz);
     }
   } else {
     m.wander -= dt;
-    if (m.wander <= 0) {
-      m.wx = (Math.random() * 2 - 1) * 5;
-      m.wz = (Math.random() * 2 - 1) * 5;
-      m.wander = 1.4 + Math.random() * 2.2;
-    }
-    tx = m.wx;
-    tz = m.wz;
-    const [lo, hi] = spec.zone?.height || [-99, 99];
-    const leash = spec.leash ?? 14;
-    if (m.y < lo + 0.4 || m.y > hi - 0.4 || Math.hypot(m.x - m.homeX, m.z - m.homeZ) > leash) {
-      tx = m.homeX - m.x;
-      tz = m.homeZ - m.z;
+    const area = m.zone;
+    if (area) {
+      const out = m.x < area.x0 || m.x > area.x1 || m.z < area.z0 || m.z > area.z1;
+      if (out) {
+        tx = m.homeX - m.x;
+        tz = m.homeZ - m.z;
+      } else {
+        if (m.wander <= 0) {
+          const px = area.x0 + Math.random() * (area.x1 - area.x0);
+          const pz = area.z0 + Math.random() * (area.z1 - area.z0);
+          m.wx = px - m.x;
+          m.wz = pz - m.z;
+          m.wander = 1.6 + Math.random() * 2.4;
+        }
+        tx = m.wx;
+        tz = m.wz;
+      }
+    } else {
+      if (m.wander <= 0) {
+        m.wx = (Math.random() * 2 - 1) * 5;
+        m.wz = (Math.random() * 2 - 1) * 5;
+        m.wander = 1.4 + Math.random() * 2.2;
+      }
+      tx = m.wx;
+      tz = m.wz;
+      const [lo, hi] = spec.zone?.height || [-99, 99];
+      const leash = spec.leash ?? 14;
+      if (m.y < lo + 0.4 || m.y > hi - 0.4 || Math.hypot(m.x - m.homeX, m.z - m.homeZ) > leash) {
+        tx = m.homeX - m.x;
+        tz = m.homeZ - m.z;
+      }
     }
   }
   const len = Math.hypot(tx, tz);
-  if (!m.stun && len > 0.15 && dist > spec.range * 0.85) {
+  m.moving = Boolean(!m.stun && len > 0.15 && dist > spec.range * 0.85);
+  if (m.moving) {
     const step = spec.speed * dt;
     m.x += (tx / len) * step;
     m.z += (tz / len) * step;

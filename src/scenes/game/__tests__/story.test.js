@@ -30,6 +30,9 @@ describe('第一程 · 半山夜雨', () => {
     expect(chapter.beat).toBe('pack');
     expect(chapter.fork).toBe('together');
     interact('letter');
+    while (story.talkId && !currentLine().choices) advanceTalk();
+    expect(currentLine().choices.map((c) => c.id)).toEqual(['keep', 'put']);
+    choose('keep');
     expect(chapter.letter).toBe(true);
     expect(hasRelic('letter')).toBe(true);
     while (story.talkId) advanceTalk();
@@ -61,7 +64,7 @@ describe('第一程 · 半山夜雨', () => {
     await leaveInn();
     expect(getMapId()).toBe('yudao');
     chapter.where = 'banshan';
-    for (const beat of ['pine', 'clear', 'song', 'village', 'hearth', 'envoy']) {
+    for (const beat of ['pine', 'clear', 'song', 'village', 'hearth', 'rite', 'envoy']) {
       chapter.beat = beat;
       expect(canLeaveInn(), beat).toBe(true);
     }
@@ -109,6 +112,7 @@ describe('第一程 · 半山夜雨', () => {
     const { interact, chapter, leaveToEast, returnFromEast, leaveToWest, returnFromWest } = await import('../story/chapter1');
     const { getMapId } = await import('../maps/registry');
     const { hasRelic } = await import('../story/relics');
+    const { combat } = await import('../stores/combatStore');
     resetStory();
     chapter.where = 'yudao';
     await leaveToEast();
@@ -118,12 +122,25 @@ describe('第一程 · 半山夜雨', () => {
     expect(hasRelic('plantain')).toBe(true);
     expect(story.talkId).toBeTruthy();
     while (story.talkId) advanceTalk();
+    const { spots } = await import('../story/chapter1');
+    expect(spots().some((s) => s.id === 'plantain')).toBe(false);
+    interact('plantain');
+    expect(story.talkId).toBeFalsy();
     await returnFromEast();
     expect(getMapId()).toBe('yudao');
     await leaveToWest();
     expect(getMapId()).toBe('yudao-west');
     interact('mushroom');
     expect(hasRelic('mushroom')).toBe(true);
+    while (story.talkId) advanceTalk();
+    expect(spots().some((s) => s.id === 'mushroom')).toBe(false);
+    interact('mushroom');
+    expect(story.talkId).toBeFalsy();
+    interact('westMoss');
+    expect(spots().some((s) => s.id === 'westMoss')).toBe(false);
+    combat.toast = '';
+    interact('westMoss');
+    expect(combat.toast).toBe('');
     await returnFromWest();
     expect(getMapId()).toBe('yudao');
     resetStory();
@@ -138,6 +155,9 @@ describe('第一程 · 半山夜雨', () => {
     chapter.beat = 'song';
     chapter.fork = 'together';
     chapter.cleared = true;
+    chapter.woke = true;
+    const { giveRelic } = await import('../story/relics');
+    giveRelic('creed');
     await leaveSong();
     expect(getMapId()).toBe('bujian');
     expect(currentLine().text).toContain('门槛');
@@ -156,6 +176,23 @@ describe('第一程 · 半山夜雨', () => {
     expect(currentLine().text).toContain('补山本源');
     expect(chapterView().envoy).toBe(true);
     expect(chapterView().xiePose).toBeNull();
+    while (story.talkId) advanceTalk();
+    expect(chapter.beat).toBe('rite');
+    expect(chapterView().envoy).toBe(true);
+    expect(chapterView().xiePose).toBeNull();
+    const { hasRelic } = await import('../story/relics');
+    expect(hasRelic('jade')).toBe(false);
+    const { breakSeal, enterEdge } = await import('../story/chapter1');
+    await enterEdge();
+    expect(getMapId()).toBe('bujian-edge');
+    breakSeal('seal-gate');
+    while (story.talkId) advanceTalk();
+    breakSeal('seal-road');
+    while (story.talkId) advanceTalk();
+    const afterSeals = breakSeal('seal-slope');
+    while (story.talkId && story.scriptId !== 'envoy-7') advanceTalk();
+    await afterSeals;
+    expect(getMapId()).toBe('bujian');
     while (story.talkId && !currentLine()?.text.includes('谢孤鸿挡在中间')) advanceTalk();
     const block = chapterView().xiePose;
     expect(block?.key).toBe('block');
@@ -168,7 +205,7 @@ describe('第一程 · 半山夜雨', () => {
     expect(hurt?.key).toBe('hurt');
     expect(Math.hypot(hurt.x - VILLAGE.stele.x, hurt.z - VILLAGE.stele.z)).toBeLessThan(2.6);
     expect(chapter.beat).toBe('envoy');
-    const { hasRelic } = await import('../story/relics');
+    expect(chapter.seals).toBe(3);
     expect(hasRelic('needle')).toBe(false);
     expect(hasRelic('jade')).toBe(true);
     resetStory();
@@ -186,11 +223,15 @@ describe('第一程 · 半山夜雨', () => {
     await loadMap('bujian');
     expect(leaveVillage()).toBeUndefined();
     expect(getMapId()).toBe('bujian');
+    chapter.beat = 'rite';
+    await leaveVillage();
+    expect(getMapId()).toBe('bujian');
     chapter.beat = 'envoy';
+    chapter.seals = 3;
     await leaveVillage();
     expect(getMapId()).toBe('huangshan');
     expect(LINKS.huangshan.land.south.z).toBeGreaterThan(80);
-    expect(currentLine().text).toContain('步道');
+    expect(currentLine().text).toContain('山脊步道');
     while (story.talkId) advanceTalk();
     await returnVillage();
     expect(getMapId()).toBe('bujian');
@@ -285,6 +326,18 @@ describe('第一程 · 半山夜雨', () => {
 
     interact('envoy');
     done();
+    expect(chapter.beat).toBe('rite');
+    expect(hasRelic('jade')).toBe(false);
+    const { breakSeal, enterEdge } = await import('../story/chapter1');
+    await enterEdge();
+    breakSeal('seal-gate');
+    done();
+    breakSeal('seal-road');
+    done();
+    const afterSeals = breakSeal('seal-slope');
+    while (story.talkId && story.scriptId !== 'envoy-7') advanceTalk();
+    await afterSeals;
+    done();
     expect(chapter.beat).toBe('envoy');
     expect(hasRelic('jade')).toBe(true);
     expect(hasRelic('needle')).toBe(false);
@@ -307,7 +360,7 @@ describe('第一程 · 半山夜雨', () => {
 describe('第一程支线与第二程主线', () => {
   it('老周的盐包、灯油壶、驱雾散和红绳线索能走完', async () => {
     const { resetStory, advanceTalk, choose, currentLine, story } = await import('../story/storyStore');
-    const { chapter, interact } = await import('../story/chapter1');
+    const { chapter, interact, spots } = await import('../story/chapter1');
     const { hasRelic } = await import('../story/relics');
     resetStory();
     chapter.where = 'yudao';
@@ -331,6 +384,7 @@ describe('第一程支线与第二程主线', () => {
     while (story.talkId) advanceTalk();
     expect(chapter.zhouDone).toBe(true);
     expect(hasRelic('mistPack')).toBe(true);
+    expect(spots().some((s) => s.id === 'zhou')).toBe(false);
     resetStory();
   });
 
@@ -375,22 +429,54 @@ describe('第一程支线与第二程主线', () => {
     expect(currentLine().choices.map((c) => c.id)).toContain('back');
     choose('back');
     while (story.talkId) advanceTalk();
+    interact('wanning');
+    expect(currentLine().text).toContain('雾还没散');
+    expect(currentLine().text).not.toContain('他就这样走了');
+    choose('tog');
+    while (story.talkId && !currentLine().choices) advanceTalk();
+    expect(currentLine().choices.map((c) => c.id)).not.toContain('tog');
+    choose('back');
+    while (story.talkId) advanceTalk();
 
     interact('xie');
     while (story.talkId && !currentLine().choices) advanceTalk();
     expect(currentLine().choices.map((c) => c.id)).toContain('start');
     choose('start');
-    while (story.talkId && !currentLine().choices) advanceTalk();
+    while (story.talkId) advanceTalk();
+    expect(chapter.xieSpar).toBe(1);
+    const { noteSong } = await import('../story/chapter1');
+    const { world } = await import('../stores/combatStore');
+    const spar = (hits) => {
+      world.x = 3.4;
+      world.z = -40;
+      for (let i = 0; i < hits; i += 1) {
+        world.striking = true;
+        noteSong([], 0.4);
+        world.striking = false;
+        noteSong([], 0.4);
+      }
+    };
+    spar(2);
+    expect(currentLine().choices.map((c) => c.id)).toEqual(['r1a', 'r1b']);
     choose('r1a');
-    while (story.talkId && !currentLine().choices) advanceTalk();
+    while (story.talkId) advanceTalk();
+    expect(chapter.xieSpar).toBe(2);
+    spar(3);
+    while (story.talkId) advanceTalk();
+    expect(chapter.xieSpar).toBe(3);
+    spar(2);
+    expect(currentLine().choices.map((c) => c.id)).toContain('r3a');
     choose('r3a');
     while (story.talkId) advanceTalk();
     expect(hasRelic('creed')).toBe(true);
     expect(hasRelic('hunger')).toBe(true);
+    chapter.songGuestMet = true;
+    noteSong([], 0.016);
+    expect(chapter.xieGone).toBe(true);
+    while (story.talkId) advanceTalk();
 
     interact('xie');
-    expect(currentLine().choices.map((c) => c.id)).toEqual(['ask_wulai', 'ask_leave', 'ask_creed', 'back']);
-    choose('ask_creed');
+    expect(currentLine().text).toContain('古松下只剩酒气');
     while (story.talkId) advanceTalk();
     resetStory();
   });
@@ -418,6 +504,134 @@ describe('第一程支线与第二程主线', () => {
     expect(currentLine().choices.map((c) => c.id)).toContain('back');
     choose('back');
     while (story.talkId) advanceTalk();
+    interact('wanning');
+    expect(currentLine().text).toContain('雾还没散');
+    choose('back');
+    while (story.talkId) advanceTalk();
+    resetStory();
+  });
+});
+
+describe('第一程补上的缺口', () => {
+  it('密信可以放回，放回后还能再拿', async () => {
+    const { resetStory, advanceTalk, choose, currentLine, story } = await import('../story/storyStore');
+    const { chapter, interact } = await import('../story/chapter1');
+    const { hasRelic } = await import('../story/relics');
+    resetStory();
+    chapter.beat = 'pack';
+    chapter.fork = 'together';
+    interact('letter');
+    while (story.talkId && !currentLine().choices) advanceTalk();
+    choose('put');
+    while (story.talkId) advanceTalk();
+    expect(chapter.letter).toBe(false);
+    expect(chapter.letterPut).toBe(true);
+    expect(hasRelic('letter')).toBe(false);
+    interact('letter');
+    while (story.talkId && !currentLine().choices) advanceTalk();
+    choose('keep');
+    while (story.talkId) advanceTalk();
+    expect(chapter.letter).toBe(true);
+    expect(hasRelic('letter')).toBe(true);
+    resetStory();
+  });
+
+  it('旧客散掉后凉饭留在地上，点了才进包', async () => {
+    const { resetStory, advanceTalk, story } = await import('../story/storyStore');
+    const { chapter, interact, noteBoss, spots } = await import('../story/chapter1');
+    const { hasRelic } = await import('../story/relics');
+    resetStory();
+    chapter.where = 'yudao';
+    chapter.beat = 'road';
+    chapter.fork = 'alone';
+    chapter.bossIntro = true;
+    chapter.bossPhase = 1;
+    const boss = { kind: 'guest', hp: 0, dead: true, hold: false, x: 0.2, z: -15.5 };
+    noteBoss(boss, 1, 70, true);
+    expect(chapter.cleared).toBe(true);
+    expect(chapter.riceOnGround).toBe(true);
+    expect(hasRelic('rice')).toBe(false);
+    expect(spots().some((s) => s.id === 'coldRice')).toBe(true);
+    while (story.talkId) advanceTalk();
+    interact('coldRice');
+    while (story.talkId) advanceTalk();
+    expect(hasRelic('rice')).toBe(true);
+    expect(chapter.coldRice).toBe(true);
+    resetStory();
+  });
+
+  it('存档能带回同行、密信和老周支线', async () => {
+    const { resetStory } = await import('../story/storyStore');
+    const { chapter, snapshotChapter, applyChapter } = await import('../story/chapter1');
+    resetStory();
+    chapter.started = true;
+    chapter.beat = 'pack';
+    chapter.fork = 'together';
+    chapter.letter = true;
+    chapter.zhouDone = true;
+    const snap = snapshotChapter();
+    resetStory();
+    applyChapter(snap, 'banshan', {});
+    expect(chapter.beat).toBe('pack');
+    expect(chapter.fork).toBe('together');
+    expect(chapter.letter).toBe(true);
+    expect(chapter.zhouDone).toBe(true);
+    resetStory();
+  });
+
+  it('绕开旧客时没带凉饭，对白不说还在', async () => {
+    const { resetStory, advanceTalk, choose, currentLine, story } = await import('../story/storyStore');
+    const { chapter, interact } = await import('../story/chapter1');
+    const { hasRelic } = await import('../story/relics');
+    resetStory();
+    chapter.where = 'songjie';
+    chapter.beat = 'song';
+    chapter.fork = 'together';
+    chapter.cleared = true;
+    interact('guest');
+    while (story.talkId && !currentLine().choices) advanceTalk();
+    choose('pass');
+    const said = [];
+    while (story.talkId) {
+      said.push(currentLine().text);
+      advanceTalk();
+    }
+    expect(hasRelic('rice')).toBe(false);
+    expect(chapter.woke).toBe(false);
+    expect(said.join('')).toContain('那碗饭呢');
+    expect(said.join('')).not.toContain('凉饭还在');
+    resetStory();
+  });
+
+  it('没见旧客、没学武来，进不了不见村', async () => {
+    const { resetStory } = await import('../story/storyStore');
+    const { chapter, leaveSong } = await import('../story/chapter1');
+    const { giveRelic } = await import('../story/relics');
+    const { getMapId } = await import('../maps/registry');
+    resetStory();
+    chapter.where = 'songjie';
+    chapter.beat = 'song';
+    chapter.cleared = true;
+    leaveSong();
+    expect(chapter.where).toBe('songjie');
+    chapter.woke = false;
+    leaveSong();
+    expect(chapter.where).toBe('songjie');
+    giveRelic('creed');
+    await leaveSong();
+    expect(getMapId()).toBe('bujian');
+    resetStory();
+  });
+
+  it('谢孤鸿教之前放不出武来', async () => {
+    const { resetStory } = await import('../story/storyStore');
+    const { canUseWulai, chapter } = await import('../story/chapter1');
+    const { giveRelic } = await import('../story/relics');
+    resetStory();
+    chapter.where = 'songjie';
+    expect(canUseWulai()).toBe(false);
+    giveRelic('creed');
+    expect(canUseWulai()).toBe(true);
     resetStory();
   });
 });
@@ -490,6 +704,38 @@ describe('剧情道具', () => {
     expect(matCount('cloth')).toBe(0);
     expect(tryCraft('mp-dew')?.potion).toBe('mp');
     expect(tryCraft('mp-dew')).toBe(false);
+    resetRelics();
+  });
+});
+
+describe('松间石阶宝箱', () => {
+  it('开一次得到药品，再开没有，读档后仍是开过的', async () => {
+    const { resetStory } = await import('../story/storyStore');
+    const { chapter, interact, spots, snapshotChapter, applyChapter, resetChapterForTests } = await import('../story/chapter1');
+    const { resetRelics } = await import('../story/relics');
+    const { combat, resetCombat } = await import('../stores/combatStore');
+    resetStory();
+    resetChapterForTests();
+    resetRelics();
+    resetCombat();
+    chapter.where = 'songjie';
+    chapter.beat = 'song';
+    const hp0 = combat.pots.hp;
+    expect(spots().some((s) => s.id === 'songChest')).toBe(true);
+    interact('songChest');
+    expect(chapter.picked.songChest).toBe(true);
+    expect(combat.pots.hp).toBe(hp0 + 1);
+    expect(spots().some((s) => s.id === 'songChest')).toBe(false);
+    interact('songChest');
+    expect(combat.pots.hp).toBe(hp0 + 1);
+    const snap = snapshotChapter();
+    resetChapterForTests();
+    resetRelics();
+    applyChapter(snap, 'songjie');
+    expect(chapter.picked.songChest).toBe(true);
+    expect(spots().some((s) => s.id === 'songChest')).toBe(false);
+    resetStory();
+    resetChapterForTests();
     resetRelics();
   });
 });

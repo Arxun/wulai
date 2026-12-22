@@ -1,9 +1,15 @@
+import { useGLTF } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
-import { useMemo, useRef } from 'react';
+import { Suspense, useMemo, useRef } from 'react';
 import * as THREE from 'three';
+import { publicUrl } from '../../../lib/publicUrl';
 import { story } from '../story/storyStore';
 import { world } from '../stores/combatStore';
 import { terrainHeight } from './ground';
+
+const STONE_GATE_URL = publicUrl('/models/gates/stone-gate.glb');
+const DRACO_PATH = publicUrl('/draco/gltf/');
+useGLTF.preload(STONE_GATE_URL, DRACO_PATH, false);
 
 const signs = new Map();
 
@@ -66,7 +72,7 @@ function signTexture(text, kind) {
 
 function inside(kind, x, z) {
   if (kind === 'circle') return Math.hypot(world.x - x, world.z - z) < 1.7;
-  if (kind === 'gate') return Math.abs(world.x - x) < 0.95 && Math.abs(world.z - z) < 0.7;
+  if (kind === 'gate') return Math.abs(world.x - x) < 0.72 && Math.abs(world.z - z) < 0.85;
   return Math.abs(world.x - x) < 1.2 && Math.abs(world.z - z) < 1.05;
 }
 
@@ -100,30 +106,47 @@ function Stele({ tex }) {
   );
 }
 
-function Gate({ tex }) {
+function StoneGateMesh({ tex }) {
+  const gltf = useGLTF(STONE_GATE_URL, DRACO_PATH, false);
+  const model = useMemo(() => {
+    const root = gltf.scene.clone(true);
+    root.traverse((node) => {
+      if (!node.isMesh) return;
+      const painted = node.geometry?.getAttribute('color_1');
+      if (painted) node.geometry.setAttribute('color', painted);
+      node.castShadow = true;
+      node.receiveShadow = true;
+      const mats = Array.isArray(node.material) ? node.material : [node.material];
+      for (const mat of mats) {
+        if (!mat) continue;
+        mat.vertexColors = true;
+        mat.metalness = 0;
+        mat.roughness = 1;
+      }
+    });
+    return root;
+  }, [gltf]);
   return (
     <group>
-      <mesh position={[-1.22, 0.86, 0]} castShadow>
-        <boxGeometry args={[0.28, 1.72, 0.32]} />
-        <meshStandardMaterial color="#6a655c" roughness={0.94} />
-      </mesh>
-      <mesh position={[1.22, 0.86, 0]} castShadow>
-        <boxGeometry args={[0.28, 1.72, 0.32]} />
-        <meshStandardMaterial color="#6a655c" roughness={0.94} />
-      </mesh>
-      <mesh position={[0, 1.78, 0]} castShadow>
-        <boxGeometry args={[2.86, 0.46, 0.2]} />
-        <meshStandardMaterial color="#7a756c" roughness={0.92} />
-      </mesh>
-      <mesh position={[0, 1.78, 0.11]}>
-        <planeGeometry args={[2.35, 0.34]} />
+      <primitive object={model} />
+      <mesh position={[0, 2.55, 0.28]}>
+        <planeGeometry args={[1.7, 0.32]} />
         <meshBasicMaterial map={tex} toneMapped={false} />
       </mesh>
-      <mesh position={[0, 1.78, -0.11]} rotation={[0, Math.PI, 0]}>
-        <planeGeometry args={[2.35, 0.34]} />
+      <mesh position={[0, 2.55, -0.28]} rotation={[0, Math.PI, 0]}>
+        <planeGeometry args={[1.7, 0.32]} />
         <meshBasicMaterial map={tex} toneMapped={false} />
       </mesh>
     </group>
+  );
+}
+
+/** 石门出入口。模型在 public/models/gates，别的图把 kind 写成 gate 就会用上。 */
+function Gate({ tex }) {
+  return (
+    <Suspense fallback={null}>
+      <StoneGateMesh tex={tex} />
+    </Suspense>
   );
 }
 
@@ -152,7 +175,7 @@ function Circle({ tex, spin }) {
  * 去下一张图的标记。客店和山道用木牌，进山用石碑，村子用石门牌匾。
  * 人走进标记就换图。`yaw` 让字朝向来路。
  */
-export default function MapGate({ x, z, label, yaw = 0, kind = 'sign', onEnter }) {
+export default function MapGate({ x, z, label, yaw = 0, kind = 'sign', onEnter, marker = true }) {
   const latched = useRef(false);
   const spin = useRef();
   const tex = useMemo(() => signTexture(label, kind), [label, kind]);
@@ -172,10 +195,10 @@ export default function MapGate({ x, z, label, yaw = 0, kind = 'sign', onEnter }
 
   return (
     <group position={[x, y, z]} rotation={[0, yaw, 0]}>
-      {kind === 'stele' ? <Stele tex={tex} /> : null}
-      {kind === 'gate' ? <Gate tex={tex} /> : null}
-      {kind === 'circle' ? <Circle tex={tex} spin={spin} /> : null}
-      {kind === 'sign' ? <Sign tex={tex} /> : null}
+      {marker && kind === 'stele' ? <Stele tex={tex} /> : null}
+      {marker && kind === 'gate' ? <Gate tex={tex} /> : null}
+      {marker && kind === 'circle' ? <Circle tex={tex} spin={spin} /> : null}
+      {marker && kind === 'sign' ? <Sign tex={tex} /> : null}
     </group>
   );
 }

@@ -439,7 +439,7 @@
       "scene": "village",
       "kind": "narr",
       "speaker": "narr",
-      "text": "村界外钉着接引的符印，金光往她身上牵。界碑另一侧走来一个人。谢孤鸿挡在中间，腰间的酒葫芦还在，震得厉害。",
+      "text": "三处符印碎了，白岑抬手探出金色法掌。界碑另一侧冲出一个人。谢孤鸿挡在中间，腰间的酒葫芦还在，震得厉害。",
       "fx": {
         "id": "envoy-reach",
         "at": "qing",
@@ -456,7 +456,7 @@
           "text": "酒葫芦"
         }
       ],
-      "next": "envoy-7b"
+      "next": "envoy-8"
     },
     {
       "id": "envoy-8",
@@ -1297,7 +1297,68 @@
       "kind": "say",
       "speaker": "qingwu",
       "text": "光丝在动……它在往我这边拉。",
-      "next": "envoy-7"
+      "next": "envoy-rite-1"
+    },
+    {
+      "id": "envoy-rite-1",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "他们说我是补山本源……那我这些年晒的松针、缝的衣裳，都是我偷来的日子吗？",
+      "next": "envoy-rite-2"
+    },
+    {
+      "id": "envoy-rite-2",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你晒的松针是真的。你缝的衣裳是真的。别人给你安的名字，不算你的名字。",
+      "next": "envoy-rite-3"
+    },
+    {
+      "id": "envoy-rite-3",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "三处符印。拆了它们，仪式就断。",
+      "marks": [
+        {
+          "type": "key",
+          "text": "符印"
+        }
+      ],
+      "next": "envoy-rite-4"
+    },
+    {
+      "id": "envoy-rite-4",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "我能做什么？",
+      "next": "envoy-rite-5"
+    },
+    {
+      "id": "envoy-rite-5",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "站远一点，别让光丝碰到你。剩下的我来。",
+      "next": "envoy-rite-6"
+    },
+    {
+      "id": "envoy-rite-6",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "你也小心。",
+      "beat": "rite"
+    },
+    {
+      "id": "envoy-rite-wait",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "符印还在村界外亮着。先拆掉它们。"
     },
     {
       "id": "envoy-7b",
@@ -1696,7 +1757,7 @@
       "scene": "village",
       "kind": "narr",
       "speaker": "narr",
-      "text": "三处符印都碎了。仙法印撞上谢孤鸿胸口，人被砸到界碑旁，仍用身子卡住村口。北头的石碑通向黄山步道。"
+      "text": "三处符印都碎了。三根金色光丝同时断开，像被剪断的线头落回地面。"
     },
     {
       "id": "stone-foot",

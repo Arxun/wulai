@@ -11,6 +11,7 @@ import { WulaiTitle } from './skills/fx';
 import Dialogue from './story/Dialogue';
 import { hasSu7 } from './story/ride';
 import { closeTalk, story } from './story/storyStore';
+import { storyFade, storyFadeAmount, tickStoryFade } from './story/storyFade';
 import { summonVehicleForPlayer, vehicle } from './vehicles/runtime';
 
 /**
@@ -65,7 +66,8 @@ export default function GameHud({ mobileActive = false }) {
 
   useEffect(() => {
     const id = setInterval(
-      () =>
+      () => {
+        tickStoryFade(0.05);
         setV({
           ...drift,
           hurt: combat.hurt,
@@ -77,7 +79,11 @@ export default function GameHud({ mobileActive = false }) {
           dead: combat.dead,
           mist: world.mistLost,
           toast: combat.toastAge > 0 ? combat.toast : '',
-        }),
+          fadeKind: storyFade.kind,
+          fadeText: storyFade.text,
+          fadeAmt: storyFadeAmount(),
+        });
+      },
       50,
     );
     return () => clearInterval(id);
@@ -104,6 +110,14 @@ export default function GameHud({ mobileActive = false }) {
       <Dialogue mobile={mobileActive} />
       <div className={`hurtflash${v.hurt > 0 ? ' on' : ''}`} />
       <div className={`mistveil${v.mist ? ' on' : ''}`} />
+      {v.fadeKind ? (
+        <div
+          className={`storyfade storyfade--${v.fadeKind}`}
+          style={{ opacity: v.fadeAmt || 0 }}
+        >
+          {v.fadeText ? <p>{v.fadeText}</p> : null}
+        </div>
+      ) : null}
       <div className={`skillflash${v.skill > 0 ? ' on' : ''}`} />
       <WulaiTitle />
       <DeathQuote />

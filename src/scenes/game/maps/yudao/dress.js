@@ -80,8 +80,8 @@ export function getDress() {
       { kind: 'redString', x: 6.3, z: 5.5, rot: 0.1 },
       { kind: 'ancientPine', x: 8.6, z: -10, s: 1.08, rot: 0.2 },
       { kind: 'ancientPine', x: -8.2, z: -7, s: 1.02, rot: -0.4 },
-      { kind: 'bamboo', x: -7.2, z: 8.5, s: 1.0, rot: 0.2 },
-      { kind: 'bamboo', x: 8.8, z: 12.5, s: 0.9, rot: 0.5 },
+      { kind: 'bamboo', x: -8.4, z: 8.5, s: 0.92, rot: 0.2 },
+      { kind: 'bamboo', x: 9.6, z: 12.5, s: 0.88, rot: 0.5 },
       // 老松树根：岔路北侧一棵老松，根露在外面
       { kind: 'ancientPine', x: -6.2, z: -2.4, s: 0.96, rot: 1.1 },
       { kind: 'roots', x: -5.0, z: -1.5, s: 1.3, rot: 0.4 },

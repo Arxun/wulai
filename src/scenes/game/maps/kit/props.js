@@ -736,7 +736,7 @@ export const PROP_SPEC = {
   brokenStele: { block: 0.34, roughness: 0.95, sink: 0.02, scale: 1 },
   springPool: { block: 0.56, roughness: 0.8, sink: 0.01, scale: 1 },
   hollowStump: { block: 0.42, roughness: 0.92, sink: 0.02, scale: 1 },
-  bamboo: { block: 0.34, roughness: 0.86, sink: 0.02, scale: 1 },
+  bamboo: { block: 1.15, roughness: 1, sink: 0.02, scale: 1 },
 };
 
 const cache = new Map();

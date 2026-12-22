@@ -12,7 +12,9 @@ describe('存档 stores/saveStore', () => {
 
   afterEach(async () => {
     const { resetGameSession } = await import('../stores/gameSession');
+    const { resetStory } = await import('../story/storyStore');
     resetGameSession();
+    resetStory();
   });
 
   it('保存、覆盖、读取会带回位置、等级、道具、装备和技能', async () => {

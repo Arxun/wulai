@@ -25,7 +25,7 @@ description: 武来（mountain-3d）的剧情舞台做法：地图目录与按�
 - 山道西 `yudao-west`：倒木边的雨蘑菇，点一下进包
 - 松间石阶 `songjie`：残影散掉之后往上走
 - 不见村 `bujian`：松间石阶北头
-- 黄山步道 `huangshan`：第四程上山的路。仙使说完，从不见村北口上去，南口可以回来。画面仍用它自己的 `Scatter`，不要改成素材库。请山台上的祈请、谢孤鸿拦人还不在这张路上演
+- 黄山步道 `huangshan`：第四程的山脊步道，不是自由刷怪区。仙使说完，从不见村北口上去，南口可以回来。路上有崖边石刻和旧行路标。画面仍用它自己的 `Scatter`，不要改成素材库。请山台上的祈请、谢孤鸿拦人还不在这张路上演
 
 每张图自己的目录里放 `env.js`、`heightfield.js`、`obstacles.js`、`Scene.jsx`、`map.js`、`index.js`；户外图还有 `dress.js`（撒点和地面着色）、`Scatter.jsx`、`spawns.js`，固定点（药、热点、怪的位置）记在 `layout.js`。户外的树、石、草、花不要在场景里手摆方块，用 `maps/kit/`：`dressMap` 按这张图的面积和路撒点，`Field` 合批画出来，碰撞用同一份点。
 
@@ -74,7 +74,7 @@ mesh.rotation.y = Math.atan2(camera.position.x - x, camera.position.z - z);
 
 ## 往下一张图走
 
-路口用 `maps/MapGate.jsx`。人走进标记就 `enterMap`。客店和来回的山道用木牌 `sign`，往石阶上走用石碑 `stele`，进不见村和从村里回去用石门牌匾 `gate`。不要一律做成门楼，也不要在村口摆法阵。下一张图的模块到这一步才加载。回来时用 `place: 'north'` 或 `'door'` 这类名字，落到那张图 `maps/links.js` 的 `land` 里靠来路的一侧，不要把人丢回出生点再穿整张图。
+路口用 `maps/MapGate.jsx`。人走进标记就 `enterMap`。客店和来回的山道用木牌 `sign`，往石阶上走用石碑 `stele`，进不见村和从村里回去用石门牌匾 `gate`。石门模型按 `.cursor/skills/wulai-prop-model/SKILL.md` 对照参考图做，不要交半成品。不要一律做成门楼，也不要在村口摆法阵。下一张图的模块到这一步才加载。回来时用 `place: 'north'` 或 `'door'` 这类名字，落到那张图 `maps/links.js` 的 `land` 里靠来路的一侧，不要把人丢回出生点再穿整张图。
 
 路的坐标只有一份，记在 `maps/links.js`：每张图的 `leave` 是通往别处的牌子（样式、位置、写什么字、对应哪个剧情热点），`land` 是从别处走进来时人落在哪、脸朝哪。场景里的 `MapGate`、剧情热点、读档落点都从这里取（`gateOf` / `hotspotOf` / `resolveLand`），不要在 `Scene.jsx` 或 `chapter1.js` 里另抄一份坐标。
 

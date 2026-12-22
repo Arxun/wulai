@@ -46,18 +46,6 @@ def cmd_generate(args: argparse.Namespace) -> int:
                 Image.fromarray((depth * 255).astype(np.uint8)).resize((W, H), Image.BILINEAR), dtype=np.float32
             ) / 255.0
         result = relief.generate(image, mask, depth, step=args.step)
-    elif args.backend == "triposr":
-        from .backends import triposr
-
-        result = triposr.generate(
-            image,
-            mask,
-            weights_dir=args.weights,
-            device=args.device,
-            mc_resolution=args.resolution,
-            chunk_size=args.chunk,
-            debug_dir=args.debug_dir,
-        )
     else:  # pragma: no cover
         raise SystemExit(f"未知后端 {args.backend}")
 
@@ -67,10 +55,8 @@ def cmd_generate(args: argparse.Namespace) -> int:
     if result.oriented:
         alignment = _relief_alignment(vertices, H / W)
     else:
-        # TripoSR 出来已经是 +Y 朝上、+Z 朝前，这里只拟合投影，不再把人转倒。
-        candidates = [np.eye(3)] if args.backend == "triposr" else None
         alignment = align_mesh_to_mask(
-            vertices, mask, faces=faces, colors=colors, image=image, candidates=candidates
+            vertices, mask, faces=faces, colors=colors, image=image
         )
         vertices = apply_rotation(vertices, alignment.rotation)
         print(f"[i23d] 朝向对齐 IoU={alignment.iou:.3f}")
@@ -104,21 +90,14 @@ def main(argv: list[str] | None = None) -> int:
     sub = p.add_subparsers(dest="cmd", required=True)
 
     g = sub.add_parser("generate", help="生成 GLB + meta")
-    g.add_argument("--backend", choices=["relief", "triposr"], default="relief")
+    g.add_argument("--backend", choices=["relief"], default="relief")
     g.add_argument("--image", required=True, help="原照片")
     g.add_argument("--mask", required=True, help="人物遮罩（白 = 人物）")
     g.add_argument("--depth", help="深度图（亮 = 近），relief 后端需要")
     g.add_argument("--out-dir", required=True)
     g.add_argument("--name", default="person")
     g.add_argument("--photo-url", default="/reference.jpg", help="前端里加载照片的 URL（写进 meta）")
-    # relief
     g.add_argument("--step", type=int, default=2, help="relief：网格间距（像素）")
-    # triposr
-    g.add_argument("--weights", default=str(Path(__file__).resolve().parent.parent / "weights"))
-    g.add_argument("--device", default="cpu", choices=["cpu", "mps", "cuda"])
-    g.add_argument("--resolution", type=int, default=256, help="triposr：Marching Cubes 分辨率")
-    g.add_argument("--chunk", type=int, default=8192, help="triposr：每批查询点数（内存不够就调小）")
-    g.add_argument("--debug-dir", help="保存中间结果（预处理后的输入图等）")
     g.add_argument("--preview-dir", help="用软件光栅化渲染多角度联系图到该目录（无需 GPU / 浏览器）")
     g.set_defaults(func=cmd_generate)
 

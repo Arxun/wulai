@@ -127,16 +127,40 @@ function plantain() {
 function raincap() {
   const spots = [
     [0, 0, 1],
-    [0.08, 0.03, 0.72],
-    [-0.06, 0.05, 0.55],
+    [0.16, 0.05, 0.78],
+    [-0.13, 0.08, 0.7],
+    [0.05, -0.14, 0.62],
+    [-0.08, -0.1, 0.52],
   ];
   const parts = [];
   for (let i = 0; i < spots.length; i++) {
     const [x, z, s] = spots[i];
-    parts.push(cyl(0.012 * s, 0.016 * s, 0.07 * s, 5, '#c4b49a', x, 0.035 * s, z));
-    parts.push(ball(0.042 * s, '#8a5a48', x, 0.07 * s, z));
+    parts.push(cyl(0.028 * s, 0.036 * s, 0.16 * s, 6, '#d2c4ae', x, 0.08 * s, z));
+    parts.push(ball(0.11 * s, i % 2 ? '#8a4e3c' : '#9a5a44', x, 0.17 * s, z));
+    parts.push(cyl(0.02 * s, 0.09 * s, 0.03 * s, 6, '#c4a090', x, 0.145 * s, z));
   }
   return build(parts, 88);
+}
+
+function wetmoss() {
+  const parts = [
+    ball(0.16, '#6a675c', 0, 0.07, 0),
+    ball(0.11, '#5c5a52', 0.12, 0.05, 0.04),
+    ball(0.09, '#747168', -0.1, 0.045, -0.05),
+  ];
+  const tufts = [
+    [0.02, 0.12, 0.02, 0.11],
+    [0.1, 0.1, 0.06, 0.08],
+    [-0.08, 0.09, 0.04, 0.09],
+    [0.04, 0.08, -0.1, 0.07],
+    [-0.04, 0.07, -0.08, 0.06],
+    [0.14, 0.07, -0.02, 0.06],
+  ];
+  for (let i = 0; i < tufts.length; i++) {
+    const [x, y, z, r] = tufts[i];
+    parts.push(ball(r, i % 2 ? '#3f6a38' : '#527a42', x, y, z));
+  }
+  return build(parts, 98);
 }
 
 function resin() {
@@ -258,6 +282,7 @@ const BUILD = {
   gourd,
   plantain,
   raincap,
+  wetmoss,
   resin,
   seal,
   token,

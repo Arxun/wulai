@@ -13,6 +13,7 @@ function make(id, kind, x, z) {
     z,
     homeX: x,
     homeZ: z,
+    zone: { x0: -9.5, x1: 9.5, z0: -8.5, z1: 8.5 },
     yaw: 0,
     hp: spec.hp,
     dead: false,

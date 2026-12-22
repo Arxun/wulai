@@ -14,7 +14,7 @@ import {
 import { moveAxis, useKeyboard } from '../../../lib/hooks/useKeyboard';
 import { hasSu7 } from '../story/ride';
 import { advanceTalk, closeTalk, story } from '../story/storyStore';
-import { interact } from '../story/chapter1';
+import { canUseWulai, interact, notePlayerDown } from '../story/chapter1';
 import { mobileLayout } from '../mobile/mobileLayoutStore';
 import { mobileView } from '../mobile/mobileViewStore';
 import { pointerDeltaForView } from '../mobile/viewRotationCoords';
@@ -236,6 +236,11 @@ export default function Player({ lightRef, skidRef, lineRef }) {
         return;
       }
       if (code === 'KeyR') {
+        if (!canUseWulai()) {
+          combat.toast = '这一招还没学会';
+          combat.toastAge = 1.4;
+          return;
+        }
         if (combat.wulaiCd > 0) {
           combat.toast = `${ULT_SKILL_NAME}冷却中 · ${Math.ceil(combat.wulaiCd)}s`;
           combat.toastAge = 1.2;
@@ -479,6 +484,7 @@ export default function Player({ lightRef, skidRef, lineRef }) {
     if (combat.dead) {
       if (!s.deathInit) {
         s.deathInit = true;
+        notePlayerDown();
         s.deathFall = 0;
         s.respawn = 0;
         s.vel.set(0, 0, 0);

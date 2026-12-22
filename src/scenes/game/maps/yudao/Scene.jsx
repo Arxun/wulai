@@ -3,18 +3,27 @@ import { useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
 import { MONSTER_KINDS } from '../../monsters/kinds';
 import Stand from '../../story/Stand';
-import { chapterView, leaveRoad, leaveToEast, leaveToWest, noteBoss, returnInn } from '../../story/chapter1';
+import { chapter, chapterView, leaveRoad, leaveToEast, leaveToWest, noteBoss, noteGuestGuard, noteRoad, returnInn } from '../../story/chapter1';
+import { hasRelic } from '../../story/relics';
 import { world } from '../../stores/combatStore';
 import { publicUrl } from '../../../../lib/publicUrl';
+import FacetMesh from '../../../../lib/components/FacetMesh';
 import GridGround from '../kit/GridGround';
 import Meadow from '../kit/Meadow';
 import StoneBridge from '../kit/StoneBridge';
 import Stream from '../kit/Stream';
 import MapGate from '../MapGate';
+import RelicPiece from '../kit/relicPiece';
+import { propMesh } from '../kit/props';
 import { gateOf } from '../links';
 import { getMeadow, groundPaint } from './dress';
 import { BRIDGE, CREEK, GRID_X, GRID_Z, bridgeEnds, groundHeight, roadCenterX, terrainHeight } from './heightfield';
 import { roadMonsters } from './spawns';
+
+function Prop({ kind, ...props }) {
+  const geometry = useMemo(() => propMesh(kind), [kind]);
+  return <FacetMesh geometry={geometry} roughness={0.9} {...props} />;
+}
 
 /** 回半山居的木牌、往松间石阶的石碑。位置跟剧情热点共用一份坐标。 */
 const GATE_INN = gateOf('yudao', 'banshan');
@@ -29,9 +38,36 @@ function WatchRoad() {
   useFrame(() => {
     if (!boss) return;
     const quiet = pack.every((m) => m === boss || m.dead || Math.hypot(world.x - m.x, world.z - m.z) > 4.5);
+    noteGuestGuard(pack, boss);
+    noteRoad(pack);
     noteBoss(boss, Math.hypot(world.x - boss.x, world.z - boss.z), MONSTER_KINDS.guest.hp, quiet);
   });
   return null;
+}
+
+function ZhouStand() {
+  const [gone, setGone] = useState(() => chapter.zhouDone);
+  useFrame(() => {
+    setGone((prev) => (prev === chapter.zhouDone ? prev : chapter.zhouDone));
+  });
+  if (gone) return null;
+  return <Stand url={ZHOU} position={[6.0, terrainHeight(6.0, 4.7), 4.7]} />;
+}
+
+function RoadFind() {
+  const [key, setKey] = useState(() => `${chapter.zhouSalt ? 1 : 0}|${chapter.zhouOil ? 1 : 0}|${chapter.riceOnGround && !hasRelic('rice') ? 1 : 0}|${chapter.zhouMet && !chapter.zhouPass && !chapter.zhouDone ? 1 : 0}`);
+  useFrame(() => {
+    const next = `${chapter.zhouSalt ? 1 : 0}|${chapter.zhouOil ? 1 : 0}|${chapter.riceOnGround && !hasRelic('rice') ? 1 : 0}|${chapter.zhouMet && !chapter.zhouPass && !chapter.zhouDone ? 1 : 0}`;
+    setKey((prev) => (prev === next ? prev : next));
+  });
+  const [salt, oil, rice, hunt] = key.split('|');
+  return (
+    <group>
+      {hunt === '1' && salt === '0' ? <Prop kind="saltPack" position={[6.4, terrainHeight(6.4, -7.4), -7.4]} /> : null}
+      {hunt === '1' && oil === '0' ? <Prop kind="oilPot" position={[-5.6, terrainHeight(-5.6, -1.6), -1.6]} /> : null}
+      {rice === '1' ? <RelicPiece kind="rice" position={[0.2, terrainHeight(0.2, -15.2), -15.2]} /> : null}
+    </group>
+  );
 }
 
 function Watcher() {
@@ -97,7 +133,8 @@ export default function YudaoScene() {
       <Stream points={CREEK} heightAt={groundHeight} step={1.25} color="#5f7f86" shallow="#9fb4b4" />
       <StoneBridge deck={BRIDGE} y0={deckWest} y1={deckEast} />
       <Watcher />
-      <Stand url={ZHOU} position={[6.0, terrainHeight(6.0, 4.7), 4.7]} />
+      <ZhouStand />
+      <RoadFind />
       <WatchRoad />
       <MapGate {...GATE_INN} onEnter={returnInn} />
       <MapGate {...GATE_SONG} onEnter={leaveRoad} />

@@ -1,4 +1,6 @@
+import { closeGateOver } from '../kit/stoneGate';
 import { gridAxis, makeChannel, makeDeck, makeGlade, rimWall, smoothPath, smoothstep } from '../kit/terrain';
+import { LINKS } from '../links';
 import { normalFrom } from '../normal';
 
 /**
@@ -6,7 +8,7 @@ import { normalFrom } from '../normal';
  * 南口、北口只在墙根开一个短口，不是一条越走越窄的缝。
  * 西边一条溪沟把祠堂隔开，石桥才能过去。
  */
-export const MAP_SIZE = 88;
+export const MAP_SIZE = 96;
 export const HALF = MAP_SIZE / 2;
 export const BORDER_OUT = 16;
 export const SPAWN = [0, 12];
@@ -14,7 +16,7 @@ export const SPAWN_YAW = 0;
 export const SPAWN_PITCH = 0.28;
 export const SPAWN_DIST = 5.6;
 
-export const GLADE = makeGlade({
+const BASE_GLADE = makeGlade({
   radius: 32,
   stretch: 1.2,
   waves: [
@@ -24,11 +26,21 @@ export const GLADE = makeGlade({
   ],
 });
 
-/** 走出村子多远。只有贴着南门、北门那几步才开口。 */
+/** 西边多留一段，祠堂才能从石桥后再往后挪。东、南、北仍用原来的空地。 */
+export const GLADE = {
+  over(x, z) {
+    return x < 0 ? BASE_GLADE.over(x * (1.2 / 1.36), z) : BASE_GLADE.over(x, z);
+  },
+  edge: (th, out) => BASE_GLADE.edge(th, out),
+};
+
+const SOUTH_GATE = LINKS.bujian.leave.find((g) => g.kind === 'gate');
+
+/** 走出村子多远。北口仍是短口；南口收到石门洞，门后和两侧出不去。 */
 export function edgeOver(x, z) {
   let o = GLADE.over(x, z);
   if (z < -28 && Math.abs(x) < 4.8) o = Math.min(o, Math.abs(x) - 4.4);
-  if (z > 28 && Math.abs(x) < 4.8) o = Math.min(o, Math.abs(x) - 4.4);
+  if (SOUTH_GATE) o = closeGateOver(o, x, z, SOUTH_GATE, 1);
   return o;
 }
 
@@ -54,9 +66,19 @@ export const CREEK_BED = makeChannel(CREEK, { bank: 1.15, depth: 0.75, base: bow
 /** 晒场西边的石桥，桥长沿东西，跨过南北向的溪。 */
 export const BRIDGE = makeDeck({ x: -15.2, z: -4, yaw: 0, length: 5.2, width: 1.8 });
 
+function rimOver(x, z) {
+  let o = GLADE.over(x, z);
+  if (z < -28 && Math.abs(x) < 4.8) o = Math.min(o, Math.abs(x) - 4.4);
+  if (SOUTH_GATE && z > SOUTH_GATE.z - 2.3) {
+    const side = Math.abs(x - SOUTH_GATE.x) - 1.62;
+    if (side > 0) o = Math.max(o, side);
+  }
+  return o;
+}
+
 function upland(x, z) {
   let h = bowl(x, z);
-  const over = edgeOver(x, z);
+  const over = rimOver(x, z);
   if (over > 0) h += 0.8 * smoothstep(0, 1.1, over) + rimWall(over, x, z, 9);
   return h;
 }
@@ -85,5 +107,5 @@ export function terrainNormal(x, z, eps) {
 }
 
 const EDGE = HALF + BORDER_OUT;
-export const GRID_X = gridAxis([[-EDGE, 4], [-30, 2], [-18, 1], [14, 1], [30, 2], [EDGE]]);
+export const GRID_X = gridAxis([[-EDGE, 4], [-40, 2], [-18, 1], [14, 1], [30, 2], [EDGE]]);
 export const GRID_Z = gridAxis([[-EDGE, 4], [-30, 2], [-18, 1], [18, 1], [30, 2], [EDGE]]);

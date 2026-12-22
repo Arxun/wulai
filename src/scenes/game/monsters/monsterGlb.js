@@ -1,0 +1,76 @@
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { publicUrl } from '../../../lib/publicUrl';
+
+/** 图生模后收过的静模。前三章已经换成带骨骼的模型，这里留空给以后还没绑骨的种类。 */
+export const MONSTER_GLB = {};
+
+/** 带骨骼和动作的怪。不能收成 InstancedMesh，否则动作播不出来。 */
+export const MONSTER_RIG = {
+  moss: '/models/monsters/moss.glb?v=rig-1',
+  mite: '/models/monsters/mite.glb?v=rig-1',
+  wraith: '/models/monsters/wraith.glb?v=rig-1',
+  guest: '/models/monsters/guest.glb?v=rig-1',
+  pineWraith: '/models/monsters/pineWraith.glb?v=rig-1',
+  mistVine: '/models/monsters/mistVine.glb?v=rig-1',
+  woodborer: '/models/monsters/woodborer.glb?v=rig-1',
+  shade: '/models/monsters/shade.glb?v=rig-1',
+  brink: '/models/monsters/brink.glb?v=rig-2',
+};
+
+export function isRiggedKind(kind) {
+  return Boolean(MONSTER_RIG[kind]);
+}
+
+const loader = new GLTFLoader();
+const cache = new Map();
+
+function paintWhite(geometry) {
+  const n = geometry.attributes.position.count;
+  const colors = new Float32Array(n * 3);
+  colors.fill(1);
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+}
+
+/** 把 glb 收成一份带顶点色的几何，给 InstancedMesh 用。 */
+export function geometryFromGltf(gltf) {
+  const geos = [];
+  gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse((node) => {
+    if (!node.isMesh || !node.geometry) return;
+    const g = node.geometry.clone();
+    g.applyMatrix4(node.matrixWorld);
+    if (!g.attributes.normal) g.computeVertexNormals();
+    if (!g.attributes.color) paintWhite(g);
+    geos.push(g);
+  });
+  if (!geos.length) throw new Error('怪物 glb 里没有网格');
+  const merged = geos.length === 1 ? geos[0] : mergeGeometries(geos, false);
+  if (geos.length > 1) for (const g of geos) g.dispose();
+  merged.computeBoundingSphere();
+  return merged;
+}
+
+export function loadMonsterGlb(kind) {
+  const path = MONSTER_GLB[kind];
+  if (!path) return Promise.resolve(null);
+  if (!cache.has(kind)) {
+    cache.set(
+      kind,
+      loader.loadAsync(publicUrl(path)).then((gltf) => geometryFromGltf(gltf)),
+    );
+  }
+  return cache.get(kind);
+}
+
+export async function loadMonsterGlbs(kinds) {
+  const out = {};
+  await Promise.all(
+    [...kinds].map(async (kind) => {
+      if (!MONSTER_GLB[kind]) return;
+      out[kind] = await loadMonsterGlb(kind);
+    }),
+  );
+  return out;
+}

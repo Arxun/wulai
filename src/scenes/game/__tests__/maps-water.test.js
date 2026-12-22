@@ -180,7 +180,7 @@ describe('两张图各自的硬约束', () => {
       let along = Math.max(0, Math.min(idx, Math.round(132 / song.STEP))) * song.RISE;
       along *= 1 - 0.7 * Math.exp(-((z + 16) * (z + 16)) / 260);
       if (z < -48) along -= (-48 - z) * 0.045;
-      const dx = Math.abs(x - song.roadCenterX(z));
+      const dx = song.pathDist(x, z);
       if (dx < 2.8) return along;
       const bank = Math.max(0, dx - 4.4);
       return along + Math.min(2.6, bank * 0.06) + Math.sin(x * 0.3 + z * 0.19) * Math.min(0.35, bank * 0.025);
@@ -191,6 +191,19 @@ describe('两张图各自的硬约束', () => {
       const cx = song.roadCenterX(z);
       for (const off of [-2.7, 0, 2.7]) expect(song.terrainHeight(cx + off, z)).toBeCloseTo(old(cx + off, z), 9);
     }
+    let xmin = 99;
+    let xmax = -99;
+    for (let z = -70; z <= 70; z += 2) {
+      const cx = song.roadCenterX(z);
+      xmin = Math.min(xmin, cx);
+      xmax = Math.max(xmax, cx);
+    }
+    expect(xmax - xmin).toBeGreaterThan(12);
+    expect(song.FORKS.length).toBeGreaterThanOrEqual(4);
+    expect(song.mainPathDist(0, 58)).toBeLessThan(1.2);
+    expect(song.mainPathDist(0.2, -16)).toBeLessThan(1.2);
+    expect(song.pathDist(-6.2, 16)).toBeLessThan(2.4);
+    expect(song.pathDist(6.2, 2)).toBeLessThan(2.6);
     // 冷泉还在原处，现在是溪的源头：站进去脚下比石阶低，水没过脚面
     expect(song.CREEK[0].slice(0, 2)).toEqual([6.2, 2]);
     expect(song.terrainHeight(6.2, 2)).toBeLessThan(old(6.2, 2) - 0.5);

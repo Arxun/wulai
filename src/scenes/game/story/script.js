@@ -30,15 +30,15 @@ const SPEAKERS = {
   beanwife: { id: 'beanwife', name: '剥豆的老妇', portrait: publicUrl('/portraits/beanwife/beanwife.jpg') },
   stoneAlley: { id: 'stoneAlley', name: '石脚村民', portrait: publicUrl('/portraits/stonealley/stonealley.jpg') },
   stoneSlope: { id: 'stoneSlope', name: '石脚村民', portrait: publicUrl('/portraits/stoneslope/stoneslope.jpg') },
-  guest: { id: 'guest', name: '石阶滞影·旧客', portrait: '' },
-  spirit: { id: 'spirit', name: '旧客', portrait: '' },
+  guest: { id: 'guest', name: '石阶滞影·旧客', portrait: publicUrl('/portraits/guest/guest.jpg') },
+  spirit: { id: 'spirit', name: '旧客', portrait: publicUrl('/portraits/guest/guest.jpg') },
   xie: { id: 'xie', name: '谢孤鸿', portrait: publicUrl('/portraits/xie/xie.jpg') },
   zhou: { id: 'zhou', name: '货郎老周', portrait: publicUrl('/portraits/zhou/zhou.jpg') },
   qin: { id: 'qin', name: '守松人老秦', portrait: publicUrl('/portraits/qin/qin.jpg') },
   xiaowu: { id: 'xiaowu', name: '小武', portrait: '' },
 };
 
-export const FLAG_KEYS = ['fork', 'soup', 'earring', 'letter', 'metQing', 'metDoor', 'metYard', 'metTruth', 'metAsang', 'metXiaoman', 'sideDoors', 'sideShoes', 'sideKite', 'needleTaken', 'coldRice', 'caught', 'woke', 'zhouMet', 'zhouSalt', 'zhouOil', 'zhouDone', 'zhouPass', 'qinMet', 'qinStele', 'qinDone'];
+export const FLAG_KEYS = ['fork', 'greet', 'soup', 'earring', 'letter', 'letterPut', 'riceOnGround', 'metQing', 'metDoor', 'metYard', 'metTruth', 'metAsang', 'metXiaoman', 'sideDoors', 'sideShoes', 'sideKite', 'needleTaken', 'coldRice', 'caught', 'woke', 'zhouMet', 'zhouSalt', 'zhouOil', 'zhouDone', 'zhouPass', 'qinMet', 'qinStele', 'qinDone', 'steleSeen', 'songFog', 'mistUsed', 'songWraith', 'songVine', 'songBug', 'songGuestMet', 'songAfterXie', 'songWanAfter', 'songNorth', 'xieGone', 'xieSpar', 'innAskAlone', 'innAskWindow', 'innAskMountain', 'songWanAskTog', 'songWanAskAlone', 'songWanAskFog', 'songWanAskWraith', 'songWanAskQin', 'songWanAskGuest'];
 
 const book = { lines: [...ch1.lines, ...ch2.lines, ...ch3.lines] };
 const KINDS = new Set(['say', 'narr', 'aside']);
@@ -121,7 +121,9 @@ function toBubble(line) {
     fx: line.fx || null,
   };
   if (line.choices) {
-    bubble.choices = line.choices.map((choice) => ({ id: choice.id, label: choice.label }));
+    bubble.choices = line.choices
+      .filter((choice) => allowed({ when: choice.when }))
+      .map((choice) => ({ id: choice.id, label: choice.label }));
   }
   return bubble;
 }

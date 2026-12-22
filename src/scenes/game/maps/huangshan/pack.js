@@ -1,11 +1,8 @@
-import { mulberry32 } from '../../../../lib/math/random';
-import { MONSTER_KINDS } from '../../monsters/kinds';
-import { makeMonsterState } from '../../monsters/pack';
 import { HALF, SPAWN, SPAWN_SAFE, nearestPath, slopeAt, terrainHeight } from './heightfield';
 
 /**
- * 黄山步道的怪表。刷怪点怎么选、角 Boss 钉在哪儿，都是这张图自己的事，
- * 别拿去别的图用。
+ * 黄山步道现在是第四程的山脊步道，路上不刷自由区的怪。
+ * 刷怪点函数留着，描述符字段还要齐。
  */
 
 /** 刷怪点：躲开出生台、离山路远一点、坡不能太陡 */
@@ -38,29 +35,8 @@ export function pickSpot(rnd, spec = {}, minPlayer = SPAWN_SAFE) {
   return { x: 18, z: -22, y: terrainHeight(18, -22) };
 }
 
-const CORNER_BOSSES = ['titan', 'wyrm'];
-
-/** 模块级缓存，避免切进游戏模式时在 React mount 里重算 */
-let cached = null;
+const EMPTY = [];
 
 export function buildMonsters() {
-  if (cached) return cached;
-  const rnd = mulberry32(20261027);
-  const list = [];
-  let id = 1;
-  for (const kind of Object.keys(MONSTER_KINDS)) {
-    const spec = MONSTER_KINDS[kind];
-    if (!spec.count) continue;
-    for (let i = 0; i < spec.count; i++) {
-      const p = pickSpot(rnd, spec.zone, SPAWN_SAFE);
-      list.push(makeMonsterState(id++, kind, p.x, p.z, rnd() * Math.PI * 2));
-    }
-  }
-  for (const kind of CORNER_BOSSES) {
-    const spec = MONSTER_KINDS[kind];
-    const [ax, az] = spec.zone.anchor;
-    list.push(makeMonsterState(id++, kind, ax, az, Math.atan2(SPAWN[0] - ax, SPAWN[1] - az)));
-  }
-  cached = list;
-  return cached;
+  return EMPTY;
 }

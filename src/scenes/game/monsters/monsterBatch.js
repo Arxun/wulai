@@ -261,10 +261,16 @@ function bakePart(src, matrix) {
 /**
  * @returns {Record<string, { rough:number, geometry:THREE.BufferGeometry }[]>}
  */
-export function buildMonsterBatches(geoByKind = makeMonsterGeo()) {
+export function buildMonsterBatches(geoByKind = makeMonsterGeo(), glbByKind = {}) {
   if (!geoByKind.brink) geoByKind.brink = geoByKind.wraith;
   const out = {};
   for (const [kind, layout] of Object.entries(MONSTER_LAYOUT)) {
+    if (glbByKind[kind]) {
+      const geometry = glbByKind[kind].clone();
+      geometry.computeBoundingSphere();
+      out[kind] = [{ rough: 1, geometry }];
+      continue;
+    }
     const geo = geoByKind[kind];
     if (!geo) continue;
     const byRough = new Map();

@@ -12,6 +12,7 @@ const AVOID = [
   { x: SPAWN[0], z: SPAWN[1], r: 2 },
   { x: HERB.x, z: HERB.z, r: 1.6 },
   { x: NEEDLE.x, z: NEEDLE.z, r: 1.3 },
+  { x: 9, z: 0, r: 1.6 },
   ...SPOTS.map(([, x, z]) => ({ x, z, r: 1.2 })),
 ];
 
@@ -76,8 +77,8 @@ export function getDress() {
       ...ringPins(GLADE, { kind: 'boulder', count: 20, seed: 41, out: [0.9, 2.0], size: [1.0, 1.9], skip: atMouth }),
       ...ringPins(GLADE, { kind: 'rock', count: 18, seed: 43, out: [0.2, 1.1], size: [1.1, 2.2], skip: atMouth }),
       ...ringPins(GLADE, { kind: 'fern', count: 16, seed: 47, out: [-0.6, 0.6], size: [0.9, 1.3], skip: atMouth }),
-      // 东北角一丛竹子，把那一段边收成竹篱
-      ...ringPins(GLADE, { kind: 'bamboo', count: 9, seed: 53, out: [0.4, 2.2], size: [0.85, 1.2], from: 0.25, to: 1.15 }),
+      // 东北角用村界外那丛 Blender 竹子收边。一丛就有四米宽，少摆几丛。
+      ...ringPins(GLADE, { kind: 'bamboo', count: 4, seed: 53, out: [1.4, 2.6], size: [0.92, 1.12], from: 0.25, to: 1.15 }),
     ],
   });
 }

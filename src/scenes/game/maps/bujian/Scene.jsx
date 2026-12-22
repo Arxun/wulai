@@ -223,68 +223,6 @@ function thatchGeo(w, d) {
   return g;
 }
 
-function House({ id, x, z, w, d }) {
-  const y = terrainHeight(x, z);
-  const { walls, roof, hd } = useMemo(() => houseParts(w, d), [w, d]);
-  const thatch = useMemo(() => thatchGeo(w, d), [w, d]);
-  const doorZ = hd + 0.03;
-  return (
-    <group position={[x, y, z]}>
-      <mesh position={[0, 0.15, 0]} receiveShadow>
-        <boxGeometry args={[w + 0.28, 0.3, d + 0.28]} />
-        <meshStandardMaterial color={STONE} roughness={0.94} />
-      </mesh>
-      <mesh geometry={walls} castShadow receiveShadow>
-        <meshStandardMaterial color={EARTH} roughness={0.94} side={2} />
-      </mesh>
-      <mesh geometry={roof} castShadow receiveShadow>
-        <meshStandardMaterial color={THATCH} roughness={0.92} side={2} />
-      </mesh>
-      <mesh geometry={thatch} material={STRAW} frustumCulled={false} />
-      <mesh position={[-w * 0.28, 1.15, doorZ]}>
-        <boxGeometry args={[0.5, 0.38, 0.05]} />
-        <meshStandardMaterial color="#e6d7b0" roughness={0.7} emissive="#8a6a3a" emissiveIntensity={0.18} />
-      </mesh>
-      <mesh position={[0, 0.92, doorZ]} castShadow>
-        <boxGeometry args={[0.72, 1.16, 0.06]} />
-        <meshStandardMaterial color="#3a2a22" roughness={0.84} />
-      </mesh>
-      <mesh position={[0, 0.08, doorZ + 0.28]} receiveShadow>
-        <boxGeometry args={[1.1, 0.08, 0.42]} />
-        <meshStandardMaterial color="#6e6a62" roughness={0.9} />
-      </mesh>
-      {id === 'elder' ? (
-        <group position={[w * 0.22, 1.35, doorZ + 0.08]}>
-          <mesh position={[-0.08, 0, 0]}><boxGeometry args={[0.04, 0.08, 0.03]} /><meshStandardMaterial color="#2a241e" /></mesh>
-          <mesh position={[0.08, 0, 0]}><boxGeometry args={[0.04, 0.08, 0.03]} /><meshStandardMaterial color="#2a241e" /></mesh>
-        </group>
-      ) : null}
-      {id === 'west' ? (
-        <group position={[w * 0.15, 0, doorZ + 1.15]}>
-          <mesh position={[0, 0.42, 0]} castShadow>
-            <boxGeometry args={[0.9, 0.06, 0.5]} />
-            <meshStandardMaterial color="#6b4e34" roughness={0.86} />
-          </mesh>
-          {[[-0.36, -0.18], [0.36, -0.18], [-0.36, 0.18], [0.36, 0.18]].map(([lx, lz]) => (
-            <mesh key={`${lx},${lz}`} position={[lx, 0.2, lz]}>
-              <boxGeometry args={[0.05, 0.4, 0.05]} />
-              <meshStandardMaterial color={WOOD} roughness={0.88} />
-            </mesh>
-          ))}
-          <mesh position={[0.55, 0.16, 0.15]}>
-            <cylinderGeometry args={[0.22, 0.2, 0.18, 8]} />
-            <meshStandardMaterial color="#8a7354" roughness={0.9} />
-          </mesh>
-          <mesh position={[-0.7, 0.7, 0]} rotation={[0.1, 0, 0]}>
-            <boxGeometry args={[0.35, 0.5, 0.02]} />
-            <meshStandardMaterial color="#3d5c78" roughness={0.8} />
-          </mesh>
-        </group>
-      ) : null}
-    </group>
-  );
-}
-
 function Well() {
   const { x, z } = VILLAGE.well;
   const y = terrainHeight(x, z);
@@ -363,9 +301,10 @@ function BlankStele() {
 
 /** 北口出山口的竹栏，横满整条豁口，两头插进两边的土坎。仙使那场过了才撤。 */
 function NorthFence() {
-  const [open, setOpen] = useState(() => chapter.beat === 'envoy');
+  const northClear = () => chapter.beat === 'rite' || chapter.beat === 'envoy';
+  const [open, setOpen] = useState(northClear);
   useFrame(() => {
-    const next = chapter.beat === 'envoy';
+    const next = northClear();
     setOpen((prev) => (prev === next ? prev : next));
   });
   if (open) return null;
@@ -394,7 +333,7 @@ function NorthFence() {
 }
 
 const STONE_FOLK = [
-  [-9.0, -5.2, 'alley'],
+  [-24.4, -1.6, 'alley'],
   [1.6, -16, 'slope'],
 ];
 
@@ -436,17 +375,18 @@ function StoneFeet() {
 }
 
 function UpTrail() {
-  const [open, setOpen] = useState(() => chapter.beat === 'envoy');
+  const trailOpen = () => chapter.beat === 'rite' || chapter.beat === 'envoy';
+  const [open, setOpen] = useState(trailOpen);
   useFrame(() => {
-    const next = chapter.beat === 'envoy';
+    const next = trailOpen();
     setOpen((prev) => (prev === next ? prev : next));
   });
   if (!open) return null;
   return (
     <MapGate
       {...GATE_TRAIL}
-      label={chapter.seals >= 3 ? '黄山步道' : '村界外'}
-      onEnter={() => (chapter.seals >= 3 ? leaveVillage() : enterEdge())}
+      label={chapter.beat === 'envoy' && chapter.seals >= 3 ? '黄山步道' : '村界外'}
+      onEnter={() => (chapter.beat === 'envoy' && chapter.seals >= 3 ? leaveVillage() : enterEdge())}
     />
   );
 }
@@ -481,10 +421,10 @@ function People() {
 
 function LaneFolk() {
   const spots = [
-    ['/portraits/yardwoman/yardwoman-stand.png', -7.6, -4.6, 1.65],
-    ['/portraits/yardchild/yardchild-stand.png', -4.0, -3.6, 1.12],
-    ['/portraits/beanwife/beanwife-stand.png', -3.4, 6.2, 1.5],
-    ['/portraits/chairman/chairman-stand.png', 7.4, 1.6, 1.75],
+    ['/portraits/yardwoman/yardwoman-stand.png', -9.0, -1.3, 1.65],
+    ['/portraits/yardchild/yardchild-stand.png', -7.6, -1.1, 1.12],
+    ['/portraits/beanwife/beanwife-stand.png', -9.2, 10.9, 1.5],
+    ['/portraits/chairman/chairman-stand.png', 9.2, 4.9, 1.75],
     ['/portraits/sitter/sitter-stand.png', 2.2, 15.2, 1.35],
   ];
   return (
@@ -497,14 +437,15 @@ function LaneFolk() {
 }
 
 const SHRINE_URL = publicUrl('/models/bujian/shrine.glb');
+const HOUSE_URL = publicUrl('/models/bujian/house.glb');
+const ELDER_HOUSE_URL = publicUrl('/models/bujian/house-elder.glb');
 useGLTF.preload(SHRINE_URL, false);
+useGLTF.preload(HOUSE_URL, false);
+useGLTF.preload(ELDER_HOUSE_URL, false);
 
-/** 概念图经 TripoSR 生成、Blender 减面后的祠堂。原点在底面中心，门朝 +Z。 */
-function ShrineMesh() {
-  const { x, z } = SHRINE;
-  const y = terrainHeight(x, z);
-  const gltf = useGLTF(SHRINE_URL, false);
-  const model = useMemo(() => {
+function usePaintedModel(url) {
+  const gltf = useGLTF(url, false);
+  return useMemo(() => {
     const root = gltf.scene.clone(true);
     root.traverse((node) => {
       if (!node.isMesh) return;
@@ -515,11 +456,34 @@ function ShrineMesh() {
         if (!mat) continue;
         mat.metalness = 0;
         mat.roughness = 1;
+        mat.vertexColors = true;
       }
     });
     return root;
   }, [gltf]);
-  return <primitive object={model} position={[x, y, z]} />;
+}
+
+function HouseMesh({ house }) {
+  const url = house.kind === 'elder' ? ELDER_HOUSE_URL : HOUSE_URL;
+  const model = usePaintedModel(url);
+  const y = terrainHeight(house.x, house.z);
+  return <primitive object={model} position={[house.x, y, house.z]} />;
+}
+
+function House({ house }) {
+  return (
+    <Suspense fallback={null}>
+      <HouseMesh house={house} />
+    </Suspense>
+  );
+}
+
+/** 祠堂模型。原点在底面中心，转过之后门朝东，对着石桥。 */
+function ShrineMesh() {
+  const { x, z, rot } = SHRINE;
+  const y = terrainHeight(x, z);
+  const model = usePaintedModel(SHRINE_URL);
+  return <primitive object={model} position={[x, y, z]} rotation={[0, rot || 0, 0]} />;
 }
 
 function Shrine() {
@@ -542,7 +506,7 @@ export default function BujianScene() {
       <StoneBridge deck={BRIDGE} y0={west} y1={east} />
       <NorthFence />
       {HOUSES.map((house) => (
-        <House key={house.id} {...house} />
+        <House key={house.id} house={house} />
       ))}
       <Shrine />
       <Well />

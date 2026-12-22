@@ -1,6 +1,13 @@
+import BlenderBamboo, { withoutKitBamboo } from '../kit/BlenderBamboo';
 import Field from '../kit/Field';
 import { getDress } from './dress';
 
 export default function Scatter() {
-  return <Field dress={getDress()} />;
+  const dress = getDress();
+  return (
+    <>
+      <Field dress={withoutKitBamboo(dress)} />
+      <BlenderBamboo items={dress.layers.bamboo} />
+    </>
+  );
 }

@@ -22,6 +22,7 @@ import MoveHold from './debug/MoveHold';
 import PerfProbe from './debug/PerfProbe';
 import { FxLightPool } from './fx/FxLight';
 import StoryFx from './fx/StoryFx';
+import EteruSkillFx from './skills/eteru/EteruSkillFx';
 import { clearStoryFx } from './fx/storyFxStore';
 import Hotspots from './story/Hotspots';
 import { peekPlayerState } from './stores/gameSession';
@@ -151,6 +152,7 @@ function GameSceneInner() {
       </group>
       <WulaiCrater />
       <StoryFx />
+      <EteruSkillFx />
       <Player lightRef={lightRef} skidRef={skidRef} lineRef={lineRef} />
       <ResumeSave />
       <IdleDeferredLoad />

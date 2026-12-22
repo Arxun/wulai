@@ -4,9 +4,9 @@ import { terrainHeight } from './heightfield';
 
 /** 祠堂墙根的畜形残影。贴着北墙，不堵门口。 */
 const SPOTS = [
-  ['shade', -12.6, -8.5],
-  ['shade', -10.2, -8.6],
-  ['shade', -11.2, -8.2],
+  ['shade', -39.3, -6.6],
+  ['shade', -39.5, -2.0],
+  ['shade', -39.1, -4.3],
 ];
 
 function make(id, kind, x, z) {

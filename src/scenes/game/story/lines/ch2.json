@@ -178,7 +178,10 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "石碑上的苔被雨泡得发绿。小武伸手拨开一点，才看清上面的刻字：“松风古道”“五十载一纪，山门……归……”后面的字被青苔和裂纹吞掉了。",
-      "next": "song-stele-2"
+      "next": "song-stele-2",
+      "set": {
+        "steleSeen": true
+      }
     },
     {
       "id": "song-stele-2",
@@ -201,7 +204,10 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "石碑上的苔被雨泡得发绿。小武伸手拨开一点，才看清上面的刻字：“松风古道”“五十载一纪，山门……归……”后面的字被青苔和裂纹吞掉了。碑脚刻着“守松人 秦”几个小字。",
-      "next": "song-stele-done-2"
+      "next": "song-stele-done-2",
+      "set": {
+        "steleSeen": true
+      }
     },
     {
       "id": "song-stele-done-2",
@@ -1021,7 +1027,11 @@
           "text": "归途微光"
         }
       ],
-      "next": "song-wake-rice-9"
+      "next": "song-wake-rice-9",
+      "fx": {
+        "id": "guest-mist",
+        "at": "guest"
+      }
     },
     {
       "id": "song-wake-rice-9",
@@ -1122,7 +1132,11 @@
           "text": "归途微光"
         }
       ],
-      "next": "song-wake-end"
+      "next": "song-wake-end",
+      "fx": {
+        "id": "guest-mist",
+        "at": "guest"
+      }
     },
     {
       "id": "song-wake-end",
@@ -1180,7 +1194,10 @@
       "kind": "say",
       "speaker": "wanning",
       "text": "随你。凉饭还在？",
-      "next": "song-pass-7"
+      "next": "song-pass-7",
+      "when": {
+        "relic": "rice"
+      }
     },
     {
       "id": "song-pass-7",
@@ -1188,7 +1205,10 @@
       "kind": "say",
       "speaker": "xiaowu",
       "text": "在。",
-      "next": "song-pass-8"
+      "next": "song-pass-8",
+      "when": {
+        "relic": "rice"
+      }
     },
     {
       "id": "song-pass-8",
@@ -1196,22 +1216,28 @@
       "kind": "say",
       "speaker": "wanning",
       "text": "那就先带着。也许后头还有用。",
-      "next": "song-pass-9"
+      "next": "song-pass-10",
+      "when": {
+        "relic": "rice"
+      }
     },
     {
       "id": "song-pass-9",
       "scene": "song",
       "kind": "narr",
       "speaker": "narr",
-      "text": "他没有回头。雾还是那样厚。",
-      "next": "song-pass-10"
+      "text": "他没有回头。雾还是那样厚。"
     },
     {
       "id": "song-pass-10",
       "scene": "song",
       "kind": "narr",
       "speaker": "narr",
-      "text": "那碗凉饭还留在身上。这份执念先留着。山坳里的影子不会走远，只在原地等他的暮色。"
+      "text": "那碗凉饭还留在身上。这份执念先留着。山坳里的影子不会走远，只在原地等他的暮色。",
+      "when": {
+        "relic": "rice"
+      },
+      "next": "song-pass-norice-6"
     },
     {
       "id": "song-guest-loop",
@@ -1397,7 +1423,7 @@
       "scene": "song",
       "kind": "narr",
       "speaker": "narr",
-      "text": "目标：拆解谢孤鸿的试探招式，回应他的问话。不是打倒他。三轮「拆招 + 倾听」。每轮先躲开/接下他的慢招，再选择回应；三轮后切磋结束。谢孤鸿起身，随手把酒葫芦往腰后一拨；不用兵器。脚步踉跄，像站不稳；可小武一靠近，他偏身让过，衣袖带风，手中不知何时已拿酒葫芦轻轻一磕。正面重击会被他侧身化开。",
+      "text": "目标：拆解谢孤鸿的试探招式，回应他的问话。不是打倒他。三轮拆招加倾听。每轮先走近用 J 试探，侧身让开他的慢招，再选择回应。谢孤鸿起身，把酒葫芦往腰后一拨，不用兵器。正面硬拼会被他侧身化开。",
       "next": "song-xie-fight-2"
     },
     {
@@ -1406,14 +1432,16 @@
       "kind": "say",
       "speaker": "xie",
       "text": "来。别站在那儿发呆。先让你一招。",
-      "next": "song-xie-r1-choice"
+      "set": {
+        "xieSpar": 1
+      }
     },
     {
       "id": "song-xie-r1-choice",
       "scene": "song",
       "kind": "narr",
       "speaker": "narr",
-      "text": "第一轮。谢孤鸿的慢招带着酒气，前摇明显。拆开这一招后，他收手看着你。",
+      "text": "第一轮拆开了。谢孤鸿收手看着你。",
       "choices": [
         {
           "id": "r1a",
@@ -1465,7 +1493,9 @@
       "kind": "say",
       "speaker": "xie",
       "text": "手脚还算利索。没傻站着挨打。再来。这次我不让你了。",
-      "next": "song-xie-r2-1"
+      "set": {
+        "xieSpar": 2
+      }
     },
     {
       "id": "song-xie-r2-1",
@@ -1530,14 +1560,16 @@
       "kind": "say",
       "speaker": "xie",
       "text": "行了。最后一轮。你要接得下，我就告诉你前面那个等归家的人是怎么回事。",
-      "next": "song-xie-r3-choice"
+      "set": {
+        "xieSpar": 3
+      }
     },
     {
       "id": "song-xie-r3-choice",
       "scene": "song",
       "kind": "narr",
       "speaker": "narr",
-      "text": "第三轮：谢孤鸿不再出重手，只是缓慢推出一掌，劲力不重，像在试探小武会不会硬挡。",
+      "text": "第三轮拆开了。谢孤鸿不再出重手，只看着你怎么收。",
       "choices": [
         {
           "id": "r3a",
@@ -2003,17 +2035,19 @@
         {
           "id": "tog",
           "label": "你以前走过这条路吗？",
-          "next": "song-wan-tog-1"
-        },
-        {
-          "id": "alone",
-          "label": "你一个人走这么快，不怕前面有东西？",
-          "next": "song-wan-alone-1"
+          "next": "song-wan-tog-1",
+          "when": { "flagNot": "songWanAskTog" }
         },
         {
           "id": "fog",
           "label": "这雾什么时候能散？",
-          "next": "song-wan-fog-1"
+          "next": "song-wan-fog-1",
+          "when": { "flagNot": "songWanAskFog" }
+        },
+        {
+          "id": "more",
+          "label": "再问问路上的事。",
+          "next": "song-wan-more"
         },
         {
           "id": "back",
@@ -2028,6 +2062,7 @@
       "kind": "say",
       "speaker": "xiaowu",
       "text": "你以前走过这条路吗？",
+      "set": { "songWanAskTog": true },
       "next": "song-wan-tog-2"
     },
     {
@@ -2060,6 +2095,7 @@
       "kind": "say",
       "speaker": "xiaowu",
       "text": "你一个人走这么快，不怕前面有东西？",
+      "set": { "songWanAskAlone": true },
       "next": "song-wan-alone-2"
     },
     {
@@ -2092,6 +2128,7 @@
       "kind": "say",
       "speaker": "xiaowu",
       "text": "这雾什么时候能散？",
+      "set": { "songWanAskFog": true },
       "next": "song-wan-fog-2"
     },
     {
@@ -2156,7 +2193,7 @@
       "kind": "aside",
       "speaker": "narr",
       "text": "武来。向山开口。山会收走一样东西。小武下意识握了一下拳。他还没想好要问山什么。可他知道，总有一天他得站在山前开口。",
-      "next": "song-wan-hub"
+      "next": "song-wan-hub-end"
     },
     {
       "id": "song-wan-hub-end",
@@ -2227,7 +2264,10 @@
       "kind": "say",
       "speaker": "wanning",
       "text": "刚刚那个碗，还是凉的。",
-      "next": "song-after-pass-2"
+      "next": "song-after-pass-norice-1",
+      "when": {
+        "relic": "rice"
+      }
     },
     {
       "id": "song-after-pass-2",
@@ -2498,6 +2538,281 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "第二程 · 松间石阶 完"
+    },
+    {
+      "id": "song-fog-ready",
+      "scene": "song",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "雾浓得像一堵会动的墙。往前十步，石阶就看不清了。深雾会干扰方向感。长时间停留在雾中，会积累“迷向”与轻微生命损耗。身上有驱雾散，撒开能让雾退一圈；也可以离开深雾核心恢复。"
+    },
+    {
+      "id": "qin-tea",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "qin",
+      "text": "锅里有热水。坐一会儿再走，雾里别硬撑。"
+    },
+    {
+      "id": "song-guest-qin",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "老秦说的……就是他吧。",
+      "next": "song-guest-1"
+    },
+    {
+      "id": "song-pass-norice-6",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "wanning",
+      "when": {
+        "relicNot": "rice"
+      },
+      "text": "随你。那碗饭呢？",
+      "next": "song-pass-norice-7"
+    },
+    {
+      "id": "song-pass-norice-7",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "when": {
+        "relicNot": "rice"
+      },
+      "text": "还在石阶上。我没拿。",
+      "next": "song-pass-norice-8"
+    },
+    {
+      "id": "song-pass-norice-8",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "wanning",
+      "when": {
+        "relicNot": "rice"
+      },
+      "text": "那就先走。他要是还等着，回头再看。",
+      "next": "song-pass-9"
+    },
+    {
+      "id": "song-xie-gone",
+      "scene": "song",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "古松下只剩酒气。谢孤鸿已经走了另一条更窄的山路，酒葫芦还在他腰上。"
+    },
+    {
+      "id": "song-after-xie-pass-1",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "那个旧客还在山坳里站着他自己的暮色。谢孤鸿说，执念了了，人才会散。",
+      "next": "song-after-xie-pass-2"
+    },
+    {
+      "id": "song-after-xie-pass-2",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "你说，他到底在等什么？",
+      "next": "song-after-xie-pass-3"
+    },
+    {
+      "id": "song-after-xie-pass-3",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "等一句“到家了”吧。",
+      "next": "song-after-xie-5"
+    },
+    {
+      "id": "song-wan-hub-alone",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "雾还没散。想问什么？",
+      "choices": [
+        {
+          "id": "alone",
+          "label": "你一个人走这么快，不怕前面有东西？",
+          "next": "song-wan-alone-1",
+          "when": { "flagNot": "songWanAskAlone" }
+        },
+        {
+          "id": "fog",
+          "label": "这雾什么时候能散？",
+          "next": "song-wan-fog-1",
+          "when": { "flagNot": "songWanAskFog" }
+        },
+        {
+          "id": "more",
+          "label": "再问问路上的事。",
+          "next": "song-wan-more"
+        },
+        {
+          "id": "back",
+          "label": "没什么。",
+          "next": "song-wan-hub-end"
+        }
+      ]
+    },
+    {
+      "id": "song-wan-more",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "还想问哪一件？",
+      "choices": [
+        {
+          "id": "wraith",
+          "label": "这些也是人变的？",
+          "next": "song-wan-wraith-1",
+          "when": { "flagNot": "songWanAskWraith" }
+        },
+        {
+          "id": "qin",
+          "label": "前面那木棚里住着个老人家。",
+          "next": "song-wan-qin-1",
+          "when": { "flagNot": "songWanAskQin" }
+        },
+        {
+          "id": "guest",
+          "label": "他真的是以前常来店里的客人？",
+          "next": "song-wan-guest-1",
+          "when": { "flagNot": "songWanAskGuest" }
+        },
+        {
+          "id": "back",
+          "label": "没什么。",
+          "next": "song-wan-hub-end"
+        }
+      ]
+    },
+    {
+      "id": "song-wan-wraith-1",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "这些也是人变的？",
+      "set": { "songWanAskWraith": true },
+      "next": "song-wan-wraith-2"
+    },
+    {
+      "id": "song-wan-wraith-2",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "不是所有的都记得自己是谁。有些只是风把死前的念头吹散了，又带着走。你别去打它们就没事。挡路了才打。",
+      "next": "song-wan-vine-1"
+    },
+    {
+      "id": "song-wan-vine-1",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "这藤蔓看着不像山里的东西。",
+      "next": "song-wan-vine-2"
+    },
+    {
+      "id": "song-wan-vine-2",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "山里怪东西多了。你当它是会咬人的草就行。别让根须缠脚。",
+      "next": "song-wan-bug-1"
+    },
+    {
+      "id": "song-wan-bug-1",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "虫子也咬人？",
+      "next": "song-wan-bug-2"
+    },
+    {
+      "id": "song-wan-bug-2",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "不吃人。咬一口疼两天。你一下打一群，别慢慢戳。",
+      "next": "song-wan-hub-end"
+    },
+    {
+      "id": "song-wan-qin-1",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "前面那木棚里住着个老人家。他说自己守松、看碑。",
+      "set": { "songWanAskQin": true },
+      "next": "song-wan-qin-2"
+    },
+    {
+      "id": "song-wan-qin-2",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "老秦？我小时候好像见过。姐姐说他一直住在山上。他还记得我吗？",
+      "next": "song-wan-qin-3"
+    },
+    {
+      "id": "song-wan-qin-3",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "他问你是不是半山居的丫头。",
+      "next": "song-wan-qin-4"
+    },
+    {
+      "id": "song-wan-qin-4",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "……那他记性还不坏。",
+      "next": "song-wan-hub-end"
+    },
+    {
+      "id": "song-wan-guest-1",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "他真的是以前常来店里的客人？",
+      "set": { "songWanAskGuest": true },
+      "next": "song-wan-guest-2"
+    },
+    {
+      "id": "song-wan-guest-2",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "嗯。他每次来都坐靠门那张桌子。点两样小菜，吃得很慢。有一次下大雨，他等了很久才走。说家里有人等他吃饭。",
+      "next": "song-wan-guest-3"
+    },
+    {
+      "id": "song-wan-guest-3",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "后来就再没来？",
+      "next": "song-wan-guest-4"
+    },
+    {
+      "id": "song-wan-guest-4",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "后来就再没来。",
+      "next": "song-wan-hub-end"
+    },
+    {
+      "id": "song-after-pass-norice-1",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "wanning",
+      "when": {
+        "relicNot": "rice"
+      },
+      "text": "刚才那个人，还站在那儿。",
+      "next": "song-after-pass-2"
     }
   ]
 }

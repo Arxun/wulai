@@ -131,6 +131,13 @@ export function drawSpec(kind) {
   return DRAW[kind];
 }
 
+const SWAY = new Set(['pine', 'ancientPine', 'fir', 'maple', 'conifer', 'broadleaf', 'bamboo', 'bush', 'fern', 'birch']);
+
+/** 树冠、竹子和灌木吃风。石头和倒木不动。 */
+export function sways(kind) {
+  return SWAY.has(kind);
+}
+
 const TUFTS = new Set(['grass', 'flower', 'dryGrass', 'bloodTuft', 'reed', 'leafPile', 'clover']);
 
 export function isTuft(kind) {

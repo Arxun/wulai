@@ -75,10 +75,8 @@ describe('怪物 monsters/', () => {
     }
   });
 
-  it('黄山步道的怪表含两只角 Boss', () => {
-    const pack = buildMonsters();
-    expect(pack.filter((m) => m.kind === 'titan')).toHaveLength(1);
-    expect(pack.filter((m) => m.kind === 'wyrm')).toHaveLength(1);
+  it('黄山步道是第四程的山脊步道，路上不刷自由区的怪', () => {
+    expect(buildMonsters()).toEqual([]);
   });
 
   it('怪表跟着当前场景换绑，没绑上时是空的', () => {
@@ -104,6 +102,16 @@ describe('怪物合批 monsters/monsterBatch', () => {
       const roughs = new Set(MONSTER_LAYOUT[kind].parts.map((p) => p.rough));
       expect(batches[kind].length, kind).toBe(roughs.size);
     }
+  });
+
+  it('有 glb 几何时这一类改用整模，不再拼零件', () => {
+    const geometry = new THREE.BoxGeometry(0.4, 1.2, 0.4);
+    geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(geometry.attributes.position.count * 3).fill(1), 3));
+    const mixed = buildMonsterBatches(geo, { shade: geometry });
+    expect(mixed.shade).toHaveLength(1);
+    expect(mixed.shade[0].geometry.attributes.position.count).toBe(geometry.attributes.position.count);
+    expect(mixed.fox.length).toBe(batches.fox.length);
+    geometry.dispose();
   });
 
   it('镜像零件烘焙后三角形绕序与法线一致（不会被背面剔除）', () => {

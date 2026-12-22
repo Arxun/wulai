@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { moveOf } from '../skills';
 import { POTIONS, combat } from '../stores/combatStore';
+import { canUseWulai } from '../story/chapter1';
 import { drift, NITRO_MAX } from '../stores/driftStore';
 import { vehicle } from '../vehicles/runtime';
 import { emitMobilePress, emitMobileRelease, setMobileKey } from './mobileInputStore';
@@ -253,7 +254,8 @@ export default function MobileRightPanel() {
             );
           }
           const cd = slot.ult ? snap.wulaiCd : slot.whirl ? snap.whirlCd : 0;
-          const onCd = cd > 0;
+          const locked = slot.ult && !canUseWulai();
+          const onCd = cd > 0 || locked;
           const label = slot.label || skillInitial(slot.moveId);
           return (
             <button

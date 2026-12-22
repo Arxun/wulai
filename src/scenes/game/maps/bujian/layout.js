@@ -1,10 +1,10 @@
 /** 不见村的屋子和能走过去说话的点。门朝南（+Z），人站在门槛外。
- *  房子散开，不左右对称排成一条槽。 */
+ *  屋子退到村道两侧，祠堂在溪西、村西尽头。 */
 export const HOUSES = [
-  { id: 'elder', x: -8.2, z: 6.2, w: 4.6, d: 3.5 },
-  { id: 'west', x: -5.4, z: -5.2, w: 4.2, d: 3.4 },
-  { id: 'east', x: 8.6, z: -0.6, w: 3.8, d: 3.3 },
-  { id: 'far', x: 5.2, z: -9.4, w: 4.4, d: 3.6 },
+  { id: 'elder', x: -9.2, z: 6.6, w: 7.6, d: 6.2, kind: 'elder' },
+  { id: 'west', x: -9.0, z: -5.4, w: 7.0, d: 5.8, kind: 'plain' },
+  { id: 'east', x: 9.2, z: 0.8, w: 7.0, d: 5.8, kind: 'plain' },
+  { id: 'far', x: 9.0, z: -9.4, w: 7.0, d: 5.8, kind: 'plain' },
 ];
 
 function front(id, out) {
@@ -30,5 +30,5 @@ export const VILLAGE = {
   well: { x: 2.4, z: -6.2 },
 };
 
-/** 村西尽头的荒废祠堂。门朝南，人站在门槛外。尺寸是模型落地后的包围盒。 */
-export const SHRINE = { x: -11.4, z: -6.4, w: 3.09, d: 3.08 };
+/** 村西尽头、溪西的荒废祠堂。门朝东，对着石桥。尺寸是院子落地后的包围盒。 */
+export const SHRINE = { x: -31.4, z: -4.2, w: 12.6, d: 12.8, rot: Math.PI / 2 };

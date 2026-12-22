@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 
 PYTHON="${PYTHON:-python3.11}"
 INDEX="${PIP_INDEX_URL:-https://pypi.org/simple}"
-PKGS="torch numpy pillow scipy scikit-image trimesh omegaconf einops transformers safetensors huggingface_hub imageio"
+PKGS="numpy pillow scipy scikit-image imageio"
 
 if [ "${TARGET:-venv}" = "pylib" ]; then
   "$PYTHON" -m pip install --no-cache-dir --target pylib --index-url "$INDEX" $PKGS

@@ -52,7 +52,7 @@ describe('素材库 maps/kit', () => {
   it('摆进地图的信物是实体网格，不是一张立绘', async () => {
     const { RELIC_MESH_KINDS, relicGeometry } = await import('../maps/kit/relicMesh');
     expect(RELIC_MESH_KINDS).toEqual([
-      'earring', 'letter', 'rice', 'needle', 'jade', 'gourd', 'plantain', 'raincap', 'resin', 'seal', 'token', 'board', 'plaque', 'sheet', 'jadeBook', 'mistPack', 'steleHalf',
+      'earring', 'letter', 'rice', 'needle', 'jade', 'gourd', 'plantain', 'raincap', 'wetmoss', 'resin', 'seal', 'token', 'board', 'plaque', 'sheet', 'jadeBook', 'mistPack', 'steleHalf',
     ]);
     for (const kind of RELIC_MESH_KINDS) {
       const geo = relicGeometry(kind);

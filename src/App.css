@@ -491,6 +491,37 @@
   opacity: 1;
 }
 
+.storyfade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 8;
+}
+
+.storyfade--night {
+  background: #05070a;
+}
+
+.storyfade--mist {
+  background: radial-gradient(circle at 50% 42%, rgba(232, 236, 234, 0.92), rgba(168, 180, 184, 0.96));
+}
+
+.storyfade p {
+  margin: 0;
+  color: #f3efe4;
+  letter-spacing: 0.28em;
+  font-size: 22px;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}
+
+.storyfade--mist p {
+  color: #2c3336;
+  text-shadow: none;
+}
+
 .skillflash {
   position: absolute;
   inset: 0;
@@ -682,10 +713,13 @@ html.gpu-accel .wulai-bits {
   flex-shrink: 0;
   width: 30px;
   height: 30px;
+  padding: 0;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.35);
   background: rgba(14, 18, 24, 0.6);
   box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+  pointer-events: auto;
+  cursor: pointer;
 }
 
 .hud-compass__rose {

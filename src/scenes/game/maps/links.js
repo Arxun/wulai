@@ -158,15 +158,15 @@ export const LINKS = {
         to: 'bujian',
         kind: 'gate',
         x: 0,
-        z: 24,
+        z: 40,
         yaw: Math.PI,
         label: '不见村',
         hotspot: { id: 'edgeBack', label: '回不见村' },
       },
     ],
     land: {
-      south: { x: 0, z: 16, yaw: Math.PI },
-      north: { x: 0, z: -16, yaw: 0 },
+      south: { x: 0, z: 32, yaw: 0 },
+      north: { x: 0, z: -32, yaw: 0 },
     },
   },
   huangshan: {
