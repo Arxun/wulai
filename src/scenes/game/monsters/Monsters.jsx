@@ -9,6 +9,7 @@ import { isRiggedKind, loadMonsterGlbs } from './monsterGlb';
 import { createRigActor, disposeRigActor, loadMonsterRigs, tickRigActor } from './monsterRig';
 import { MONSTER_KINDS } from './kinds';
 import { loadedMap } from '../maps/registry';
+import { ritePackKey, subscribeRite } from '../story/askRite';
 import { bindMonsterPack, unbindMonsterPack } from './pack';
 import { guardFrame, reportGameError } from '../debug/reportError';
 import { DEATH_FADE, tickMonster } from './sim';
@@ -146,12 +147,14 @@ function writeInstances(pack, refs, byKind, counts) {
 }
 
 export default function Monsters({ mapId }) {
+  const [riteKey, setRiteKey] = useState(() => ritePackKey());
+  useEffect(() => subscribeRite(() => setRiteKey(ritePackKey())), []);
   const pack = useMemo(() => {
     const map = loadedMap();
     // 怪表由地图自己声明。别的图没准备好时宁可空着，也不能把青石蟹、雾狸拉进来。
     if (typeof map?.buildMonsters === 'function') return map.buildMonsters();
     return [];
-  }, [mapId]);
+  }, [mapId, riteKey]);
 
   useEffect(() => {
     bindMonsterPack(pack);

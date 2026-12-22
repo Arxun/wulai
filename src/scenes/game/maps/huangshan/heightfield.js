@@ -118,6 +118,18 @@ export function roadFactor(x, z, dist) {
 
 const PAD_Y = nearestPath(SPAWN[0], SPAWN[1]).y + 0.55;
 
+/** 请山台。山脊尽头一块被风磨平的石台，中央留给立誓。 */
+export const ASK_PAD = { x: 4, z: -118 };
+const ASK_Y = nearestPath(ASK_PAD.x, ASK_PAD.z).y;
+/** 听风台。路一侧突出的半圆石台。 */
+export const DECK_PAD = { x: 10.2, z: -97.6 };
+const DECK_Y = nearestPath(DECK_PAD.x, DECK_PAD.z).y;
+
+function padFactor(x, z, pad, inner, outer) {
+  const d = Math.hypot(x - pad.x, z - pad.z);
+  return 1 - THREE.MathUtils.smoothstep(d, inner, outer);
+}
+
 /** 最终地形高度：把路面附近压平到路的高程，并略微下切出车辙感 */
 export function terrainHeight(x, z) {
   const raw = baseHeight(x, z);
@@ -130,6 +142,10 @@ export function terrainHeight(x, z) {
   }
   const pad = spawnPadFactor(x, z);
   if (pad > 0) h = THREE.MathUtils.lerp(h, PAD_Y, pad * pad * (3 - 2 * pad));
+  const deck = padFactor(x, z, DECK_PAD, 3.4, 6.4);
+  if (deck > 0) h = THREE.MathUtils.lerp(h, DECK_Y, deck * deck * (3 - 2 * deck));
+  const ask = padFactor(x, z, ASK_PAD, 8.2, 14.5);
+  if (ask > 0) h = THREE.MathUtils.lerp(h, ASK_Y, ask * ask * (3 - 2 * ask));
   return h;
 }
 

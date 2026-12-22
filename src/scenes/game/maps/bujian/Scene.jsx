@@ -18,9 +18,10 @@ import { BRIDGE, CREEK, GRID_X, GRID_Z, bridgeEnds, groundHeight, terrainHeight 
 import { HOUSES, SHRINE, VILLAGE } from './layout';
 import EnvoySeals from './EnvoySeals';
 
-/** 回松间石阶的石门、上黄山步道的石碑。位置跟剧情热点共用一份坐标。 */
+/** 回松间石阶的石门、上乱石坡和去村界外的石碑。位置跟剧情热点共用一份坐标。 */
 const GATE_SONG = gateOf('bujian', 'songjie');
-const GATE_TRAIL = gateOf('bujian', 'huangshan');
+const GATE_TRAIL = gateOf('bujian', 'ch4-luanshi');
+const GATE_EDGE = gateOf('bujian', 'bujian-edge');
 
 const EARTH = '#8d6b45';
 const THATCH = '#c2ae86';
@@ -382,11 +383,12 @@ function UpTrail() {
     setOpen((prev) => (prev === next ? prev : next));
   });
   if (!open) return null;
+  const toRidge = chapter.beat === 'envoy' && chapter.seals >= 3;
   return (
     <MapGate
-      {...GATE_TRAIL}
-      label={chapter.beat === 'envoy' && chapter.seals >= 3 ? '黄山步道' : '村界外'}
-      onEnter={() => (chapter.beat === 'envoy' && chapter.seals >= 3 ? leaveVillage() : enterEdge())}
+      {...(toRidge ? GATE_TRAIL : GATE_EDGE)}
+      label={toRidge ? '乱石坡' : '村界外'}
+      onEnter={() => (toRidge ? leaveVillage() : enterEdge())}
     />
   );
 }

@@ -30,7 +30,7 @@ export const CHAPTER_PLATES = [
     index: '第四程',
     title: '武来·请山',
     src: '/props/zhangjie/4qingshan.jpg',
-    maps: ['huangshan'],
+    maps: ['ch4-luanshi', 'ch4-tingfeng', 'ch4-qingshan'],
   },
   {
     id: 'ch5',

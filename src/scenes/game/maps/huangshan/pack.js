@@ -1,11 +1,10 @@
 import { HALF, SPAWN, SPAWN_SAFE, nearestPath, slopeAt, terrainHeight } from './heightfield';
 
 /**
- * 黄山步道现在是第四程的山脊步道，路上不刷自由区的怪。
+ * 黄山步道现在不承载第四程主线，路上不刷自由区的怪。
  * 刷怪点函数留着，描述符字段还要齐。
  */
 
-/** 刷怪点：躲开出生台、离山路远一点、坡不能太陡 */
 export function pickSpot(rnd, spec = {}, minPlayer = SPAWN_SAFE) {
   const height = spec.height || [-99, 99];
   const maxSlope = spec.maxSlope ?? 0.5;

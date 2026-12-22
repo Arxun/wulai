@@ -135,6 +135,15 @@ export const RELICS = {
     hint: '蓝染布缝的小包',
     desc: '阿桑塞来的旧针线包。几根针、一卷粗线，还有她替青芜收着的念想。',
   },
+  rubbing: {
+    id: 'rubbing',
+    name: '残碑拓片',
+    color: '#9a8f7c',
+    chapter: '第四程',
+    icon: 'M8 5h16v22H8V5zm3 4h10v2H11V9zm0 5h10v2H11v-2zm0 5h7v2h-7v-2z',
+    hint: '两句拼在一起',
+    desc: '断碑岭上拓下来的两句。山不救人。山只记人。没有解释。',
+  },
   mark: {
     id: 'mark',
     name: '山应印记',
@@ -243,6 +252,7 @@ export const RELIC_ORDER = [
   'needle',
   'jade',
   'oldSewingKit',
+  'rubbing',
   'mark',
   'page',
   'score',

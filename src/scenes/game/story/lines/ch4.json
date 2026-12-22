@@ -1,0 +1,753 @@
+{
+  "chapter": "ch4",
+  "lines": [
+    {
+      "id": "ch4-arrive",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "石径越往上越窄。身后的不见村缩成山缝里一小块暖色。风从上面吹下来，带着高处的凉。这里没有大雾，风有来处，也有去处。",
+      "next": "ch4-arrive-2"
+    },
+    {
+      "id": "ch4-arrive-2",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "他们……真的能出来吗？",
+      "next": "ch4-arrive-3"
+    },
+    {
+      "id": "ch4-arrive-3",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "不知道。山答不答，得先问。",
+      "next": "ch4-arrive-4"
+    },
+    {
+      "id": "ch4-arrive-4",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你刚才不是说，要去问山吗？",
+      "next": "ch4-arrive-5"
+    },
+    {
+      "id": "ch4-arrive-5",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "我说的是问。山答不答，是另一回事。"
+    },
+    {
+      "id": "ch4-look",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "从山上看，不见村像被山夹在指缝里的一粒旧谷。村子还在下面，人能看清屋脊。",
+      "next": "ch4-look-2"
+    },
+    {
+      "id": "ch4-look-2",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你觉得山为什么要把他们藏起来？",
+      "next": "ch4-look-3"
+    },
+    {
+      "id": "ch4-look-3",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "不知道。",
+      "next": "ch4-look-4"
+    },
+    {
+      "id": "ch4-look-4",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "那你还敢求它？",
+      "next": "ch4-look-5"
+    },
+    {
+      "id": "ch4-look-5",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "正因为不知道。知道它一定会帮，就不叫求了。",
+      "next": "ch4-look-6"
+    },
+    {
+      "id": "ch4-look-6",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "山要是听了，不肯应呢？",
+      "next": "ch4-look-7"
+    },
+    {
+      "id": "ch4-look-7",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "那我们再想别的办法。总不能当没听见。",
+      "next": "ch4-look-doors",
+      "when": { "flag": "sideDoors" }
+    },
+    {
+      "id": "ch4-look-doors",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "村口那些门牌，都挂回去了。他们至少记得自己是谁。",
+      "when": { "flag": "sideDoors" },
+      "next": "ch4-look-8"
+    },
+    {
+      "id": "ch4-look-8",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "村里人要是知道你们这样替他们问……大概会说，外头的人也不全是路过。"
+    },
+    {
+      "id": "ch4-look-again",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "回望石还对着山下。不见村仍夹在山缝里。"
+    },
+    {
+      "id": "ridge-carve",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "石壁上刻着八个古字，笔画被风磨圆了，还认得出：向山开口者，先问己心。再往下更小的一行已经看不清，只剩“勿欺”两个字。",
+      "next": "ridge-carve-2"
+    },
+    {
+      "id": "ridge-carve-2",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "勿欺。山听得见，骗不了它。"
+    },
+    {
+      "id": "ridge-sign-1",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "路边斜插着一根旧石柱。箭头已经被风化得只剩轮廓，指向下方一条快被荒草吞掉的小路。石柱另一面刻着两个古字：下山。",
+      "next": "ridge-sign-2"
+    },
+    {
+      "id": "ridge-sign-2",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "这条应该通半山居。过了那片松林，往下再走，能看见门前山道。总得记着回去的路。",
+      "next": "ridge-sign-3"
+    },
+    {
+      "id": "ridge-sign-3",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你才走过一遍，就记住了？",
+      "next": "ridge-sign-4"
+    },
+    {
+      "id": "ridge-sign-4",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "你记得住，真好。"
+    },
+    {
+      "id": "ridge-sign-lost",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "箭头还指着下山的小路。小武认得这条路，却说不出哪边才是回去的方向。"
+    },
+    {
+      "id": "ch4-wind1",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "风从东南来，带潮。山下大概有水。"
+    },
+    {
+      "id": "ch4-wind2",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "这道风口穿岩缝，声音像低哨。风从右边来，左边是崖。"
+    },
+    {
+      "id": "ch4-wind3",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "南边风湿。半山居应该在南边。"
+    },
+    {
+      "id": "ch4-stele",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "半截残碑被雷劈过，焦痕还在。能认出来的只有一句：山不救人……后面的字断了。",
+      "next": "ch4-stele-2"
+    },
+    {
+      "id": "ch4-stele-2",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "山不救人。那它记什么？"
+    },
+    {
+      "id": "ch4-stone-wait",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "崖边松根下压着一块断石。先去看岭上那半截残碑，再来对这对不上的字。"
+    },
+    {
+      "id": "ch4-stone",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "断石上的字接得上：……山只记人。两句都不解释。风把石面上的灰吹掉一层。",
+      "give": ["rubbing"],
+      "next": "ch4-stone-2"
+    },
+    {
+      "id": "ch4-stone-2",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "记下就好。别在这儿猜它到底想说什么。"
+    },
+    {
+      "id": "ch4-stone-again",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "两块石头仍对在一起。山不救人。山只记人。"
+    },
+    {
+      "id": "ch4-deck",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "听风台三面临空。崖边老松的针被风梳向一边，草尖也伏着。南边的风湿，吹过来不急。",
+      "next": "ch4-deck-2"
+    },
+    {
+      "id": "ch4-deck-2",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "南边风湿，半山居应该在南边。",
+      "next": "ch4-deck-wind",
+      "when": { "flag": "sideWind" }
+    },
+    {
+      "id": "ch4-deck-wind",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "三道风口都对着这个方向。",
+      "when": { "flag": "sideWind" },
+      "next": "ch4-deck-3"
+    },
+    {
+      "id": "ch4-deck-3",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你还记得路？",
+      "next": "ch4-deck-4"
+    },
+    {
+      "id": "ch4-deck-4",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "记得。"
+    },
+    {
+      "id": "ch4-deck-again",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "风还从南边来。小武抬手比了比，仍知道半山居在哪一边。"
+    },
+    {
+      "id": "ch4-front",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "这就是请山台。没有庙，没有碑，没有神像。只有一块被风磨平的大石头，和石头中央那一圈被无数脚步磨出的浅凹。",
+      "next": "ch4-front-2"
+    },
+    {
+      "id": "ch4-front-2",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "如果我真的是什么补山本源……那他们是不是因为我才留在这里？",
+      "next": "ch4-front-3"
+    },
+    {
+      "id": "ch4-front-3",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "如果他们出不来，是不是也因为我？",
+      "next": "ch4-front-4"
+    },
+    {
+      "id": "ch4-front-4",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "不是你的错。你连自己是谁都不知道，凭什么要你背这个。你是被他们放在这儿的。不是你选的。",
+      "next": "ch4-front-5"
+    },
+    {
+      "id": "ch4-front-5",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "可如果把我带走，能补山，他们是不是就能好过一点？如果留下我，他们又永远走不出村口。我不知道。我不想选。为什么你们都要我选？",
+      "next": "ch4-front-6"
+    },
+    {
+      "id": "ch4-front-6",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "青芜……",
+      "next": "ch4-front-7"
+    },
+    {
+      "id": "ch4-front-7",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "那就别选。我没替你选，他也没替你选。谁说今天非得你选？",
+      "next": "ch4-front-8"
+    },
+    {
+      "id": "ch4-front-8",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "什么？",
+      "next": "ch4-front-9"
+    },
+    {
+      "id": "ch4-front-9",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "有人来问你愿不愿意了吗？没有。那今天就先不问你的。",
+      "next": "ch4-front-10"
+    },
+    {
+      "id": "ch4-front-10",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你想做什么？",
+      "next": "ch4-front-11"
+    },
+    {
+      "id": "ch4-front-11",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "去问问山。问它一句，能不能让他们自己走出村口，看看外面的天。至于之后的路，让他们自己选。",
+      "next": "ch4-front-12"
+    },
+    {
+      "id": "ch4-front-12",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "你……替我出声？",
+      "next": "ch4-front-13"
+    },
+    {
+      "id": "ch4-front-13",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "不是替你。是替那些站在村口、一辈子没迈出过一步的人。也不是我替他们选。只是把话带上去。",
+      "next": "ch4-front-14"
+    },
+    {
+      "id": "ch4-front-14",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "晚宁和青芜退到台边。台心那圈浅凹空着。站进去，把话说明白。"
+    },
+    {
+      "id": "ch4-vow",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "站定。不可令山。把话说明白。",
+      "next": "ch4-vow-2"
+    },
+    {
+      "id": "ch4-vow-2",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "群山在上。我不求你替他们活。也不求你替他们死。",
+      "next": "ch4-vow-3"
+    },
+    {
+      "id": "ch4-vow-3",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "我只求你，让他们能走出村口，看看村外的天。至于之后的路……让他们自己选。",
+      "next": "ch4-vow-4"
+    },
+    {
+      "id": "ch4-vow-4",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "话说完，就完了。没有炸雷，没有金光。风还在吹。然后一块石头轻轻震动。咚。第二声。咚。第三声。不是从脚下，是从整座山的深处传上来。",
+      "next": "ch4-vow-5"
+    },
+    {
+      "id": "ch4-vow-5",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "envoy",
+      "text": "停下。山应了，代价不是你能付的。凡人向山开口，先想清楚自己拿什么抵。",
+      "next": "ch4-vow-6"
+    },
+    {
+      "id": "ch4-vow-6",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "我想清楚了。",
+      "next": "ch4-vow-7"
+    },
+    {
+      "id": "ch4-vow-7",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "envoy",
+      "text": "你想清楚的，只是想。旧约一纪将尽，山若再为你破例，这笔账会记在所有人头上。",
+      "next": "ch4-vow-8"
+    },
+    {
+      "id": "ch4-vow-8",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "小武！别听他的！他怕山应！",
+      "next": "ch4-vow-9"
+    },
+    {
+      "id": "ch4-vow-9",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "山听见了没有，看祈请共鸣。站在请山台中央，共鸣上升。离开台心，或者挨了重击，声音会断。回到台中央，重新把话说完。"
+    },
+    {
+      "id": "ch4-phase2",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "山峰之间传来第一声回响。小武的话从远处传回来，像被石头慢慢记住。台下浮起一片没有脸的山影，只震碎压下来的符，不替他打架。",
+      "next": "ch4-phase2-2"
+    },
+    {
+      "id": "ch4-phase2-2",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "那就再说一遍。让他们……走出村口。看看村外的天。"
+    },
+    {
+      "id": "ch4-phase3",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "请山台从边缘裂开。金光压得更低。裂石还在爬。台心那圈浅凹仍要人站着。"
+    },
+    {
+      "id": "ch4-enough",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "小武！够了！",
+      "next": "ch4-enough-2"
+    },
+    {
+      "id": "ch4-enough-2",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "还没说完。"
+    },
+    {
+      "id": "ch4-allow",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "风停了。不是变小，是停了。云海停在半空。小武听见很深的地底，有一声极低的回应。不是男声，不是女声。只有一个字：允。",
+      "next": "ch4-allow-2"
+    },
+    {
+      "id": "ch4-allow-2",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "山听见了。山应了。",
+      "next": "ch4-allow-3"
+    },
+    {
+      "id": "ch4-allow-3",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "……应了？",
+      "next": "ch4-allow-4"
+    },
+    {
+      "id": "ch4-allow-4",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "山说……允。",
+      "next": "ch4-allow-5"
+    },
+    {
+      "id": "ch4-allow-5",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "envoy",
+      "text": "山应了。这一声，仙界也听见了。",
+      "next": "ch4-allow-6"
+    },
+    {
+      "id": "ch4-allow-6",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "它说什么？",
+      "next": "ch4-allow-7"
+    },
+    {
+      "id": "ch4-allow-7",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "它说允。允你替他们求的那句。"
+    },
+    {
+      "id": "ch4-cost",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小武没有觉得疼。他只是忽然不知道风从哪里来了。路还在，半山居也还在。他认得下山的路，只是不知道哪边才是回去的方向。",
+      "give": ["mark"],
+      "next": "ch4-cost-2"
+    },
+    {
+      "id": "ch4-cost-2",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你在看什么？",
+      "next": "ch4-cost-3"
+    },
+    {
+      "id": "ch4-cost-3",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "我知道这是下山的路。但我不知道……该往哪边走。",
+      "next": "ch4-cost-4"
+    },
+    {
+      "id": "ch4-cost-4",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你不是记得吗？刚才在听风台，你说南边风湿，半山居在那边。",
+      "next": "ch4-cost-5"
+    },
+    {
+      "id": "ch4-cost-5",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "风……我感觉不到它从哪边来了。",
+      "next": "ch4-cost-6"
+    },
+    {
+      "id": "ch4-cost-6",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "我记得半山居在哪。记得门前山道，记得松间石阶。只是那一下认方向的感觉，没有了。",
+      "next": "ch4-cost-7"
+    },
+    {
+      "id": "ch4-cost-7",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "抵押已收。不可追回。"
+    },
+    {
+      "id": "ch4-village",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "山下，老村长第一次缓缓走出村口。他没有崩解。再走两步，脚下出现极淡的红纹，他停住，退回村口内侧，却没有转身回屋，只站在那里往远处看。这是一道缝，还不是救赎。",
+      "next": "ch4-village-2"
+    },
+    {
+      "id": "ch4-village-2",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "elder",
+      "text": "后生。谢了。"
+    },
+    {
+      "id": "ch4-qing",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "至少……他们可以看看村外了。那我呢？如果有一天他们说我必须回去……我也能自己选吗？",
+      "next": "ch4-qing-2"
+    },
+    {
+      "id": "ch4-qing-2",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小武没有回答。"
+    },
+    {
+      "id": "ch4-hear",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "远空有一声钟，很冷。天都观方向的云裂开一线金色，又缓缓合上。山腹深处，有一缕黑气从岩缝里游过。",
+      "next": "ch4-hear-2"
+    },
+    {
+      "id": "ch4-hear-2",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "刚才……是不是有人在看我们？",
+      "next": "ch4-hear-3"
+    },
+    {
+      "id": "ch4-hear-3",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "……我也听见了。",
+      "next": "ch4-hear-4"
+    },
+    {
+      "id": "ch4-hear-4",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "天都观。走吧。不管那是什么，先下山。听风台还在来路上。"
+    },
+    {
+      "id": "ch4-down",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "风还是从南边来。崖边松针还是朝一个方向伏。小武只是站着，没有再伸手。",
+      "next": "ch4-down-wind",
+      "when": { "flag": "sideWind" }
+    },
+    {
+      "id": "ch4-down-wind",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "以前……我在这里能听见风从哪边来。",
+      "when": { "flag": "sideWind" },
+      "next": "ch4-down-2"
+    },
+    {
+      "id": "ch4-down-2",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你不认路吗？",
+      "next": "ch4-down-3"
+    },
+    {
+      "id": "ch4-down-3",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "认得。只是……不知道哪边是回去的方向。我知道半山居在那边。可风告诉我往哪走的那一下……没有了。",
+      "next": "ch4-down-4"
+    },
+    {
+      "id": "ch4-down-4",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "那就跟着我。我认得下山的路。我带你走。",
+      "next": "ch4-down-5"
+    },
+    {
+      "id": "ch4-down-5",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "好。",
+      "next": "ch4-down-6"
+    },
+    {
+      "id": "ch4-down-6",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他没有拒绝。第四程到这里。云海夜市还在更前面，这条山脊先走完了。"
+    },
+    {
+      "id": "ch4-down-again",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "听风台的风还在。小武认得路，仍跟着晚宁走。"
+    },
+    {
+      "id": "peak-look",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "请山台就在前面。先走到台前，再决定要不要站上台心。"
+    }
+  ]
+}

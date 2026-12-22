@@ -259,6 +259,20 @@ export async function applySave(slot) {
   combat.permanentPots = { ...data.permanentPots };
   applyRelics(data.relics);
   applyMats(data.mats);
+  if (data.map === 'huangshan' && data.chapter?.climbed) {
+    data.map = data.chapter.askHeard && !data.chapter.askDown
+      ? 'ch4-tingfeng'
+      : data.chapter.askFront || data.chapter.askVow
+        ? 'ch4-qingshan'
+        : 'ch4-luanshi';
+    const land = data.map === 'ch4-qingshan'
+      ? { x: -0.4, z: 46 }
+      : data.map === 'ch4-tingfeng'
+        ? { x: 3.6, z: -26 }
+        : { x: -3.5, z: 70 };
+    data.x = land.x;
+    data.z = land.z;
+  }
   applyChapter(data.chapter, data.map, data.relics);
   combat.skills = data.skills.slice();
   combat.dead = false;

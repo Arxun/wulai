@@ -47,7 +47,8 @@ describe('诊断 debug/（自检）', () => {
     expect(plateForMap('banshan').id).toBe(plateForMap('yudao-west').id);
     expect(plateForMap('songjie').title).toBe('松间石阶');
     expect(plateForMap('bujian').src).toContain('3bujiancun');
-    expect(plateForMap('huangshan').src).toContain('4qingshan');
+    expect(plateForMap('ch4-qingshan').src).toContain('4qingshan');
+    expect(plateForMap('ch4-luanshi').id).toBe(plateForMap('ch4-tingfeng').id);
     expect(plateForMap('missing')).toBeNull();
 
     vi.useFakeTimers();

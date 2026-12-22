@@ -17,7 +17,7 @@ function loft(keys, color, seed, extra = {}) {
 }
 
 export function makeMonsterGeo() {
-  return {
+  const geo = {
     pebble: {
       shell: makeBlobGeometry({ radius: 0.34, detail: 1, scale: [1.5, 0.5, 1.22], jitter: 0.15, color: '#6f6b61', seed: 501 }),
       plate: makeBlobGeometry({ radius: 0.2, detail: 1, scale: [1.55, 0.28, 1.05], jitter: 0.1, color: '#8b8478', seed: 502 }),
@@ -367,4 +367,6 @@ export function makeMonsterGeo() {
       tail: makeBlobGeometry({ radius: 0.07, detail: 0, scale: [0.35, 0.3, 2.1], jitter: 0.02, color: '#0e1016', seed: 705 }),
     },
   };
+  geo.stone = geo.golem;
+  return geo;
 }

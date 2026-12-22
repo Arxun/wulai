@@ -209,6 +209,7 @@ export const MONSTER_LAYOUT = {
 };
 
 MONSTER_LAYOUT.brink = MONSTER_LAYOUT.wraith;
+MONSTER_LAYOUT.stone = MONSTER_LAYOUT.golem;
 
 const KEEP = ['position', 'normal', 'color'];
 const _e = new THREE.Euler();
@@ -263,6 +264,7 @@ function bakePart(src, matrix) {
  */
 export function buildMonsterBatches(geoByKind = makeMonsterGeo(), glbByKind = {}) {
   if (!geoByKind.brink) geoByKind.brink = geoByKind.wraith;
+  if (!geoByKind.stone) geoByKind.stone = geoByKind.golem;
   const out = {};
   for (const [kind, layout] of Object.entries(MONSTER_LAYOUT)) {
     if (glbByKind[kind]) {

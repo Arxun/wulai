@@ -10,6 +10,13 @@ const OPENING_IMAGE = '/portraits/wanning/wanning.jpg';
 
 const MAP_IMAGES = {
   songjie: ['/portraits/wanning/wanning-stand.png', '/portraits/guest/guest-stand.png', '/portraits/guest/guest.jpg', '/portraits/xie/xie-stand.png', '/portraits/xie/xie.jpg'],
+  'ch4-luanshi': ['/portraits/wanning/wanning-stand.png', '/portraits/qingwu/qingwu-stand.png'],
+  'ch4-tingfeng': ['/portraits/wanning/wanning-stand.png', '/portraits/qingwu/qingwu-stand.png'],
+  'ch4-qingshan': [
+    '/portraits/wanning/wanning-stand.png',
+    '/portraits/qingwu/qingwu-stand.png',
+    '/portraits/envoy/envoy-stand.png',
+  ],
   bujian: [
     '/portraits/villager/elder-stand.png',
     '/portraits/villager/woman-stand.png',

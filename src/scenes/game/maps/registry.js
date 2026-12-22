@@ -15,6 +15,9 @@ export const MAPS = {
   bujian: { id: 'bujian', label: '不见村', load: () => import('./bujian') },
   'bujian-edge': { id: 'bujian-edge', label: '村界外', load: () => import('./bujian-edge') },
   huangshan: { id: 'huangshan', label: '黄山步道', load: () => import('./huangshan') },
+  'ch4-luanshi': { id: 'ch4-luanshi', label: '乱石坡', load: () => import('./ch4-luanshi') },
+  'ch4-tingfeng': { id: 'ch4-tingfeng', label: '听风台', load: () => import('./ch4-tingfeng') },
+  'ch4-qingshan': { id: 'ch4-qingshan', label: '请山台', load: () => import('./ch4-qingshan') },
 };
 
 export const DEFAULT_MAP_ID = 'banshan';

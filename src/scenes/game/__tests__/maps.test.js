@@ -24,6 +24,7 @@ describe('地图模块 maps/', () => {
     expect(typeof map.terrainHeight).toBe('function');
     expect(typeof map.resolvePlayerObstacles).toBe('function');
     expect(activeMap().MAP_ENV.id).toBe('huangshan');
+    expect(activeMap().MAP_ENV.fog[1]).toBeGreaterThan(100);
     expect(getMapId()).toBe('huangshan');
     await loadMap('banshan');
     expect(activeMap().MAP_ENV.id).toBe('banshan');

@@ -211,7 +211,7 @@
       "scene": "inn",
       "kind": "say",
       "speaker": "wanning",
-      "text": "先说清楚，这不是特意为你烹制，也不是特意给你做的。是我自己的晚饭，只是分你一口罢了。",
+      "text": "先说清楚，这不是特意给你做的。是我自己的晚饭，只是分你一口罢了。",
       "next": "inn-serve-4"
     },
     {
@@ -227,7 +227,7 @@
       "scene": "inn",
       "kind": "say",
       "speaker": "wanning",
-      "text": "喝完，把碗搁回灶台边就行。",
+      "text": "喝完把碗搁回灶台边就行。",
       "beat": "look"
     },
     {
@@ -241,19 +241,25 @@
           "id": "ask_alone",
           "label": "这店里，只有你一个人看店？",
           "next": "inn-wan-ask-alone",
-          "when": { "flagNot": "innAskAlone" }
+          "when": {
+            "flagNot": "innAskAlone"
+          }
         },
         {
           "id": "ask_window",
           "label": "你在修什么？",
           "next": "inn-wan-ask-window",
-          "when": { "flagNot": "innAskWindow" }
+          "when": {
+            "flagNot": "innAskWindow"
+          }
         },
         {
           "id": "ask_mountain",
           "label": "这山上，除了天都观，还有什么？",
           "next": "inn-wan-ask-mountain",
-          "when": { "flagNot": "innAskMountain" }
+          "when": {
+            "flagNot": "innAskMountain"
+          }
         },
         {
           "id": "back",
@@ -268,7 +274,9 @@
       "kind": "say",
       "speaker": "xiaowu",
       "text": "这店里，只有你一个人看店？",
-      "set": { "innAskAlone": true },
+      "set": {
+        "innAskAlone": true
+      },
       "next": "inn-wan-ask-alone-1"
     },
     {
@@ -309,7 +317,9 @@
       "kind": "say",
       "speaker": "xiaowu",
       "text": "你在修什么？",
-      "set": { "innAskWindow": true },
+      "set": {
+        "innAskWindow": true
+      },
       "next": "inn-wan-ask-window-1"
     },
     {
@@ -350,7 +360,9 @@
       "kind": "say",
       "speaker": "xiaowu",
       "text": "这山上，除了天都观，还有什么？",
-      "set": { "innAskMountain": true },
+      "set": {
+        "innAskMountain": true
+      },
       "next": "inn-wan-ask-mountain-1"
     },
     {
@@ -396,19 +408,25 @@
           "id": "ask_alone",
           "label": "这店里，只有你一个人看店？",
           "next": "inn-wan-ask-alone",
-          "when": { "flagNot": "innAskAlone" }
+          "when": {
+            "flagNot": "innAskAlone"
+          }
         },
         {
           "id": "ask_window",
           "label": "你在修什么？",
           "next": "inn-wan-ask-window",
-          "when": { "flagNot": "innAskWindow" }
+          "when": {
+            "flagNot": "innAskWindow"
+          }
         },
         {
           "id": "ask_mountain",
           "label": "这山上，除了天都观，还有什么？",
           "next": "inn-wan-ask-mountain",
-          "when": { "flagNot": "innAskMountain" }
+          "when": {
+            "flagNot": "innAskMountain"
+          }
         },
         {
           "id": "back",
@@ -483,7 +501,7 @@
       "scene": "inn",
       "kind": "say",
       "speaker": "wanning",
-      "text": "按理本不该落到我们头上。往年文书都是天都观门下道人亲自来取、亲自往返。这一回不知出了什么变故，这份文书辗转送到半山居。姐姐转述观中来人的说法：这份信函，必须由本家之人亲手送到山上。",
+      "text": "按理本不该落到我们头上。我们半山居在这旧山道口守了多少代灯，观里每五十年会下一张灯帖，说是续灯；旧例都要本家亲手送上山。往年这些文书都是天都观门下道人亲自来取、亲自往返。这一回不知出了什么变故，这份灯帖辗转送到半山居。姐姐转述观中来人的说法：这份信函，必须由本家之人亲手送到山上。",
       "next": "inn-sister-2b"
     },
     {
@@ -733,6 +751,14 @@
       "kind": "say",
       "speaker": "wanning",
       "text": "随你便。我不会求你同行，也不会护着你。山上雾大，真遇上什么，我自顾尚且艰难，分不出心神救你。走到半路怕了，你随时可以折返，我不会拦。",
+      "next": "inn-together-1c"
+    },
+    {
+      "id": "inn-together-1c",
+      "scene": "inn",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "我明白。",
       "next": "inn-together-2"
     },
     {
@@ -740,7 +766,7 @@
       "scene": "inn",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "我明白。我跟你去。虽然不认识路，总能帮上点忙。",
+      "text": "我跟你去。虽然不认识路，总能帮上点忙。",
       "next": "inn-together-2b"
     },
     {
@@ -795,13 +821,13 @@
       "kind": "say",
       "speaker": "wanning",
       "text": "晚姝，等我。",
-      "beat": "pack",
       "marks": [
         {
           "type": "name",
           "text": "晚姝"
         }
-      ]
+      ],
+      "next": "inn-rest"
     },
     {
       "id": "inn-alone-0",
@@ -860,6 +886,14 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "她转身走进卧房，木门轻轻合上。她不是生气，只是把话收起来了。那一晚她没有再出来。",
+      "next": "inn-rest"
+    },
+    {
+      "id": "inn-rest",
+      "scene": "inn",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "早点歇息。",
       "beat": "pack"
     },
     {
@@ -1543,7 +1577,15 @@
       "scene": "road",
       "kind": "say",
       "speaker": "zhou",
-      "text": "唉，也不容易了。雾这么大。剩下的我慢慢找。找到一件也好，剩下那件我再慢慢摸。雾大，你们别耽搁了。",
+      "text": "唉，也不容易了。雾这么大。剩下的我慢慢找。",
+      "next": "zhou-one-1b"
+    },
+    {
+      "id": "zhou-one-1b",
+      "scene": "road",
+      "kind": "say",
+      "speaker": "zhou",
+      "text": "找到一件也好，剩下那件我再慢慢摸。雾大，你们别耽搁了。",
       "next": "zhou-one-2"
     },
     {
@@ -1806,7 +1848,18 @@
       "scene": "boss",
       "kind": "say",
       "speaker": "wanning",
-      "text": "很多年前的事了。他每次下山路过都会进店里歇脚。从前路过店里，总坐靠门那张桌子。他说他家就在山那头。后来……就再也没来过。原来他死在这段山道上。",
+      "text": "很多年前的事了。他每次下山路过都会进店里歇脚。后来……就再也没来过。原来他死在这段山道上。",
+      "when": {
+        "fork": "together"
+      },
+      "next": "boss-tog-3b"
+    },
+    {
+      "id": "boss-tog-3b",
+      "scene": "boss",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "从前路过店里，总坐靠门那张桌子。他说他家就在山那头。",
       "when": {
         "fork": "together"
       },
@@ -1906,7 +1959,15 @@
       "scene": "boss",
       "kind": "say",
       "speaker": "guest",
-      "text": "天要黑了……还说……饭还热着。",
+      "text": "天要黑了……",
+      "next": "boss-reform-2b"
+    },
+    {
+      "id": "boss-reform-2b",
+      "scene": "boss",
+      "kind": "say",
+      "speaker": "guest",
+      "text": "还说……饭还热着。",
       "next": "boss-reform-3"
     },
     {
@@ -2010,7 +2071,18 @@
       "scene": "boss",
       "kind": "say",
       "speaker": "wanning",
-      "text": "走吧。他已经不在这里了。这只是留下来的影子。原来不是忘了来。是没走到。",
+      "text": "走吧。他已经不在这里了。这只是留下来的影子。",
+      "when": {
+        "fork": "together"
+      },
+      "next": "boss-end-5b"
+    },
+    {
+      "id": "boss-end-5b",
+      "scene": "boss",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "原来不是忘了来。是没走到。",
       "when": {
         "fork": "together"
       },
@@ -2089,66 +2161,6 @@
       "speaker": "narr",
       "text": "雾更重了。松林里，似乎还有人在等。雨小了。雾更重了。半山居的灯在身后看不见了。前面的松林里，还有人在等。",
       "next": "boss-end-13"
-    },
-    {
-      "id": "trail-arrive",
-      "scene": "huangshan",
-      "kind": "narr",
-      "speaker": "narr",
-      "text": "三个人从村后小坡上来。脚下是旧石阶，两边是峭壁和深谷。这条黄山步道就是往请山台去的山脊步道。风从侧面来，北头的雾后面才是台子。"
-    },
-    {
-      "id": "ridge-carve",
-      "scene": "huangshan",
-      "kind": "narr",
-      "speaker": "narr",
-      "text": "石壁上刻着八个古字，笔画被风磨圆了，还认得出：向山开口者，先问己心。再往下更小的一行已经看不清，只剩“勿欺”两个字。",
-      "next": "ridge-carve-2"
-    },
-    {
-      "id": "ridge-carve-2",
-      "scene": "huangshan",
-      "kind": "narr",
-      "speaker": "xiaowu",
-      "text": "勿欺。山听得见，骗不了它。"
-    },
-    {
-      "id": "ridge-sign-1",
-      "scene": "huangshan",
-      "kind": "narr",
-      "speaker": "narr",
-      "text": "路边斜插着一根旧石柱。箭头已经被风化得只剩轮廓，指向下方一条快被荒草吞掉的小路。石柱另一面刻着两个古字：下山。",
-      "next": "ridge-sign-2"
-    },
-    {
-      "id": "ridge-sign-2",
-      "scene": "huangshan",
-      "kind": "say",
-      "speaker": "xiaowu",
-      "text": "这条应该通半山居。过了那片松林，往下再走，能看见门前山道。总得记着回去的路。",
-      "next": "ridge-sign-3"
-    },
-    {
-      "id": "ridge-sign-3",
-      "scene": "huangshan",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "你才走过一遍，就记住了？",
-      "next": "ridge-sign-4"
-    },
-    {
-      "id": "ridge-sign-4",
-      "scene": "huangshan",
-      "kind": "say",
-      "speaker": "qingwu",
-      "text": "你记得住，真好。"
-    },
-    {
-      "id": "peak-look",
-      "scene": "huangshan",
-      "kind": "narr",
-      "speaker": "narr",
-      "text": "山脊步道走到雾前。请山台还在上头，台上那场还没开始。这一段路先走到这儿。"
     },
     {
       "id": "zhou-reward-0",

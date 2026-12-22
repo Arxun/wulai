@@ -7,15 +7,9 @@ import { applyFaceTint } from '../../../../lib/geometry/vertexColor';
 import { fbm2 } from '../../../../lib/math/noise';
 import { hash3 } from '../../../../lib/math/random';
 import { getGamePerf } from '../../config/perf';
-import { lookPeak, returnVillage } from '../../story/chapter1';
-import MapGate from '../MapGate';
 import { propMesh } from '../kit/props';
-import { gateOf } from '../links';
 import { BORDER_OUT, HALF, MAP_SIZE, nearestPath, roadFactor, spawnPadFactor, terrainHeight } from './heightfield';
 import { RIDGE } from './layout';
-
-/** 回不见村的石碑。请山台那块不是通往别处的路，留在原地。 */
-const GATE_VILLAGE = gateOf('huangshan', 'bujian');
 
 /**
  * 地面网格 + 天际线上的远山。
@@ -330,8 +324,6 @@ export default function GameTerrain() {
       <FarMountains />
       <RidgeMark kind="brokenStele" x={RIDGE.carve.x} z={RIDGE.carve.z} yaw={RIDGE.carve.yaw} scale={1.35} />
       <RidgeMark kind="signpost" x={RIDGE.sign.x} z={RIDGE.sign.z} yaw={RIDGE.sign.yaw} scale={1.2} />
-      <MapGate {...GATE_VILLAGE} onEnter={returnVillage} />
-      <MapGate kind="stele" x={5} z={-110} label="请山台" onEnter={lookPeak} />
     </group>
   );
 }

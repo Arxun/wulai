@@ -9,6 +9,7 @@ import MobileRightPanel from './mobile/MobileRightPanel';
 import SystemMenu from './SystemMenu';
 import { WulaiTitle } from './skills/fx';
 import Dialogue from './story/Dialogue';
+import { rite } from './story/askRite';
 import { hasSu7 } from './story/ride';
 import { closeTalk, story } from './story/storyStore';
 import { storyFade, storyFadeAmount, tickStoryFade } from './story/storyFade';
@@ -79,6 +80,8 @@ export default function GameHud({ mobileActive = false }) {
           dead: combat.dead,
           mist: world.mistLost,
           toast: combat.toastAge > 0 ? combat.toast : '',
+          riteOn: rite.on,
+          riteValue: rite.value,
           fadeKind: storyFade.kind,
           fadeText: storyFade.text,
           fadeAmt: storyFadeAmount(),
@@ -122,6 +125,7 @@ export default function GameHud({ mobileActive = false }) {
       <WulaiTitle />
       <DeathQuote />
       {v.toast && <div className={`game-toast${mobileActive ? ' game-toast--mobile' : ''}`}>{v.toast}</div>}
+      {v.riteOn ? <div className={`game-toast${mobileActive ? ' game-toast--mobile' : ''}`}>祈请共鸣 {Math.round(v.riteValue)}%</div> : null}
       {!mobileActive && v.inCar && <div className="hud-flash interact">按 F 下车</div>}
       {!mobileActive && v.hasCar && !v.inCar && v.nearCar && <div className="hud-flash interact">按 F 上车</div>}
       <div className={`hud-left${mobileActive ? ' hud-left--mobile' : ''}`}>

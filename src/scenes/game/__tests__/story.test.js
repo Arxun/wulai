@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 describe('第一程 · 半山夜雨', () => {
   it('道谢、喝汤、拿信，然后才能出门', async () => {
@@ -12,7 +12,7 @@ describe('第一程 · 半山夜雨', () => {
     expect(currentLine().choices.map((c) => c.id)).toEqual(['thanks', 'ask']);
     choose('thanks');
     while (story.talkId && !currentLine().text.includes('不是特意')) advanceTalk();
-    expect(currentLine().text).toContain('不是特意为你烹制');
+    expect(currentLine().text).toContain('这不是特意给你做的');
     while (story.talkId) advanceTalk();
     expect(chapter.beat).toBe('look');
     interact('earring');
@@ -73,15 +73,34 @@ describe('第一程 · 半山夜雨', () => {
     resetStory();
   });
 
-  it('试招页不播开场对白，人可以直接动', async () => {
+  it('试招页不播开场对白，人可以直接动，6 把武器都在背包里', async () => {
     const { prepareDrill, chapter } = await import('../story/chapter1');
     const { story, resetStory } = await import('../story/storyStore');
+    const { combat, resetCombat, WEAPON_ORDER } = await import('../stores/combatStore');
     resetStory();
+    resetCombat();
     prepareDrill();
     expect(chapter.started).toBe(true);
     expect(chapter.beat).toBe('road');
     expect(story.talkId).toBe('');
+    for (const id of WEAPON_ORDER) expect(combat.owned[id], id).toBe(true);
+    resetCombat();
     resetStory();
+  });
+
+  it('试招进不见村，北口开着，能走上乱石坡', async () => {
+    const { prepareDrill, chapter, leaveVillage } = await import('../story/chapter1');
+    const { resetStory } = await import('../story/storyStore');
+    const { getMapId, loadMap } = await import('../maps/registry');
+    resetStory();
+    prepareDrill('bujian');
+    expect(chapter.beat).toBe('envoy');
+    expect(chapter.seals).toBe(3);
+    await vi.waitFor(() => expect(getMapId()).toBe('bujian'));
+    await leaveVillage();
+    expect(getMapId()).toBe('ch4-luanshi');
+    resetStory();
+    await loadMap('banshan');
   });
 
   it('读档还没落定，客店先不开场', async () => {
@@ -229,13 +248,77 @@ describe('第一程 · 半山夜雨', () => {
     chapter.beat = 'envoy';
     chapter.seals = 3;
     await leaveVillage();
-    expect(getMapId()).toBe('huangshan');
-    expect(LINKS.huangshan.land.south.z).toBeGreaterThan(80);
-    expect(currentLine().text).toContain('山脊步道');
+    expect(getMapId()).toBe('ch4-luanshi');
+    expect(LINKS['ch4-luanshi'].land.south.z).toBeGreaterThan(100);
+    expect(currentLine().text).toContain('不见村');
     while (story.talkId) advanceTalk();
     await returnVillage();
     expect(getMapId()).toBe('bujian');
     expect(LINKS.bujian.land.north.z).toBeLessThan(0);
+    resetStory();
+    await loadMap('banshan');
+  });
+
+  it('第四程能从山脊走到请山台，山应之后失去归途方向', async () => {
+    const { resetStory, advanceTalk, currentLine, story } = await import('../story/storyStore');
+    const { chapter, interact, leaveLuanshi, leaveTingfeng, noteAskFight, spots, lookPeak } = await import('../story/chapter1');
+    const { hasRelic } = await import('../story/relics');
+    const { getMapId, loadMap } = await import('../maps/registry');
+    const { rite, tickRite } = await import('../story/askRite');
+    const { combat, resetCombat, world } = await import('../stores/combatStore');
+    const done = () => {
+      let guard = 0;
+      while (story.talkId && guard++ < 80) advanceTalk();
+      expect(story.talkId).toBe('');
+    };
+    resetStory();
+    chapter.where = 'ch4-luanshi';
+    chapter.beat = 'envoy';
+    chapter.climbed = true;
+    await loadMap('ch4-luanshi');
+    interact('lookStone');
+    expect(currentLine().text).toContain('不见村');
+    done();
+    interact('ridgeSign');
+    expect(currentLine().text).toContain('下山');
+    done();
+    await leaveLuanshi();
+    expect(getMapId()).toBe('ch4-tingfeng');
+    interact('windDeck');
+    expect(currentLine().text).toContain('听风台');
+    done();
+    await leaveTingfeng();
+    expect(getMapId()).toBe('ch4-qingshan');
+    expect(spots().some((s) => s.id === 'askFront')).toBe(true);
+    lookPeak();
+    expect(currentLine().text).toContain('请山台');
+    done();
+    expect(chapter.askFront).toBe(true);
+    interact('askCenter');
+    while (story.talkId && !currentLine()?.text.includes('群山在上')) advanceTalk();
+    expect(currentLine().text).toContain('群山在上');
+    done();
+    expect(rite.on).toBe(true);
+    resetCombat();
+    world.paused = false;
+    world.x = -2.1;
+    world.z = -28;
+    for (let i = 0; i < 1600 && rite.on; i++) {
+      tickRite(0.1);
+      if (combat.dead) noteAskFight();
+      combat.hp = Math.max(combat.hp, 80);
+    }
+    expect(rite.on).toBe(false);
+    expect(chapter.askHeard).toBe(true);
+    done();
+    expect(hasRelic('mark')).toBe(true);
+    expect(chapter.askCost).toBe(true);
+    await vi.waitFor(() => expect(getMapId()).toBe('ch4-tingfeng'));
+    await vi.waitFor(() => expect(story.talkId).toBeTruthy());
+    while (story.talkId && !currentLine()?.text.includes('跟着我')) advanceTalk();
+    expect(currentLine().text).toContain('跟着我');
+    done();
+    expect(chapter.askDown).toBe(true);
     resetStory();
     await loadMap('banshan');
   });

@@ -132,13 +132,13 @@ export const LINKS = {
         hotspot: { id: 'backSong', label: '回松间石阶' },
       },
       {
-        to: 'huangshan',
+        to: 'ch4-luanshi',
         kind: 'stele',
         x: 0,
         z: -32,
         yaw: 0,
-        label: '黄山步道',
-        hotspot: { id: 'toTrail', label: '上黄山步道' },
+        label: '乱石坡',
+        hotspot: { id: 'toTrail', label: '上乱石坡' },
       },
       {
         to: 'bujian-edge',
@@ -170,18 +170,75 @@ export const LINKS = {
     },
   },
   huangshan: {
+    leave: [],
+    land: { south: { x: 6.2, z: 112, yaw: 0 } },
+  },
+  'ch4-luanshi': {
     leave: [
       {
         to: 'bujian',
         kind: 'stele',
-        x: 8,
-        z: 120,
+        x: 0,
+        z: 114,
         yaw: Math.PI,
         label: '不见村',
         hotspot: { id: 'backVillage', label: '回不见村' },
       },
+      {
+        to: 'ch4-tingfeng',
+        kind: 'stele',
+        x: 0.2,
+        z: -114,
+        yaw: 0,
+        label: '断碑岭',
+        hotspot: { id: 'toTingfeng', label: '往断碑岭' },
+      },
     ],
-    land: { south: { x: 6.2, z: 112, yaw: 0 } },
+    land: {
+      south: { x: 0, z: 108, yaw: 0 },
+      north: { x: 0.1, z: -108, yaw: Math.PI },
+    },
+  },
+  'ch4-tingfeng': {
+    leave: [
+      {
+        to: 'ch4-luanshi',
+        kind: 'stele',
+        x: 0,
+        z: 94,
+        yaw: Math.PI,
+        label: '乱石坡',
+        hotspot: { id: 'backLuanshi', label: '回乱石坡' },
+      },
+      {
+        to: 'ch4-qingshan',
+        kind: 'stele',
+        x: 0,
+        z: -94,
+        yaw: 0,
+        label: '请山台',
+        hotspot: { id: 'toQingshan', label: '往请山台' },
+      },
+    ],
+    land: {
+      south: { x: 0, z: 88, yaw: 0 },
+      north: { x: 0, z: -88, yaw: Math.PI },
+      deck: { x: -11.2, z: -37.2, yaw: 0.6 },
+    },
+  },
+  'ch4-qingshan': {
+    leave: [
+      {
+        to: 'ch4-tingfeng',
+        kind: 'stele',
+        x: 0,
+        z: 64,
+        yaw: Math.PI,
+        label: '听风台',
+        hotspot: { id: 'backTingfeng', label: '回听风台' },
+      },
+    ],
+    land: { south: { x: 0, z: 58, yaw: 0 } },
   },
 };
 

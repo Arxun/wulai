@@ -8,8 +8,16 @@ import { world } from '../stores/combatStore';
 import { terrainHeight } from './ground';
 
 const STONE_GATE_URL = publicUrl('/models/gates/stone-gate.glb');
+const SIGN_URL = publicUrl('/models/exits/exit-sign.glb');
+const STELE_URL = publicUrl('/models/exits/exit-stele.glb');
+const ARRAY_URL = publicUrl('/models/exits/exit-array.glb');
+const MARK_URL = publicUrl('/models/exits/exit-mark.glb');
 const DRACO_PATH = publicUrl('/draco/gltf/');
 useGLTF.preload(STONE_GATE_URL, DRACO_PATH, false);
+useGLTF.preload(SIGN_URL, DRACO_PATH, false);
+useGLTF.preload(STELE_URL, DRACO_PATH, false);
+useGLTF.preload(ARRAY_URL, DRACO_PATH, false);
+useGLTF.preload(MARK_URL, DRACO_PATH, false);
 
 const signs = new Map();
 
@@ -21,7 +29,7 @@ function signTexture(text, kind) {
   canvas.width = 256;
   canvas.height = 128;
   const g = canvas.getContext('2d');
-  if (kind === 'circle') {
+  if (kind === 'array') {
     g.clearRect(0, 0, 256, 128);
     g.fillStyle = '#f3e2a8';
     g.font = '600 48px sans-serif';
@@ -71,21 +79,48 @@ function signTexture(text, kind) {
 }
 
 function inside(kind, x, z) {
-  if (kind === 'circle') return Math.hypot(world.x - x, world.z - z) < 1.7;
+  if (kind === 'array') return Math.hypot(world.x - x, world.z - z) < 1.15;
   if (kind === 'gate') return Math.abs(world.x - x) < 0.72 && Math.abs(world.z - z) < 0.85;
   return Math.abs(world.x - x) < 1.2 && Math.abs(world.z - z) < 1.05;
+}
+
+function paintModel(root) {
+  root.traverse((node) => {
+    if (!node.isMesh) return;
+    const painted = node.geometry?.getAttribute('color_1') || node.geometry?.getAttribute('color');
+    if (painted) node.geometry.setAttribute('color', painted);
+    node.castShadow = true;
+    node.receiveShadow = true;
+    const mats = Array.isArray(node.material) ? node.material : [node.material];
+    for (const mat of mats) {
+      if (!mat) continue;
+      mat.vertexColors = true;
+      mat.metalness = 0;
+      mat.roughness = 1;
+    }
+  });
+  return root;
+}
+
+function ExitMesh({ url }) {
+  const gltf = useGLTF(url, DRACO_PATH, false);
+  const model = useMemo(() => paintModel(gltf.scene.clone(true)), [gltf]);
+  return <primitive object={model} />;
 }
 
 function Sign({ tex }) {
   return (
     <group>
-      <mesh position={[0, 0.55, 0]} castShadow>
-        <boxGeometry args={[0.08, 1.1, 0.08]} />
-        <meshStandardMaterial color="#4a3428" roughness={0.9} />
+      <Suspense fallback={null}>
+        <ExitMesh url={SIGN_URL} />
+      </Suspense>
+      <mesh position={[0.24, 1.1, 0.09]}>
+        <planeGeometry args={[0.82, 0.34]} />
+        <meshBasicMaterial map={tex} toneMapped={false} />
       </mesh>
-      <mesh position={[0, 1.05, 0]}>
-        <planeGeometry args={[1.15, 0.52]} />
-        <meshBasicMaterial map={tex} toneMapped={false} side={THREE.DoubleSide} />
+      <mesh position={[0.24, 1.1, -0.01]} rotation={[0, Math.PI, 0]}>
+        <planeGeometry args={[0.82, 0.34]} />
+        <meshBasicMaterial map={tex} toneMapped={false} />
       </mesh>
     </group>
   );
@@ -94,13 +129,16 @@ function Sign({ tex }) {
 function Stele({ tex }) {
   return (
     <group>
-      <mesh position={[0, 0.08, 0]} receiveShadow>
-        <boxGeometry args={[0.7, 0.1, 0.46]} />
-        <meshStandardMaterial color="#5c584e" roughness={0.95} />
+      <Suspense fallback={null}>
+        <ExitMesh url={STELE_URL} />
+      </Suspense>
+      <mesh position={[0, 0.86, 0.11]}>
+        <planeGeometry args={[0.48, 0.28]} />
+        <meshBasicMaterial map={tex} toneMapped={false} />
       </mesh>
-      <mesh position={[0, 0.72, 0]} castShadow>
-        <boxGeometry args={[0.62, 1.2, 0.16]} />
-        <meshStandardMaterial map={tex} color="#ffffff" roughness={0.92} />
+      <mesh position={[0, 0.86, -0.11]} rotation={[0, Math.PI, 0]}>
+        <planeGeometry args={[0.48, 0.28]} />
+        <meshBasicMaterial map={tex} toneMapped={false} />
       </mesh>
     </group>
   );
@@ -108,24 +146,7 @@ function Stele({ tex }) {
 
 function StoneGateMesh({ tex }) {
   const gltf = useGLTF(STONE_GATE_URL, DRACO_PATH, false);
-  const model = useMemo(() => {
-    const root = gltf.scene.clone(true);
-    root.traverse((node) => {
-      if (!node.isMesh) return;
-      const painted = node.geometry?.getAttribute('color_1');
-      if (painted) node.geometry.setAttribute('color', painted);
-      node.castShadow = true;
-      node.receiveShadow = true;
-      const mats = Array.isArray(node.material) ? node.material : [node.material];
-      for (const mat of mats) {
-        if (!mat) continue;
-        mat.vertexColors = true;
-        mat.metalness = 0;
-        mat.roughness = 1;
-      }
-    });
-    return root;
-  }, [gltf]);
+  const model = useMemo(() => paintModel(gltf.scene.clone(true)), [gltf]);
   return (
     <group>
       <primitive object={model} />
@@ -141,7 +162,6 @@ function StoneGateMesh({ tex }) {
   );
 }
 
-/** 石门出入口。模型在 public/models/gates，别的图把 kind 写成 gate 就会用上。 */
 function Gate({ tex }) {
   return (
     <Suspense fallback={null}>
@@ -150,39 +170,80 @@ function Gate({ tex }) {
   );
 }
 
-function Circle({ tex, spin }) {
+function ArrayGate({ tex, spin, glow }) {
   return (
     <group>
-      <group ref={spin} rotation={[-Math.PI / 2, 0, 0]}>
-        <mesh>
-          <ringGeometry args={[0.85, 1.15, 6]} />
-          <meshBasicMaterial color="#e6c98a" toneMapped={false} side={THREE.DoubleSide} fog={false} />
+      <Suspense fallback={null}>
+        <ExitMesh url={ARRAY_URL} />
+      </Suspense>
+      <group ref={spin} position={[0, 0.12, 0]}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.78, 0.92, 40]} />
+          <meshBasicMaterial color="#f0d48a" transparent opacity={0.78} toneMapped={false} side={THREE.DoubleSide} fog={false} depthWrite={false} blending={THREE.AdditiveBlending} />
         </mesh>
-        <mesh>
-          <ringGeometry args={[0.45, 0.58, 6]} />
-          <meshBasicMaterial color="#f3e2a8" toneMapped={false} side={THREE.DoubleSide} fog={false} />
+        <mesh rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.38, 0.5, 32]} />
+          <meshBasicMaterial color="#ffe7a8" transparent opacity={0.7} toneMapped={false} side={THREE.DoubleSide} fog={false} depthWrite={false} blending={THREE.AdditiveBlending} />
         </mesh>
       </group>
-      <mesh position={[0, 0.9, 0]}>
-        <planeGeometry args={[1.2, 0.48]} />
+      <mesh ref={glow} position={[0, 0.85, 0]}>
+        <cylinderGeometry args={[0.18, 0.42, 1.7, 16, 1, true]} />
+        <meshBasicMaterial color="#f3e2a8" transparent opacity={0.28} toneMapped={false} side={THREE.DoubleSide} fog={false} depthWrite={false} blending={THREE.AdditiveBlending} />
+      </mesh>
+      <mesh position={[0, 1.55, 0]}>
+        <planeGeometry args={[1.15, 0.36]} />
         <meshBasicMaterial map={tex} transparent toneMapped={false} side={THREE.DoubleSide} fog={false} />
       </mesh>
     </group>
   );
 }
 
+function EnterMark({ bob, pulse }) {
+  return (
+    <group>
+      <group ref={bob} position={[0, 1.72, 0]}>
+        <Suspense fallback={null}>
+          <ExitMesh url={MARK_URL} />
+        </Suspense>
+      </group>
+      <mesh ref={pulse} position={[0, 0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.42, 0.58, 24]} />
+        <meshBasicMaterial color="#e6c98a" transparent opacity={0.72} toneMapped={false} side={THREE.DoubleSide} fog={false} depthWrite={false} />
+      </mesh>
+    </group>
+  );
+}
+
 /**
- * 去下一张图的标记。客店和山道用木牌，进山用石碑，村子用石门牌匾。
- * 人走进标记就换图。`yaw` 让字朝向来路。
+ * 去下一张图的标记。客店和山道用木牌，进山用石碑，村子用石门。
+ * 法阵只留给剧情传送或去奇异地图，走路能到的下一张图不用它。
+ * 牌子上方有会动的进入标记。人走进标记就换图。`yaw` 让字朝向来路。
  */
 export default function MapGate({ x, z, label, yaw = 0, kind = 'sign', onEnter, marker = true }) {
   const latched = useRef(false);
+  const bob = useRef();
+  const pulse = useRef();
   const spin = useRef();
+  const glow = useRef();
   const tex = useMemo(() => signTexture(label, kind), [label, kind]);
   const y = terrainHeight(x, z);
 
-  useFrame((_, dt) => {
-    if (spin.current) spin.current.rotation.z += dt * 0.35;
+  useFrame((state) => {
+    const t = state.clock.elapsedTime;
+    if (bob.current) {
+      bob.current.position.y = 1.72 + Math.sin(t * 2.2) * 0.08;
+      bob.current.rotation.y = t * 0.7;
+    }
+    if (pulse.current) {
+      const s = 1 + Math.sin(t * 2.6) * 0.12;
+      pulse.current.scale.set(s, s, s);
+      pulse.current.material.opacity = 0.42 + (Math.sin(t * 2.6) * 0.5 + 0.5) * 0.38;
+    }
+    if (spin.current) spin.current.rotation.y += 0.012;
+    if (glow.current) {
+      glow.current.material.opacity = 0.16 + (Math.sin(t * 2.1) * 0.5 + 0.5) * 0.22;
+      glow.current.scale.y = 0.92 + Math.sin(t * 1.7) * 0.08;
+    }
     const hit = inside(kind, x, z);
     if (!hit) {
       latched.current = false;
@@ -197,8 +258,9 @@ export default function MapGate({ x, z, label, yaw = 0, kind = 'sign', onEnter, 
     <group position={[x, y, z]} rotation={[0, yaw, 0]}>
       {marker && kind === 'stele' ? <Stele tex={tex} /> : null}
       {marker && kind === 'gate' ? <Gate tex={tex} /> : null}
-      {marker && kind === 'circle' ? <Circle tex={tex} spin={spin} /> : null}
+      {marker && kind === 'array' ? <ArrayGate tex={tex} spin={spin} glow={glow} /> : null}
       {marker && kind === 'sign' ? <Sign tex={tex} /> : null}
+      {marker ? <EnterMark bob={bob} pulse={pulse} /> : null}
     </group>
   );
 }
