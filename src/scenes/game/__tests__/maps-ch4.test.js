@@ -123,6 +123,8 @@ describe('第四程山脊图', () => {
     expect(qingshan.terrainHeight(0, 58)).toBeGreaterThan(qingshan.CLOUD_Y + 8);
     expect(qingshan.edgeOver(ASK.x, ASK.z)).toBeLessThan(-2);
     expect(qingshan.edgeOver(0, 58)).toBeLessThan(0);
+    expect(qingshan.groundHeight(ASK.x, ASK.z)).toBeLessThan(askH - 0.5);
+    expect(qingshan.groundHeight(0, 58)).toBe(qingshan.terrainHeight(0, 58));
   });
 
   it('热点、落点和牌子都在能走的地上，沿路不被挡住', () => {

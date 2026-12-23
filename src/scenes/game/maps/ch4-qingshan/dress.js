@@ -1,5 +1,5 @@
 import { ridgeDress } from '../kit/ridgeDress';
-import { HALF, edgeOver, pathDist, terrainHeight } from './heightfield';
+import { HALF, PAD, edgeOver, pathDist, terrainHeight } from './heightfield';
 import { ASK, EDGE, FRONT } from './layout';
 import { LINKS } from '../links';
 
@@ -17,7 +17,9 @@ const packed = ridgeDress('ch4-qingshan', {
     { x: ASK.x, z: ASK.z, r: 4.2 },
     { x: EDGE.x, z: EDGE.z, r: 2.2 },
     { x: 0, z: 58, r: 2.6 },
+    { x: PAD.x, z: PAD.z, r: 16 },
   ],
+  blockMeadow: (x, z) => Math.hypot((x - PAD.x) / PAD.rx, (z - PAD.z) / PAD.rz) < 1.02,
 });
 
 export function getDress() {

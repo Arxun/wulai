@@ -427,7 +427,7 @@
       "scene": "song",
       "kind": "say",
       "speaker": "qin",
-      "text": "你身上有山里的味道。不是坏味道，是“被山看过”的味道。",
+      "text": "你身上有山里的味道。不是坏味道，是进过山、被山记住的味道。",
       "next": "qin-1i"
     },
     {
@@ -569,6 +569,11 @@
       "text": "半截碑还在倒木底下，别忘了。你还想问什么？",
       "choices": [
         {
+          "id": "ask_years",
+          "label": "你在这里守了多少年了？",
+          "next": "qin-years-1"
+        },
+        {
           "id": "ask_oldguest",
           "label": "前面石阶上那个影子……",
           "next": "qin-ask-oldguest"
@@ -577,6 +582,11 @@
           "id": "ask_xie",
           "label": "古松下喝酒的大叔，你认识吗？",
           "next": "qin-ask-xie"
+        },
+        {
+          "id": "ask_drink",
+          "label": "你见过谢孤鸿喝酒吗？",
+          "next": "qin-drink-1"
         },
         {
           "id": "leave",
@@ -630,7 +640,7 @@
       "scene": "song",
       "kind": "say",
       "speaker": "qin",
-      "text": "姓谢的那个？他比你来得早，比我住得还久。那人身上有个洞，拿酒堵着。他喝酒不是贪杯，是压着。别劝他戒——有些人的酒，不是酒。",
+      "text": "姓谢的那个？他比你来得早，比我住得还久。他魂魄受过伤，不喝酒就撑不住。你别劝他戒——有些人的酒，不是酒。",
       "next": "qin-hub"
     },
     {
@@ -780,11 +790,51 @@
       "text": "老秦用袖子擦去断口的泥。旧纸灯在亭檐下轻轻晃了一下。"
     },
     {
+      "id": "qin-years-1",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "你在这里守了多少年了？",
+      "next": "qin-years-2"
+    },
+    {
+      "id": "qin-years-2",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "qin",
+      "text": "记不清了。腿脚好的时候我往山上送柴，后来走不动远路，就搭了这个棚子。山里的路要有人看着。不然走的人多了，就找不到路了。",
+      "next": "qin-years-3"
+    },
+    {
+      "id": "qin-years-3",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "谁走？活人？",
+      "next": "qin-years-4"
+    },
+    {
+      "id": "qin-years-4",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "qin",
+      "text": "都有。活人，死人，还有那些不知道自己死了的。",
+      "next": "qin-hub"
+    },
+    {
+      "id": "qin-drink-1",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "qin",
+      "text": "见过。他喝酒不是贪杯，是魂魄受过伤，不喝就撑不住。不过你别劝他戒。有些人的酒，不是酒。",
+      "next": "qin-hub"
+    },
+    {
       "id": "qin-again",
       "scene": "song",
       "kind": "say",
       "speaker": "qin",
-      "text": "路滑，靠里走。回来要是还在，锅里的水自己倒。"
+      "text": "锅里的水给你们留着。回来要是还在，就自己倒。"
     },
     {
       "id": "song-guest-1",
@@ -848,6 +898,30 @@
       "kind": "say",
       "speaker": "spirit",
       "text": "天快黑了。我得赶回去。说好了，今晚回去吃饭。",
+      "next": "song-guest-8a"
+    },
+    {
+      "id": "song-guest-8a",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "spirit",
+      "text": "……那年也是这么黑。山底下响了一下，路就断了。好多人都没回去。",
+      "next": "song-guest-8b"
+    },
+    {
+      "id": "song-guest-8b",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "哪一年？",
+      "next": "song-guest-8c"
+    },
+    {
+      "id": "song-guest-8c",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "spirit",
+      "text": "记不清了。只记得碗还没端上桌。",
       "next": "song-guest-9"
     },
     {
@@ -1399,7 +1473,7 @@
       "scene": "song",
       "kind": "say",
       "speaker": "xie",
-      "text": "苦酒。喝了不顶饱，只压得住一时。别盯着看。这不是给你准备的。",
+      "text": "苦药酒。我魂受过伤，喝一口能压住发作。不是拿来解馋的，你别打它主意。",
       "next": "song-xie-chat-gourd-3"
     },
     {
@@ -1468,7 +1542,7 @@
       "scene": "song",
       "kind": "say",
       "speaker": "xie",
-      "text": "醉不醉，得看心里装了多少事。酒能压住一些东西，压不住一辈子。",
+      "text": "我没醉。酒只能让身上好受一阵。脑子里的事，一件都忘不了。",
       "next": "song-xie-r1-end"
     },
     {
@@ -1518,7 +1592,7 @@
       "scene": "song",
       "kind": "say",
       "speaker": "xie",
-      "text": "这东西压一压身子里的空。空还在。拿不走，也没法治。",
+      "text": "我魂魄受过伤。不喝，发作起来人稳不住。",
       "next": "song-xie-r2-4"
     },
     {
@@ -1526,7 +1600,7 @@
       "scene": "song",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "什么空？",
+      "text": "会怎么样？",
       "next": "song-xie-r2-5"
     },
     {
@@ -1534,23 +1608,31 @@
       "scene": "song",
       "kind": "say",
       "speaker": "xie",
-      "text": "魂缺了一块，就会饿。不是肚子饿，是这里——（点了点自己胸口）——填不满。",
-      "next": "song-xie-r2-6"
+      "text": "先是发冷、手抖、走神。再往后，连自己是谁都记不清。",
+      "next": "song-xie-r2-5b"
+    },
+    {
+      "id": "song-xie-r2-5b",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xie",
+      "text": "喝酒只能好受一阵，治不好。有人管这叫“魂饥”。",
+      "next": "song-xie-r2-6",
+      "marks": [
+        {
+          "type": "key",
+          "text": "魂饥"
+        }
+      ]
     },
     {
       "id": "song-xie-r2-6",
       "scene": "song",
       "kind": "say",
       "speaker": "xie",
-      "text": "有人管它叫魂饥。酒葫芦只能压，不能治。你别打它主意。",
+      "text": "所以我一直喝——不是馋。酒只能压住，根治不了。你别打它主意。",
       "give": [
         "hunger"
-      ],
-      "marks": [
-        {
-          "type": "key",
-          "text": "魂饥"
-        }
       ],
       "next": "song-xie-r2-7"
     },
@@ -1583,7 +1665,7 @@
         },
         {
           "id": "r3c",
-          "label": "你身上那个“空”，是山拿走的吗？",
+          "label": "你魂魄缺的那块，是山拿走的吗？",
           "next": "song-xie-r3c-1"
         }
       ]
@@ -1625,7 +1707,7 @@
       "scene": "song",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "你身上那个“空”，是山拿走的吗？",
+      "text": "你魂魄缺的那块，是山拿走的吗？",
       "next": "song-xie-r3c-2"
     },
     {
@@ -1657,7 +1739,7 @@
       "scene": "song",
       "kind": "say",
       "speaker": "xie",
-      "text": "嗯。他走不了。不是有什么东西锁着他，是他自己心里那句话没处放。残魂靠没了的执念撑着。执念一了，人就散了。帮鬼魂把没做完的事做完，有时候就是送他走。不是害他。",
+      "text": "嗯。他走不了。不是有什么东西锁着他，是他自己心里那句话没处放。残魂是靠没做完的念头撑着的。念头一了，人就散了。帮鬼魂把没做完的事做完，有时候就是送他走。不是害他。",
       "next": "song-xie-r3-4"
     },
     {
@@ -1703,7 +1785,55 @@
       "scene": "song",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "五十年前……发生了什么？",
+      "text": "五十年前……山里到底出了什么事？",
+      "next": "song-xie-r3-8a"
+    },
+    {
+      "id": "song-xie-r3-8a",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xie",
+      "text": "地底下那扇门开过一回。黄泉的阴潮从山底灌上来，山体裂了好几道口子，山下有些村子连人带屋都被吞进去。",
+      "next": "song-xie-r3-8b"
+    },
+    {
+      "id": "song-xie-r3-8b",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "门……什么门？",
+      "next": "song-xie-r3-8c"
+    },
+    {
+      "id": "song-xie-r3-8c",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xie",
+      "text": "压在来城底下的门。来城镇着它，阴潮才没一直往人间灌。这些都是观里的说法；我当年只顾着背人，没空听。",
+      "next": "song-xie-r3-8d"
+    },
+    {
+      "id": "song-xie-r3-8d",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "你说一个村子……是哪一个？",
+      "next": "song-xie-r3-8e"
+    },
+    {
+      "id": "song-xie-r3-8e",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xie",
+      "text": "山不会救人，可它记着。没走成的魂，被山留在山体夹缝里，没让它们散……别的你们去天都观问。门底下还得有人守，那是守约的人的事。别问我，我只管喝酒。",
+      "next": "song-xie-r3-8f"
+    },
+    {
+      "id": "song-xie-r3-8f",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "等等——",
       "next": "song-xie-r3-9"
     },
     {
@@ -1719,7 +1849,7 @@
       "scene": "song",
       "kind": "say",
       "speaker": "xie",
-      "text": "行了。手脚不算笨，耳朵也还听得进人话。我教你一招。看好了。",
+      "text": "行了。手脚不算笨，耳朵也还听得进人话。我教你一招。",
       "next": "song-xie-teach-2"
     },
     {
@@ -1743,7 +1873,7 @@
       "scene": "song",
       "kind": "say",
       "speaker": "xie",
-      "text": "就是功夫。打架用的。使出来能借山里的劲，比你那基础横斩狠，也费力气。用过了要缓一缓，别当饭吃。",
+      "text": "就是一门打架的功夫。顺着风向、借点脚下的势，把全身力气合到一下打出去；比你那基础横斩狠，也费力气。用过了要缓一缓，别当饭吃。",
       "next": "song-xie-teach-5"
     },
     {
@@ -1759,7 +1889,7 @@
       "scene": "song",
       "kind": "say",
       "speaker": "xie",
-      "text": "山没给你什么。山只是在那儿。你这招是从山风里借一口气，学得会，是你自己的本事。别以为会了这招，就能向山讨东西。",
+      "text": "山没给你什么。这就是我练了几十年的功夫。学会了，是你自己的本事。别以为会了这招，就能让山替你办事。",
       "next": "song-xie-teach-7"
     },
     {
@@ -1775,11 +1905,11 @@
       "scene": "song",
       "kind": "say",
       "speaker": "xie",
-      "text": "你记住：山不是你能使唤的东西。它不是你养的，也不是你求一句就给你办事的。凡人站在山面前，只能把话说明白。山听得见，不一定应。要是山真的应了你——它会从你身上拿走一样东西。",
+      "text": "你记住：山不是人，不听你使唤，也不是你求一句就替你办事。人站在山前，只能把话说明白。山听得见，不一定会应。要是它真应了你——它会从你身上拿走一样东西。",
       "marks": [
         {
           "type": "key",
-          "text": "山不是你能使唤的东西"
+          "text": "山不是人"
         }
       ],
       "next": "song-xie-teach-9"
@@ -1813,9 +1943,10 @@
       "scene": "song",
       "kind": "say",
       "speaker": "xie",
-      "text": "所以才说，别乱开口。你学这招“武来”，是拿来打架、护住自己的。真要站到山前开口求什么，那是另一回事。到时候你得想清楚，自己付得起什么。",
+      "text": "所以才说，别乱开口。你学这招“武来”，是拿来打架、护住自己的。要真站到山前开口求什么，那是另一回事。到时候你得想清楚，自己付得起什么。",
       "give": [
-        "creed"
+        "creed",
+        "wulaiManual"
       ],
       "marks": [
         {
@@ -1838,23 +1969,54 @@
       "scene": "song",
       "kind": "say",
       "speaker": "xie",
-      "text": "记住就好。别摆出一副要拯救谁的脸色，山里不吃这一套。看好了。",
-      "next": "song-xie-demo-1"
+      "text": "记住就好。别摆出一副要拯救谁的脸色，山里不吃这一套。口诀和这本册子你先收着。",
+      "next": "song-xie-book-1"
     },
     {
-      "id": "song-xie-demo-1",
+      "id": "song-xie-book-1",
       "scene": "song",
       "kind": "narr",
       "speaker": "narr",
-      "text": "小武照着起势挥出。松枝上的水珠被劲风震落，雾被推开一圈，又缓缓合拢。",
-      "next": "song-xie-demo-2"
+      "text": "谢孤鸿从怀里摸出一本卷了边的旧册子，封皮没有字，纸页被手汗浸得发黄。他随手扔给小武。",
+      "marks": [
+        {
+          "type": "item",
+          "id": "wulaiManual",
+          "text": "旧册子"
+        }
+      ],
+      "next": "song-xie-book-2"
     },
     {
-      "id": "song-xie-demo-2",
+      "id": "song-xie-book-2",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "不演示一遍？",
+      "next": "song-xie-book-3"
+    },
+    {
+      "id": "song-xie-book-3",
       "scene": "song",
       "kind": "say",
       "speaker": "xie",
-      "text": "还行。用的时候记得留口气，别一次把力气抽干。",
+      "text": "招式能演，火候演不了。先把口诀背熟，册子翻烂。真到了要用的时候，它自己会出来。",
+      "next": "song-xie-book-4"
+    },
+    {
+      "id": "song-xie-book-4",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "……故弄玄虚。",
+      "next": "song-xie-book-5"
+    },
+    {
+      "id": "song-xie-book-5",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xie",
+      "text": "哈哈。雾里赶路，总得留点想头。",
       "next": "song-xie-leave-1"
     },
     {
@@ -1916,7 +2078,7 @@
       "scene": "song",
       "kind": "narr",
       "speaker": "narr",
-      "text": "谢孤鸿把口诀留了下来。他看着两人走进雾里，撑着松根站起，提起酒葫芦，转向另一条更窄的山路。",
+      "text": "谢孤鸿把口诀和那本旧册子留了下来。他看着两人走进雾里，撑着松根站起，提起酒葫芦，转向另一条更窄的山路。",
       "marks": [
         {
           "type": "item",
@@ -2036,13 +2198,17 @@
           "id": "tog",
           "label": "你以前走过这条路吗？",
           "next": "song-wan-tog-1",
-          "when": { "flagNot": "songWanAskTog" }
+          "when": {
+            "flagNot": "songWanAskTog"
+          }
         },
         {
           "id": "fog",
           "label": "这雾什么时候能散？",
           "next": "song-wan-fog-1",
-          "when": { "flagNot": "songWanAskFog" }
+          "when": {
+            "flagNot": "songWanAskFog"
+          }
         },
         {
           "id": "more",
@@ -2062,7 +2228,9 @@
       "kind": "say",
       "speaker": "xiaowu",
       "text": "你以前走过这条路吗？",
-      "set": { "songWanAskTog": true },
+      "set": {
+        "songWanAskTog": true
+      },
       "next": "song-wan-tog-2"
     },
     {
@@ -2095,7 +2263,9 @@
       "kind": "say",
       "speaker": "xiaowu",
       "text": "你一个人走这么快，不怕前面有东西？",
-      "set": { "songWanAskAlone": true },
+      "set": {
+        "songWanAskAlone": true
+      },
       "next": "song-wan-alone-2"
     },
     {
@@ -2128,7 +2298,9 @@
       "kind": "say",
       "speaker": "xiaowu",
       "text": "这雾什么时候能散？",
-      "set": { "songWanAskFog": true },
+      "set": {
+        "songWanAskFog": true
+      },
       "next": "song-wan-fog-2"
     },
     {
@@ -2159,8 +2331,16 @@
       "id": "song-after-xie-1",
       "scene": "song",
       "kind": "say",
-      "speaker": "xiaowu",
+      "speaker": "wanning",
       "text": "那个叫谢孤鸿的人，他说五十年前……一个村子。",
+      "next": "song-after-xie-1b"
+    },
+    {
+      "id": "song-after-xie-1b",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "嗯。他没说完。",
       "next": "song-after-xie-2"
     },
     {
@@ -2168,7 +2348,7 @@
       "scene": "song",
       "kind": "say",
       "speaker": "wanning",
-      "text": "嗯。他没说完。他说那话的时候，不像在编。还有，他认得山里的路，也认得这些魂。他不像普通人。",
+      "text": "他说那话的时候，不像在编。还有，他认得山里的路，也认得这些魂。他不像普通人。",
       "next": "song-after-xie-3"
     },
     {
@@ -2506,7 +2686,7 @@
       "scene": "song",
       "kind": "say",
       "speaker": "wanning",
-      "text": "那个旧客还在山坳里站着他自己的暮色。谢孤鸿说，执念了了，人才会散。你说，他到底在等什么？",
+      "text": "那个旧客还在山坳里，等他那场永远不来的暮色。谢孤鸿说，执念一了，人就散了。你说，他到底在等什么？",
       "next": "song-after-pass-11"
     },
     {
@@ -2606,7 +2786,7 @@
       "scene": "song",
       "kind": "say",
       "speaker": "wanning",
-      "text": "那个旧客还在山坳里站着他自己的暮色。谢孤鸿说，执念了了，人才会散。",
+      "text": "那个旧客还在山坳里，等他那场永远不来的暮色。谢孤鸿说，执念一了，人就散了。",
       "next": "song-after-xie-pass-2"
     },
     {
@@ -2623,6 +2803,14 @@
       "kind": "say",
       "speaker": "wanning",
       "text": "等一句“到家了”吧。",
+      "next": "song-after-xie-pass-3b"
+    },
+    {
+      "id": "song-after-xie-pass-3b",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "……嗯。",
       "next": "song-after-xie-5"
     },
     {
@@ -2636,13 +2824,17 @@
           "id": "alone",
           "label": "你一个人走这么快，不怕前面有东西？",
           "next": "song-wan-alone-1",
-          "when": { "flagNot": "songWanAskAlone" }
+          "when": {
+            "flagNot": "songWanAskAlone"
+          }
         },
         {
           "id": "fog",
           "label": "这雾什么时候能散？",
           "next": "song-wan-fog-1",
-          "when": { "flagNot": "songWanAskFog" }
+          "when": {
+            "flagNot": "songWanAskFog"
+          }
         },
         {
           "id": "more",
@@ -2667,19 +2859,30 @@
           "id": "wraith",
           "label": "这些也是人变的？",
           "next": "song-wan-wraith-1",
-          "when": { "flagNot": "songWanAskWraith" }
+          "when": {
+            "flagNot": "songWanAskWraith"
+          }
         },
         {
           "id": "qin",
           "label": "前面那木棚里住着个老人家。",
           "next": "song-wan-qin-1",
-          "when": { "flagNot": "songWanAskQin" }
+          "when": {
+            "flagNot": "songWanAskQin"
+          }
         },
         {
           "id": "guest",
           "label": "他真的是以前常来店里的客人？",
           "next": "song-wan-guest-1",
-          "when": { "flagNot": "songWanAskGuest" }
+          "when": {
+            "flagNot": "songWanAskGuest"
+          }
+        },
+        {
+          "id": "xie",
+          "label": "你觉得谢孤鸿是什么人？",
+          "next": "song-wan-xie-1"
         },
         {
           "id": "back",
@@ -2694,7 +2897,9 @@
       "kind": "say",
       "speaker": "xiaowu",
       "text": "这些也是人变的？",
-      "set": { "songWanAskWraith": true },
+      "set": {
+        "songWanAskWraith": true
+      },
       "next": "song-wan-wraith-2"
     },
     {
@@ -2726,7 +2931,7 @@
       "scene": "song",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "虫子也咬人？",
+      "text": "虫子也吃人？",
       "next": "song-wan-bug-2"
     },
     {
@@ -2743,7 +2948,9 @@
       "kind": "say",
       "speaker": "xiaowu",
       "text": "前面那木棚里住着个老人家。他说自己守松、看碑。",
-      "set": { "songWanAskQin": true },
+      "set": {
+        "songWanAskQin": true
+      },
       "next": "song-wan-qin-2"
     },
     {
@@ -2776,7 +2983,9 @@
       "kind": "say",
       "speaker": "xiaowu",
       "text": "他真的是以前常来店里的客人？",
-      "set": { "songWanAskGuest": true },
+      "set": {
+        "songWanAskGuest": true
+      },
       "next": "song-wan-guest-2"
     },
     {
@@ -2802,6 +3011,101 @@
       "speaker": "wanning",
       "text": "后来就再没来。",
       "next": "song-wan-hub-end"
+    },
+    {
+      "id": "song-wan-xie-1",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "你觉得他是什么人？",
+      "next": "song-wan-xie-2"
+    },
+    {
+      "id": "song-wan-xie-2",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "不像好人，也不像坏人。像个欠了很多债还没还的人。他说五十年前没能把一个村子的人带回来……他说那时候，眼睛不像喝醉的。",
+      "next": "song-wan-xie-3"
+    },
+    {
+      "id": "song-wan-xie-3",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "你信他？",
+      "next": "song-wan-xie-4"
+    },
+    {
+      "id": "song-wan-xie-4",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "信一半。至少他教的武来，不像是骗人的。",
+      "next": "song-wan-hub-end"
+    },
+    {
+      "id": "song-cloth-1",
+      "scene": "song",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "古松之后的石阶，雾稍薄。小武走外侧，抬手拨开一根垂得很低的湿松枝；枝上细刺在他右手背划出一道浅口子。他自己看了一眼，没停脚。",
+      "next": "song-cloth-2"
+    },
+    {
+      "id": "song-cloth-2",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "手伸出来。",
+      "next": "song-cloth-3"
+    },
+    {
+      "id": "song-cloth-3",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "不碍事。",
+      "next": "song-cloth-4"
+    },
+    {
+      "id": "song-cloth-4",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "血滴在雾里招东西。别多想。",
+      "next": "song-cloth-5"
+    },
+    {
+      "id": "song-cloth-5",
+      "scene": "song",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "她缠得不算温柔，结却打得很紧。松开手后就往前走。小武看了一眼手上歪歪的结，快走两步，顺手把晚宁肩上的干粮袋提过来，挂到自己臂弯里。",
+      "next": "song-cloth-6"
+    },
+    {
+      "id": "song-cloth-6",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "我自己拿得动。",
+      "next": "song-cloth-7"
+    },
+    {
+      "id": "song-cloth-7",
+      "scene": "song",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "你拿你的，我拿我的。",
+      "next": "song-cloth-8"
+    },
+    {
+      "id": "song-cloth-8",
+      "scene": "song",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "晚宁看了看那只干粮袋，又看了看他，没再争，只放慢了半步，让他跟上。"
     },
     {
       "id": "song-after-pass-norice-1",

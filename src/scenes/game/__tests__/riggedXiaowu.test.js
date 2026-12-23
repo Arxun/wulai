@@ -44,6 +44,23 @@ describe('主线小武蒙皮', () => {
     expect(playbackFor({ air: true, weapon: 'iron' }).clip).toBe('Jump');
   });
 
+  it('Eteru 1~8 测试技能接上小武的施法动作', () => {
+    const baked = readFileSync(new URL('../../../../public/models/hero/xiaowu-rig.glb', import.meta.url));
+    const names = new Set(JSON.parse(baked.toString('utf8', 20, 20 + baked.readUInt32LE(12))).animations.map((clip) => clip.name));
+    // 施法优先于挥砍，整段动作按技能时长同步
+    const play = playbackFor({ weapon: 'wood', move: 'stab', swinging: true, cast: { clip: 'SealCast', t: 0.5, duration: 1.2 } });
+    expect(play).toMatchObject({ clip: 'SealCast', mode: 'sync', anchor: 'carry', cast: true });
+    expect(play.progress).toBeCloseTo(0.5 / 1.2, 5);
+    const tail = playbackFor({ cast: { clip: 'MountainCast', t: 2, duration: 1 } });
+    expect(tail.progress).toBe(1);
+    expect(tail.anchor).toBeNull();
+    const src = readFileSync(new URL('../skills/eteru/EteruSkillFx.jsx', import.meta.url), 'utf8');
+    const casts = [...src.matchAll(/cast: '(SealCast|MountainCast)'/g)].map((m) => m[1]);
+    expect(casts.length).toBe(8);
+    for (const clip of casts) expect(names.has(clip), clip).toBe(true);
+    expect(src).toContain('world.cast = run.cast');
+  });
+
   it('场上的身体换成蒙皮模型，旧低模不再被主角和大招法相引用', () => {
     const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
     expect(read('../hero/Player.jsx')).toContain('<RiggedXiaowu />');

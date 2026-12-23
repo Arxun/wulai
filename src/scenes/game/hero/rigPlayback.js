@@ -69,9 +69,15 @@ export function gaitCycleMeters(clip = '', metersPerSecond = 0) {
 
 /** Which baked clip follows the game clock. Hit timing stays in MOVES. */
 export function playbackFor({
-  moving = false, pace = 0, gait = '', air = false, weapon = '', move = '', swinging = false,
+  moving = false, pace = 0, gait = '', air = false, weapon = '', move = '', swinging = false, cast = null,
 } = {}) {
   const armed = Boolean(weapon);
+  if (cast?.clip) {
+    // 施法动作（SealCast / MountainCast）整段按技能时长同步，不走招式表。
+    const span = cast.duration > 0 ? cast.duration : 1;
+    const progress = Math.min(1, Math.max(0, (cast.t || 0) / span));
+    return { clip: cast.clip, mode: 'sync', anchor: armed ? 'carry' : null, loops: 1, hold: 0, cast: true, progress };
+  }
   if (swinging && (MOVES[move] || move)) return attack(move);
   if (air) return { clip: 'Jump', mode: 'hold', anchor: armed ? 'carry' : null, loops: 1, hold: .42 };
   if (!moving) return stand(armed);

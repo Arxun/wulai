@@ -22,7 +22,7 @@ export function pathDist(x, z) {
 }
 
 export const PAD = { x: -1.4, z: -24, rx: 17.5, rz: 20.5 };
-const PAD_Y = 27.6;
+export const PAD_Y = 27.6;
 
 function padRadius(x, z) {
   const dx = (x - PAD.x) / PAD.rx;
@@ -60,6 +60,15 @@ export function terrainHeight(x, z) {
   if (z > PAD.z + PAD.rz - 1 && pathDist(x, z) > 5.2) {
     h += cliffCap(pathDist(x, z) - 5.2, x, z, 23) * 0.45;
   }
+  return h;
+}
+
+/** 台面由石台模型来画，地面网格沉到台下，免得和台面抢深度。南头石阶仍走原来的高度。 */
+export function groundHeight(x, z) {
+  const h = terrainHeight(x, z);
+  if (z > PAD.z + 12) return h;
+  const r = padRadius(x, z);
+  if (r < 0.94) return h - 0.72;
   return h;
 }
 

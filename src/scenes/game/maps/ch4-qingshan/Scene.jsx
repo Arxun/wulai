@@ -11,8 +11,9 @@ import { gateOf } from '../links';
 import Ch4Cast from '../kit/Ch4Cast';
 import CloudSea from '../kit/CloudSea';
 import FarPeaks from '../kit/FarPeaks';
+import AskPad from '../kit/AskPad';
 import { getMeadow, groundPaint } from './dress';
-import { BORDER_OUT, CLOUD_Y, GRID_X, GRID_Z, HALF, terrainHeight } from './heightfield';
+import { BORDER_OUT, CLOUD_Y, GRID_X, GRID_Z, HALF, PAD, PAD_Y, groundHeight, terrainHeight } from './heightfield';
 import { ASK, ASK_RADIUS } from './layout';
 
 const BACK = gateOf('ch4-qingshan', 'ch4-tingfeng');
@@ -79,10 +80,11 @@ function WatchRite() {
 export default function QingshanScene() {
   return (
     <group>
-      <GridGround heightAt={terrainHeight} xs={GRID_X} zs={GRID_Z} paint={groundPaint} />
+      <GridGround heightAt={groundHeight} xs={GRID_X} zs={GRID_Z} paint={groundPaint} />
       <Meadow points={getMeadow()} />
       <CloudSea y={CLOUD_Y - 0.8} size={540} seed={23} />
       <FarPeaks half={HALF} border={BORDER_OUT} y={CLOUD_Y - 0.2} seed={23} />
+      <AskPad x={PAD.x} y={PAD_Y} z={PAD.z} />
       <AskRing />
       <RiteMarks />
       <MapGate {...BACK} onEnter={returnTingfeng} />

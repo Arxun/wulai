@@ -703,6 +703,10 @@ export const world = {
   paused: false,
   /** 武来冲击波当前半径 */
   waveR: 0,
+  /** Eteru 5 号陨石镜头拉远进度：0 正常，1 完全拉远（EteruSkillFx 写入，Player 每帧读取） */
+  eteruCamPull: 0,
+  /** Eteru 测试技能 1~8 的施法动作：{ clip, t, duration }（EteruSkillFx 写入，小武读来播骨架动作） */
+  cast: null,
   /** 这一发大招是否已经砸出深坑 */
   craterArmed: false,
   /** 砸地后留在世界里的岩浆坑 */

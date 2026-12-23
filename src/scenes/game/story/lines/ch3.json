@@ -411,7 +411,7 @@
       "scene": "village",
       "kind": "say",
       "speaker": "envoy",
-      "text": "你本不属于此处。你是留在人间的补山本源。今日归位。谁挡，连同山私留下来的这些残魂，一并收回血海。",
+      "text": "你本不属于此处。你是留在人间的补山本源。今日归位。谁挡，连同山私自留下来的这些残魂，一并收回血海。",
       "marks": [
         {
           "type": "key",
@@ -1729,7 +1729,87 @@
       "scene": "village",
       "kind": "say",
       "speaker": "xie",
-      "text": "那就去。把话说清楚，别替别人拿主意。我在这儿拖着。"
+      "text": "那就去。把你们要说的说明白。我在这儿拖着。",
+      "next": "xie-after-9"
+    },
+    {
+      "id": "xie-after-9",
+      "scene": "bujian",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "你一直跟着我们？",
+      "next": "xie-after-10"
+    },
+    {
+      "id": "xie-after-10",
+      "scene": "bujian",
+      "kind": "say",
+      "speaker": "xie",
+      "text": "我怕你们也走成我这样。五十年了，我总得有一回不是站在旁边看着。",
+      "next": "xie-after-11"
+    },
+    {
+      "id": "xie-after-11",
+      "scene": "bujian",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "你认得这个村子？",
+      "next": "xie-after-12"
+    },
+    {
+      "id": "xie-after-12",
+      "scene": "bujian",
+      "kind": "say",
+      "speaker": "xie",
+      "text": "认得。当年我没带出来的人，都在这儿。",
+      "next": "xie-after-13"
+    },
+    {
+      "id": "xie-after-13",
+      "scene": "bujian",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "五十年前……你到底是什么人？",
+      "next": "xie-after-14"
+    },
+    {
+      "id": "xie-after-14",
+      "scene": "bujian",
+      "kind": "say",
+      "speaker": "xie",
+      "text": "山道上讨生活的武人。会几下拳脚，认得几条后山的路。",
+      "next": "xie-after-15"
+    },
+    {
+      "id": "xie-after-15",
+      "scene": "bujian",
+      "kind": "say",
+      "speaker": "xie",
+      "text": "那天门开了，阴潮从山底灌上来。我带着一村人往后山跑；跑到界碑外，天都观的符阵合上了。",
+      "next": "xie-after-16"
+    },
+    {
+      "id": "xie-after-16",
+      "scene": "bujian",
+      "kind": "say",
+      "speaker": "xie",
+      "text": "我用武来打偏过一道法印，可打不破整座符阵。一村人就这么没了。只有我被山道吐了回来。",
+      "next": "xie-after-17"
+    },
+    {
+      "id": "xie-after-17",
+      "scene": "bujian",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你的伤……",
+      "next": "xie-after-18"
+    },
+    {
+      "id": "xie-after-18",
+      "scene": "bujian",
+      "kind": "say",
+      "speaker": "xie",
+      "text": "死不了。这条命从那年起就卡在半截，老得慢，魂魄也带着伤。不是好事。快去，别让他们等成了石头。"
     },
     {
       "id": "seal-wait",
@@ -1875,7 +1955,12 @@
       "kind": "say",
       "speaker": "stoneSlope",
       "text": "老辈人叫它请山台。站上去，山能听见你说话。可山听见了，是要收东西的。别去。",
-      "marks": [{ "type": "key", "text": "请山台" }]
+      "marks": [
+        {
+          "type": "key",
+          "text": "请山台"
+        }
+      ]
     },
     {
       "id": "stone-slope-calm",

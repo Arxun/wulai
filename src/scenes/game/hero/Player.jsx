@@ -135,6 +135,10 @@ const JUMP_CHARGE_TIME = 2;
 const WULAI_CAM_ZOOM = 2.65;
 const WULAI_CAM_DIST_MAX = 26;
 const WULAI_CAM_FOV_EXTRA = 14;
+/** Eteru 5 号陨石：镜头拉远倍率（相对当前距离），便于框住超大范围陨石坑 */
+const ETERU_CAM_ZOOM = 3.2;
+const ETERU_CAM_DIST_MAX = 36;
+const ETERU_CAM_FOV_EXTRA = 12;
 
 /** @param {number} sec 武来时间轴 0~3s */
 function wulaiCamPull(sec) {
@@ -192,7 +196,7 @@ export default function Player({ lightRef, skidRef, lineRef }) {
         summonVehicleForPlayer(world.x, world.z, world.yaw);
         return;
       }
-      if (world.lock || vehicle.inCar) return;
+      if (world.lock || vehicle.inCar || world.cast) return;
       // 靠近对话或剧情道具时，空格和回车打开它。E 始终是回旋斩。
       if ((code === 'Enter' || code === 'Space') && story.promptId) {
         if (code === 'Space') skipJump.current = true;
@@ -439,7 +443,7 @@ export default function Player({ lightRef, skidRef, lineRef }) {
     else if (fxWrap.current) fxWrap.current.visible = true;
 
     let { x: ix, y: iy, drift: driftKey } = moveAxis(keys.current);
-    if (talking || combat.dead || (world.lock && !inCar)) {
+    if (talking || combat.dead || (world.lock && !inCar) || (world.cast && !inCar)) {
       ix = 0;
       iy = 0;
       driftKey = false;
@@ -912,6 +916,12 @@ export default function Player({ lightRef, skidRef, lineRef }) {
         skillZoom = 0.16 * fade;
         skillFov = 12 * fade;
       }
+    }
+    // Eteru 5 号陨石（或其它带 zoom 的演示技能）：按 EteruSkillFx 的进度拉远 / 还原
+    const eteruPull = clamp(world.eteruCamPull || 0, 0, 1);
+    if (eteruPull > 0) {
+      effCamDist = clamp(effCamDist * (1 + (ETERU_CAM_ZOOM - 1) * eteruPull), 2.8, ETERU_CAM_DIST_MAX);
+      skillFov += ETERU_CAM_FOV_EXTRA * eteruPull;
     }
     if (!inCar && s.land > 0) tmp.target.y -= 0.2 * s.land * s.land;
     tmp.camPos

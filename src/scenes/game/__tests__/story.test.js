@@ -261,7 +261,7 @@ describe('第一程 · 半山夜雨', () => {
 
   it('第四程能从山脊走到请山台，山应之后失去归途方向', async () => {
     const { resetStory, advanceTalk, currentLine, story } = await import('../story/storyStore');
-    const { chapter, interact, leaveLuanshi, leaveTingfeng, noteAskFight, spots, lookPeak } = await import('../story/chapter1');
+    const { canUseWulai, chapter, interact, leaveLuanshi, leaveTingfeng, noteAskFight, spots, lookPeak } = await import('../story/chapter1');
     const { hasRelic } = await import('../story/relics');
     const { getMapId, loadMap } = await import('../maps/registry');
     const { rite, tickRite } = await import('../story/askRite');
@@ -294,10 +294,14 @@ describe('第一程 · 半山夜雨', () => {
     expect(currentLine().text).toContain('请山台');
     done();
     expect(chapter.askFront).toBe(true);
+    chapter.wulaiAwake = false;
+    expect(canUseWulai()).toBe(false);
     interact('askCenter');
     while (story.talkId && !currentLine()?.text.includes('群山在上')) advanceTalk();
     expect(currentLine().text).toContain('群山在上');
     done();
+    expect(chapter.wulaiAwake).toBe(true);
+    expect(canUseWulai()).toBe(true);
     expect(rite.on).toBe(true);
     resetCombat();
     world.paused = false;
@@ -471,7 +475,7 @@ describe('第一程支线与第二程主线', () => {
     resetStory();
   });
 
-  it('松间石阶：老秦支线、旧客唤醒、谢孤鸿传武来', async () => {
+  it('松间石阶：老秦支线、旧客唤醒、谢孤鸿传口诀与秘籍', async () => {
     const { resetStory, advanceTalk, choose, currentLine, story } = await import('../story/storyStore');
     const { chapter, interact } = await import('../story/chapter1');
     const { hasRelic, giveRelic } = await import('../story/relics');
@@ -552,7 +556,9 @@ describe('第一程支线与第二程主线', () => {
     choose('r3a');
     while (story.talkId) advanceTalk();
     expect(hasRelic('creed')).toBe(true);
+    expect(hasRelic('wulaiManual')).toBe(true);
     expect(hasRelic('hunger')).toBe(true);
+    chapter.wulaiAwake = false;
     chapter.songGuestMet = true;
     noteSong([], 0.016);
     expect(chapter.xieGone).toBe(true);
@@ -706,15 +712,20 @@ describe('第一程补上的缺口', () => {
     resetStory();
   });
 
-  it('谢孤鸿教之前放不出武来', async () => {
+  it('第二章只给口诀和秘籍，请山台悟得后才能放武来', async () => {
     const { resetStory } = await import('../story/storyStore');
     const { canUseWulai, chapter } = await import('../story/chapter1');
     const { giveRelic } = await import('../story/relics');
     resetStory();
     chapter.where = 'songjie';
+    chapter.wulaiAwake = false;
     expect(canUseWulai()).toBe(false);
     giveRelic('creed');
+    giveRelic('wulaiManual');
+    expect(canUseWulai()).toBe(false);
+    chapter.wulaiAwake = true;
     expect(canUseWulai()).toBe(true);
+    chapter.wulaiAwake = false;
     resetStory();
   });
 });

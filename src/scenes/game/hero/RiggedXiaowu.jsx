@@ -174,7 +174,7 @@ export default function RiggedXiaowu({ ghost = false }) {
         ? { clip: 'SkillWulai', mode: 'sync', anchor: 'twoHand', loops: 1, hold: 0 }
         : playbackFor({
           moving: !!world.moving, pace: world.pace || 0, gait: playState.current.clip,
-          air: world.air, weapon, move: world.move, swinging,
+          air: world.air, weapon, move: world.move, swinging, cast: world.cast,
         });
     const action = play(plan.clip, plan.mode);
     const duration = action.getClip().duration;
@@ -198,7 +198,9 @@ export default function RiggedXiaowu({ ghost = false }) {
     } else {
       action.timeScale = 0;
       action.setEffectiveWeight(1);
-      const progress = ghost || plan.mode === 'sync' ? moveProgress(world) : plan.hold;
+      const progress = typeof plan.progress === 'number'
+        ? plan.progress
+        : ghost || plan.mode === 'sync' ? moveProgress(world) : plan.hold;
       const phase = plan.mode === 'hold' ? plan.hold : attackClipPhase(world.move, progress) * plan.loops;
       action.time = (phase % 1) * duration;
     }
@@ -216,11 +218,11 @@ export default function RiggedXiaowu({ ghost = false }) {
     if (!effect) return;
     effect.equip(plan.anchor ? weapon : '', mesh);
     if (effect.ready) {
-      const whirling = world.move === 'whirl' && world.swing > 0;
+      const whirling = !plan.cast && world.move === 'whirl' && world.swing > 0;
       if (whirling) remembered.whirl = ((remembered.whirl || 0) + dt / 0.42) % 1;
       const slash = whirling
         ? remembered.whirl
-        : swinging && plan.mode === 'sync' ? weaponFxPhase(world.move, moveProgress(world)) : -1;
+        : swinging && plan.mode === 'sync' && !plan.cast ? weaponFxPhase(world.move, moveProgress(world)) : -1;
       effect.update(dt, getThree().camera, slash, compact.current?.matches ?? false);
     }
   });

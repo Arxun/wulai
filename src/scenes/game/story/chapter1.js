@@ -115,6 +115,7 @@ export const chapter = {
   askDeck: false,
   askFront: false,
   askVow: false,
+  wulaiAwake: false,
   askHeard: false,
   askCost: false,
   askDown: false,
@@ -199,6 +200,7 @@ function resetChapter() {
   chapter.askDeck = false;
   chapter.askFront = false;
   chapter.askVow = false;
+  chapter.wulaiAwake = false;
   chapter.askHeard = false;
   chapter.askCost = false;
   chapter.askDown = false;
@@ -242,7 +244,7 @@ const CHAPTER_SAVE_KEYS = [
   'songWanAskTog', 'songWanAskAlone', 'songWanAskFog', 'songWanAskWraith', 'songWanAskQin', 'songWanAskGuest',
   'songNorth', 'xieGone', 'xieSpar',
   'askLook', 'askWind1', 'askWind2', 'askWind3', 'sideWind',
-  'askStele', 'askStone', 'askDeck', 'askFront', 'askVow', 'askHeard', 'askCost', 'askDown',
+  'askStele', 'askStone', 'askDeck', 'askFront', 'askVow', 'wulaiAwake', 'askHeard', 'askCost', 'askDown',
 ];
 
 export function snapshotChapter() {
@@ -298,6 +300,8 @@ export function applyChapter(raw, mapId, relics = {}) {
     }
     chapter.picked = raw.picked && typeof raw.picked === 'object' ? { ...raw.picked } : {};
     chapter.where = mapId || chapter.where;
+    // 旧档没有悟得标记：已经过了请山台立誓的按已悟得处理
+    if (raw.wulaiAwake === undefined && raw.askVow) chapter.wulaiAwake = true;
     chapter.started = true;
     if (relics.creed && raw.xieGone === undefined) chapter.xieGone = true;
     return;
@@ -335,12 +339,10 @@ export function prepareDrill(mapId = '') {
   enterMap(id, { place: true });
 }
 
-/** 武来要等谢孤鸿教过。试招页和已经走过松林的旧档仍能放。 */
+/** 武来战斗大招要等请山台悟得后才放得出；试招页放开。 */
 export function canUseWulai() {
   if (urlParam.bool('drill')) return true;
-  if (hasRelic('creed')) return true;
-  return chapter.where === 'bujian' || chapter.where === 'bujian-edge' || chapter.where === 'huangshan'
-    || chapter.where === 'ch4-luanshi' || chapter.where === 'ch4-tingfeng' || chapter.where === 'ch4-qingshan';
+  return chapter.wulaiAwake === true;
 }
 
 const MAPS_DRILL = new Set(['banshan', 'yudao', 'yudao-east', 'yudao-west', 'songjie', 'bujian', 'bujian-edge', 'huangshan', 'ch4-luanshi', 'ch4-tingfeng', 'ch4-qingshan']);
@@ -991,9 +993,10 @@ function startVow() {
   }
   chapter.askVow = true;
   playScript('ch4-vow', () => {
+    chapter.wulaiAwake = true;
     startRite(finishAsk, onAskPhase);
-    combat.toast = '站在台心，把话说完';
-    combat.toastAge = 2.4;
+    combat.toast = '悟得·武来 · 站在台心把话说完';
+    combat.toastAge = 3.0;
   });
 }
 
@@ -1238,10 +1241,10 @@ export function spots() {
     list.push({ id: 'roadBeasts', label: '石阶上的动静', x: 1.2, z: 14.5 });
     if (!chapter.zhouDone) list.push({ id: 'zhou', label: '货郎老周', x: 6.0, z: 4.7 });
     if (chapter.zhouMet && !chapter.zhouPass && !chapter.zhouDone) {
-      if (!chapter.zhouSalt) list.push({ id: 'zhouSalt', label: '盐包', x: 6.4, z: -7.4 });
-      if (!chapter.zhouOil) list.push({ id: 'zhouOil', label: '灯油壶', x: -5.6, z: -1.6 });
-      list.push({ id: 'zhouBasket', label: '货筐', x: 5.45, z: 4.3 });
-      if (chapter.zhouSalt) list.push({ id: 'zhouRope', label: '红绳', x: 5.75, z: 5.0 });
+      if (!chapter.zhouSalt) list.push({ id: 'zhouSalt', label: '盐包', x: 6.4, z: -7.4, priority: 1 });
+      if (!chapter.zhouOil) list.push({ id: 'zhouOil', label: '灯油壶', x: -5.6, z: -1.6, priority: 1 });
+      list.push({ id: 'zhouBasket', label: '货筐', x: 7.45, z: 4.15, priority: 1 });
+      if (chapter.zhouSalt) list.push({ id: 'zhouRope', label: '红绳', x: 6.3, z: 5.5, priority: 1 });
     }
     if (chapter.riceOnGround && !hasRelic('rice')) {
       list.push({ id: 'coldRice', label: '凉饭', x: 0.2, z: -15.2 });
@@ -1377,10 +1380,10 @@ export function spots() {
   }
   if (chapter.where !== 'banshan') return [];
   const list = [];
+  if (chapter.beat === 'look' && !chapter.soup) list.push({ id: 'soup', label: '热汤', x: 3.35, z: 3.15 });
   if (chapter.beat === 'look' || chapter.beat === 'pack' || chapter.beat === 'ready') {
     list.push({ id: 'wanning', label: '晚宁', x: chapter.beat === 'pack' ? -0.9 : chapter.beat === 'ready' && chapter.fork === 'together' ? 0 : -0.7, z: chapter.beat === 'pack' ? -3.5 : chapter.beat === 'ready' && chapter.fork === 'together' ? 5.2 : 2.0 });
   }
-  if (chapter.beat === 'look' && !chapter.soup) list.push({ id: 'soup', label: '热汤', x: 3.35, z: 3.15 });
   if (chapter.beat === 'look' || chapter.beat === 'pack') {
     list.push({ id: 'earring', label: '柜台', x: 0.9, z: 2.05 });
     list.push({ id: 'doorbed', label: '卧房', x: -0.2, z: -3.9 });

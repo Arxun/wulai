@@ -8,9 +8,10 @@ import { ASK, ASK_RADIUS } from '../maps/ch4-qingshan/layout';
 
 const PHASE = [
   null,
-  { rise: 2.0, drain: 3.0, hit: 8, sealEvery: 12, sealCount: 2, quakeEvery: 9, quakeWarn: 1.2, floor: 0, cap: 35 },
-  { rise: 1.8, drain: 3.5, hit: 9, sealEvery: 10, sealCount: 3, quakeEvery: 8, quakeWarn: 1.0, floor: 35, cap: 70 },
-  { rise: 1.5, drain: 5.0, hit: 12, sealEvery: 8, sealCount: 3, quakeEvery: 7, quakeWarn: 0.8, floor: 70, cap: 100 },
+  // 涨得快、掉得慢：台心 3.0%/秒，离台只回 1.5%/秒
+  { rise: 3.0, drain: 1.5, hit: 8, sealEvery: 12, sealCount: 2, quakeEvery: 9, quakeWarn: 1.2, floor: 0, cap: 35 },
+  { rise: 2.7, drain: 1.8, hit: 9, sealEvery: 10, sealCount: 3, quakeEvery: 8, quakeWarn: 1.0, floor: 35, cap: 70 },
+  { rise: 2.4, drain: 2.4, hit: 12, sealEvery: 8, sealCount: 3, quakeEvery: 7, quakeWarn: 0.8, floor: 70, cap: 100 },
 ];
 
 export const rite = {

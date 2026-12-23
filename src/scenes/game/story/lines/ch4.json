@@ -95,7 +95,9 @@
       "speaker": "xiaowu",
       "text": "那我们再想别的办法。总不能当没听见。",
       "next": "ch4-look-doors",
-      "when": { "flag": "sideDoors" }
+      "when": {
+        "flag": "sideDoors"
+      }
     },
     {
       "id": "ch4-look-doors",
@@ -103,7 +105,9 @@
       "kind": "say",
       "speaker": "wanning",
       "text": "村口那些门牌，都挂回去了。他们至少记得自己是谁。",
-      "when": { "flag": "sideDoors" },
+      "when": {
+        "flag": "sideDoors"
+      },
       "next": "ch4-look-8"
     },
     {
@@ -222,7 +226,9 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "断石上的字接得上：……山只记人。两句都不解释。风把石面上的灰吹掉一层。",
-      "give": ["rubbing"],
+      "give": [
+        "rubbing"
+      ],
       "next": "ch4-stone-2"
     },
     {
@@ -254,7 +260,9 @@
       "speaker": "xiaowu",
       "text": "南边风湿，半山居应该在南边。",
       "next": "ch4-deck-wind",
-      "when": { "flag": "sideWind" }
+      "when": {
+        "flag": "sideWind"
+      }
     },
     {
       "id": "ch4-deck-wind",
@@ -262,7 +270,9 @@
       "kind": "say",
       "speaker": "xiaowu",
       "text": "三道风口都对着这个方向。",
-      "when": { "flag": "sideWind" },
+      "when": {
+        "flag": "sideWind"
+      },
       "next": "ch4-deck-3"
     },
     {
@@ -451,7 +461,7 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "envoy",
-      "text": "你想清楚的，只是想。旧约一纪将尽，山若再为你破例，这笔账会记在所有人头上。",
+      "text": "你说想清楚了，其实只是嘴上想清楚。旧约一纪将尽，山若再为你破例，这笔账会记在所有人头上。",
       "next": "ch4-vow-8"
     },
     {
@@ -460,6 +470,94 @@
       "kind": "say",
       "speaker": "wanning",
       "text": "小武！别听他的！他怕山应！",
+      "next": "ch4-beat-1"
+    },
+    {
+      "id": "ch4-beat-1",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "云缝里落下一道金印，正压在台心。小武横杖去挡——",
+      "next": "ch4-beat-2"
+    },
+    {
+      "id": "ch4-beat-2",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "杖身撞上金光，震得他虎口发麻。金印一沉，他连退几步，单膝跪在台边，胸口发闷。",
+      "next": "ch4-beat-3"
+    },
+    {
+      "id": "ch4-beat-3",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "envoy",
+      "text": "凡铁破不了仙印。退开。",
+      "next": "ch4-beat-4"
+    },
+    {
+      "id": "ch4-beat-4",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "小武！",
+      "next": "ch4-beat-5"
+    },
+    {
+      "id": "ch4-beat-5",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "别打了……我们打不过他的。",
+      "next": "ch4-beat-6"
+    },
+    {
+      "id": "ch4-beat-6",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "……打不过。",
+      "next": "ch4-beat-7"
+    },
+    {
+      "id": "ch4-beat-7",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他撑着石面站起来。怀里那本旧册子滑出来，掉在脚边。古松下谢孤鸿的话响了起来——",
+      "next": "ch4-beat-8"
+    },
+    {
+      "id": "ch4-beat-8",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "武来不是招式……是顺着风势，把全身力气打出去。",
+      "next": "ch4-beat-9"
+    },
+    {
+      "id": "ch4-beat-9",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他闭上眼。风还在吹。这一次他没再抡杖乱劈，只把脚站稳，顺着风势，把肩沉下去。杖尖嗡地响了一声。",
+      "next": "ch4-beat-10"
+    },
+    {
+      "id": "ch4-beat-10",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "武来——！",
+      "next": "ch4-beat-11"
+    },
+    {
+      "id": "ch4-beat-11",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "一杖挥出，没有金光，也没有雷。压在台心的金印裂开一道缝，碎成几点光散掉。小武虎口还在抖，手却握稳了。",
       "next": "ch4-vow-9"
     },
     {
@@ -567,7 +665,9 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "小武没有觉得疼。他只是忽然不知道风从哪里来了。路还在，半山居也还在。他认得下山的路，只是不知道哪边才是回去的方向。",
-      "give": ["mark"],
+      "give": [
+        "mark"
+      ],
       "next": "ch4-cost-2"
     },
     {
@@ -685,7 +785,9 @@
       "speaker": "narr",
       "text": "风还是从南边来。崖边松针还是朝一个方向伏。小武只是站着，没有再伸手。",
       "next": "ch4-down-wind",
-      "when": { "flag": "sideWind" }
+      "when": {
+        "flag": "sideWind"
+      }
     },
     {
       "id": "ch4-down-wind",
@@ -693,7 +795,9 @@
       "kind": "say",
       "speaker": "xiaowu",
       "text": "以前……我在这里能听见风从哪边来。",
-      "when": { "flag": "sideWind" },
+      "when": {
+        "flag": "sideWind"
+      },
       "next": "ch4-down-2"
     },
     {
