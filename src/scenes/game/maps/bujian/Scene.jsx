@@ -5,6 +5,8 @@ import * as THREE from 'three';
 import { mulberry32 } from '../../../../lib/math/random';
 import { publicUrl } from '../../../../lib/publicUrl';
 import Stand from '../../story/Stand';
+import { Vendor } from '../kit/MarketKit';
+import { MistDrift, MistCurtain, FallingLeaves } from '../kit/SceneryFx';
 import { chapter, chapterView, enterEdge, leaveVillage, returnSong } from '../../story/chapter1';
 import { bang, combat, world } from '../../stores/combatStore';
 import GridGround from '../kit/GridGround';
@@ -15,8 +17,11 @@ import MapGate from '../MapGate';
 import { gateOf } from '../links';
 import { getMeadow, groundPaint } from './dress';
 import { BRIDGE, CREEK, GRID_X, GRID_Z, bridgeEnds, groundHeight, terrainHeight } from './heightfield';
-import { HOUSES, SHRINE, VILLAGE } from './layout';
+import {
+  BEAN_WOMAN, CENSER, EXTRA_BUILDINGS, EXTRA_PROPS, HOUSES, PINE_TRAYS, SEWING_STALL, SHRINE, STONE_STEPS, VILLAGE,
+} from './layout';
 import EnvoySeals from './EnvoySeals';
+import CliffRim from './CliffRim';
 
 /** 回松间石阶的石门、上乱石坡和去村界外的石碑。位置跟剧情热点共用一份坐标。 */
 const GATE_SONG = gateOf('bujian', 'songjie');
@@ -425,7 +430,7 @@ function LaneFolk() {
   const spots = [
     ['/portraits/yardwoman/yardwoman-stand.png', -9.0, -1.3, 1.65],
     ['/portraits/yardchild/yardchild-stand.png', -7.6, -1.1, 1.12],
-    ['/portraits/beanwife/beanwife-stand.png', -9.2, 10.9, 1.5],
+    ['/portraits/beanwife/beanwife-stand.png', BEAN_WOMAN.x, BEAN_WOMAN.z, 1.5],
     ['/portraits/chairman/chairman-stand.png', 9.2, 4.9, 1.75],
     ['/portraits/sitter/sitter-stand.png', 2.2, 15.2, 1.35],
   ];
@@ -496,6 +501,117 @@ function Shrine() {
   );
 }
 
+const STONE_MAT = new THREE.MeshStandardMaterial({ color: '#8b8780', roughness: 0.96 });
+const WOOD_MAT = new THREE.MeshStandardMaterial({ color: '#5c4332', roughness: 0.92 });
+const TRAP_MAT = new THREE.MeshStandardMaterial({ color: '#b49462', roughness: 0.95 });
+const PINE_MAT = new THREE.MeshStandardMaterial({ color: '#4e5a36', roughness: 0.98 });
+const CLOTH_MAT = new THREE.MeshStandardMaterial({ color: '#3f5870', roughness: 0.95 });
+const LEAF_MAT = new THREE.MeshStandardMaterial({ color: '#b7b3a6', roughness: 0.98 });
+
+function PineTrays() {
+  return (
+    <group>
+      {PINE_TRAYS.map((t, i) => {
+        const y = terrainHeight(t.x, t.z);
+        return (
+          <group key={i} position={[t.x, y, t.z]} rotation={[0, t.yaw, 0]}>
+            {[-0.45, 0.45].map((x) => (
+              <mesh key={x} position={[x, 0.4, 0]} material={WOOD_MAT} castShadow>
+                <boxGeometry args={[0.07, 0.8, 0.07]} />
+              </mesh>
+            ))}
+            <mesh position={[0, 0.8, 0]} material={WOOD_MAT} castShadow>
+              <boxGeometry args={[1.3, 0.06, 0.95]} />
+            </mesh>
+            <mesh position={[0, 0.85, 0]} material={TRAP_MAT} castShadow>
+              <cylinderGeometry args={[0.62, 0.62, 0.05, 12]} />
+            </mesh>
+            {[-0.22, 0.05, 0.28].map((z, j) => (
+              <mesh key={j} position={[0.04 * (j - 1), 0.885, z]} rotation={[0, 0.18 * j, 0]} material={PINE_MAT}>
+                <boxGeometry args={[0.78 - j * 0.08, 0.025, 0.16]} />
+              </mesh>
+            ))}
+          </group>
+        );
+      })}
+    </group>
+  );
+}
+
+function SewingStall() {
+  const { x, z, yaw } = SEWING_STALL;
+  const y = terrainHeight(x, z);
+  return (
+    <group position={[x, y, z]} rotation={[0, yaw, 0]}>
+      {[-0.65, 0.65].map((lx) => (
+        <mesh key={lx} position={[lx, 0.36, 0]} material={WOOD_MAT} castShadow>
+          <boxGeometry args={[0.07, 0.72, 0.55]} />
+        </mesh>
+      ))}
+      <mesh position={[0, 0.75, 0]} material={WOOD_MAT} castShadow receiveShadow>
+        <boxGeometry args={[1.55, 0.07, 0.68]} />
+      </mesh>
+      {/* 蓝染旧布、线轴、小鞋筐 */}
+      <mesh position={[-0.35, 0.795, 0.05]} rotation={[0, 0.2, 0]} material={CLOTH_MAT}>
+        <boxGeometry args={[0.62, 0.025, 0.42]} />
+      </mesh>
+      {[0.22, 0.38, 0.52].map((lx, i) => (
+        <mesh key={i} position={[lx, 0.84, -0.1 + (i % 2) * 0.2]} material={i % 2 ? PINE_MAT : TRAP_MAT} castShadow>
+          <cylinderGeometry args={[0.045, 0.05, 0.13, 7]} />
+        </mesh>
+      ))}
+      <mesh position={[0.78, 0.16, 0.12]} material={TRAP_MAT} castShadow>
+        <cylinderGeometry args={[0.24, 0.2, 0.24, 10]} />
+      </mesh>
+      {[-0.08, 0.06].map((lx, i) => (
+        <mesh key={i} position={[0.78 + lx, 0.3, 0.14]} rotation={[0, 0.3 * i, 0]} material={LEAF_MAT}>
+          <boxGeometry args={[0.16, 0.07, 0.09]} />
+        </mesh>
+      ))}
+      <mesh position={[-0.86, 0.2, 0.3]} material={WOOD_MAT} castShadow>
+        <boxGeometry args={[0.34, 0.4, 0.3]} />
+      </mesh>
+    </group>
+  );
+}
+
+function ShrineCenser() {
+  const y = terrainHeight(CENSER.x, CENSER.z);
+  return (
+    <group position={[CENSER.x, y, CENSER.z]}>
+      {[0, 2.094, 4.189].map((a) => (
+        <mesh key={a} position={[Math.cos(a) * 0.2, 0.16, Math.sin(a) * 0.2]} material={STONE_MAT} castShadow>
+          <cylinderGeometry args={[0.05, 0.06, 0.32, 6]} />
+        </mesh>
+      ))}
+      <mesh position={[0, 0.4, 0]} material={STONE_MAT} castShadow>
+        <cylinderGeometry args={[0.34, 0.25, 0.3, 10]} />
+      </mesh>
+      <mesh position={[0, 0.56, 0]} material={LEAF_MAT}>
+        <cylinderGeometry args={[0.24, 0.24, 0.03, 10]} />
+      </mesh>
+    </group>
+  );
+}
+
+function StoneSteps() {
+  return (
+    <group>
+      {STONE_STEPS.map(([x, z, w, h, yaw = 0], i) => (
+        <mesh
+          key={i}
+          position={[x, terrainHeight(x, z) + h / 2 - 0.02, z]}
+          rotation={[0, yaw, Math.sin(i * 1.9) * 0.022]}
+          material={STONE_MAT}
+          receiveShadow
+        >
+          <boxGeometry args={[w, h, 0.95]} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
 const DUSK_GREEN = ['#5a6844', '#6d7a50', '#7c8660'];
 
 export default function BujianScene() {
@@ -503,6 +619,7 @@ export default function BujianScene() {
   return (
     <group>
       <GridGround heightAt={groundHeight} xs={GRID_X} zs={GRID_Z} paint={groundPaint} />
+      <CliffRim />
       <Meadow points={getMeadow()} palette={DUSK_GREEN} />
       <Stream points={CREEK} heightAt={groundHeight} step={1.3} color="#6d8580" shallow="#b7c4b4" />
       <StoneBridge deck={BRIDGE} y0={west} y1={east} />
@@ -514,6 +631,22 @@ export default function BujianScene() {
       <Well />
       <Rack />
       <BlankStele />
+      <MistDrift center={[0, 2]} rx={33} rz={37} yMin={1.1} yMax={2.7} count={11} seed={401} color="#d8d3c6" opacity={0.14} />
+      <MistCurtain x={0} z={30.9} y={terrainHeight(0, 30.9) + 0.15} width={11} height={5.4} color="#e6e1d5" opacity={0.42} open={1.5} seed={3} />
+      <MistCurtain x={0} z={-33.2} y={terrainHeight(0, -33.2) + 0.15} width={12} height={4.8} color="#ddd9cd" opacity={0.3} open={1.3} seed={7} />
+      <PineTrays />
+      <SewingStall />
+      <ShrineCenser />
+      <StoneSteps />
+      <FallingLeaves center={[SHRINE.x + 2.2, SHRINE.z]} count={13} radius={5.5} height={2.2} seed={47} />
+      <Suspense fallback={null}>
+        {EXTRA_BUILDINGS.map((b, i) => (
+          <Vendor key={`xb-${i}`} id={b.id} x={b.x} z={b.z} y={terrainHeight(b.x, b.z)} yaw={b.yaw} scale={b.scale} />
+        ))}
+        {EXTRA_PROPS.map((p, i) => (
+          <Vendor key={`xp-${i}`} id={p.id} x={p.x} z={p.z} y={terrainHeight(p.x, p.z)} yaw={p.yaw} scale={p.scale} />
+        ))}
+      </Suspense>
       <People />
       <LaneFolk />
       <StoneFeet />

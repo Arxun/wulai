@@ -232,13 +232,231 @@ export const LINKS = {
         to: 'ch4-tingfeng',
         kind: 'stele',
         x: 0,
-        z: 64,
+        z: 103,
         yaw: Math.PI,
         label: '听风台',
         hotspot: { id: 'backTingfeng', label: '回听风台' },
       },
     ],
-    land: { south: { x: 0, z: 58, yaw: 0 } },
+    land: { south: { x: 0, z: 90, yaw: 0 } },
+  },
+  'ch5-nightroad': {
+    leave: [
+      {
+        to: 'ch5-market-a',
+        kind: 'sign',
+        x: -2,
+        z: -86,
+        yaw: 0,
+        label: '云海夜市',
+        hotspot: { id: 'toMarketA', label: '进云海夜市' },
+      },
+    ],
+    land: { north: { x: -2, z: -78, yaw: Math.PI } },
+  },
+  'ch5-market-a': {
+    leave: [
+      {
+        to: 'ch5-nightroad',
+        kind: 'sign',
+        x: 0,
+        z: 115,
+        yaw: Math.PI,
+        label: '云海边缘',
+        hotspot: { id: 'toNightroad', label: '回云海边缘' },
+      },
+      {
+        to: 'ch5-market-b',
+        kind: 'sign',
+        x: 0,
+        z: -100,
+        yaw: 0,
+        label: '灯街',
+        hotspot: { id: 'toMarketB', label: '往灯街' },
+      },
+    ],
+    land: {
+      south: { x: 0, z: 105, yaw: 0 },
+      north: { x: 0, z: -88, yaw: Math.PI },
+    },
+  },
+  'ch5-market-b': {
+    leave: [
+      {
+        to: 'ch5-market-a',
+        kind: 'sign',
+        x: 0,
+        z: 115,
+        yaw: Math.PI,
+        label: '岁街',
+        hotspot: { id: 'backMarketA', label: '回岁街' },
+      },
+      {
+        to: 'ch6-cloudroad',
+        kind: 'stele',
+        x: 0,
+        z: -108.6,
+        yaw: 0,
+        label: '天都峰',
+        hotspot: { id: 'toCloudroad', label: '上云海长路' },
+      },
+    ],
+    land: {
+      south: { x: 0, z: 105, yaw: 0 },
+      north: { x: 0, z: -102, yaw: Math.PI },
+    },
+  },
+  'ch6-cloudroad': {
+    leave: [
+      {
+        to: 'ch5-market-b',
+        kind: 'stele',
+        x: 0,
+        z: 105.5,
+        yaw: Math.PI,
+        label: '云海夜市',
+        hotspot: { id: 'backMarket', label: '回云海夜市' },
+      },
+      {
+        to: 'ch6-outer',
+        kind: 'gate',
+        x: 0,
+        z: -91,
+        yaw: 0,
+        label: '天都观',
+        hotspot: { id: 'toOuter', label: '进天都观' },
+      },
+    ],
+    land: {
+      south: { x: 0, z: 99, yaw: 0 },
+      north: { x: 0, z: -85, yaw: Math.PI },
+    },
+  },
+  'ch6-outer': {
+    leave: [
+      {
+        to: 'ch6-cloudroad',
+        kind: 'gate',
+        x: 0,
+        z: 76,
+        yaw: Math.PI,
+        label: '云海长路',
+        hotspot: { id: 'backCloudroad', label: '回云海长路' },
+      },
+      {
+        to: 'ch6-inner',
+        kind: 'gate',
+        x: 0,
+        z: -76,
+        yaw: 0,
+        label: '内院',
+        hotspot: { id: 'toInner', label: '进内院' },
+      },
+    ],
+    land: {
+      south: { x: 0, z: 68, yaw: 0 },
+      north: { x: 0, z: -67, yaw: Math.PI },
+    },
+  },
+  'ch6-inner': {
+    leave: [
+      {
+        to: 'ch6-outer',
+        kind: 'gate',
+        x: 0,
+        z: 77,
+        yaw: Math.PI,
+        label: '外院',
+        hotspot: { id: 'backOuter', label: '回外院' },
+      },
+      {
+        to: 'ch6-well',
+        kind: 'gate',
+        x: 0,
+        z: -77,
+        yaw: 0,
+        label: '观后古井',
+        hotspot: { id: 'toWell', label: '往观后古井' },
+      },
+    ],
+    land: {
+      south: { x: 0, z: 68, yaw: 0 },
+      north: { x: 0, z: -67, yaw: Math.PI },
+    },
+  },
+  'ch6-well': {
+    leave: [
+      {
+        to: 'ch6-inner',
+        kind: 'gate',
+        x: 0,
+        z: 44,
+        yaw: Math.PI,
+        label: '内院',
+        hotspot: { id: 'backInner', label: '回内院' },
+      },
+    ],
+    land: { south: { x: 0, z: 37, yaw: 0 } },
+  },
+  'ch7-stair': {
+    leave: [
+      {
+        to: 'ch7-street',
+        kind: 'gate',
+        x: 0,
+        z: -43,
+        yaw: 0,
+        label: '门底街',
+        hotspot: { id: 'toDoorStreet', label: '往门底街' },
+      },
+    ],
+    land: {
+      north: { x: 0, z: -34.5, yaw: Math.PI },
+      top: { x: 0, z: 38.0, yaw: 0 },
+    },
+  },
+  'ch7-street': {
+    leave: [
+      {
+        to: 'ch7-stair',
+        kind: 'sign',
+        x: -3.8,
+        z: 72.4,
+        yaw: Math.PI,
+        label: '古井石阶',
+        hotspot: { id: 'toWellStair', label: '回古井石阶' },
+      },
+      {
+        to: 'ch7-gate',
+        kind: 'gate',
+        x: 0.5,
+        z: -73.8,
+        yaw: 0,
+        label: '门楼内侧',
+        hotspot: { id: 'toGatehouse', label: '往门楼内侧' },
+      },
+    ],
+    land: {
+      south: { x: 0, z: 64.5, yaw: 0 },
+      north: { x: 0.5, z: -63.5, yaw: Math.PI },
+    },
+  },
+  'ch7-gate': {
+    leave: [
+      {
+        to: 'ch7-street',
+        kind: 'sign',
+        x: -3.6,
+        z: 62.5,
+        yaw: Math.PI,
+        label: '门底街',
+        hotspot: { id: 'backDoorStreet', label: '回门底街' },
+      },
+    ],
+    land: {
+      south: { x: 0, z: 55.5, yaw: 0 },
+      gateFront: { x: 0, z: -36, yaw: 0 },
+    },
   },
 };
 

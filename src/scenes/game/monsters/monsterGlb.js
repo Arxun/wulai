@@ -17,6 +17,19 @@ export const MONSTER_RIG = {
   woodborer: '/models/monsters/woodborer.glb?v=rig-1',
   shade: '/models/monsters/shade.glb?v=rig-1',
   brink: '/models/monsters/brink.glb?v=rig-2',
+  // 第四程以后：新做的骨骼怪；雾狸与赤鳞魇龙用的是外部优质底座（见 CREDITS）。
+  pebble: '/models/monsters/pebble.glb?v=legion-1',
+  fox: '/models/monsters/fox.glb?v=legion-1',
+  crow: '/models/monsters/crow.glb?v=legion-1',
+  golem: '/models/monsters/golem.glb?v=legion-1',
+  oni: '/models/monsters/oni.glb?v=legion-1',
+  titan: '/models/monsters/titan.glb?v=legion-1',
+  wyrm: '/models/monsters/wyrm.glb?v=legion-1',
+  stone: '/models/monsters/stone.glb?v=legion-1',
+  ridgebeast: '/models/monsters/ridgebeast.glb?v=legion-1',
+  windling: '/models/monsters/windling.glb?v=legion-1',
+  talisman: '/models/monsters/talisman.glb?v=legion-1',
+  talismanElder: '/models/monsters/talismanElder.glb?v=legion-1',
 };
 
 export function isRiggedKind(kind) {

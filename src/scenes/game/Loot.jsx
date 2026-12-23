@@ -7,6 +7,7 @@ import { makeBlobGeometry } from '../../lib/geometry/organic';
 import { makeLoftGeometry } from '../../lib/geometry/loft';
 import { POTIONS, loot, spawnMapStarterLoot } from './stores/combatStore';
 import { ACCESSORIES, ARMORS, BUFF_ITEMS } from './stores/itemDefs';
+import { createPickupInstance, hasPickupModel } from './equipment/pickupModels';
 import { terrainHeight } from './maps/ground';
 
 /**
@@ -127,7 +128,27 @@ function useLootGeo() {
   );
 }
 
+/** 药物 / 饰品 / 衣甲：用 public/models/items 下的专用小模型。 */
+function PickupModel({ id }) {
+  const host = useRef();
+  useEffect(() => {
+    let alive = true;
+    let node = null;
+    createPickupInstance(id).then((model) => {
+      if (!alive || !model || !host.current) return;
+      node = model;
+      host.current.add(node);
+    });
+    return () => {
+      alive = false;
+      if (node) node.parent?.remove(node);
+    };
+  }, [id]);
+  return <group ref={host} />;
+}
+
 function LootMesh({ id, geo }) {
+  if (hasPickupModel(id)) return <PickupModel id={id} />;
   if (id === 'wood') return <FacetMesh geometry={geo.wood} roughness={0.7} />;
   if (id === 'iron') {
     return (

@@ -1,5 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import * as THREE from 'three';
 import {
   RUN_SPEED,
@@ -318,6 +318,8 @@ export default function Player({ lightRef, skidRef, lineRef }) {
     wulaiSavedMult: 1,
     wulaiEffDist: 5.2,
     camEyeY: 0,
+    // 进图 / 换图 / 画布重建时镜头直接落到跟随位，不从默认远景飞过来
+    camSnap: true,
     };
     init.camEyeY = init.pos.y + 1.3;
     if (START_IN_SU7) {
@@ -330,9 +332,11 @@ export default function Player({ lightRef, skidRef, lineRef }) {
   // 菜单打开时帧循环是停的，存档要读到正在画面上的这份，不能另找一份可能被清掉的记录
   world.player = s;
 
-  // Canvas remount 时沿用会话里的状态；只清掉跟旧画布绑定的拖拽手势
-  useEffect(() => {
+  // Canvas remount 时沿用会话里的状态；只清掉跟旧画布绑定的拖拽手势。
+  // 新画布的镜头还停在默认远景，这一帧要直接落到跟随位。
+  useLayoutEffect(() => {
     s.dragging = false;
+    s.camSnap = true;
   }, [s]);
 
   // 鼠标拖动转视角 + 滚轮缩放。指到怪时左键改走普攻，不转镜头
@@ -383,7 +387,7 @@ export default function Player({ lightRef, skidRef, lineRef }) {
     };
     const wheel = (e) => {
       e.preventDefault();
-      s.camDist = clamp(s.camDist * (1 + Math.sign(e.deltaY) * 0.12), 2.8, 18);
+      s.camDist = clamp(s.camDist * (1 + Math.sign(e.deltaY) * 0.12), 2.8, 9);
     };
     const loseDrag = () => {
       s.dragging = false;
@@ -860,14 +864,14 @@ export default function Player({ lightRef, skidRef, lineRef }) {
     // 水平跟死，高度按几猫的 eyeRate（11）平滑，坡上不会一颠一颠
     const eyeLift = inCar ? 1.15 : 1.3;
     const eyeY = s.pos.y + eyeLift;
-    if (typeof s.camEyeY !== 'number') s.camEyeY = eyeY;
-    s.camEyeY += (eyeY - s.camEyeY) * (1 - Math.exp(-11 * dt));
+    if (typeof s.camEyeY !== 'number' || s.camSnap) s.camEyeY = eyeY;
+    else s.camEyeY += (eyeY - s.camEyeY) * (1 - Math.exp(-11 * dt));
     tmp.target.set(s.pos.x, s.camEyeY, s.pos.z);
     const cp = Math.cos(s.camPitch);
     const boostK = smoothstep(drift.boost, 0, 0.35);
     let skillZoom = 0;
     let skillFov = 0;
-    let effCamDist = clamp(s.camDist * mobileView.camDistMult, 2.8, 18);
+    let effCamDist = clamp(s.camDist * mobileView.camDistMult, 2.8, 9);
 
     if (world.move === 'wulai') {
       if (!s.wulaiCamRestore) {
@@ -896,9 +900,9 @@ export default function Player({ lightRef, skidRef, lineRef }) {
       skillFov = WULAI_CAM_FOV_EXTRA * clamp(Math.abs(s.wulaiEffDist - s.wulaiSavedDist) / 2.8, 0, 1);
       if (Math.abs(s.wulaiEffDist - s.wulaiSavedDist) < 0.12) {
         s.wulaiCamRestore = false;
-        s.camDist = clamp(s.wulaiSavedDist / Math.max(s.wulaiSavedMult, 1e-4), 2.8, 18);
+        s.camDist = clamp(s.wulaiSavedDist / Math.max(s.wulaiSavedMult, 1e-4), 2.8, 9);
         mobileView.camDistMult = s.wulaiSavedMult;
-        effCamDist = clamp(s.camDist * mobileView.camDistMult, 2.8, 18);
+        effCamDist = clamp(s.camDist * mobileView.camDistMult, 2.8, 9);
       }
     }
 
@@ -950,7 +954,12 @@ export default function Player({ lightRef, skidRef, lineRef }) {
       tmp.camPos.z += Math.cos(t * 43) * amp;
       fx.shake = Math.max(0, fx.shake - dtRaw * 1.7);
     }
-    camera.position.lerp(tmp.camPos, 1 - Math.exp(-13 * dt));
+    if (s.camSnap) {
+      camera.position.copy(tmp.camPos);
+      s.camSnap = false;
+    } else {
+      camera.position.lerp(tmp.camPos, 1 - Math.exp(-13 * dt));
+    }
     camera.lookAt(tmp.target);
 
     // 氮气时把视野拉宽，边缘向后扯动的速度线感

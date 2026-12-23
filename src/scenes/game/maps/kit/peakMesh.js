@@ -59,19 +59,31 @@ export function makePeak({
   return flat;
 }
 
-/** 崖壁的一块石头。正面有起伏和层理，用来贴在崖沿上。 */
+/**
+ * 崖壁的一块石头。正面有起伏和层理，顶缘被风化成不齐的石肩，
+ * 上窄下宽，立在崖沿上才不会看出方块的直角。
+ */
 export function makeCliffFace({ width = 8.5, height = 12, depth = 2.6, seed = 2 } = {}) {
-  const g = new THREE.BoxGeometry(width, height, depth, 8, 10, 2);
+  const g = new THREE.BoxGeometry(width, height, depth, 10, 12, 2);
   const pos = g.attributes.position;
+  const halfW = width / 2;
+  const halfH = height / 2;
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
     const y = pos.getY(i);
     const z = pos.getZ(i);
     const n = fbm2(x * 0.45 + seed, y * 0.38, { seed, octaves: 4 });
     const strata = Math.sin(y * 1.7 + n * 2.2);
+    const up = Math.min(1, Math.max(0, (y + halfH) / height));
+    // 上窄下宽：山肩往上收，左右边线也不直
+    const taper = 0.5 + (1 - up) * 0.5 + (n - 0.5) * 0.12;
+    // 顶缘按横向位置和噪声咬掉一截，中间高、两边低，带几处缺口
+    const bite = up > 0.5
+      ? ((Math.abs(x) / halfW) ** 1.5 * halfH * 0.52 + (n - 0.5) * halfH * 0.24) * ((up - 0.5) / 0.5)
+      : 0;
     if (z > 0) pos.setZ(i, z + n * 0.55 + strata * 0.12);
-    pos.setX(i, x + (n - 0.5) * 0.18);
-    if (y > height * 0.42) pos.setY(i, y - Math.abs(x) * 0.04);
+    pos.setX(i, x * taper + (n - 0.5) * 0.18);
+    pos.setY(i, y - bite);
   }
   g.computeVertexNormals();
   const flat = g.toNonIndexed();

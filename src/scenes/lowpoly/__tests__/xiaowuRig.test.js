@@ -425,6 +425,29 @@ describe('Xiaowu standalone skeletal preview asset', () => {
     expect(high - low).toBeLessThan(.04);
   });
 
+  it.each(['Walk', 'Run'])('%s keeps the pelvis continuous between steps', (name) => {
+    const clip = loaded.animations.find((item) => item.name === name);
+    const mixer = new AnimationMixer(loaded.scene);
+    const action = mixer.clipAction(clip).play();
+    const motion = loaded.scene.getObjectByName('Motion');
+    const point = new Vector3();
+    let previous = null;
+    let largestStep = 0;
+    try {
+      for (let i = 0; i <= 48; i++) {
+        mixer.setTime(clip.duration * i / 48);
+        loaded.scene.updateMatrixWorld(true);
+        const y = motion.getWorldPosition(point).y;
+        if (previous !== null) largestStep = Math.max(largestStep, Math.abs(y - previous));
+        previous = y;
+      }
+    } finally {
+      action.stop();
+      mixer.uncacheRoot(loaded.scene);
+    }
+    expect(largestStep).toBeLessThan(.015);
+  });
+
   it.each(['Walk', 'Jog', 'Run'])('%s straightens the stance knee as the foot passes under the hip', (name) => {
     const clip = loaded.animations.find((item) => item.name === name);
     const mixer = new AnimationMixer(loaded.scene);

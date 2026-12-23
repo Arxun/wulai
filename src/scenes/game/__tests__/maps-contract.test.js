@@ -7,7 +7,7 @@ import { enterMap, loadedMap, MAPS, takePlaceRequest } from '../maps/registry';
  */
 describe('地图契约 maps/contract', () => {
   it('目录里每张图只有 id、label、load，模块要进图才挂上', () => {
-    expect(Object.keys(MAPS).sort()).toEqual(['banshan', 'bujian', 'bujian-edge', 'ch4-luanshi', 'ch4-qingshan', 'ch4-tingfeng', 'huangshan', 'songjie', 'yudao', 'yudao-east', 'yudao-west']);
+    expect(Object.keys(MAPS).sort()).toEqual(['banshan', 'bujian', 'bujian-edge', 'ch4-luanshi', 'ch4-qingshan', 'ch4-tingfeng', 'ch5-market-a', 'ch5-market-b', 'ch5-nightroad', 'ch6-cloudroad', 'ch6-inner', 'ch6-outer', 'ch6-well', 'ch7-gate', 'ch7-stair', 'ch7-street', 'huangshan', 'songjie', 'yudao', 'yudao-east', 'yudao-west']);
     for (const [id, entry] of Object.entries(MAPS)) {
       expect(Object.keys(entry).sort(), id).toEqual(['id', 'label', 'load']);
       expect(entry.id, id).toBe(id);
@@ -91,7 +91,7 @@ describe('地图契约 maps/contract', () => {
 
   it('沿着路走一圈，牌子与落点都在图里，地形是有限数', async () => {
     const { LINKS } = await import('../maps/links');
-    const route = ['banshan', 'yudao', 'songjie', 'bujian', 'ch4-luanshi', 'ch4-tingfeng', 'ch4-qingshan'];
+    const route = ['banshan', 'yudao', 'songjie', 'bujian', 'ch4-luanshi', 'ch4-tingfeng', 'ch4-qingshan', 'ch5-nightroad', 'ch5-market-a', 'ch5-market-b', 'ch6-cloudroad', 'ch6-outer', 'ch6-inner', 'ch6-well', 'ch7-stair', 'ch7-street', 'ch7-gate'];
     for (const id of route) {
       const map = await enterMap(id);
       for (const [place, land] of Object.entries(LINKS[id].land)) {

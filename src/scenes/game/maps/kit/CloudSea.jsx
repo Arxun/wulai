@@ -34,6 +34,7 @@ void main() {
 
 const FRAG = /* glsl */ `
 uniform float uTime;
+uniform float uOpacity;
 uniform vec3 uLow;
 uniform vec3 uHigh;
 uniform vec3 uShade;
@@ -79,40 +80,48 @@ void main() {
   vec3 col = mix(uShade, uLow, smoothstep(0.12, 0.46, h));
   col = mix(col, uHigh, smoothstep(0.5, 0.9, h));
   col *= 0.48 + lit * 0.68;
-  gl_FragColor = vec4(col, 1.0);
+  gl_FragColor = vec4(col, uOpacity);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
   #include <fog_fragment>
 }
 `;
 
-function layerMaterial(amp, low, high, shade) {
+function layerMaterial(amp, low, high, shade, opacity = 1) {
+  const soft = opacity < 0.999;
   return new THREE.ShaderMaterial({
     vertexShader: VERT,
     fragmentShader: FRAG,
     uniforms: {
       ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog),
       uTime: { value: 0 },
+      uOpacity: { value: opacity },
       uAmp: { value: amp },
       uLow: { value: new THREE.Color(low) },
       uHigh: { value: new THREE.Color(high) },
       uShade: { value: new THREE.Color(shade) },
     },
     fog: true,
+    transparent: soft,
+    depthWrite: !soft,
   });
 }
 
-export default function CloudSea({ y = 6, size = 520, seed = 3 }) {
+/**
+ * 远观的云海。默认是厚实的云层；传 amp / opacity 可以压成低矮、半透明的雾海，
+ * 用来让云只在脚边和崖下翻，不把台地盖住。
+ */
+export default function CloudSea({ y = 6, size = 520, seed = 3, amp = 1, opacity = 1 }) {
   const geo = useMemo(() => {
     const g = new THREE.PlaneGeometry(size, size, 96, 96);
     g.rotateX(-Math.PI / 2);
     return g;
   }, [size]);
   const mats = useMemo(() => ([
-    layerMaterial(5.6, '#9aafbc', '#e4eef3', '#4e6472'),
-    layerMaterial(4.2, '#c5d5de', '#f4f8fa', '#6d8492'),
-    layerMaterial(3.1, '#dce6eb', '#ffffff', '#8aa0ac'),
-  ]), []);
+    layerMaterial(5.6 * amp, '#9aafbc', '#e4eef3', '#4e6472', opacity * 0.55),
+    layerMaterial(4.2 * amp, '#c5d5de', '#f4f8fa', '#6d8492', opacity * 0.75),
+    layerMaterial(3.1 * amp, '#dce6eb', '#ffffff', '#8aa0ac', opacity * 0.9),
+  ]), [amp, opacity]);
   useEffect(() => () => {
     geo.dispose();
     mats.forEach((m) => m.dispose());

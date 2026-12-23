@@ -13,7 +13,7 @@ import { vehicle } from '../vehicles/runtime';
 import { makeWeaponPreviewFx } from '../../lowpoly/weaponPreviewFx';
 import { attackClipPhase, gaitCycleMeters, playbackFor, weaponFxPhase } from './rigPlayback';
 
-const MODEL = publicUrl('/models/hero/xiaowu-rig.glb?v=moves-2');
+const MODEL = publicUrl('/models/hero/xiaowu-rig.glb?v=moves-4');
 // 双手握的时候把武器绕握柄转四分之一圈，刃口朝着挥出去的方向，不是拿刀面拍人。
 const EDGE_TURN = -Math.PI / 2;
 

@@ -31,11 +31,13 @@ import { loadSlot } from './stores/saveStore';
 import { markGameLoadCriticalReady } from './stores/gameLoadingStore';
 import { noteLoadedPlace, startInn } from './story/chapter1';
 
-/** 主场景真正画出一帧再关进图遮罩（挂上组件时画面还是空的） */
+/** 主场景真正画出一帧再关进图遮罩（挂上组件时画面还是空的）。镜头还没落到跟随位时继续盖着。 */
 function ReportFirstFrame() {
   const sent = useRef(false);
   useFrame(() => {
     if (sent.current) return;
+    const player = peekPlayerState();
+    if (!player || player.camSnap) return;
     sent.current = true;
     markGameLoadCriticalReady();
   });
@@ -75,6 +77,7 @@ function placeIfAsked() {
   s.yaw = yawFacingAway(face);
   s.camPitch = map.SPAWN_PITCH ?? 0.3;
   s.camDist = map.SPAWN_DIST ?? 5.2;
+  s.camSnap = true;
   s.vel?.set(0, 0, 0);
   s.knock?.set(0, 0, 0);
   s.vy = 0;

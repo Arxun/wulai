@@ -1,9 +1,12 @@
 import { publicUrl } from '../../../lib/publicUrl';
 import { urlParam } from '../../../lib/hooks/useUrlParams';
-import { VILLAGE } from '../maps/bujian/layout';
+import { BEAN_WOMAN, VILLAGE } from '../maps/bujian/layout';
 import { CARVE, LOOK, SIGN, WIND1 } from '../maps/ch4-luanshi/layout';
 import { BROKEN, DECK, STONE, WIND2, WIND3 } from '../maps/ch4-tingfeng/layout';
 import { ASK, EDGE, FRONT } from '../maps/ch4-qingshan/layout';
+import * as C7_STAIR from '../maps/ch7-stair/layout';
+import * as C7_STREET from '../maps/ch7-street/layout';
+import * as C7_GATE from '../maps/ch7-gate/layout';
 import { resetRiteToPhase, rite, startRite, stopRite } from './askRite';
 import { HERB as EAST_HERB } from '../maps/yudao-east/layout';
 import { HERB as WEST_HERB } from '../maps/yudao-west/layout';
@@ -14,9 +17,9 @@ import { terrainHeight } from '../maps/ground';
 import { clearStoryFx, playStoryFx } from '../fx/storyFxStore';
 import { clearStoryFade, playStoryFade } from './storyFade';
 import { bootHoldsInn } from '../stores/boot';
-import { combat, grantPermanentItem, liveStats, POTIONS, WEAPON_ORDER, world } from '../stores/combatStore';
+import { combat, grantArmor, grantBuffItem, grantPermanentItem, liveStats, POTIONS, WEAPON_ORDER, world } from '../stores/combatStore';
 import { peekPlayerState } from '../stores/gameSession';
-import { giveMat, giveRelic, hasRelic, resetRelics } from './relics';
+import { giveMat, giveRelic, hasRelic, matCount, resetRelics, takeMat } from './relics';
 import { sprinkle } from './mist';
 import { bindScriptState, playChoice, playScript } from './script';
 import { closeTalk, onStoryChoose, onStoryFx, onStoryReset, story } from './storyStore';
@@ -36,6 +39,26 @@ const V3 = {
   bench: { x: -0.8, z: 12.8 },
   needle: { x: -2.0, z: 9.0 },
 };
+
+const CH7_FLAGS = [
+  'ch7Entered',
+  'ch7SawStreet',
+  'ch7MetWanshu',
+  'ch7SistersTalked',
+  'ch7FoodRested',
+  'ch7RiceSentOff',
+  'ch7GateWarned',
+  'ch7GotScore',
+  'ch7StoveOpen',
+  'ch7StoveWood',
+  'ch7StoveFire',
+  'ch7StoveDone',
+  'ch7ShiliuOpen',
+  'ch7ShiliuLamp',
+  'ch7ShiliuP1',
+  'ch7ShiliuP2',
+  'ch7ShiliuLast',
+];
 
 export const chapter = {
   started: false,
@@ -121,6 +144,7 @@ export const chapter = {
   askDown: false,
   picked: {},
 };
+for (const k of CH7_FLAGS) chapter[k] = false;
 
 function resetChapter() {
   chapter.started = false;
@@ -209,6 +233,7 @@ function resetChapter() {
   resetSpar();
   wander = 0;
   wanderLast = null;
+  for (const k of CH7_FLAGS) chapter[k] = false;
   resetRelics();
   clearStoryFade();
   resetRoad?.();
@@ -245,6 +270,7 @@ const CHAPTER_SAVE_KEYS = [
   'songNorth', 'xieGone', 'xieSpar',
   'askLook', 'askWind1', 'askWind2', 'askWind3', 'sideWind',
   'askStele', 'askStone', 'askDeck', 'askFront', 'askVow', 'wulaiAwake', 'askHeard', 'askCost', 'askDown',
+  ...CH7_FLAGS,
 ];
 
 export function snapshotChapter() {
@@ -345,7 +371,7 @@ export function canUseWulai() {
   return chapter.wulaiAwake === true;
 }
 
-const MAPS_DRILL = new Set(['banshan', 'yudao', 'yudao-east', 'yudao-west', 'songjie', 'bujian', 'bujian-edge', 'huangshan', 'ch4-luanshi', 'ch4-tingfeng', 'ch4-qingshan']);
+const MAPS_DRILL = new Set(['banshan', 'yudao', 'yudao-east', 'yudao-west', 'songjie', 'bujian', 'bujian-edge', 'huangshan', 'ch4-luanshi', 'ch4-tingfeng', 'ch4-qingshan', 'ch5-nightroad', 'ch5-market-a', 'ch5-market-b', 'ch6-cloudroad', 'ch6-outer', 'ch6-inner', 'ch6-well', 'ch7-stair', 'ch7-street', 'ch7-gate']);
 
 export function startInn() {
   if (urlParam.bool('drill')) {
@@ -411,6 +437,11 @@ export function returnInn() {
 
 export function interact(id) {
   if (story.talkId) return;
+  if (id === 'toDoorStreet') { leaveStairToStreet(); return; }
+  if (id === 'toWellStair') { leaveStreetToStair(); return; }
+  if (id === 'toGatehouse') { leaveStreetToGate(); return; }
+  if (id === 'backDoorStreet') { leaveGateToStreet(); return; }
+  if (typeof id === 'string' && id.startsWith('ch7')) { interactCh7(id); return; }
   if (id === 'wanning') {
     if (chapter.where === 'bujian') {
       if (chapter.beat === 'rite' || chapter.beat === 'envoy') playScript('village-wan-envoy');
@@ -774,6 +805,382 @@ export function interact(id) {
   else if (id === 'askCenter') startVow();
 }
 
+
+export const CH7_GATE_IDS = ['toDoorStreet', 'toWellStair', 'toGatehouse', 'backDoorStreet'];
+export const CH7_MAP_IDS = ['ch7-stair', 'ch7-street', 'ch7-gate'];
+
+export function leaveStairToStreet() {
+  chapter.where = 'ch7-street';
+  const first = !chapter.picked.ch7StreetIntro;
+  chapter.picked.ch7StreetIntro = true;
+  return enterMap('ch7-street', { place: 'south' }).then(() => {
+    if (first && !urlParam.bool('drill')) playScript('ch7-street-intro');
+  });
+}
+
+export function leaveStreetToStair() {
+  chapter.where = 'ch7-stair';
+  return enterMap('ch7-stair', { place: 'north' });
+}
+
+export function leaveStreetToGate() {
+  chapter.where = 'ch7-gate';
+  return enterMap('ch7-gate', { place: 'south' });
+}
+
+export function leaveGateToStreet() {
+  chapter.where = 'ch7-street';
+  return enterMap('ch7-street', { place: 'north' });
+}
+
+/** 供第六章末或测试从井底直接进第七章入口（石阶单向向下，不做 walking leave 回井）。 */
+export function enterLaiChengFromWell() {
+  chapter.where = 'ch7-stair';
+  return enterMap('ch7-stair', { place: 'top' }).then(() => {
+    if (!chapter.ch7Entered && !urlParam.bool('drill')) playScript('ch7-stair-arrive');
+  });
+}
+
+function ch7Toast(text, age = 5.2) {
+  combat.toast = text;
+  combat.toastAge = age;
+}
+
+function giveSoupPot(n = 1) {
+  combat.pots.hp = (combat.pots.hp || 0) + n;
+}
+
+/** 石六三处更点的顺序判定：更灯先亮、铺前→斜巷口→门楼边，不能乱。 */
+function ch7WatchStep(pointNo) {
+  if (chapter.ch7ShiliuLast) {
+    ch7Toast('这一处更已经敲过了。空街里没有回声。');
+    return;
+  }
+  if (!chapter.ch7ShiliuLamp) {
+    ch7Toast('石六说过：“更灯先亮。”先去旧更铺点亮更灯、翻更簿。');
+    return;
+  }
+  if (pointNo === 1) {
+    if (chapter.ch7ShiliuP1) { ch7Toast('铺前这一处已经敲过了，去门底街斜巷口。'); return; }
+    playScript('ch7-shiliu-p1');
+    return;
+  }
+  if (pointNo === 2) {
+    if (chapter.ch7ShiliuP2) { ch7Toast('斜巷口这一处已经敲过了，往门楼方向去。'); return; }
+    if (!chapter.ch7ShiliuP1) { ch7Toast('更点不能乱：先在旧更铺前敲第一处，再来斜巷口。'); return; }
+    playScript('ch7-shiliu-p2');
+    return;
+  }
+  if (!chapter.ch7ShiliuP1 || !chapter.ch7ShiliuP2) {
+    ch7Toast('顺序不能乱。三处更点从更铺往门楼走：先铺前，再斜巷口，最后在这里收梆。');
+    return;
+  }
+  playScript('ch7-shiliu-p3', () => {
+    ch7Toast('最后一遍更打完了。回旧更铺小柜，石六把东西留给了交班的人。', 6.0);
+  });
+}
+
+function interactCh7(id) {
+  switch (id) {
+    /* ---- 古井石阶 / 来城入口 ---- */
+    case 'ch7StairFoot':
+      if (!chapter.ch7Entered) playScript('ch7-stair-arrive');
+      else ch7Toast('脚下是来城的青石板。头顶井口的方向回不去，只能顺着街往里走。');
+      return;
+    case 'ch7ShaftGate':
+      ch7Toast('单向铁栅在石阶上头落死了。从井里下来的人，回不去那条路。');
+      return;
+    case 'ch7AlleyWood':
+      ch7Toast('巷子被木栅和塌下来的碎砖堵死了。栅后黑得看不见底，不像有路。');
+      return;
+    case 'ch7WellCircle':
+      ch7Toast('井圈内壁全是湿苔，低头望下去只有黑，映不出天。这里离真正的地面已经太远了。');
+      return;
+    case 'ch7CityPlaque':
+      ch7Toast('门洞上的旧石匾刻着两个字：“来城”。边角被潮气泡圆了，像在这里挂了很多年。');
+      chapter.picked.ch7SawCity = true;
+      return;
+
+    /* ---- 门底街：生活痕迹与可选探索 ---- */
+    case 'ch7Laundry':
+      if (!chapter.picked.ch7SawLaundry) {
+        chapter.picked.ch7SawLaundry = true;
+        ch7Toast('衣服一直没干透。风从街口来，又绕回去。小武心里一动：“这里以前有人认真过日子。”', 6.5);
+      } else {
+        ch7Toast('洗到发白的短褂还是潮的，木夹夹在衣角，没有人来收。');
+      }
+      return;
+    case 'ch7Abacus':
+      if (!chapter.picked.ch7SawAbacus) {
+        chapter.picked.ch7SawAbacus = true;
+        ch7Toast('算盘停在某一档。摊开的账单最后一行写着：“明日再来取。”像掌柜只是被人叫走，很快就回来。', 6.5);
+      } else {
+        ch7Toast('账单上最后一行还是那四个字：明日再来取。');
+      }
+      return;
+    case 'ch7Bowl':
+      if (!chapter.picked.ch7SawBowl) {
+        chapter.picked.ch7SawBowl = true;
+        ch7Toast('碗是空的，碗沿干净，像每天都有人收去洗。青芜轻声：“这里离食肆不远。饭香以前一定闻得到。”', 6.5);
+      } else {
+        ch7Toast('小凳上的粗碗擦得很干净。门缝里塞着的旧纸，也没有人去抽。');
+      }
+      return;
+    case 'ch7Lamp':
+      chapter.picked.ch7SawLamp = true;
+      ch7Toast('灯油快没了。可它还没灭。灯芯只剩很短一截，光晕压在冷青色的石板上。', 6.0);
+      return;
+    case 'ch7Notice':
+      ch7Toast('告示纸已经脆了，手写的字被人一遍遍描过：“夜后闭门。旧城门侧，勿近。更响三遍，各归各屋。”', 6.5);
+      return;
+    case 'ch7Ghost':
+      if (!chapter.picked.ch7SawGhosts) {
+        chapter.picked.ch7SawGhosts = true;
+        playScript('ch7-street-intro');
+      } else {
+        ch7Toast('他闭着眼，像只是站着打了个盹。你放轻脚步绕开他，没有碰。');
+      }
+      return;
+    case 'ch7Mail':
+      if (chapter.picked.ch7FoundCityMail || combat.ownedArmor?.cityMail) {
+        ch7Toast('柜后的旧甲已经拿走了。铁箱上只剩一层薄灰。');
+      } else {
+        chapter.picked.ch7FoundCityMail = true;
+        grantArmor('cityMail');
+        ch7Toast('柜台后压着一件叠好的旧甲：铁片薄，擦净仍能穿，胸口有一道旧凹痕。获得【来城旧甲】。', 6.0);
+      }
+      return;
+    case 'ch7CoinJar':
+      if (!chapter.picked.ch7CoinJar) {
+        chapter.picked.ch7CoinJar = true;
+        giveMat('coin', 4);
+        ch7Toast('陶罐底下藏着 4 枚旧铜钱，锈成了褐色。市井小铺不认灵砂，也许还有人认这个。', 5.2);
+      } else {
+        ch7Toast('装铜钱的陶罐已经空了。');
+      }
+      return;
+
+    /* ---- 无名食肆：歇脚、凉饭、老灶 ---- */
+    case 'ch7FoodDoor':
+      ch7Toast('没有招牌的食肆，门帘被烟熏得发黑。推门能进，外厅两张旧桌，后厨有老灶，后门通柴院。', 5.2);
+      return;
+    case 'ch7FoodRest':
+      if (chapter.ch7FoodRested) {
+        ch7Toast('在旧桌边坐过一会儿了。冷屋里那一点底火的热气，让人能接着往下走。');
+      } else if (chapter.ch7SistersTalked) {
+        playScript('ch7-food-rest');
+      } else {
+        ch7Toast('烟熏黑的布帘后头，两张旧桌、几条长凳，粗碗落着薄灰，后厨大灶冷着。现在还不是坐下歇脚的时候。', 6.2);
+      }
+      return;
+    case 'ch7RiceTable':
+      if (!chapter.ch7SistersTalked) {
+        ch7Toast('靠窗的旧桌擦得很干净，只有旧痕。灶火还没起，这碗饭先别动。');
+      } else if (hasRelic('rice') && !chapter.ch7RiceSentOff) {
+        playScript('ch7-rice-send');
+      } else if (chapter.woke === true || chapter.ch7RiceSentOff) {
+        playScript('ch7-rice-already');
+      } else {
+        ch7Toast('桌面上有一圈很久以前留下的汤渍，像谁曾在这里吃过一顿。晚宁轻声：“有点可惜。”');
+      }
+      return;
+    case 'ch7WoodPile':
+      if (chapter.ch7StoveDone) {
+        ch7Toast('檐下剩下的干柴盖着旧油布。灶火已经烧稳了，不用再添。');
+      } else if (!chapter.ch7StoveWood) {
+        chapter.ch7StoveWood = true;
+        ch7Toast('油布下的干柴捆很轻，木头已经干了。抱回后厨灶膛前吧。');
+      } else {
+        ch7Toast('干柴已经抱在怀里了，回后厨找老灶拨灰添柴。');
+      }
+      return;
+    case 'ch7Stove':
+      if (!chapter.ch7StoveOpen) {
+        playScript('ch7-stove-intro');
+      } else if (!chapter.ch7StoveFire) {
+        if (chapter.ch7StoveWood) playScript('ch7-stove-feed');
+        else ch7Toast('灶灰厚，潮柴烧不着。老灶偏头看了看后门：“后院檐下还压着一小捆。没受潮。”');
+      } else if (!chapter.ch7StoveDone) {
+        playScript('ch7-stove-boil', () => {
+          giveSoupPot(1);
+          grantBuffItem('atkPowder', 1);
+          ch7Toast('灶火稳稳烧起来了！老灶把热汤和一包药推过来：回血丹×1、【烈骨散】×1（旧铜钱可继续换汤换药）。', 6.5);
+        });
+      } else {
+        // 老灶兑换：1 枚旧铜钱轮换换热汤（回血丹）、烈骨散、厚土膏
+        if (matCount('coin') < 1) {
+          ch7Toast('老灶看着灶边的旧碗：“有旧铜钱就搁碗里，给你换口热的。”（门底街铺子柜角的陶罐里还有旧铜钱）');
+          return;
+        }
+        takeMat('coin', 1);
+        const turn = (chapter.picked.ch7TradeCount || 0) % 3;
+        chapter.picked.ch7TradeCount = (chapter.picked.ch7TradeCount || 0) + 1;
+        if (turn === 0) {
+          giveSoupPot(1);
+          ch7Toast('老灶舀了一碗滚热的汤（回血丹×1，已放进背包）。', 4.2);
+        } else if (turn === 1) {
+          grantBuffItem('atkPowder', 1);
+          ch7Toast('老灶从灶后摸出一小包药散（【烈骨散】×1）。', 4.2);
+        } else {
+          grantBuffItem('defOintment', 1);
+          ch7Toast('老灶递来一罐擦伤用的药膏（【厚土膏】×1）。', 4.2);
+        }
+      }
+      return;
+
+    /* ---- 旧更巷：石六「最后一遍更」 ---- */
+    case 'ch7Shiliu':
+      if (chapter.ch7ShiliuLast) {
+        ch7Toast('更巷里那点脚步声已经停了。');
+      } else if (!chapter.ch7ShiliuOpen) {
+        playScript('ch7-shiliu-intro');
+      } else if (!chapter.ch7ShiliuLamp) {
+        ch7Toast('石六晃了晃手里灭了的更灯：“灯也灭了。更铺里还有油……”去旧更铺小柜旁取灯油、翻更簿。');
+      } else if (!chapter.ch7ShiliuP1) {
+        ch7Toast('石六朝铺门前的更点抬了抬下巴：“先铺前。”');
+      } else if (!chapter.ch7ShiliuP2) {
+        ch7Toast('石六提着灯往巷外走：“下一处，斜巷口。”（去门底街旧更巷外的更点木架）');
+      } else {
+        ch7Toast('石六先往门楼方向去了：“最后一下，在门楼边、旧城门内侧收梆。别靠近门扇。”');
+      }
+      return;
+    case 'ch7WatchLamp':
+      if (!chapter.ch7ShiliuOpen) {
+        ch7Toast('更簿摊在桌上，竖行写着更点次序：铺前、斜巷、旧城门内侧。最后一页只写了“最后一遍”，没有写时辰。巷子里传来“笃、笃”的梆子声。', 6.5);
+      } else if (!chapter.ch7ShiliuLamp) {
+        playScript('ch7-shiliu-lamp');
+      } else {
+        ch7Toast('更灯已经点亮。次序：旧更铺前 → 门底街斜巷口 → 门楼边（旧城门内侧）。');
+      }
+      return;
+    case 'ch7WatchChest':
+      if (chapter.ch7ShiliuLast) {
+        if (!chapter.picked.ch7ShiliuReward) {
+          chapter.picked.ch7ShiliuReward = true;
+          chapter.picked.ch7SideShiliuDone = true;
+          grantBuffItem('defOintment', 1);
+          giveMat('coin', 3);
+          ch7Toast('最后一遍更打完了。旧更铺小柜里留着一包【厚土膏】×1 和 3 枚旧铜钱。', 6.0);
+        } else {
+          ch7Toast('更铺小柜已经空了。柜底压着一截磨亮的旧木梆。');
+        }
+      } else {
+        ch7Toast('更铺的小柜用铁丝拧着：“交班后再开。”（先帮石六把最后一遍更打完）');
+      }
+      return;
+    case 'ch7Point1':
+      ch7WatchStep(1);
+      return;
+    case 'ch7Point2':
+      ch7WatchStep(2);
+      return;
+
+    /* ---- 门楼内侧 · 守门台 · 旧城门 ---- */
+    case 'ch7Wanshu':
+      if (!chapter.ch7MetWanshu) playScript('ch7-wanshu-meet');
+      else playScript('ch7-wanshu-again');
+      return;
+    case 'ch7Wanning':
+      if (!chapter.ch7MetWanshu) ch7Toast('晚宁：……是我姐。她的头发和衣服都没散，她还活着。');
+      else if (!chapter.ch7FoodRested) ch7Toast('晚宁：你问我为什么下来了？……先听她说吧。说完去街上那间食肆坐坐。');
+      else ch7Toast('晚宁：我不要她替我决定。可我也不把她一个人留在这儿。');
+      return;
+    case 'ch7Qingwu':
+      playScript('ch7-qingwu-sense');
+      return;
+    case 'ch7DaisEye':
+      ch7Toast('守门台石面被长年踩出浅凹，三道石环刻槽外还有三道裂纹。晚姝低声：“……别踩台心。歌只是让他们停一停，不是能关门的东西。”', 6.5);
+      return;
+    case 'ch7OldGate':
+      if (!chapter.ch7GateWarned) playScript('ch7-gate-warning');
+      else ch7Toast('旧城门关得死死的。门缝里渗出的风冷得扎手，而下面的铜门环却被摸得发亮——那是守门的人一年年摸出来的。', 6.0);
+      return;
+    case 'ch7Score':
+      if (chapter.ch7GotScore || hasRelic('score')) {
+        ch7Toast('旧调谱已经收好了。上面只是晚姝从前哄晚宁睡觉的调子，没有符纹，也没有神力。');
+      } else if (chapter.ch7SistersTalked) {
+        playScript('ch7-wanshu-score');
+      } else {
+        ch7Toast('石灯旁的石案上压着一张折痕很深的旧纸，写着简单的记调符号。灯下的人还在哼唱，先过去见她吧。');
+      }
+      return;
+    case 'ch7Point3':
+      ch7WatchStep(3);
+      return;
+    case 'ch7WestWell':
+      ch7Toast('偏院的古井口结着白霜似的水垢。桶绳断在井沿上，断口很齐。');
+      return;
+    case 'ch7EastPavilion':
+      ch7Toast('石亭柱子上刻着更夫画下的正字，一笔一笔，密密麻麻记到某一年就断了。');
+      return;
+    default:
+      ch7Toast('这里安安静静的，像人刚走开不久。', 3.2);
+  }
+}
+
+function ch7StairSpots() {
+  const S = C7_STAIR.LORE_SPOTS;
+  return [
+    { id: 'toDoorStreet', label: '往门底街', ...hotspotOf('ch7-stair', 'toDoorStreet') },
+    { id: 'ch7StairFoot', label: '石阶尽头', x: S.stairFoot.x, z: S.stairFoot.z },
+    { id: 'ch7ShaftGate', label: '井口单向铁栅', x: S.shaftGate.x, z: S.shaftGate.z },
+    { id: 'ch7CityPlaque', label: '“来城”门匾', x: S.cityPlaque.x, z: S.cityPlaque.z },
+    { id: 'ch7AlleyWood', label: '封巷木栅', x: S.alleyWood.x, z: S.alleyWood.z },
+    { id: 'ch7WellCircle', label: '侧院旧井', x: S.well.x, z: S.well.z },
+  ];
+}
+
+function ch7StreetSpots() {
+  const S = C7_STREET.LORE_SPOTS;
+  const W = C7_STREET.SHILIU_SPOTS;
+  const list = [
+    { id: 'toWellStair', label: '回古井石阶', ...hotspotOf('ch7-street', 'toWellStair') },
+    { id: 'toGatehouse', label: '往门楼内侧', ...hotspotOf('ch7-street', 'toGatehouse') },
+    { id: 'ch7Laundry', label: '旧衣竹竿', x: S.laundry.x, z: S.laundry.z },
+    { id: 'ch7Abacus', label: '旧铺算盘与账单', x: S.abacus.x, z: S.abacus.z },
+    { id: 'ch7Bowl', label: '门口的小凳与旧碗', x: S.bowl.x, z: S.bowl.z },
+    { id: 'ch7Lamp', label: '门檐下残灯', x: S.streetLamp.x, z: S.streetLamp.z },
+    { id: 'ch7Notice', label: '旧木牌与告示', x: S.notice.x, z: S.notice.z },
+    { id: 'ch7Ghost', label: '站着睡着的亡魂', x: -5.4, z: 63.5 },
+    { id: 'ch7FoodRest', label: '无名食肆·歇脚', x: S.restTable.x, z: S.restTable.z },
+    { id: 'ch7FoodDoor', label: '无名食肆', x: S.foodDoor.x, z: S.foodDoor.z },
+    { id: 'ch7RiceTable', label: '食肆角落的空桌', x: S.emptyTable.x, z: S.emptyTable.z },
+    { id: 'ch7Stove', label: chapter.ch7StoveDone ? '老灶（换汤换药）' : '后厨老灶', x: S.stove.x, z: S.stove.z },
+    { id: 'ch7WoodPile', label: '檐下干柴', x: S.woodPile.x, z: S.woodPile.z },
+    { id: 'ch7WatchLamp', label: chapter.ch7ShiliuLamp ? '更簿' : '旧更铺·更灯与更簿', x: W.watchLamp.x, z: W.watchLamp.z },
+    { id: 'ch7WatchChest', label: '旧更铺小柜', x: W.watchChest.x, z: W.watchChest.z },
+    { id: 'ch7Point1', label: '更点一·铺前', x: W.watchPoint1.x, z: W.watchPoint1.z },
+    { id: 'ch7Point2', label: '更点二·斜巷口', x: W.watchPoint2.x, z: W.watchPoint2.z },
+  ];
+  if (!chapter.picked.ch7FoundCityMail && !combat.ownedArmor?.cityMail) {
+    list.push({ id: 'ch7Mail', label: '柜后的旧甲（可选）', x: S.mailChest.x, z: S.mailChest.z, priority: 1 });
+  }
+  if (!chapter.picked.ch7CoinJar) {
+    list.push({ id: 'ch7CoinJar', label: '柜角的旧陶罐', x: S.coinJar.x, z: S.coinJar.z });
+  }
+  if (!chapter.ch7ShiliuLast) {
+    list.push({ id: 'ch7Shiliu', label: '提灭灯的老更夫', x: C7_STREET.SHILIU_POS.x, z: C7_STREET.SHILIU_POS.z });
+  }
+  return list;
+}
+
+function ch7GateSpots() {
+  const S = C7_GATE.LORE_SPOTS;
+  const list = [
+    { id: 'backDoorStreet', label: '回门底街', ...hotspotOf('ch7-gate', 'backDoorStreet') },
+    { id: 'ch7Wanshu', label: chapter.ch7MetWanshu ? '晚姝' : '灯下的白衣女人', x: S.wanshu.x, z: S.wanshu.z },
+    { id: 'ch7Wanning', label: '晚宁', x: S.wanning.x, z: S.wanning.z },
+    { id: 'ch7Qingwu', label: '青芜', x: S.qingwu.x, z: S.qingwu.z },
+    { id: 'ch7DaisEye', label: '守门台石环', x: S.daisEye.x, z: S.daisEye.z },
+    { id: 'ch7OldGate', label: '旧城门与门隙', x: S.oldGate.x, z: S.oldGate.z },
+    { id: 'ch7Score', label: chapter.ch7GotScore ? '石灯石案' : '石案上的旧纸', x: S.scorePaper.x, z: S.scorePaper.z },
+    { id: 'ch7Point3', label: '更点三·门楼边收梆', x: S.shiliuPoint3.x, z: S.shiliuPoint3.z },
+    { id: 'ch7WestWell', label: '偏院古井', x: S.westWell.x, z: S.westWell.z },
+    { id: 'ch7EastPavilion', label: '石亭刻字', x: S.eastPavilion.x, z: S.eastPavilion.z },
+  ];
+  return list;
+}
+
 export function leaveRoad() {
   if (chapter.where !== 'yudao' || !chapter.cleared) return;
   if (chapter.riceOnGround && !hasRelic('rice') && !chapter.riceAsked) {
@@ -856,6 +1263,62 @@ export function leaveSong() {
   return enterMap('bujian', { place: true }).then(() => {
     if (first) playScript('village-1');
   });
+}
+
+/** 第五章三张地图之间的走路切换。剧情接入前先用它们串起来。 */
+export const CH5_GATE_IDS = ['toMarketA', 'toNightroad', 'toMarketB', 'backMarketA'];
+
+/** 第六章四张地图之间的走路切换（地图已接好，剧情台词后接）。 */
+export const CH6_GATE_IDS = [
+  'toCloudroad', 'backMarket', 'toOuter', 'backCloudroad', 'toInner', 'backOuter', 'toWell', 'backInner',
+];
+
+export function leaveMarketBToCloudroad() {
+  return enterMap('ch6-cloudroad', { place: 'south' });
+}
+
+export function returnMarketBFromCloudroad() {
+  return enterMap('ch5-market-b', { place: 'north' });
+}
+
+export function leaveCloudroadToOuter() {
+  return enterMap('ch6-outer', { place: 'south' });
+}
+
+export function returnCloudroadFromOuter() {
+  return enterMap('ch6-cloudroad', { place: 'north' });
+}
+
+export function leaveOuterToInner() {
+  return enterMap('ch6-inner', { place: 'south' });
+}
+
+export function returnOuterFromInner() {
+  return enterMap('ch6-outer', { place: 'north' });
+}
+
+export function leaveInnerToWell() {
+  return enterMap('ch6-well', { place: 'south' });
+}
+
+export function returnInnerFromWell() {
+  return enterMap('ch6-inner', { place: 'north' });
+}
+
+export function leaveNightroad() {
+  return enterMap('ch5-market-a', { place: 'south' });
+}
+
+export function leaveMarketAToRoad() {
+  return enterMap('ch5-nightroad', { place: 'north' });
+}
+
+export function leaveMarketAToB() {
+  return enterMap('ch5-market-b', { place: 'south' });
+}
+
+export function leaveMarketBToA() {
+  return enterMap('ch5-market-a', { place: 'north' });
 }
 
 export function returnSong() {
@@ -1229,6 +1692,9 @@ function lookEdge() {
 }
 
 export function spots() {
+  if (chapter.where === 'ch7-stair') return ch7StairSpots();
+  if (chapter.where === 'ch7-street') return ch7StreetSpots();
+  if (chapter.where === 'ch7-gate') return ch7GateSpots();
   if (chapter.where === 'yudao') {
     const list = [];
     if (chapter.fork === 'together') list.push({ id: 'wanning', label: '晚宁', x: 3.6, z: 11 });
@@ -1300,7 +1766,7 @@ export function spots() {
     if (chapter.beat === 'hearth' || chapter.beat === 'rite' || chapter.beat === 'envoy') {
       list.push({ id: 'yardWoman', label: '编竹篓的村妇', x: -9.0, z: -1.3 });
       list.push({ id: 'yardChild', label: '门槛边的孩童', x: -7.6, z: -1.1 });
-      list.push({ id: 'beanWoman', label: '剥豆的老妇', x: -9.2, z: 10.9 });
+      list.push({ id: 'beanWoman', label: '剥豆的老妇', x: BEAN_WOMAN.x, z: BEAN_WOMAN.z });
       list.push({ id: 'chairMan', label: '修木椅的汉子', x: 9.2, z: 4.9 });
       list.push({ id: 'gateSitter', label: '望村口的人', x: 2.2, z: 15.2 });
       list.push({ id: 'stoneAlley', label: '巷口的石脚村民', x: -24.4, z: -1.6 });

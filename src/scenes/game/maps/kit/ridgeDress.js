@@ -14,7 +14,7 @@ const MOSSY = lin('#44523a');
 const CLOUDY = lin('#8a9094');
 
 /** 山脊图的撒点和地面色。avoid 由各图自己给。 */
-export function ridgeDress(id, { half, heightAt, edgeOver, pathDist, avoid, seed, blockMeadow }) {
+export function ridgeDress(id, { half, heightAt, edgeOver, pathDist, avoid, seed, blockMeadow, pins }) {
   function inWalk(x, z) {
     if (edgeOver(x, z) > -0.8) return 0;
     return Math.max(0, pathDist(x, z) - 2.1);
@@ -28,6 +28,7 @@ export function ridgeDress(id, { half, heightAt, edgeOver, pathDist, avoid, seed
     heightAt,
     clearAt: inWalk,
     avoid,
+    pins,
     layers: [
       { kind: 'pine', count: 7, seed: seed + 1, minClear: 2.4, maxSlope: 0.7 },
       { kind: 'fir', count: 10, seed: seed + 2, minClear: 2.2, maxSlope: 0.72 },

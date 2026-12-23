@@ -23,6 +23,8 @@ const GameCanvasInner = lazy(() => import('./scenes/game/GameCanvasInner'));
 const GameModeUi = lazy(() => import('./scenes/game/GameModeUi'));
 const LowPolyScene = lazy(() => import('./scenes/lowpoly/LowPolyScene'));
 const MobileGameFrame = lazy(() => import('./scenes/game/mobile/MobileGameFrame'));
+const MonsterGallery = lazy(() => import('./scenes/game/monsters/MonsterGallery'));
+const ItemGallery = lazy(() => import('./scenes/game/equipment/ItemGallery'));
 const MobileRotateFab = lazy(() => import('./scenes/game/mobile/MobileRotateFab'));
 const MobileViewRotator = lazy(() => import('./scenes/game/mobile/MobileViewRotator'));
 const lowPolyHero = resolveLowPolyHero(urlParam.string('hero'));
@@ -311,6 +313,21 @@ export default function App() {
       </div>
     </>
   );
+
+  if (urlParam.bool('monsters')) {
+    return (
+      <Suspense fallback={null}>
+        <MonsterGallery />
+      </Suspense>
+    );
+  }
+  if (urlParam.bool('items')) {
+    return (
+      <Suspense fallback={null}>
+        <ItemGallery />
+      </Suspense>
+    );
+  }
 
   if (isGame && !playing) {
     return (

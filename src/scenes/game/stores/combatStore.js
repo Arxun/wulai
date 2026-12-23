@@ -179,6 +179,10 @@ export const combat = {
   dead: false,
   /** 最近一次受伤的闪白，HUD 用 */
   hurt: 0,
+  /** 这次挨打从哪边来（屏幕角度，弧度，0=正前方）。HUD 画受击方向弧 */
+  hitAngle: 0,
+  /** 这次挨打是不是挡下/免伤（只掉一半） */
+  hitGuard: false,
   /** 死亡倒地处的血迹 { x, y, z, age } */
   deathStain: null,
   /** 本次死亡已过去的时间（秒），HUD / 复活用 */
@@ -235,6 +239,8 @@ export function resetCombat() {
   combat.toastAge = 0;
   combat.dead = false;
   combat.hurt = 0;
+  combat.hitAngle = 0;
+  combat.hitGuard = false;
   combat.deathStain = null;
   combat.deathAge = 0;
   combat.wulaiCd = 0;
@@ -396,6 +402,19 @@ export function rollDamage(atk, def) {
   return Math.max(1, Math.round(raw * (0.85 + Math.random() * 0.3)));
 }
 
+/** 玩家出手的暴击：直接命中的普攻、技能、大招才吃，持续灼烧不吃暴击。 */
+export const PLAYER_CRIT_RATE = 0.16;
+export const PLAYER_CRIT_MULT = 1.65;
+
+export function rollPlayerHit(atk, def, critBonus = 0) {
+  const base = rollDamage(atk, def);
+  const crit = Math.random() < Math.min(0.55, PLAYER_CRIT_RATE + critBonus);
+  return {
+    dmg: crit ? Math.max(base + 1, Math.round(base * PLAYER_CRIT_MULT)) : base,
+    crit,
+  };
+}
+
 export function gainXp(amount) {
   if (combat.level >= LEVEL_MAX) return;
   combat.xp += amount;
@@ -414,12 +433,30 @@ export function gainXp(amount) {
   }
 }
 
-export function takeHit(dmg) {
+export function takeHit(dmg, from) {
   if (combat.dead) return;
-  const dealt = world.lock || world.move === 'wulai' ? Math.max(1, Math.round(dmg * 0.5)) : dmg;
+  const guarded = Boolean(world.lock || world.move === 'wulai');
+  const dealt = guarded ? Math.max(1, Math.round(dmg * 0.5)) : dmg;
   combat.hp = Math.max(0, combat.hp - dealt);
   combat.hurt = 0.45;
-  spawnFloat(world.x, world.y + 1.72, world.z, `-${dealt}`, '#ff4a3a', 1.15);
+  combat.hitGuard = guarded;
+  if (from && Number.isFinite(from.x) && Number.isFinite(from.z)) {
+    const dx = from.x - world.x;
+    const dz = from.z - world.z;
+    const lx = dx * Math.cos(world.yaw) - dz * Math.sin(world.yaw);
+    const lz = dx * Math.sin(world.yaw) + dz * Math.cos(world.yaw);
+    // 屏幕顺时针为正：本地 +X 在画面上偏左，所以取负
+    combat.hitAngle = -Math.atan2(lx, lz);
+  }
+  spawnFloat(
+    world.x,
+    world.y + 1.72,
+    world.z,
+    `-${dealt}`,
+    guarded ? '#ffc45a' : '#ff4a3a',
+    guarded ? 0.86 : 1,
+    { style: 'taken', label: guarded ? '格挡' : '受击', crit: false },
+  );
   if (world.lock) {
     bang({ shake: 0.1, stop: 0 });
   } else {
@@ -645,7 +682,20 @@ export function tryPickup(x, z) {
   }
 }
 
-export function spawnFloat(x, y, z, text, color, scale = 1) {
+const FLOAT_LIFE = { enemy: 0.84, skill: 1.0, crit: 1.16, dot: 0.74, taken: 0.96 };
+
+/**
+ * 头顶飘字。opts:
+ *   style  enemy 普攻 / skill 技能 / crit 暴击 / dot 灼烧 / taken 玩家挨打
+ *   label  小字标签（如技能名、「暴击」）
+ *   crit   是否暴击（额外的星芒与镜头反馈）
+ * 同一点短时间内连续出字时，自动绕开一点，避免糊成一团。
+ */
+export function spawnFloat(x, y, z, text, color, scale = 1, opts = {}) {
+  const style = opts.style || 'enemy';
+  const stack = floats.filter((f) => f.age < 0.5 && Math.hypot(f.x - x, f.z - z) < 0.9).length;
+  const ang = stack * 2.39996;
+  const rad = stack ? 0.15 + Math.min(0.34, stack * 0.065) : 0;
   floats.push({
     uid: floatUid++,
     x,
@@ -655,15 +705,20 @@ export function spawnFloat(x, y, z, text, color, scale = 1) {
     color,
     scale,
     age: 0,
-    life: 0.92,
-    jx: (Math.random() - 0.5) * 0.5,
+    life: opts.life ?? FLOAT_LIFE[style] ?? 0.9,
+    style,
+    label: opts.label || '',
+    crit: Boolean(opts.crit),
+    ox: opts.ox ?? Math.cos(ang) * rad + (Math.random() - 0.5) * 0.14,
+    oy: opts.oy ?? (stack ? 0.08 + (stack % 3) * 0.1 : 0),
+    oz: opts.oz ?? Math.sin(ang) * rad + (Math.random() - 0.5) * 0.1,
   });
-  if (floats.length > 28) floats.shift();
+  if (floats.length > 40) floats.shift();
 }
 
-export function noteHit(x, y, z, dx, dz) {
+export function noteHit(x, y, z, dx, dz, crit = false) {
   fx.sparks.push({
-    x, y, z, dx, dz, age: 0, life: 0.3,
+    x, y, z, dx, dz, crit, age: 0, life: crit ? 0.38 : 0.3,
   });
   if (fx.sparks.length > 10) fx.sparks.shift();
 }

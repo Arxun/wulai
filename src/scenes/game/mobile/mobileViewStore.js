@@ -5,7 +5,7 @@ export const mobileView = {
 };
 
 const CAM_DIST_MIN = 2.8;
-const CAM_DIST_MAX = 18;
+const CAM_DIST_MAX = 9;
 const BASE_CAM_DIST = 5.2;
 
 export function resetMobileCamDistMult() {

@@ -478,6 +478,23 @@
   opacity: 1;
 }
 
+/* 格挡/无敌帧挨打：换成暖金薄罩，和正常掉血红闪区分 */
+.hurtflash.guard {
+  background: radial-gradient(circle at 50% 55%, transparent 50%, rgba(196, 146, 42, 0.42) 100%);
+}
+
+/* 受击方向弧：整屏转一个楔形，只在挨打来向那一侧亮红 */
+.hurtarc {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, transparent 46%, rgba(255, 74, 46, 0.82) 84%, rgba(255, 120, 70, 0.25) 100%);
+  -webkit-mask-image: conic-gradient(from -30deg at 50% 50%, transparent 0deg, #000 24deg, #000 36deg, transparent 60deg);
+  mask-image: conic-gradient(from -30deg at 50% 50%, transparent 0deg, #000 24deg, #000 36deg, transparent 60deg);
+}
+.hurtflash.guard .hurtarc {
+  background: radial-gradient(circle at 50% 50%, transparent 48%, rgba(255, 206, 110, 0.78) 84%, rgba(255, 224, 150, 0.2) 100%);
+}
+
 .mistveil {
   position: absolute;
   inset: 0;

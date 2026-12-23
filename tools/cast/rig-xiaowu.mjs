@@ -173,7 +173,7 @@ function boneWeights(x, y, z, index) {
   // then split fully once the two trouser legs become separate surfaces.
   const width = .009 + .043 * smooth(-.184, -.088, y);
   const left = smooth(.012 - width, .012 + width, x);
-  const shin = 1 - smooth(-.257, -.178, y);
+  const shin = 1 - smooth(-.240, -.190, y);
   const foot = 1 - smooth(-.427, -.382, y);
   for (const [k, p] of [[legs[0], leg * (1 - left)], [legs[1], leg * left]]) {
     weights.push([k, p * (1 - shin)], [k + 1, p * (shin - foot)], [k + 2, p * foot]);
@@ -238,9 +238,9 @@ function plantLeg(pose, { i, upper, lower, a, b }, goal, footYaw = 0, reachOverr
   pose.rotations[i + 2].copy(qShin).invert().multiply(turn(Y, footYaw));
 }
 
-const walking = { duration: 1.2, stance: .63, span: .21, lift: .044, lower: .004, bob: .004, lean: .042, yaw: .046, roll: .014, narrow: .25 };
+const walking = { duration: 1.2, stance: .63, span: .18, lift: .044, lower: .004, bob: .004, lean: .042, yaw: .046, roll: .014, narrow: .25 };
 const jogging = { duration: .78, stance: .46, span: .198, lift: .086, lower: .006, bob: .010, lean: .072, yaw: .047, roll: .020, narrow: .31 };
-const running = { duration: .66, stance: .36, span: .145, lift: .110, lower: .004, bob: .003, lean: .090, yaw: .059, roll: .018, narrow: .31 };
+const running = { duration: .66, stance: .36, span: .19, lift: .124, lower: .004, bob: .003, lean: .150, yaw: .066, roll: .021, narrow: .31 };
 // In the source mesh the shoes already point ~12° and ~10° outward;
 // compensate most of that baked-in angle while walking/running.
 const footYawCorrection = [.165, -.139];
@@ -257,13 +257,22 @@ function gaitFootGoal(i, cycle, cfg) {
   const tangent = -2 * cfg.span * (1 - cfg.stance) / cfg.stance;
   const arc = cfg.span * (6 * step * step - 4 * step ** 3 - 1)
     + tangent * (2 * step ** 3 - 3 * step * step + step);
-  goal.y += cfg.lift * Math.sin(Math.PI * step) ** 1.4;
+  // Running lifts the heel quickly after toe-off and comes down gently near
+  // landing. A walk keeps the symmetric, softer swing arc.
+  const liftPhase = cfg === running ? step ** .8 : step;
+  goal.y += cfg.lift * Math.sin(Math.PI * liftPhase) ** 1.4;
   goal.z += arc;
   return goal;
 }
 
+function softMin(a, b, k = .007) {
+  const low = Math.min(a, b);
+  return low - k * Math.log1p(Math.exp(-Math.abs(a - b) / k));
+}
+
 function lowerPelvisToReachFeet(pose, goals, airborneFoot = -1, maxDrop = Infinity) {
   const bob = pose.motion.y;
+  let target = pose.motion.y;
   for (const [j, { i, a, b }] of chains.entries()) {
     // A swinging foot is allowed to fold. Pulling the pelvis down to reach it
     // keeps the standing leg in a permanent crouch.
@@ -274,12 +283,11 @@ function lowerPelvisToReachFeet(pose, goals, airborneFoot = -1, maxDrop = Infini
     const dz = goal.z - hip.z - pose.motion.z;
     const reachY = Math.sqrt(Math.max(0, (a + b - .001) ** 2 - dx * dx - dz * dz));
     const limit = goal.y + reachY - hip.y;
-    // Smooth the limit near heel strike instead of snapping the pelvis down.
-    const blend = Math.max(0, .005 - Math.abs(pose.motion.y - limit));
-    pose.motion.y = Math.min(pose.motion.y, limit) - blend * blend / .020;
+    // Soft envelope: no pop when one foot hands over to the other.
+    target = softMin(target, limit);
   }
   // A long running stride must not yo-yo the whole body twice a cycle.
-  if (pose.motion.y < bob - maxDrop) pose.motion.y = bob - maxDrop;
+  pose.motion.y = Math.max(target, bob - maxDrop);
 }
 
 function poseArm(p, arm, { swing = 0, elbow = .08, apart = .05, wrist = 0, curl = .12 } = {}) {
@@ -302,39 +310,57 @@ function gait(phase, cfg) {
   const run = cfg === running;
   p.motion.y = -cfg.lower - cfg.bob * (1 + Math.cos(TAU * phase * 2)) * .5;
   p.rotations[HIPS].copy(turn(Y, cfg.yaw * lead)).multiply(turn(Z, cfg.roll * wave));
-  p.rotations[SPINE].copy(turn(X, cfg.lean)).multiply(turn(Y, -.076 * lead));
+  p.rotations[SPINE].copy(turn(X, cfg.lean)).multiply(turn(Y, -(run ? .085 : .076) * lead));
+  if (run) p.rotations[SPINE].multiply(turn(Z, -cfg.roll * .55 * wave));
   p.rotations[NECK].multiply(turn(X, -cfg.lean * .45));
   p.rotations[HEAD].multiply(turn(Y, .026 * lead));
+  if (run) p.rotations[HEAD].multiply(turn(X, -cfg.lean * .30));
   const cycles = chains.map((_, j) => (phase + .5 * j) % 1);
   const goals = chains.map(({ i }, j) => gaitFootGoal(i, cycles[j], cfg));
-  const planted = goals.map((goal, j) => (cycles[j] <= cfg.stance ? goal : null));
-  const drop = run ? .032 : cfg === walking ? .052 : .04;
-  lowerPelvisToReachFeet(p, planted, -1, drop);
+  const drop = run ? .036 : cfg === walking ? .052 : .04;
+  // Use both foot goals, not just the planted one: the trailing foot handing
+  // off at toe-off must not make the pelvis pop upward in a single frame.
+  lowerPelvisToReachFeet(p, goals, -1, drop);
   chains.forEach((chain, j) => plantLeg(p, chain, goals[j], footYawCorrection[j]));
   const jog = cfg === jogging;
   for (const arm of arms) {
+    const runBeat = -arm.sign * Math.cos(TAU * (phase - .018));
+    if (run) {
+      const forward = Math.max(0, -runBeat);
+      poseArm(p, arm, {
+        swing: .58 * runBeat + .10,
+        elbow: 1.22 - .16 * runBeat,
+        apart: .060 - .028 * forward,
+        wrist: .06 * wave,
+        curl: .66,
+      });
+      continue;
+    }
     const beat = -arm.sign * lead;
-    poseArm(p, arm, run
-      ? { swing: .51 * beat, elbow: .80 - .13 * beat, apart: .088, wrist: .055 * wave, curl: .40 }
-      : { swing: beat * (jog ? .30 : .18), elbow: (jog ? .29 : .13) + .05 * beat,
-        apart: jog ? .08 : .045, wrist: .04 * wave, curl: jog ? .29 : .16 });
+    poseArm(p, arm, { swing: beat * (jog ? .30 : .18), elbow: (jog ? .29 : .13) + .05 * beat,
+      apart: jog ? .08 : .045, wrist: .04 * wave, curl: jog ? .29 : .16 });
   }
   return p;
 }
 
-function carryArm(p, phase, stride = 1) {
+function carryArm(p, phase, stride = 1, run = false) {
   const right = arms[0];
-  const beat = Math.cos(TAU * phase) * stride;
+  const beat = Math.cos(TAU * (phase - (run ? .015 : 0))) * stride;
   // The left arm keeps the gait's counter-swing. The right hand keeps one
   // grip outside the hip, close to the armed run, instead of a two-hand guard.
-  poseArm(p, right, { swing: .16 + .10 * beat, elbow: .58 - .08 * beat, apart: .19 });
-  p.rotations[right.handBone].copy(turn(X, .04 + .025 * beat));
+  if (run) {
+    poseArm(p, right, { swing: .22 + .16 * beat, elbow: .68 - .08 * beat, apart: .175 });
+    p.rotations[right.handBone].copy(turn(X, .04 + .02 * beat));
+  } else {
+    poseArm(p, right, { swing: .16 + .10 * beat, elbow: .58 - .08 * beat, apart: .19 });
+    p.rotations[right.handBone].copy(turn(X, .04 + .025 * beat));
+  }
   poseSwordFingers(p, right);
   return p;
 }
 
 function armedGait(phase, cfg) {
-  return carryArm(gait(phase, cfg), phase, cfg === walking ? .35 : cfg === jogging ? .7 : 1);
+  return carryArm(gait(phase, cfg), phase, cfg === walking ? .35 : cfg === jogging ? .7 : 1, cfg === running);
 }
 
 function armedIdle(phase) {

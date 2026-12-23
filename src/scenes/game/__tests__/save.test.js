@@ -63,7 +63,36 @@ describe('存档 stores/saveStore', () => {
     expect(player.pos.x).toBeCloseTo(20);
     expect(player.pos.z).toBeCloseTo(-3);
     expect(player.yaw).toBeCloseTo(0.4);
+    expect(player.camSnap).toBe(true);
     expect((await loadSlot(0, storage)).ok).toBe(false);
+  });
+
+  it('旧档里超过 9 米的镜头距离读回来会收到 9', async () => {
+    const { getPlayerState } = await import('../stores/gameSession');
+    const { loadSlot, SAVE_KEY } = await import('../stores/saveStore');
+    const player = getPlayerState(() => ({
+      pos: new THREE.Vector3(1, 0, 2),
+      vel: new THREE.Vector3(),
+      knock: new THREE.Vector3(),
+      yaw: 0,
+      camYaw: 0,
+      camPitch: 0.3,
+      camDist: 5.2,
+    }));
+    const storage = mem();
+    storage.setItem(SAVE_KEY, JSON.stringify({
+      version: 1,
+      slots: [{
+        level: 1,
+        x: 1,
+        y: 0,
+        z: 2,
+        camDist: 15,
+        savedAt: 1,
+      }],
+    }));
+    expect((await loadSlot(0, storage)).ok).toBe(true);
+    expect(player.camDist).toBe(9);
   });
 
   it('模块里的人物记录被清掉后，仍保存画面上这个人', async () => {

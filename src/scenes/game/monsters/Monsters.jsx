@@ -25,6 +25,70 @@ const LIVE = new THREE.Color('#ffffff');
 const OPAQUE_FADE = 0.92;
 const _m = new THREE.Matrix4();
 
+const BAR_VERT = /* glsl */ `
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}
+`;
+
+const BAR_FRAG = /* glsl */ `
+uniform float uHp;
+uniform float uLag;
+uniform float uFlash;
+uniform float uBoss;
+uniform float uAspect;
+varying vec2 vUv;
+float sdRound(vec2 p, vec2 b, float r) {
+  vec2 q = abs(p) - b + r;
+  return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
+}
+void main() {
+  vec2 p = vec2((vUv.x - 0.5) * uAspect, vUv.y - 0.5);
+  float outer = sdRound(p, vec2(uAspect * 0.5 - 0.015, 0.455), 0.4);
+  float aOuter = 1.0 - smoothstep(-0.025, 0.015, outer);
+  if (aOuter < 0.01) discard;
+  vec3 rimTop = mix(vec3(0.78, 0.75, 0.68), vec3(1.0, 0.86, 0.52), uBoss);
+  vec3 rimBot = mix(vec3(0.20, 0.20, 0.20), vec3(0.44, 0.31, 0.16), uBoss);
+  vec3 col = mix(rimBot, rimTop, smoothstep(-0.46, 0.46, p.y));
+  float inset = 0.105;
+  float inner = sdRound(p, vec2(uAspect * 0.5 - 0.015 - inset, 0.455 - inset), 0.3);
+  float aInner = 1.0 - smoothstep(-0.025, 0.005, inner);
+  col = mix(col, mix(vec3(0.055, 0.065, 0.085), vec3(0.09, 0.055, 0.06), uBoss), aInner);
+  float xL = -uAspect * 0.5 + 0.015 + inset;
+  float xR = uAspect * 0.5 - 0.015 - inset;
+  float span = max(0.001, xR - xL);
+  float inY = smoothstep(-0.34, -0.30, p.y) * (1.0 - smoothstep(0.30, 0.34, p.y));
+  float lagX = xL + uLag * span;
+  float lagMask = smoothstep(xL - 0.008, xL + 0.012, p.x) * (1.0 - smoothstep(lagX - 0.006, lagX + 0.012, p.x)) * inY * aInner;
+  vec3 lagCol = mix(vec3(0.82, 0.76, 0.64), vec3(1.0, 0.86, 0.52), uBoss * 0.6);
+  float hpX = xL + uHp * span;
+  float hpMask = smoothstep(xL - 0.008, xL + 0.012, p.x) * (1.0 - smoothstep(hpX - 0.004, hpX + 0.012, p.x)) * inY * aInner;
+  float low = 1.0 - smoothstep(0.24, 0.42, uHp);
+  vec3 cTop = mix(vec3(1.0, 0.42, 0.30), vec3(1.0, 0.78, 0.34), low * 0.85);
+  vec3 cBot = mix(vec3(0.70, 0.10, 0.12), vec3(0.78, 0.36, 0.08), low * 0.85);
+  if (uBoss > 0.5) {
+    cTop = mix(cTop, vec3(1.0, 0.33, 0.22), 0.5);
+    cBot = mix(cBot, vec3(0.46, 0.03, 0.06), 0.55);
+  }
+  vec3 fillCol = mix(cBot, cTop, smoothstep(-0.3, 0.32, p.y));
+  fillCol += vec3(1.0, 0.94, 0.82) * smoothstep(0.12, 0.26, p.y) * (1.0 - smoothstep(0.26, 0.36, p.y)) * 0.22;
+  fillCol = mix(fillCol, vec3(1.0, 0.97, 0.88), uFlash * 0.72);
+  col = mix(col, lagCol, lagMask);
+  col = mix(col, fillCol, hpMask);
+  if (uBoss > 0.5) {
+    vec2 d1 = vec2(p.x + uAspect * 0.5 - 0.4, p.y);
+    vec2 d2 = vec2(p.x - uAspect * 0.5 + 0.4, p.y);
+    float g1 = 1.0 - smoothstep(0.04, 0.06, abs(d1.x) + abs(d1.y));
+    float g2 = 1.0 - smoothstep(0.04, 0.06, abs(d2.x) + abs(d2.y));
+    col = mix(col, vec3(1.0, 0.86, 0.46), (g1 + g2) * 0.9);
+  }
+  gl_FragColor = vec4(col, aOuter);
+}
+`;
+
+
 function makeMaterial(rough, dying) {
   const mat = new THREE.MeshStandardMaterial({
     flatShading: true,
@@ -80,7 +144,24 @@ const MonsterVisual = memo(function MonsterVisual({ state, register, unregister 
   const bar = useRef();
   const fill = useRef();
   const spec = MONSTER_KINDS[state.kind];
-  const barW = spec.boss ? 1.55 : 0.7;
+  const barW = spec.boss ? 1.9 : 0.86;
+  const barH = spec.boss ? 0.13 : 0.095;
+  const barMat = useMemo(() => new THREE.ShaderMaterial({
+    vertexShader: BAR_VERT,
+    fragmentShader: BAR_FRAG,
+    uniforms: {
+      uHp: { value: 1 },
+      uLag: { value: 1 },
+      uFlash: { value: 0 },
+      uBoss: { value: spec.boss ? 1 : 0 },
+      uAspect: { value: barW / barH },
+    },
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+    toneMapped: false,
+  }), [barW, barH, spec.boss]);
+  useEffect(() => () => barMat.dispose(), [barMat]);
 
   useLayoutEffect(() => {
     register(state.id, { group, body, bar, fill });
@@ -90,14 +171,9 @@ const MonsterVisual = memo(function MonsterVisual({ state, register, unregister 
   return (
     <group ref={group} position={[state.x, state.y, state.z]} scale={spec.scale}>
       <group ref={body} />
-      <group ref={bar} position={[0, spec.hpY + (spec.boss ? 0.22 : 0), 0]}>
-        <mesh>
-          <planeGeometry args={[barW, spec.boss ? 0.1 : 0.07]} />
-          <meshBasicMaterial color={spec.boss ? '#0a0814' : '#1a1010'} depthTest={false} />
-        </mesh>
-        <mesh ref={fill} position={[0, 0, 0.002]}>
-          <planeGeometry args={[barW, spec.boss ? 0.075 : 0.05]} />
-          <meshBasicMaterial color={spec.boss ? '#ff5030' : '#e0543a'} depthTest={false} />
+      <group ref={bar} position={[0, spec.hpY + (spec.boss ? 0.26 : 0), 0]}>
+        <mesh ref={fill} material={barMat} scale={[barW, barH, 1]} renderOrder={12} frustumCulled={false}>
+          <planeGeometry args={[1, 1]} />
         </mesh>
       </group>
     </group>

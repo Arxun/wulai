@@ -58,11 +58,16 @@ const MESH = {
     makeBroadleafGeometry({ height: 6.2, seed: 13, palette: ['#4f6d34', '#627f3e', '#46602e'] }),
   ],
   rock: () => {
+    const plain = (g) => {
+      const out = g.index ? g.toNonIndexed() : g;
+      out.deleteAttribute('uv');
+      return out;
+    };
     const cluster = [
       makeRockGeometry(33, 0.66, { color: '#77736c', detail: 2 }),
       makeRockGeometry(34, 0.46, { color: '#857f76', detail: 1 }).translate(0.42, 0.02, 0.12),
       makeRockGeometry(35, 0.38, { color: '#6f6b64', detail: 1 }).translate(-0.34, 0.0, -0.2),
-    ];
+    ].map(plain);
     return [
       makeRockGeometry(31, 0.72, { color: '#7c7872', detail: 2 }),
       makeRockGeometry(32, 0.58, { color: '#8a837a', detail: 1 }),

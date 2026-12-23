@@ -8,6 +8,7 @@ const loader = new GLTFLoader();
 const cache = new Map();
 const LIVE = new THREE.Color('#ffffff');
 const DEAD = new THREE.Color('#8a8a8a');
+const BLACK = new THREE.Color('#000000');
 
 function paintRig(root) {
   root.traverse((node) => {
@@ -27,14 +28,35 @@ function paintRig(root) {
       }
       node.geometry.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
     }
-    const mat = new THREE.MeshStandardMaterial({
-      vertexColors: Boolean(node.geometry?.attributes?.color),
-      color: LIVE,
-      roughness: src?.roughness ?? 0.94,
-      metalness: 0,
-      flatShading: false,
-      side: THREE.DoubleSide,
-    });
+    const hasColor = Boolean(node.geometry?.attributes?.color);
+    let mat;
+    if (hasColor) {
+      // 顶点色模型：白底乘顶点色；贴图只作为额外细节。
+      mat = new THREE.MeshStandardMaterial({
+        vertexColors: true,
+        color: LIVE,
+        map: src?.map ?? null,
+        roughness: src?.roughness ?? 0.90,
+        metalness: 0,
+        flatShading: false,
+        side: THREE.DoubleSide,
+      });
+      node.userData.baseColor = null;
+      node.userData.baseEmissive = null;
+    } else {
+      // 外部资产：保留材质颜色 / 贴图；模型之间不能共享一份材质，死亡变灰会串。
+      mat = src && typeof src.clone === 'function' ? src.clone() : new THREE.MeshStandardMaterial({ color: LIVE });
+      const base = (src?.color ?? LIVE).clone();
+      mat.color = base.clone();
+      mat.metalness = 0;
+      mat.roughness = src?.roughness ?? 0.86;
+      mat.vertexColors = false;
+      mat.side = THREE.DoubleSide;
+      node.userData.baseColor = base;
+      node.userData.baseEmissive = src?.emissive ? src.emissive.clone() : null;
+    }
+    node.userData.baseTransparent = Boolean(mat.transparent);
+    node.userData.baseDepthWrite = mat.depthWrite !== false;
     node.material = mat;
   });
 }
@@ -111,8 +133,19 @@ export function tickRigActor(actor, m, dt) {
   const dead = Boolean(m.dead);
   const fade = dead ? Math.max(0.15, (m.fade || 0) / 3) : 1;
   actor.root.traverse((node) => {
-    if (!node.material) return;
-    node.material.color.copy(dead ? DEAD : LIVE);
-    node.material.opacity = fade;
+    const mat = node.material;
+    if (!mat) return;
+    if (node.userData.baseColor) mat.color.copy(dead ? DEAD : node.userData.baseColor);
+    else mat.color.copy(dead ? DEAD : LIVE);
+    if (node.userData.baseEmissive) mat.emissive.copy(dead ? BLACK : node.userData.baseEmissive);
+    if (fade < 0.999) {
+      mat.transparent = true;
+      mat.opacity = fade;
+      mat.depthWrite = false;
+    } else {
+      mat.transparent = node.userData.baseTransparent ?? false;
+      mat.opacity = 1;
+      mat.depthWrite = node.userData.baseDepthWrite ?? true;
+    }
   });
 }

@@ -4,8 +4,8 @@ import { dressMap } from '../kit/dress';
 import { meadowPoints } from '../kit/place';
 import { lin, mixInto } from '../kit/paint';
 import { overEdge, smoothstep } from '../kit/terrain';
-import { BRIDGE, CREEK_BED, HALF, edgeOver, groundHeight, terrainHeight } from './heightfield';
-import { HOUSES, SHRINE, VILLAGE } from './layout';
+import { BRIDGE, CREEK_BED, HALF, cleftOver, edgeOver, groundHeight, terrainHeight } from './heightfield';
+import { EXTRA_BUILDINGS, EXTRA_PROPS, HOUSES, SHRINE, VILLAGE } from './layout';
 
 const AVOID = [
   { x: 0, z: 12, r: 4 },
@@ -26,6 +26,8 @@ const AVOID = [
   { x: BRIDGE.x, z: BRIDGE.z, r: 3.2 },
   { x: SHRINE.x, z: SHRINE.z, r: 7.2 },
   ...HOUSES.map((h) => ({ x: h.x, z: h.z, r: Math.max(h.w, h.d) * 0.62 })),
+  ...EXTRA_BUILDINGS.map((b) => ({ x: b.x, z: b.z, r: Math.max(b.hw, b.hd) + 1.0 })),
+  ...EXTRA_PROPS.filter((p) => p.block).map((p) => ({ x: p.x, z: p.z, r: p.block + 0.9 })),
 ];
 
 function lane(x, z, ax, az, bx, bz, half) {
@@ -43,13 +45,15 @@ function walkClear(x, z) {
     const doorZ = house.z + house.d / 2 + 0.4;
     clear = Math.min(clear, lane(x, z, 0, doorZ, house.x, doorZ, 1.15));
   }
+  clear = Math.min(clear, cleftOver(x, z));
   return Math.max(0, Math.min(clear, CREEK_BED.clear(x, z)));
 }
 
+/** 崖顶上的树石：贴过崖面的外沿才摆，离崖脚留出崖面本身的厚度。 */
 function onRim(x, z) {
   const o = edgeOver(x, z);
-  if (o < 1.2 || o > 12) return 0;
-  if (Math.abs(x) < 6 && Math.abs(z) > 16) return 0;
+  if (o < 6.5 || o > 17) return 0;
+  if (cleftOver(x, z) < 3.4) return 0;
   return o;
 }
 
@@ -111,6 +115,7 @@ export function getMeadow() {
       pick: (rnd) => [(rnd() * 2 - 1) * 36, (rnd() * 2 - 1) * 30],
       allow: (x, z) => {
         if (edgeOver(x, z) > 1.5 || CREEK_BED.clear(x, z) < 0.4) return 0;
+        if (cleftOver(x, z) < 1.4) return 0;
         if (roadMask(x, z) < 0.35) return 0;
         if (Math.hypot(x - SHRINE.x, z - SHRINE.z) < 7.0) return 0;
         for (let i = 0; i < AVOID.length; i++) {
@@ -131,6 +136,7 @@ const ROAD_EDGE = lin('#6f624c');
 
 function roadMask(x, z) {
   let d = Math.abs(x) - 2.15;
+  d = Math.min(d, cleftOver(x, z) + 1.2);
   d = Math.min(d, lane(x, z, -2.2, -4.0, -23.8, -4.2, 1.35));
   for (const house of HOUSES) {
     const doorZ = house.z + house.d / 2 + 0.35;

@@ -1,0 +1,1150 @@
+{
+  "chapter": "ch7",
+  "lines": [
+    {
+      "id": "ch7-stair-arrive",
+      "scene": "ch7",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "石阶走到底，井壁的潮气忽然淡了。前面不是井底，也不是山洞。是一条街。两边有铺面，有门，有晾在竹竿上的衣服。只是没有一盏灯是为刚到的客人点的。",
+      "next": "ch7-stair-arrive-2",
+      "set": {
+        "ch7Entered": true
+      }
+    },
+    {
+      "id": "ch7-stair-arrive-2",
+      "scene": "ch7",
+      "kind": "aside",
+      "speaker": "xiaowu",
+      "text": "这里本该有人声。可连我们自己的脚步，都像被什么吸走了一半。",
+      "next": "ch7-stair-arrive-3"
+    },
+    {
+      "id": "ch7-stair-arrive-3",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "……真的是一座城。",
+      "next": "ch7-stair-arrive-4"
+    },
+    {
+      "id": "ch7-stair-arrive-4",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "这里的石头……在撑着很重的东西。",
+      "next": "ch7-stair-arrive-5"
+    },
+    {
+      "id": "ch7-stair-arrive-5",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "撑着什么？",
+      "next": "ch7-stair-arrive-6"
+    },
+    {
+      "id": "ch7-stair-arrive-6",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "不知道。就感觉下面还有更深的一层，压得久了。不是空心的。是真压着。",
+      "next": "ch7-stair-arrive-7"
+    },
+    {
+      "id": "ch7-stair-arrive-7",
+      "scene": "ch7",
+      "kind": "aside",
+      "speaker": "xiaowu",
+      "text": "我分不清东南西北。这里每条街都长得像回头路。",
+      "next": "ch7-stair-arrive-8"
+    },
+    {
+      "id": "ch7-stair-arrive-8",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "先往里走。那边有灯。",
+      "next": "ch7-stair-arrive-9"
+    },
+    {
+      "id": "ch7-stair-arrive-9",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "你认路？",
+      "next": "ch7-stair-arrive-10"
+    },
+    {
+      "id": "ch7-stair-arrive-10",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "不认得。可那边的灯是亮的。",
+      "next": "ch7-stair-arrive-11"
+    },
+    {
+      "id": "ch7-stair-arrive-11",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "风往那边走。声音也在那边。"
+    },
+    {
+      "id": "ch7-street-intro",
+      "scene": "ch7",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "门底街很长。晾衣竿上搭着几件旧布衣，衣角硬了，像被风吹干过一半，又被潮气泡湿。一间铺子的柜台后，算盘拨到一半，珠子停着。旁边摊着一张没写完的账单，墨迹停在“明日再来……”几个字上。",
+      "next": "ch7-street-intro-2",
+      "set": {
+        "ch7SawStreet": true
+      }
+    },
+    {
+      "id": "ch7-street-intro-2",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "他们……都站着睡？",
+      "next": "ch7-street-intro-3"
+    },
+    {
+      "id": "ch7-street-intro-3",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "不是睡。像在等。",
+      "next": "ch7-street-intro-4"
+    },
+    {
+      "id": "ch7-street-intro-4",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "等什么？",
+      "next": "ch7-street-intro-5"
+    },
+    {
+      "id": "ch7-street-intro-5",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "等铺子开门，或者等一个回来的人。他们自己也未必知道了。",
+      "next": "ch7-street-intro-6"
+    },
+    {
+      "id": "ch7-street-intro-6",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "别碰他们。",
+      "next": "ch7-street-intro-7"
+    },
+    {
+      "id": "ch7-street-intro-7",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "我没动。",
+      "next": "ch7-street-intro-8"
+    },
+    {
+      "id": "ch7-street-intro-8",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "我不是说你。我是说……看着像一碰就会散。"
+    },
+    {
+      "id": "ch7-wanshu-meet",
+      "scene": "ch7",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "门底街尽头，有一座门楼。门楼的灯只亮了一盏。灯下站着一个白衣的女人。她背对着街，面向更里面的旧城门，声音很轻，哼着一支没有词的调子。不是唱给谁听的仪式。更像有人在家门口哄孩子睡觉。",
+      "next": "ch7-wanshu-meet-2",
+      "set": {
+        "ch7MetWanshu": true
+      }
+    },
+    {
+      "id": "ch7-wanshu-meet-2",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "……姐。",
+      "next": "ch7-wanshu-meet-3"
+    },
+    {
+      "id": "ch7-wanshu-meet-3",
+      "scene": "ch7",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "歌声停了。白衣女人肩膀轻轻动了一下，没有立刻回头。",
+      "next": "ch7-wanshu-meet-4"
+    },
+    {
+      "id": "ch7-wanshu-meet-4",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "……宁宁？",
+      "next": "ch7-wanshu-meet-5"
+    },
+    {
+      "id": "ch7-wanshu-meet-5",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "你们认识？",
+      "next": "ch7-wanshu-meet-6"
+    },
+    {
+      "id": "ch7-wanshu-meet-6",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "我姐姐。",
+      "next": "ch7-wanshu-meet-7"
+    },
+    {
+      "id": "ch7-wanshu-meet-7",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "她身上没有散。",
+      "next": "ch7-wanshu-meet-8"
+    },
+    {
+      "id": "ch7-wanshu-meet-8",
+      "scene": "ch7",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "晚姝慢慢转过身。她比晚宁记忆里瘦，脸色被山腹里的冷气衬得发白，旧白衣的袖口磨薄了，眼下有很深的青。她还是活人的样子：有呼吸，有手的温度，只是累得厉害。",
+      "next": "ch7-wanshu-meet-9"
+    },
+    {
+      "id": "ch7-wanshu-meet-9",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "你怎么下来了？",
+      "next": "ch7-wanshu-meet-10"
+    },
+    {
+      "id": "ch7-wanshu-meet-10",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你问我？",
+      "next": "ch7-wanshu-meet-11"
+    },
+    {
+      "id": "ch7-wanshu-meet-11",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "这里不是你该来的地方。",
+      "next": "ch7-wanshu-meet-12"
+    },
+    {
+      "id": "ch7-wanshu-meet-12",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "那你呢？",
+      "next": "ch7-wanshu-meet-13"
+    },
+    {
+      "id": "ch7-wanshu-meet-13",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "我在做我该做的事。",
+      "next": "ch7-wanshu-meet-14"
+    },
+    {
+      "id": "ch7-wanshu-meet-14",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你该做的事，就是把自己的名字改了，走到这下面来，连一句都不跟我说？",
+      "next": "ch7-roster-letter"
+    },
+    {
+      "id": "ch7-roster-letter",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "你在观里看到了？",
+      "next": "ch7-roster-letter-2",
+      "when": {
+        "relic": "letter"
+      }
+    },
+    {
+      "id": "ch7-roster-letter-2",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "名册副页。旧纸槽的暗格里。上面写着我的名字，旁边盖着你的名字和你的印。",
+      "next": "ch7-roster-letter-3",
+      "when": {
+        "relic": "letter"
+      }
+    },
+    {
+      "id": "ch7-roster-letter-3",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "那我就不再说一遍了。这一角是我自己撕下来的，留在这里的。我怕你以后不信我没关系。总得留个能查的东西。",
+      "next": "ch7-roster-plain",
+      "when": {
+        "relic": "letter"
+      }
+    },
+    {
+      "id": "ch7-roster-plain",
+      "scene": "ch7",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "晚姝从旧白衣内侧摸出一角折了又折的纸。灯下能看见“本轮祭名：晚宁”几个字，旁边有一道新墨盖上去的“晚姝”，边缘压着一枚小小的私印。",
+      "next": "ch7-roster-plain-2",
+      "when": {
+        "relicNot": "letter"
+      }
+    },
+    {
+      "id": "ch7-roster-plain-2",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你改的？",
+      "next": "ch7-roster-plain-3",
+      "when": {
+        "relicNot": "letter"
+      }
+    },
+    {
+      "id": "ch7-roster-plain-3",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "我改的。名册上写的不是送帖的我，是守在店里、每天点灯的你。",
+      "next": "ch7-roster-plain-4",
+      "when": {
+        "relicNot": "letter"
+      }
+    },
+    {
+      "id": "ch7-roster-plain-4",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "那你就把自己写上去了？",
+      "next": "ch7-roster-plain-5",
+      "when": {
+        "relicNot": "letter"
+      }
+    },
+    {
+      "id": "ch7-roster-plain-5",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "名册还没落山印，只是提名。我趁那时候把自己的名字覆上去，然后自己走下来，站在门前。山认的是站在门前的人，不是纸上那点墨。",
+      "next": "ch7-roster-merge",
+      "when": {
+        "relicNot": "letter"
+      }
+    },
+    {
+      "id": "ch7-roster-merge",
+      "scene": "ch7",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "她把那一角名册纸放进晚宁手里，纸边粗糙，私印的压痕还在。",
+      "next": "ch7-wanshu-meet-end",
+      "give": [
+        "roster"
+      ],
+      "set": {
+        "ch7SistersTalked": true
+      }
+    },
+    {
+      "id": "ch7-wanshu-meet-end",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "……先坐下说吧。站着冷。"
+    },
+    {
+      "id": "ch7-wanshu-again-1",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "门楼附近冷。你们先去街上那间没名字的食肆坐一会儿，暖暖手。",
+      "next": "ch7-wanshu-again-1b",
+      "when": {
+        "flagNot": "ch7FoodRested"
+      }
+    },
+    {
+      "id": "ch7-wanshu-again-1b",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "坐着说话，总比站着好。",
+      "when": {
+        "flagNot": "ch7FoodRested"
+      },
+      "next": "ch7-wanshu-again-2"
+    },
+    {
+      "id": "ch7-wanshu-again-2",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "那扇门后面的事，不是一两句能说完的。你先看看门缝的光，别伸手碰它。",
+      "when": {
+        "flag": "ch7FoodRested"
+      }
+    },
+    {
+      "id": "ch7-food-rest",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "灶下还有一点底火。你们先坐一会儿，暖暖手。",
+      "next": "ch7-food-rest-2",
+      "set": {
+        "ch7FoodRested": true
+      }
+    },
+    {
+      "id": "ch7-food-rest-2",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你呢？",
+      "next": "ch7-food-rest-3"
+    },
+    {
+      "id": "ch7-food-rest-3",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "我就在门口。不会走远。",
+      "next": "ch7-food-rest-4"
+    },
+    {
+      "id": "ch7-food-rest-4",
+      "scene": "ch7",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "她走进后厨看了看，又出来，把一只旧碗放到桌上。",
+      "next": "ch7-food-rest-5"
+    },
+    {
+      "id": "ch7-food-rest-5",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "这里以前……是有人开着的。太久了，我也不会做。只会把火留着。",
+      "next": "ch7-food-rest-6"
+    },
+    {
+      "id": "ch7-food-rest-6",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "坐一会儿吧。坐着说话，总比站着好。"
+    },
+    {
+      "id": "ch7-rice-already",
+      "scene": "ch7",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "靠里那张桌子空着。桌面上有一圈很久以前留下的汤渍，像谁曾在这里吃过一顿，又走得很慢。",
+      "next": "ch7-rice-already-2"
+    },
+    {
+      "id": "ch7-rice-already-2",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "他最后没赶上那顿饭。",
+      "next": "ch7-rice-already-3"
+    },
+    {
+      "id": "ch7-rice-already-3",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你后来送他了？",
+      "next": "ch7-rice-already-4"
+    },
+    {
+      "id": "ch7-rice-already-4",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "在松间石阶。把这碗饭放下了。他走的时候，没有再问路。",
+      "next": "ch7-rice-already-5"
+    },
+    {
+      "id": "ch7-rice-already-5",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "那就好。",
+      "next": "ch7-rice-already-6"
+    },
+    {
+      "id": "ch7-rice-already-6",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "这地方还留着一点饭香。很淡。像是在说不用再送第二遍。"
+    },
+    {
+      "id": "ch7-rice-send",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "还在。",
+      "next": "ch7-rice-send-2"
+    },
+    {
+      "id": "ch7-rice-send-2",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "什么？",
+      "next": "ch7-rice-send-3"
+    },
+    {
+      "id": "ch7-rice-send-3",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "在山坳里没叫住他。这碗饭一直带着。",
+      "next": "ch7-rice-send-4"
+    },
+    {
+      "id": "ch7-rice-send-4",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "这里的火，能热一回了。",
+      "next": "ch7-rice-send-5"
+    },
+    {
+      "id": "ch7-rice-send-5",
+      "scene": "ch7",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小武端着碗凑近灶口。灶里底火很小，他拨开灰，把旧碗架在灶沿。缓缓有白气升起。",
+      "next": "ch7-rice-send-6"
+    },
+    {
+      "id": "ch7-rice-send-6",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "放在这儿吧。",
+      "next": "ch7-rice-send-7"
+    },
+    {
+      "id": "ch7-rice-send-7",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "饭热了。",
+      "next": "ch7-rice-send-8"
+    },
+    {
+      "id": "ch7-rice-send-8",
+      "scene": "ch7",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "外头风停了一瞬。碗沿上的白气升起来又散开。门外那点脚步声轻下来，桌子对面的长凳似乎被什么压住，微微一沉。",
+      "next": "ch7-rice-send-9"
+    },
+    {
+      "id": "ch7-rice-send-9",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "山路那会儿没赶上的，这一口补上了。",
+      "next": "ch7-rice-send-10"
+    },
+    {
+      "id": "ch7-rice-send-10",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "这回真的走了。",
+      "take": [
+        "rice"
+      ],
+      "set": {
+        "ch7RiceSentOff": true,
+        "ch7FoodRested": true
+      }
+    },
+    {
+      "id": "ch7-gate-warning",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "你们别靠近那扇门。",
+      "next": "ch7-gate-warning-2",
+      "set": {
+        "ch7GateWarned": true
+      }
+    },
+    {
+      "id": "ch7-gate-warning-2",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "为什么？",
+      "next": "ch7-gate-warning-3"
+    },
+    {
+      "id": "ch7-gate-warning-3",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "它不是给人开的。门后面是黄泉的入口。来城压在上面，把门隙按住了，可门隙不是墙，它会喘。",
+      "next": "ch7-gate-warning-4"
+    },
+    {
+      "id": "ch7-gate-warning-4",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "最近喘得更厉害？",
+      "next": "ch7-gate-warning-5"
+    },
+    {
+      "id": "ch7-gate-warning-5",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "以前是隔很久才闷一次。现在是夜里、白天……我已经分不清了，隔一阵就会顶一下。我撑着，可它还是会顶。",
+      "next": "ch7-gate-warning-6"
+    },
+    {
+      "id": "ch7-gate-warning-6",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "所以你才更不该一个人在这儿。",
+      "next": "ch7-gate-warning-7"
+    },
+    {
+      "id": "ch7-gate-warning-7",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "先别想那么远。把今晚过过去。",
+      "next": "ch7-gate-warning-8"
+    },
+    {
+      "id": "ch7-gate-warning-8",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "门隙不稳的时候，会有什么从里面出来？",
+      "next": "ch7-gate-warning-9"
+    },
+    {
+      "id": "ch7-gate-warning-9",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "别靠近那扇门。它不是给人开的。歌只是让他们停一停，不是能关门的东西。"
+    },
+    {
+      "id": "ch7-wanshu-score",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "这是什么？",
+      "next": "ch7-wanshu-score-2"
+    },
+    {
+      "id": "ch7-wanshu-score-2",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "以前哄你睡觉的调子。我怕在这下面唱久了，自己会忘。就记了几笔。",
+      "next": "ch7-wanshu-score-3"
+    },
+    {
+      "id": "ch7-wanshu-score-3",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "你拿着。不是叫你拿它去做什么。只是……别忘了我从前也会哄你。",
+      "next": "ch7-wanshu-score-4",
+      "give": [
+        "score"
+      ],
+      "set": {
+        "ch7GotScore": true
+      }
+    },
+    {
+      "id": "ch7-wanshu-score-4",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "就只是一支歌。",
+      "next": "ch7-wanshu-score-5"
+    },
+    {
+      "id": "ch7-wanshu-score-5",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "就只是一支歌。"
+    },
+    {
+      "id": "ch7-stove-intro",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "laozao",
+      "text": "火要没了。",
+      "next": "ch7-stove-intro-2",
+      "set": {
+        "ch7StoveOpen": true
+      }
+    },
+    {
+      "id": "ch7-stove-intro-2",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "你是这里的……",
+      "next": "ch7-stove-intro-3"
+    },
+    {
+      "id": "ch7-stove-intro-3",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "laozao",
+      "text": "看火的。以前是做饭的。后来没人吃了，就剩看火。",
+      "next": "ch7-stove-intro-4"
+    },
+    {
+      "id": "ch7-stove-intro-4",
+      "scene": "ch7",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他用细柴拨了拨灰。灶门熏得发黑，锅底一层旧灰，灶边堆着几根受潮的柴。",
+      "next": "ch7-stove-intro-5"
+    },
+    {
+      "id": "ch7-stove-intro-5",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "laozao",
+      "text": "火不能灭。灭了，碗就凉了。碗凉了，就真没人回来了。",
+      "next": "ch7-stove-intro-6"
+    },
+    {
+      "id": "ch7-stove-intro-6",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "这火……还烧得起来吗？",
+      "next": "ch7-stove-intro-7"
+    },
+    {
+      "id": "ch7-stove-intro-7",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "laozao",
+      "text": "柴潮。灰厚。手没力气了。你们要吃的？没汤。灶烧不开。",
+      "next": "ch7-stove-intro-8"
+    },
+    {
+      "id": "ch7-stove-intro-8",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "柴在哪儿？",
+      "next": "ch7-stove-intro-9"
+    },
+    {
+      "id": "ch7-stove-intro-9",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "laozao",
+      "text": "后院檐下还压着一小捆。没受潮。",
+      "next": "ch7-stove-intro-10"
+    },
+    {
+      "id": "ch7-stove-intro-10",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "灰底下还有火种。能扇起来。"
+    },
+    {
+      "id": "ch7-stove-feed",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "laozao",
+      "text": "轻点。火还没死。别把它压死了。",
+      "next": "ch7-stove-feed-2",
+      "set": {
+        "ch7StoveFire": true
+      }
+    },
+    {
+      "id": "ch7-stove-feed-2",
+      "scene": "ch7",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "灶灰拨开，里面一点红星见风亮了一下。干柴架上去，火苗先舔着一角，再慢慢爬起来。"
+    },
+    {
+      "id": "ch7-stove-boil",
+      "scene": "ch7",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "锅刷净坐上去，添水。老灶从案板下摸出一点旧盐、干姜皮和一小把晒干的菜叶。水慢慢冒气。",
+      "next": "ch7-stove-boil-2",
+      "set": {
+        "ch7StoveDone": true
+      }
+    },
+    {
+      "id": "ch7-stove-boil-2",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "laozao",
+      "text": "开了。",
+      "next": "ch7-stove-boil-3"
+    },
+    {
+      "id": "ch7-stove-boil-3",
+      "scene": "ch7",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他看着锅边一小团白气，像终于确认什么。",
+      "next": "ch7-stove-boil-4"
+    },
+    {
+      "id": "ch7-stove-boil-4",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "laozao",
+      "text": "还能开火。",
+      "next": "ch7-stove-boil-5"
+    },
+    {
+      "id": "ch7-stove-boil-5",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "这里以前一定很热闹。",
+      "next": "ch7-stove-boil-6"
+    },
+    {
+      "id": "ch7-stove-boil-6",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "laozao",
+      "text": "这条街的人夜里饿了都来。坐满，碗不够。灶不能停。"
+    },
+    {
+      "id": "ch7-shiliu-intro",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "老人家。",
+      "next": "ch7-shiliu-intro-2",
+      "set": {
+        "ch7ShiliuOpen": true
+      }
+    },
+    {
+      "id": "ch7-shiliu-intro-2",
+      "scene": "ch7",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "老人等走到巷口才慢慢转过头。他脸很瘦，皱纹深，提着一盏灭了的更灯，腰间挂着木梆子。",
+      "next": "ch7-shiliu-intro-3"
+    },
+    {
+      "id": "ch7-shiliu-intro-3",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "shiliu",
+      "text": "天还没亮。更没打完。",
+      "next": "ch7-shiliu-intro-4"
+    },
+    {
+      "id": "ch7-shiliu-intro-4",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "这里……天亮过吗？",
+      "next": "ch7-shiliu-intro-5"
+    },
+    {
+      "id": "ch7-shiliu-intro-5",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "shiliu",
+      "text": "打过最后一遍就亮了。我这最后一遍还没打完。",
+      "next": "ch7-shiliu-intro-6"
+    },
+    {
+      "id": "ch7-shiliu-intro-6",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "shiliu",
+      "text": "灯也灭了。更铺里还有油，可我这腿……来回一趟太久。三处更点，敲完了，最后在城楼/旧城门前收梆。",
+      "next": "ch7-shiliu-intro-7"
+    },
+    {
+      "id": "ch7-shiliu-intro-7",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "我帮你敲。",
+      "next": "ch7-shiliu-intro-8"
+    },
+    {
+      "id": "ch7-shiliu-intro-8",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "shiliu",
+      "text": "最后一更不能乱。更灯先亮。三处更点，从更铺往门楼走，不能回头。第三处敲完，最后一遍更就完了。",
+      "next": "ch7-shiliu-intro-9"
+    },
+    {
+      "id": "ch7-shiliu-intro-9",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "完了会怎样？",
+      "next": "ch7-shiliu-intro-10"
+    },
+    {
+      "id": "ch7-shiliu-intro-10",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "shiliu",
+      "text": "天亮了。就能交班了。……你们是来交班的吗？",
+      "next": "ch7-shiliu-intro-11"
+    },
+    {
+      "id": "ch7-shiliu-intro-11",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "我们先帮你把这遍打完。"
+    },
+    {
+      "id": "ch7-shiliu-lamp",
+      "scene": "ch7",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "更铺桌上摊着一本更簿，竖行写着更点次序：铺前、斜巷、旧城门内侧。最后一页只写了“最后一遍”，没有写时辰。你添上灯油，点亮更灯。",
+      "next": "ch7-shiliu-lamp-2",
+      "set": {
+        "ch7ShiliuLamp": true
+      }
+    },
+    {
+      "id": "ch7-shiliu-lamp-2",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "shiliu",
+      "text": "亮了。走吧。先铺前。"
+    },
+    {
+      "id": "ch7-shiliu-p1",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "shiliu",
+      "text": "天干物燥——小心火烛——",
+      "next": "ch7-shiliu-p1-2",
+      "set": {
+        "ch7ShiliuP1": true
+      }
+    },
+    {
+      "id": "ch7-shiliu-p1-2",
+      "scene": "ch7",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "梆子声在空巷里传出去，没有门应，也没有人翻身。",
+      "next": "ch7-shiliu-p1-3"
+    },
+    {
+      "id": "ch7-shiliu-p1-3",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "shiliu",
+      "text": "对了。以前这声一响，街尾竹竿上的衣服就有人收。"
+    },
+    {
+      "id": "ch7-shiliu-p2",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "shiliu",
+      "text": "夜深了——关好门窗——",
+      "next": "ch7-shiliu-p2-2",
+      "set": {
+        "ch7ShiliuP2": true
+      }
+    },
+    {
+      "id": "ch7-shiliu-p2-2",
+      "scene": "ch7",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "街边站着的亡魂在梆子声里微微低头，像听见旧日的规矩。",
+      "next": "ch7-shiliu-p2-3"
+    },
+    {
+      "id": "ch7-shiliu-p2-3",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "shiliu",
+      "text": "别惊着他们。走慢点。"
+    },
+    {
+      "id": "ch7-shiliu-p3",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "shiliu",
+      "text": "最后一下。敲在这儿，收梆。最后一遍更就完了。",
+      "next": "ch7-shiliu-p3-2",
+      "set": {
+        "ch7ShiliuLast": true
+      }
+    },
+    {
+      "id": "ch7-shiliu-p3-2",
+      "scene": "ch7",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小武敲响；梆子声干脆，没有回声。旧城门缝里的冷风静了一瞬。",
+      "next": "ch7-shiliu-p3-3"
+    },
+    {
+      "id": "ch7-shiliu-p3-3",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "shiliu",
+      "text": "打完了。",
+      "next": "ch7-shiliu-p3-4"
+    },
+    {
+      "id": "ch7-shiliu-p3-4",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "shiliu",
+      "text": "最后一遍更打完了。……天，怎么还没亮？",
+      "next": "ch7-shiliu-p3-5"
+    },
+    {
+      "id": "ch7-shiliu-p3-5",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "这里没有天亮。",
+      "next": "ch7-shiliu-p3-6"
+    },
+    {
+      "id": "ch7-shiliu-p3-6",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "shiliu",
+      "text": "没有天亮啊。那就算了。更打完了，交班的人来不来都行。",
+      "next": "ch7-shiliu-p3-7"
+    },
+    {
+      "id": "ch7-shiliu-p3-7",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "shiliu",
+      "text": "拿着灯。别学我，走过头了还往回走。",
+      "next": "ch7-shiliu-p3-8"
+    },
+    {
+      "id": "ch7-shiliu-p3-8",
+      "scene": "ch7",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他慢慢淡下去。没有风。更巷里那点脚步声终于停了。"
+    },
+    {
+      "id": "ch7-qingwu-sense",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "这城是压在什么东西上面的吧？",
+      "next": "ch7-qingwu-sense-2"
+    },
+    {
+      "id": "ch7-qingwu-sense-2",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "你看得出来？",
+      "next": "ch7-qingwu-sense-3"
+    },
+    {
+      "id": "ch7-qingwu-sense-3",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "刚才它动的时候，不是城门自己在抖。是下面整座山……和门底那层东西在顶。这些石头在撑着。撑得久了，都裂了。",
+      "next": "ch7-qingwu-sense-4"
+    },
+    {
+      "id": "ch7-qingwu-sense-4",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "那你的……补山之力，能修这里？",
+      "next": "ch7-qingwu-sense-5"
+    },
+    {
+      "id": "ch7-qingwu-sense-5",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "能修山。能把这些石头、地基、被顶裂的地方扶回去。但修不了她站的地方。",
+      "next": "ch7-qingwu-sense-6"
+    },
+    {
+      "id": "ch7-qingwu-sense-6",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "补山和守门，不一样。",
+      "next": "ch7-qingwu-sense-7"
+    },
+    {
+      "id": "ch7-qingwu-sense-7",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "嗯。你修好上面，门底下那层压力还会找地方出来。得有人站在那儿挡着。"
+    }
+  ]
+}

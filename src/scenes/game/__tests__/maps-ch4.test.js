@@ -113,6 +113,13 @@ describe('第四程山脊图', () => {
     const deckH = tingfeng.terrainHeight(DECK.x, DECK.z);
     expect(tingfeng.terrainHeight(DECK.x - 14, DECK.z)).toBeLessThan(deckH - 6);
     expect(tingfeng.edgeOver(DECK.x, DECK.z)).toBeLessThan(-1);
+    const breakX = tingfeng.pathX(22.6);
+    expect(tingfeng.edgeOver(breakX, 22.6)).toBeGreaterThan(0);
+    expect(tingfeng.edgeOver(breakX + 5.1, 22.6)).toBeLessThan(-0.3);
+    expect(tingfengHit(breakX, 22.6).hit).toBe(true);
+    const lookX = tingfeng.pathX(-2) - 7.2;
+    expect(tingfeng.edgeOver(lookX, -2)).toBeLessThan(-0.2);
+    expect(tingfeng.edgeOver(tingfeng.pathX(-2) - 12, -2)).toBeGreaterThan(0);
   });
 
   it('请山台是伸向云海的石台，台外落下，南头石阶接得上', () => {

@@ -55,6 +55,22 @@ export const GULLY_BRIDGE = makeDeck({
 
 export const GULLY_BANK = 18.4;
 
+/** 索道南头前的塌路。正路断开，只从东侧石沿绕过去。 */
+export function inPathBreak(x, z) {
+  return z < 24.6 && z > 20.8 && Math.abs(signedPath(x, z)) < 2.35;
+}
+
+export function onEastLedge(x, z) {
+  const signed = signedPath(x, z);
+  return z < 26.4 && z > 18.4 && signed > 2.5 && signed < 7.1;
+}
+
+/** 过涧之后西侧的望台。看得见听风台，走不通，要退回主脊。 */
+export function onOverlook(x, z) {
+  const signed = signedPath(x, z);
+  return z < 1.8 && z > -5.2 && signed < -4.6 && signed > -9.4;
+}
+
 function ridgeBody(x, z) {
   const spine = spineHeight(z, { south: 20.2, rise: 0.038 });
   const signed = signedPath(x, z);
@@ -65,10 +81,11 @@ function ridgeBody(x, z) {
     const k = 1 - smoothstep(DECK.r - 1.2, DECK.r + 0.4, onDeck);
     h = h * (1 - k) + pad * k;
     h += dropOffPad(onDeck, DECK.r, DECK.r + 8.5, 14);
-  } else {
+  } else if (!onOverlook(x, z)) {
     h += dropToCloud(signed, LEFT_LIP, 15);
   }
   h += riseCliff(signed, x, z, RIGHT_LIP, 17);
+  if (inPathBreak(x, z) && !onEastLedge(x, z)) h -= 7.2;
   return h;
 }
 
@@ -137,6 +154,8 @@ export function edgeOver(x, z) {
     o = Math.max(o, GULLY_BANK - groundHeight(x, z) + 0.4);
   }
   if (BRIDGE.on(x, z) || GULLY_BRIDGE.on(x, z)) return Math.min(o, -0.25);
+  if (onOverlook(x, z)) o = Math.min(o, -0.35);
+  if (inPathBreak(x, z) && !onEastLedge(x, z)) o = Math.max(o, 0.55);
   return o;
 }
 

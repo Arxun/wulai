@@ -31,6 +31,8 @@ export default function GameHud({ mobileActive = false }) {
   const [v, setV] = useState({
     ...drift,
     hurt: 0,
+    hitAngle: 0,
+    hitGuard: false,
     skill: 0,
     nearCar: false,
     inCar: false,
@@ -72,6 +74,8 @@ export default function GameHud({ mobileActive = false }) {
         setV({
           ...drift,
           hurt: combat.hurt,
+          hitAngle: combat.hitAngle,
+          hitGuard: combat.hitGuard,
           skill: fx.skill,
           nearCar: vehicle.near,
           inCar: vehicle.inCar,
@@ -111,7 +115,14 @@ export default function GameHud({ mobileActive = false }) {
     <>
       {/* 屏幕四周两层放射疾风线，错开转速，叠在一起更密 */}
       <Dialogue mobile={mobileActive} />
-      <div className={`hurtflash${v.hurt > 0 ? ' on' : ''}`} />
+      <div className={`hurtflash${v.hurt > 0 ? ' on' : ''}${v.hitGuard ? ' guard' : ''}`}>
+        {v.hurt > 0 ? (
+          <div
+            className="hurtarc"
+            style={{ transform: `rotate(${((v.hitAngle * 180) / Math.PI).toFixed(1)}deg)` }}
+          />
+        ) : null}
+      </div>
       <div className={`mistveil${v.mist ? ' on' : ''}`} />
       {v.fadeKind ? (
         <div

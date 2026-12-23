@@ -1,20 +1,26 @@
 import { useFrame } from '@react-three/fiber';
-import { useEffect, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { noteAskFight, returnTingfeng } from '../../story/chapter1';
 import { rite, tickRite } from '../../story/askRite';
 import { story } from '../../story/storyStore';
 import GridGround from '../kit/GridGround';
-import Meadow from '../kit/Meadow';
 import MapGate from '../MapGate';
 import { gateOf } from '../links';
 import Ch4Cast from '../kit/Ch4Cast';
 import CloudSea from '../kit/CloudSea';
 import FarPeaks from '../kit/FarPeaks';
 import AskPad from '../kit/AskPad';
-import { getMeadow, groundPaint } from './dress';
-import { BORDER_OUT, CLOUD_Y, GRID_X, GRID_Z, HALF, PAD, PAD_Y, groundHeight, terrainHeight } from './heightfield';
-import { ASK, ASK_RADIUS } from './layout';
+import Waterfall from '../kit/Waterfall';
+import { MistDrift, FloatingIsles, BirdFlock, SpringPool } from '../kit/SceneryFx';
+import { PaifangGate, Vendor } from '../kit/MarketKit';
+import { groundPaint } from './dress';
+import {
+  BORDER_OUT, CLOUD_Y, GRID_X, GRID_Z, HALF, PAD, PAD_Y, groundHeight, terrainHeight,
+} from './heightfield';
+import {
+  ARCHES, ASK, ASK_RADIUS, BUILDINGS, POND, PROPS, SCENERY, WATERFALL,
+} from './layout';
 
 const BACK = gateOf('ch4-qingshan', 'ch4-tingfeng');
 
@@ -81,15 +87,62 @@ export default function QingshanScene() {
   return (
     <group>
       <GridGround heightAt={groundHeight} xs={GRID_X} zs={GRID_Z} paint={groundPaint} />
-      <Meadow points={getMeadow()} />
       <CloudSea y={CLOUD_Y - 0.8} size={540} seed={23} />
       <FarPeaks half={HALF} border={BORDER_OUT} y={CLOUD_Y - 0.2} seed={23} />
       <AskPad x={PAD.x} y={PAD_Y} z={PAD.z} />
+      <MistDrift center={[0, 20]} rx={64} rz={74} yMin={12.5} yMax={17.5} count={12} seed={23} color="#e2e9ee" opacity={0.17} />
+      <SpringPool x={POND.x} z={POND.z} rx={POND.rx} rz={POND.rz} y={terrainHeight(POND.x, POND.z)} />
+      <Waterfall x={WATERFALL.x} y={WATERFALL.y} z={WATERFALL.z} yaw={WATERFALL.yaw} height={WATERFALL.height} lean={WATERFALL.lean} />
+      <FloatingIsles isles={[
+        { x: -78, y: 40, z: 16, size: 1.35, top: 'chinesePavilion', topScale: 0.75, yaw: 0.5, topYaw: 0.5, phase: 0.3 },
+        { x: 82, y: 46, z: -8, size: 1.15, top: 'sugiCedar', topScale: 0.55, yaw: 1.4, topYaw: 1.4, phase: 1.8 },
+        { x: -60, y: 36, z: -78, size: 1.0, top: 'japaneseBlackPine', topScale: 0.7, yaw: 2.2, topYaw: 2.2, phase: 3.2 },
+      ]} />
+      <BirdFlock count={6} center={[0, 24]} rx={52} rz={62} y={44} seed={19} color="#272c32" size={0.95} />
+      {ARCHES.map((a, i) => (
+        <PaifangGate key={i} {...a} y={terrainHeight(a.x, a.z)} seed={31 + i * 2} />
+      ))}
       <AskRing />
       <RiteMarks />
       <MapGate {...BACK} onEnter={returnTingfeng} />
       <Ch4Cast />
       <WatchRite />
+      <Suspense fallback={null}>
+        {BUILDINGS.map((b, i) => (
+          <Vendor
+            key={`b-${i}`}
+            id={b.id}
+            x={b.x}
+            z={b.z}
+            y={terrainHeight(b.x, b.z)}
+            yaw={b.yaw}
+            scale={b.scale}
+          />
+        ))}
+        {PROPS.map((p, i) => (
+          <Vendor
+            key={`p-${i}`}
+            id={p.id}
+            x={p.x}
+            z={p.z}
+            y={terrainHeight(p.x, p.z)}
+            yaw={p.yaw}
+            scale={p.scale}
+          />
+        ))}
+        {SCENERY.map((s, i) => (
+          <Vendor
+            key={`s-${i}`}
+            id={s.id}
+            x={s.x}
+            z={s.z}
+            y={s.y}
+            yaw={s.yaw}
+            scale={s.scale}
+            noShadow={s.noShadow}
+          />
+        ))}
+      </Suspense>
     </group>
   );
 }

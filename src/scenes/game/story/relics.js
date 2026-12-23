@@ -104,7 +104,7 @@ export const RELICS = {
     icon: 'M6 4h14l4 4v16H6V4zm2 4v14h12V9h-3V6H8zm2 5h8v2h-8v-2zm0 4h8v2h-8v-2z',
     plate: '/props/ui/prop-creed.png',
     hint: '古松下得来的旧册子',
-    desc: '谢孤鸿随手扔来的旧册子，纸页发黄。上面记着武来口诀和几页运气图。光看还使不出来，真悟了才用得上。',
+    desc: '谢孤鸿这五十年自己记的旧册子，纸页发黄。上面写着他琢磨出的武来口诀和几页运气图。光看还使不出来，真悟了才用得上。',
   },
   hunger: {
     id: 'hunger',

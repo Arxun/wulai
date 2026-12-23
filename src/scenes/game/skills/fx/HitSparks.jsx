@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
+import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { useSkillFxWarmupRoot } from '../../debug/useSkillFxWarmupRoot';
 import { combat, fx, world } from '../../stores/combatStore';
@@ -6,6 +7,8 @@ import { aimAlong, hash, makeMoteBatch, makeSparkBatch, weaponPalette } from './
 
 const HITS = 10;
 const STREAKS = 7;
+const CRIT_HOT = new THREE.Color('#fff3c0');
+const CRIT_TINT = new THREE.Color('#ffb43a');
 
 /**
  * 打中时从接触点溅出的火星：一团闪光，加一把顺着挥砍方向飞出去的细长火星。
@@ -19,6 +22,7 @@ export default function HitSparks() {
     flash: makeMoteBatch(Array.from({ length: HITS }, () => '#ffffff')),
   }), []);
   const shown = useRef('');
+  const paletteRef = useRef(null);
 
   useEffect(() => () => {
     for (const item of Object.values(batch)) {
@@ -43,47 +47,50 @@ export default function HitSparks() {
       return;
     }
     const weapon = combat.weapon || '';
-    if (shown.current !== weapon) {
+    if (shown.current !== weapon || !paletteRef.current) {
       shown.current = weapon;
-      const palette = weaponPalette(weapon);
-      for (let i = 0; i < HITS * STREAKS; i += 1) {
-        batch.streaks.mesh.setColorAt(i, i % 3 === 0 ? palette.tint : palette.hot);
-      }
-      for (let i = 0; i < HITS; i += 1) batch.flash.mesh.setColorAt(i, palette.hot);
-      batch.streaks.mesh.instanceColor.needsUpdate = true;
-      batch.flash.mesh.instanceColor.needsUpdate = true;
+      paletteRef.current = weaponPalette(weapon);
     }
+    const palette = paletteRef.current;
 
     const live = Math.min(HITS, sparks.length);
     for (let h = 0; h < live; h += 1) {
       const spark = sparks[h];
+      const crit = Boolean(spark.crit);
       const k = spark.age / spark.life;
       const heading = Math.atan2(spark.dx, spark.dz);
       const flash = batch.flash.items[h];
       flash.position.set(spark.x, spark.y, spark.z);
       flash.quaternion.copy(state.camera.quaternion);
-      flash.scale.setScalar(0.5 + k * 1.3);
-      flash.opacity = (1 - k) ** 2 * 0.9;
+      flash.scale.setScalar(crit ? 0.72 + k * 1.9 : 0.5 + k * 1.3);
+      flash.opacity = (1 - k) ** 2 * (crit ? 1 : 0.9);
+      batch.flash.mesh.setColorAt(h, crit ? CRIT_HOT : palette.hot);
+      const reachK = crit ? 1.42 : 1;
+      const thickK = crit ? 1.45 : 1;
       for (let i = 0; i < STREAKS; i += 1) {
-        const item = batch.streaks.items[h * STREAKS + i];
+        const idx = h * STREAKS + i;
+        const item = batch.streaks.items[idx];
         // 每次命中的散布不一样：拿落点坐标当种子
         const seed = spark.x * 3.1 + spark.z * 1.7 + i * 5.3;
         const a = hash(seed);
         const b = hash(seed + 1);
         const c = hash(seed + 2);
-        const az = heading + (a - 0.5) * 1.9;
+        const az = heading + (a - 0.5) * (crit ? 2.5 : 1.9);
         const lift = (b - 0.3) * 1.2;
-        const reach = (0.25 + c * 1.5) * (1 - (1 - k) ** 2);
+        const reach = (0.25 + c * 1.5) * reachK * (1 - (1 - k) ** 2);
         const vx = Math.sin(az) * Math.cos(lift);
         const vy = Math.sin(lift);
         const vz = Math.cos(az) * Math.cos(lift);
         item.position.set(spark.x + vx * reach, spark.y + vy * reach - k * k * 0.25, spark.z + vz * reach);
         aimAlong(item, vx, vy - k * 0.6, vz);
-        const thick = 0.02 * (1 - k * 0.5);
-        item.scale.set(thick, thick, (0.16 + c * 0.3) * (1 - k * 0.6));
+        const thick = 0.02 * thickK * (1 - k * 0.5);
+        item.scale.set(thick, thick, (0.16 + c * 0.3) * thickK * (1 - k * 0.6));
         item.opacity = (1 - k) ** 0.7;
+        batch.streaks.mesh.setColorAt(idx, crit ? (i % 2 ? CRIT_TINT : CRIT_HOT) : i % 3 === 0 ? palette.tint : palette.hot);
       }
     }
+    batch.streaks.mesh.instanceColor.needsUpdate = true;
+    batch.flash.mesh.instanceColor.needsUpdate = true;
     batch.streaks.sync(live * STREAKS);
     batch.flash.sync(live);
   });

@@ -9,6 +9,7 @@ import {
   gainXp,
   liveStats,
   rollDamage,
+  rollPlayerHit,
   rollDrops,
   spawnFloat,
   takeHit,
@@ -30,7 +31,7 @@ function strikePlayer(m, spec, dist, tx, tz, resetCd = true) {
   const dmg = rollDamage(spec.atk, liveStats().def);
   const nx = tx / Math.max(dist, 0.2);
   const nz = tz / Math.max(dist, 0.2);
-  takeHit(dmg);
+  takeHit(dmg, { x: m.x, z: m.z });
   if (m.kind === 'moss' || m.kind === 'mistVine') {
     const resist = liveStats().slowResist || 0;
     combat.slow = Math.max(combat.slow, 3.2 * (1 - resist));
@@ -60,6 +61,40 @@ function bossRespawnDelay(spec) {
   const rs = spec.respawnSec;
   if (rs && rs.length >= 2) return rs[0] + Math.random() * (rs[1] - rs[0]);
   return 16 + Math.random() * 14;
+}
+
+/** 这一下打出去该用哪种飘字：普通、技能、暴击、灼烧。 */
+export function damageFloatLook(mv, crit) {
+  const isSkill = mv.id === 'skill' || mv.id === 'whirl' || mv.id === 'wulai';
+  if (crit) return { style: 'crit', label: mv.id === 'whirl' ? '暴击' : `${mv.name} · 暴击`, crit: true };
+  if (isSkill) return { style: 'skill', label: mv.id === 'whirl' ? '' : mv.name, crit: false };
+  return { style: 'enemy', label: '', crit: false };
+}
+
+/** 怪物血条：受击时留下一条浅色的延迟扣血，过一小会儿再收掉。 */
+export function advanceBarState(m, spec, dt) {
+  const hp = Math.max(0, Math.min(1, m.hp / spec.hp));
+  if (m.barPrev == null) {
+    m.barPrev = hp;
+    m.barLag = hp;
+    m.barFlash = 0;
+    m.barLagDelay = 0;
+  }
+  if (hp < m.barPrev - 1e-5) {
+    m.barLag = Math.max(m.barLag ?? hp, m.barPrev);
+    m.barLagDelay = 0.26;
+    m.barFlash = 1;
+  } else if (hp > m.barPrev + 1e-5) {
+    m.barLag = hp;
+    m.barFlash = 0;
+  } else {
+    m.barLagDelay = Math.max(0, (m.barLagDelay || 0) - dt);
+    if (m.barLagDelay <= 0) m.barLag += (hp - m.barLag) * (1 - Math.exp(-dt * 6.5));
+  }
+  if (m.barLag == null || m.barLag < hp) m.barLag = hp;
+  m.barFlash = Math.max(0, (m.barFlash || 0) - dt * 4.5);
+  m.barPrev = hp;
+  return { hp, lag: m.barLag, flash: m.barFlash };
 }
 
 /**
@@ -119,6 +154,9 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame }) {
       m.hurt = 0;
       m.hitLock = 0;
       m.burnLock = 0;
+      m.barPrev = null;
+      m.barLag = null;
+      m.barFlash = 0;
       if (group) group.visible = true;
     }
     return;
@@ -148,19 +186,28 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame }) {
     const bodyR = (spec.radius || 0.5) * spec.scale;
     if (playerTarget && m.hitLock <= 0 && hitTest(world, m.x, m.z, bodyR)) {
       const me = liveStats();
-      let dmg = rollDamage(me.atk * mv.mult, spec.def);
-      if (m.kind === 'guest' && m.guarded) dmg = Math.max(1, Math.round(dmg * 0.22));
+      const hit = rollPlayerHit(me.atk * mv.mult, spec.def);
+      let dmg = hit.dmg;
+      let crit = hit.crit;
+      if (m.kind === 'guest' && m.guarded) {
+        dmg = Math.max(1, Math.round(dmg * 0.22));
+        crit = false;
+      }
       m.hp -= dmg;
-      m.hurt = world.move === 'whirl' ? 0.34 : mv.mult >= 1.5 ? 0.5 : 0.36;
+      m.hurt = crit ? 0.58 : world.move === 'whirl' ? 0.34 : mv.mult >= 1.5 ? 0.5 : 0.36;
       m.stun = mv.mult >= 1.5 ? 0.12 : 0.07;
       m.hitLock = mv.hitLock;
       const face = world.yaw || 0;
-      noteHit(m.x, m.y + 1.05, m.z, Math.sin(face), Math.cos(face));
-      spawnFloat(m.x, m.y + 1.55 * spec.scale, m.z, `-${dmg}`, mv.color, mv.mult >= 1.5 ? 1.35 : 1.08);
-      bang({
-        shake: world.move === 'whirl' ? 0.18 : 0.2 + mv.mult * 0.1,
-        stop: world.move === 'wulai' ? 0 : world.move === 'whirl' ? 0.022 : 0.05 + mv.mult * 0.025,
-      });
+      noteHit(m.x, m.y + 1.05, m.z, Math.sin(face), Math.cos(face), crit);
+      spawnFloat(m.x, m.y + 1.55 * spec.scale, m.z, `${dmg}`, mv.color, 1, damageFloatLook(mv, crit));
+      bang(
+        crit
+          ? { shake: 0.33 + Math.min(0.08, mv.mult * 0.025), stop: 0.1 }
+          : {
+            shake: world.move === 'whirl' ? 0.18 : 0.2 + mv.mult * 0.1,
+            stop: world.move === 'wulai' ? 0 : world.move === 'whirl' ? 0.022 : 0.05 + mv.mult * 0.025,
+          },
+      );
       if (world.move === 'whirl') fx.skill = Math.max(fx.skill, 0.1);
       if (m.hp <= 0) {
         m.dead = true;
@@ -182,7 +229,7 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame }) {
       m.hp -= dmg;
       m.hurt = 0.28;
       m.burnLock = pit.craterTick || 0.5;
-      spawnFloat(m.x, m.y + 1.45 * spec.scale, m.z, `-${dmg}`, '#ff4a12', 0.95);
+      spawnFloat(m.x, m.y + 1.45 * spec.scale, m.z, `${dmg}`, '#ff8a3a', 1, { style: 'dot' });
       if (m.hp <= 0) {
         m.dead = true;
         m.fade = DEATH_FADE;
@@ -252,6 +299,10 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame }) {
     m.z += (tz / len) * step;
     m.yaw = Math.atan2(tx, tz);
   }
+  // 停下出手时也要面向玩家，不然攻击动作看着像打空气。
+  if (!m.hold && playerTarget && !combat.dead && dist < spec.aggro && dist > 0.05) {
+    m.yaw = Math.atan2(px - m.x, pz - m.z);
+  }
   const limit = mapHalf() - 6;
   m.x = THREE.MathUtils.clamp(m.x, -limit, limit);
   m.z = THREE.MathUtils.clamp(m.z, -limit, limit);
@@ -268,17 +319,16 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame }) {
     body.rotation.z = Math.sin(m.hurt * 22) * 0.28;
   }
 
-  const showBar = dist < HP_BAR_DIST;
+  const showBar = dist < HP_BAR_DIST && (dist < 30 || m.hp < spec.hp || (m.barFlash || 0) > 0);
   if (bar) {
     bar.visible = showBar;
     if (showBar && camera) bar.lookAt(camera.position);
   }
-  if (showBar && fill) {
-    const barW = spec.boss ? 1.55 : 0.7;
-    const t = Math.max(0, m.hp / spec.hp);
-    fill.scale.x = Math.max(0.001, t);
-    fill.position.x = -(barW * (1 - t)) / 2;
-    if (spec.boss) fill.material.color.set(t > 0.35 ? '#ff5030' : '#ffcc44');
-    else fill.material.color.set(t > 0.35 ? '#e0543a' : '#ffcc44');
+  if (showBar && fill?.material?.uniforms) {
+    const state = advanceBarState(m, spec, dt);
+    const u = fill.material.uniforms;
+    u.uHp.value = state.hp;
+    u.uLag.value = state.lag;
+    u.uFlash.value = state.flash;
   }
 }

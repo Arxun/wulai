@@ -6,6 +6,8 @@ import { RIG_ATTACK } from '../monsters/sim';
 import { SPOTS } from '../maps/bujian-edge/layout';
 
 const CHAPTER_RIGS = ['moss', 'mite', 'wraith', 'guest', 'pineWraith', 'mistVine', 'woodborer', 'shade', 'brink'];
+const LEGION_RIGS = ['pebble', 'fox', 'crow', 'golem', 'oni', 'titan', 'wyrm', 'stone', 'ridgebeast', 'windling', 'talisman', 'talismanElder'];
+const EXTERNAL_RIGS = new Set(['fox', 'wyrm', 'ridgebeast', 'windling']);
 
 function readGlbJson(path) {
   const buf = readFileSync(new URL(path, import.meta.url));
@@ -44,6 +46,46 @@ describe('前三章怪物骨骼模型', () => {
       expect(attrs.WEIGHTS_0, kind).toBeGreaterThanOrEqual(0);
       expect(attrs.COLOR_0, kind).toBeGreaterThanOrEqual(0);
     }
+  });
+
+  it('第四~五程新怪全部走骨骼模型，且只有 Idle / Walk / Attack 三段动作', () => {
+    for (const kind of LEGION_RIGS) {
+      expect(MONSTER_KINDS[kind]?.rig, kind).toBe(true);
+      expect(isRiggedKind(kind), kind).toBe(true);
+      expect(MONSTER_RIG[kind], kind).toContain(`/models/monsters/${kind}.glb`);
+      expect(MONSTER_GLB[kind], kind).toBeUndefined();
+      const gltf = readGlbJson(`../../../../public/models/monsters/${kind}.glb`);
+      expect(gltf.skins?.length, kind).toBeGreaterThan(0);
+      expect(gltf.animations.map((clip) => clip.name).sort(), kind).toEqual(['Attack', 'Idle', 'Walk']);
+      if (EXTERNAL_RIGS.has(kind)) {
+        // 外部底座保留自己的配色或贴图：雾狸用材质色，赤鳞魇龙用贴图。
+        expect(gltf.materials?.length, kind).toBeGreaterThan(0);
+        const texture = (gltf.textures?.length ?? 0) > 0;
+        const color = gltf.materials.some((m) => {
+          const f = m.pbrMetallicRoughness?.baseColorFactor;
+          return Array.isArray(f) && (f[0] < 0.98 || f[1] < 0.98 || f[2] < 0.98);
+        });
+        expect(texture || color, kind).toBe(true);
+      } else {
+        expect(gltf.meshes[0].primitives[0].attributes.COLOR_0, kind).toBeGreaterThanOrEqual(0);
+      }
+    }
+    expect(MONSTER_RIG.wyrm).toContain('wyrm.glb');
+    expect(MONSTER_KINDS.talisman.name).toBe('岁签小妖');
+    expect(MONSTER_KINDS.talismanElder.name).toBe('大岁签');
+  });
+
+  it('第四程石脊兽、风灵与第五程岁签已经摆进地图', async () => {
+    const { luanshiMonsters } = await import('../maps/ch4-luanshi/spawns');
+    const { tingfengMonsters } = await import('../maps/ch4-tingfeng/spawns');
+    const { marketAMonsters } = await import('../maps/ch5-market-a/spawns');
+    const { marketBMonsters } = await import('../maps/ch5-market-b/spawns');
+    expect(new Set(luanshiMonsters().map((m) => m.kind))).toEqual(new Set(['ridgebeast', 'windling']));
+    expect(new Set(tingfengMonsters().map((m) => m.kind))).toEqual(new Set(['ridgebeast', 'windling']));
+    expect(marketAMonsters().filter((m) => m.kind === 'talisman').length).toBeGreaterThanOrEqual(4);
+    expect(marketAMonsters().some((m) => m.kind === 'talismanElder')).toBe(true);
+    expect(marketBMonsters().filter((m) => m.kind === 'talisman').length).toBeGreaterThanOrEqual(4);
+    expect(marketBMonsters().some((m) => m.kind === 'talismanElder')).toBe(true);
   });
 
   it('界外游魂仍保留人形手臂骨骼', () => {

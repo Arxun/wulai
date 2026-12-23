@@ -18,6 +18,16 @@ export const MAPS = {
   'ch4-luanshi': { id: 'ch4-luanshi', label: '乱石坡', load: () => import('./ch4-luanshi') },
   'ch4-tingfeng': { id: 'ch4-tingfeng', label: '听风台', load: () => import('./ch4-tingfeng') },
   'ch4-qingshan': { id: 'ch4-qingshan', label: '请山台', load: () => import('./ch4-qingshan') },
+  'ch5-nightroad': { id: 'ch5-nightroad', label: '夜路·云海边缘', load: () => import('./ch5-nightroad') },
+  'ch5-market-a': { id: 'ch5-market-a', label: '云海夜市·岁街', load: () => import('./ch5-market-a') },
+  'ch5-market-b': { id: 'ch5-market-b', label: '云海夜市·灯街', load: () => import('./ch5-market-b') },
+  'ch6-cloudroad': { id: 'ch6-cloudroad', label: '云海长路·天都峰山门', load: () => import('./ch6-cloudroad') },
+  'ch6-outer': { id: 'ch6-outer', label: '天都观外院·观星台·祭器库', load: () => import('./ch6-outer') },
+  'ch6-inner': { id: 'ch6-inner', label: '天都观内院·戒律廊·茶寮', load: () => import('./ch6-inner') },
+  'ch6-well': { id: 'ch6-well', label: '观后古井·祖井', load: () => import('./ch6-well') },
+  'ch7-stair': { id: 'ch7-stair', label: '来城入口', load: () => import('./ch7-stair') },
+  'ch7-street': { id: 'ch7-street', label: '门底街', load: () => import('./ch7-street') },
+  'ch7-gate': { id: 'ch7-gate', label: '门楼·守门台', load: () => import('./ch7-gate') },
 };
 
 export const DEFAULT_MAP_ID = 'banshan';

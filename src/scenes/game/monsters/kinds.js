@@ -20,6 +20,7 @@ export const MONSTER_KINDS = {
     count: 54,
     zone: { height: [-14, 6], minPath: 3.2, maxSlope: 0.42 },
     drop: { hp: 0.5, strawCloak: 0.02 },
+    rig: true,
   },
   fox: {
     name: '雾狸',
@@ -38,6 +39,7 @@ export const MONSTER_KINDS = {
     count: 42,
     zone: { height: [5, 16], minPath: 4, maxSlope: 0.46 },
     drop: { iron: 0.22, hp: 0.42, hpMid: 0.08, mp: 0.18, padded: 0.02, zhouKnot: 0.02 },
+    rig: true,
   },
   crow: {
     name: '赤鸦',
@@ -56,6 +58,7 @@ export const MONSTER_KINDS = {
     count: 33,
     zone: { height: [14, 26], minPath: 4.2, maxSlope: 0.55 },
     drop: { frost: 0.16, hp: 0.3, hpMid: 0.12, mp: 0.16, leather: 0.02 },
+    rig: true,
   },
   /** 第四程请山台。外形沿用岩灵，名字和数值按裂石精。 */
   stone: {
@@ -74,6 +77,7 @@ export const MONSTER_KINDS = {
     hpY: 1.65,
     count: 0,
     drop: {},
+    rig: true,
   },
   golem: {
     name: '岩灵',
@@ -92,6 +96,7 @@ export const MONSTER_KINDS = {
     count: 24,
     zone: { height: [22, 36], minPath: 4.5, maxSlope: 0.62 },
     drop: { ember: 0.2, hp: 0.35, hpMid: 0.3, mpBig: 0.12, leather: 0.04, daoRobe: 0.03 },
+    rig: true,
   },
   oni: {
     name: '山魈',
@@ -110,6 +115,7 @@ export const MONSTER_KINDS = {
     count: 12,
     zone: { height: [30, 72], minPath: 5, maxSlope: 0.7, near: [-72, -66, 42] },
     drop: { storm: 0.32, ember: 0.2, hpMid: 1, hpBig: 0.12, mpBig: 0.1, atkPowder: 0.12, defOintment: 0.12, xiaomanSpool: 0.03, oldDreamLamp: 0.03 },
+    rig: true,
   },
   /** 东北角 Boss：约 Lv10+、中装以上较稳 */
   titan: {
@@ -132,6 +138,7 @@ export const MONSTER_KINDS = {
     respawnSec: [110, 165],
     zone: { height: [-99, 99], minPath: 0, maxSlope: 0.92, anchor: [118, -118] },
     drop: { storm: 0.38, blood: 0.18, hpMid: 1, hpBig: 0.6, giantSoup: 0.15, focusIncense: 0.12, cityMail: 0.06, daoRobe: 0.05, xuanyiLeaf: 0.05 },
+    rig: true,
   },
   /** 东南角 Boss */
   wyrm: {
@@ -154,6 +161,7 @@ export const MONSTER_KINDS = {
     respawnSec: [110, 165],
     zone: { height: [-99, 99], minPath: 0, maxSlope: 0.92, anchor: [118, 118] },
     drop: { ember: 0.32, blood: 0.22, hpMid: 1, hpBig: 0.6, giantSoup: 0.12, focusIncense: 0.1, bloodVest: 0.06, asangKit: 0.04, zhouKnot: 0.04 },
+    rig: true,
   },
   /** 第一程山道。count 为 0，不进黄山的随机分布，只在门前山道按点摆。 */
   moss: {
@@ -329,5 +337,84 @@ export const MONSTER_KINDS = {
     drop: {},
     storyDrop: { shell: 0.55, phosphor: 0.4 },
     rig: true,
+  },
+
+  /** 第四程乱石坡/听风台：石脊兽、风灵（补充游怪，不挡主线）。 */
+  ridgebeast: {
+    name: '石脊兽',
+    hp: 420,
+    mp: 0,
+    atk: 48,
+    def: 15,
+    xp: 160,
+    aggro: 10,
+    range: 2.0,
+    speed: 2.6,
+    cd: 1.3,
+    scale: 1.15,
+    radius: 0.78,
+    hpY: 1.45,
+    count: 0,
+    rig: true,
+    zone: { height: [-99, 99], minPath: 3.2, maxSlope: 0.72 },
+    drop: { hp: 0.3, hpMid: 0.28, mp: 0.15 },
+  },
+  windling: {
+    name: '风灵',
+    hp: 340,
+    mp: 0,
+    atk: 46,
+    def: 12,
+    xp: 120,
+    aggro: 11,
+    range: 3.1,
+    speed: 3.6,
+    cd: 0.9,
+    scale: 1,
+    radius: 0.45,
+    hpY: 1.55,
+    count: 0,
+    rig: true,
+    zone: { height: [-99, 99], minPath: 3.2, maxSlope: 0.72 },
+    drop: { mp: 0.35, hp: 0.25, hpMid: 0.1 },
+  },
+  /** 第五程云海夜市：岁签小妖、大岁签。 */
+  talisman: {
+    name: '岁签小妖',
+    hp: 560,
+    mp: 0,
+    atk: 70,
+    def: 16,
+    xp: 180,
+    aggro: 10,
+    range: 1.55,
+    speed: 3.2,
+    cd: 0.8,
+    scale: 0.9,
+    radius: 0.42,
+    hpY: 1.12,
+    count: 0,
+    rig: true,
+    zone: { height: [-99, 99], minPath: 2.4, maxSlope: 0.9 },
+    drop: { hpMid: 0.22, mp: 0.1, hp: 0.2 },
+  },
+  talismanElder: {
+    name: '大岁签',
+    hp: 1800,
+    mp: 0,
+    atk: 100,
+    def: 26,
+    xp: 480,
+    aggro: 11,
+    range: 2.1,
+    speed: 2.2,
+    cd: 1.1,
+    scale: 1.15,
+    radius: 0.72,
+    hpY: 1.95,
+    count: 0,
+    rig: true,
+    zone: { height: [-99, 99], minPath: 2.4, maxSlope: 0.9 },
+    drop: { hpBig: 0.25, hpMid: 0.6, mpBig: 0.2 },
   },
 };

@@ -245,7 +245,8 @@ export function makeFlowerGeometry(
   } = {},
 ) {
   const rnd = mulberry32(seed + 91);
-  const parts = [makeGrassGeometry(points, { blades, height: height * 0.8, seed, palette })];
+  const grass = makeGrassGeometry(points, { blades, height: height * 0.8, seed, palette });
+  const parts = [grass.index ? grass.toNonIndexed() : grass];
   for (const pt of points) {
     const n = 2 + Math.floor(rnd() * 2);
     for (let i = 0; i < n; i++) {

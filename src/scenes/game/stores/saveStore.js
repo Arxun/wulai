@@ -151,7 +151,7 @@ export function normalizeSlot(raw) {
     yaw: num(raw.yaw, Math.PI),
     camYaw: num(raw.camYaw, Math.PI),
     camPitch: clamp(num(raw.camPitch, 0.3), -0.25, 1.15),
-    camDist: clamp(num(raw.camDist, 5.2), 2.8, 18),
+    camDist: clamp(num(raw.camDist, 5.2), 2.8, 9),
     su7: !!raw.su7,
     inCar: !!raw.inCar && !!raw.su7,
     nitro: clamp(Math.round(num(raw.nitro, 0)), 0, 3),
@@ -299,6 +299,7 @@ export async function applySave(slot) {
   s.camPitch = data.camPitch;
   s.camDist = data.camDist;
   s.camEyeY = y + (data.inCar ? 1.15 : 1.3);
+  s.camSnap = true;
   s.vy = 0;
   s.air = false;
   s.charging = false;

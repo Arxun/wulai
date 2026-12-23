@@ -1,12 +1,12 @@
-import { pushCircleAABBs } from '../push';
-import { pushCircles } from '../kit/block';
+import { pushCircleAABBs, pushCircleOBBs } from '../push';
+import { gridCircles, pushCircles } from '../kit/block';
 import { pushStoneGate } from '../kit/stoneGate';
 import { pushInside } from '../kit/terrain';
 import { LINKS } from '../links';
 import { chapter } from '../../story/chapter1';
 import { getDress } from './dress';
 import { edgeOver } from './heightfield';
-import { HOUSES, SHRINE } from './layout';
+import { CUSTOM_SOLIDS, EXTRA_BUILDINGS, EXTRA_PROPS, HOUSES, SHRINE } from './layout';
 
 const SOUTH_GATE = LINKS.bujian.leave.find((g) => g.kind === 'gate');
 
@@ -16,6 +16,12 @@ const SOUTH_GATE = LINKS.bujian.leave.find((g) => g.kind === 'gate');
  */
 const NORTH_FENCE = { x: 0, z: -29.2, hw: 5.2, hd: 0.5 };
 
+const EXTRA_OBB = [
+  ...EXTRA_BUILDINGS.map((b) => ({ x: b.x, z: b.z, yaw: b.yaw, hw: b.hw, hd: b.hd })),
+  ...CUSTOM_SOLIDS,
+];
+const EXTRA_GRID = gridCircles(EXTRA_PROPS.filter((p) => p.block).map((p) => ({ x: p.x, z: p.z, r: p.block })));
+
 export function resolvePlayerObstacles(px, pz) {
   const boxes = [
     ...HOUSES.map((h) => ({ x: h.x, z: h.z, hw: h.w / 2, hd: h.d / 2 })),
@@ -24,15 +30,18 @@ export function resolvePlayerObstacles(px, pz) {
   ];
   if (chapter.beat !== 'rite' && chapter.beat !== 'envoy') boxes.push(NORTH_FENCE);
   const wall = pushCircleAABBs(px, pz, 0.34, boxes);
-  const tree = pushCircles(wall.x, wall.z, 0.34, getDress().grid);
-  const rim = pushInside(edgeOver, tree, 0.4);
+  const extraWall = pushCircleOBBs(wall.x, wall.z, 0.34, EXTRA_OBB);
+  const tree = pushCircles(extraWall.x, extraWall.z, 0.34, getDress().grid);
+  const extraTree = pushCircles(tree.x, tree.z, 0.34, EXTRA_GRID);
+  const rim = pushInside(edgeOver, extraTree, 0.4);
   const gate = SOUTH_GATE ? pushStoneGate(rim, SOUTH_GATE) : rim;
+  const lastNormal = gate.hit ? gate : rim.hit ? rim : extraTree.hit ? extraTree : tree.hit ? tree : extraWall.hit ? extraWall : wall;
   return {
     x: gate.x,
     z: gate.z,
-    nx: gate.hit ? gate.nx : rim.hit ? rim.nx : tree.hit ? tree.nx : wall.nx,
-    nz: gate.hit ? gate.nz : rim.hit ? rim.nz : tree.hit ? tree.nz : wall.nz,
-    hit: wall.hit || tree.hit || rim.hit || gate.hit,
+    nx: lastNormal.nx,
+    nz: lastNormal.nz,
+    hit: wall.hit || extraWall.hit || tree.hit || extraTree.hit || rim.hit || gate.hit,
   };
 }
 
