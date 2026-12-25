@@ -1,4 +1,5 @@
 import { MOVES, resetMoves } from '../../../lib/animation/combatMoves';
+import { innerBuffModifiers } from '../skills/buff/buffSkillDefs';
 import { getMapId } from '../maps/registry';
 import {
   ACCESSORIES,
@@ -166,7 +167,7 @@ export const combat = {
   /** 临时增益药剩余秒数：{ atk, def, maxHp, mpRegen }；不存档 */
   buffs: { atk: 0, def: 0, maxHp: 0, mpRegen: 0 },
   /** 背包里还没喝的临时增益药 */
-  buffPots: { atkPowder: 0, defOintment: 0, giantSoup: 0, focusIncense: 0 },
+  buffPots: { atkPowder: 0, defOintment: 0, giantSoup: 0, focusIncense: 0, cleansePowder: 2, swiftPowder: 2 },
   pots: { ...START_POTS },
   /** 永久成长药已经服下的属性加成（不随等级/装备变化） */
   permanent: { maxHp: 0, maxMp: 0, atk: 0, def: 0 },
@@ -195,6 +196,12 @@ export const combat = {
   skills: ['attack', 'skill', 'whirl', 'wulai'],
   /** 苔缠、雾缠枝缠上之后的迟滞，秒。清苔水清掉。 */
   slow: 0,
+  /** Eteru 术法 1–8 冷却剩余秒数（键为 '1'..'8'），瞬态不存档 */
+  eteruCds: {},
+  /** 内功增益（金刚护体/回春诀/聚气诀/锐金诀）激活剩余秒数，瞬态不存档 */
+  innerBuffs: {},
+  /** 内功增益冷却剩余秒数（键为内功 id），瞬态不存档 */
+  innerBuffCds: {},
 };
 
 /** 地上的掉落物。Loot.jsx 每帧读这份。 */
@@ -230,7 +237,7 @@ export function resetCombat() {
   combat.accessory = '';
   combat.ownedAccessory = {};
   combat.buffs = { atk: 0, def: 0, maxHp: 0, mpRegen: 0 };
-  combat.buffPots = { atkPowder: 0, defOintment: 0, giantSoup: 0, focusIncense: 0 };
+  combat.buffPots = { atkPowder: 0, defOintment: 0, giantSoup: 0, focusIncense: 0, cleansePowder: 2, swiftPowder: 2 };
   combat.pots = { ...START_POTS };
   combat.permanent = { maxHp: 0, maxMp: 0, atk: 0, def: 0 };
   combat.permanentPots = { bodyDew: 0, edgeSand: 0, guardPowder: 0, spiritDew: 0 };
@@ -245,6 +252,9 @@ export function resetCombat() {
   combat.deathAge = 0;
   combat.wulaiCd = 0;
   combat.whirlCd = 0;
+  combat.eteruCds = {};
+  combat.innerBuffs = {};
+  combat.innerBuffCds = {};
   combat.skills = ['attack', 'skill', 'whirl', 'wulai'];
   resetMoves(world);
   world.striking = false;
@@ -266,12 +276,12 @@ export function resetCombat() {
 /** 黄山步道已经是第四程的山脊步道，不再往西北角丢自由区的剑。 */
 export function spawnMapStarterLoot() {}
 
-export function liveStats() {
+function computeLiveStatsWithGear(equip) {
   const s = statsAt(combat.level);
-  const w = WEAPONS[combat.weapon] || null;
+  const w = WEAPONS[equip.weapon] || null;
   const perm = combat.permanent || { maxHp: 0, maxMp: 0, atk: 0, def: 0 };
-  const armor = ARMORS[combat.armor] || null;
-  const acc = ACCESSORIES[combat.accessory] || null;
+  const armor = ARMORS[equip.armor] || null;
+  const acc = ACCESSORIES[equip.accessory] || null;
   let maxHp = s.maxHp + (perm.maxHp || 0) + (armor?.maxHp || 0) + (acc?.maxHp || 0);
   let maxMp = s.maxMp + (perm.maxMp || 0) + (armor?.maxMp || 0) + (acc?.maxMp || 0);
   let atk = s.atk + (w ? w.atk : 0) + (perm.atk || 0) + (acc?.atk || 0);
@@ -280,6 +290,10 @@ export function liveStats() {
   if ((buffs.atk || 0) > 0) atk = Math.round(atk * (1 + BUFF_ITEMS.atkPowder.amount));
   if ((buffs.def || 0) > 0) def = Math.round(def * (1 + BUFF_ITEMS.defOintment.amount));
   if ((buffs.maxHp || 0) > 0) maxHp = Math.round(maxHp * (1 + BUFF_ITEMS.giantSoup.amount));
+  // 内功增益（武功·内功 4 诀）：独立乘区，与药粉/药膏加成可叠加，瞬态不存档
+  const ib = innerBuffModifiers(combat.innerBuffs);
+  if (ib.atkPct > 0) atk = Math.round(atk * (1 + ib.atkPct));
+  if (ib.defPct > 0) def = Math.round(def * (1 + ib.defPct));
   return {
     ...s,
     maxHp,
@@ -299,6 +313,28 @@ export function liveStats() {
   };
 }
 
+export function liveStats() {
+  return computeLiveStatsWithGear({ weapon: combat.weapon, armor: combat.armor, accessory: combat.accessory });
+}
+
+/** 预览把某件装备穿上后的面板数值（不改 combat 状态；换装对比用，公式与 liveStats 完全一致）。 */
+export function previewGearStats(kind, id) {
+  const equip = { weapon: combat.weapon, armor: combat.armor, accessory: combat.accessory };
+  if (kind in equip) equip[kind] = id;
+  const before = liveStats();
+  const after = computeLiveStatsWithGear(equip);
+  return {
+    before,
+    after,
+    deltas: {
+      maxHp: after.maxHp - before.maxHp,
+      maxMp: after.maxMp - before.maxMp,
+      atk: after.atk - before.atk,
+      def: after.def - before.def,
+    },
+  };
+}
+
 /** 当前每秒回蓝（含凝神香临时增益）。 */
 export function mpRegenRate() {
   const buffs = combat.buffs || {};
@@ -310,12 +346,14 @@ export function tickBuffs(dt) {
   const buffs = combat.buffs;
   if (!buffs || !(dt > 0)) return;
   let ended = false;
-  for (const key of ['atk', 'def', 'maxHp', 'mpRegen']) {
+  for (const key of ['atk', 'def', 'maxHp', 'mpRegen', 'speed', 'cleanse']) {
     if ((buffs[key] || 0) > 0) {
       buffs[key] = Math.max(0, buffs[key] - dt);
       if (buffs[key] === 0) ended = true;
     }
   }
+  // 清苔散防缠期：每帧压制迟滞减速（等效免疫苔缠/雾缠，无需改动 sim.js）
+  if ((buffs.cleanse || 0) > 0 && combat.slow > 0) combat.slow = 0;
   if (ended) {
     const s = liveStats();
     combat.hp = Math.min(combat.hp, s.maxHp);
@@ -344,15 +382,27 @@ export function useBuffItem(id) {
   }
   combat.buffPots[id] -= 1;
   combat.buffs[item.stat] = item.duration;
+  if (item.stat === 'cleanse') {
+    combat.slow = 0;
+    combat.toast = `服下清苔散 · 苔缠尽散，${item.duration}秒内不惧缠绕`;
+    combat.toastAge = 2.6;
+    return true;
+  }
   if (item.stat === 'maxHp') {
     const s = liveStats();
     combat.hp = Math.min(s.maxHp, combat.hp + Math.round(s.maxHp * 0.1));
   }
-  const label = { atk: '攻击', def: '防御', maxHp: '最大生命', mpRegen: '回蓝' }[item.stat] || item.stat;
+  const label = { atk: '攻击', def: '防御', maxHp: '最大生命', mpRegen: '回蓝', speed: '移速' }[item.stat] || item.stat;
   const pct = Math.round(item.amount * 100);
   combat.toast = `服下${item.name} · ${label} +${pct}% · ${item.duration}秒`;
   combat.toastAge = 2.6;
   return true;
+}
+
+/** 神行散移速倍率（供 Player 移动速度公式调用，默认 1）。 */
+export function playerSpeedMult() {
+  const left = combat.buffs?.speed || 0;
+  return left > 0 ? 1 + (BUFF_ITEMS.swiftPowder?.amount ?? 0.2) : 1;
 }
 
 /** 已服用的次数（按永久加成折算，存档只需保存 permanent 四项）。 */
@@ -469,6 +519,7 @@ export function takeHit(dmg, from) {
     combat.toast = '';
     combat.toastAge = 0;
     combat.buffs = { atk: 0, def: 0, maxHp: 0, mpRegen: 0 };
+    combat.innerBuffs = {};
     resetMoves(world);
     world.lock = false;
     world.striking = false;
@@ -646,6 +697,8 @@ export function rollDrops(table, x, z) {
     if (ACCESSORIES[id] && combat.ownedAccessory?.[id]) continue;
     if (Math.random() < p) spawnLoot(x, z, id);
   }
+  // 清苔散/神行散小药袋惊喜掉落（6% 额外掉其一，不改动 kinds.js 原掉落表）
+  if (Math.random() < 0.06) spawnLoot(x, z, Math.random() < 0.5 ? 'cleansePowder' : 'swiftPowder');
 }
 
 const PICK_R = 1.6;

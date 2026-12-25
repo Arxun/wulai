@@ -1,112 +1,118 @@
-import { useCallback, useEffect, useRef } from 'react';
-import { mobileKeys, setMobileKey } from './mobileInputStore';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { clearAnalogMove, setAnalogMove } from './mobileInputStore';
 import { mobileLayout } from './mobileLayoutStore';
-import { discDeltaFromClient } from './viewRotationCoords';
+import { clientToRootLocal } from './viewRotationCoords';
 
-const SECTORS = {
-  up: 'ArrowUp',
-  down: 'ArrowDown',
-  left: 'ArrowLeft',
-  right: 'ArrowRight',
-};
+const RING_R = 66;
+const KNOB_MAX = 56;
+const ZONE_HALF = 104;
 
-const ARROW_CODES = Object.values(SECTORS);
-
-/** 相对圆心角度：0=上，顺时针为正；每方向占 90° */
-function sectorAt(dx, dy, dead = 14) {
-  if (Math.hypot(dx, dy) < dead) return null;
-  const deg = (Math.atan2(dx, -dy) * 180) / Math.PI;
-  if (deg >= -45 && deg < 45) return 'up';
-  if (deg >= 45 && deg < 135) return 'right';
-  if (deg >= 135 || deg < -135) return 'down';
-  return 'left';
+function clamp(v, lo, hi) {
+  return Math.max(lo, Math.min(hi, v));
 }
 
-function syncArrowKeys(activeSectors) {
-  for (const code of ARROW_CODES) mobileKeys.delete(code);
-  for (const id of activeSectors) setMobileKey(SECTORS[id], true);
-}
-
+/**
+ * 360° 浮动摇杆：手指落在左下摇杆区内任意位置，底盘即以该点为圆心出现（限制在区内）；
+ * 拖到哪指哪，可平滑斜走，模拟量方向实时写进 mobileInputStore.analogMove，不再离散成四个方向键。
+ */
 export default function MobileMovePad() {
-  const discRef = useRef(null);
-  /** @type {React.MutableRefObject<Map<number, string|null>>} */
-  const pointers = useRef(new Map());
+  const zoneRef = useRef(null);
+  const pointerId = useRef(null);
+  const originLocal = useRef({ x: 0, y: 0 });
+  const [active, setActive] = useState(false);
+  const [originOffset, setOriginOffset] = useState({ x: 0, y: 0 });
+  const [knob, setKnob] = useState({ x: 0, y: 0 });
 
-  const recompute = useCallback(() => {
-    const set = new Set();
-    for (const s of pointers.current.values()) {
-      if (s) set.add(s);
-    }
-    syncArrowKeys(set);
+  const reset = useCallback(() => {
+    pointerId.current = null;
+    setActive(false);
+    setOriginOffset({ x: 0, y: 0 });
+    setKnob({ x: 0, y: 0 });
+    clearAnalogMove();
   }, []);
 
-  useEffect(
-    () => () => {
-      for (const code of ARROW_CODES) mobileKeys.delete(code);
-    },
-    [],
-  );
+  useEffect(() => () => clearAnalogMove(), []);
 
-  const localPoint = (e) => {
-    const el = discRef.current;
-    if (!el) return { dx: 0, dy: 0 };
-    const root = el.closest('.mobile-view-rotator');
-    if (mobileLayout.viewRotation && root) {
-      return discDeltaFromClient(root, el, e.clientX, e.clientY, mobileLayout.viewRotation);
+  const localTouch = (clientX, clientY) => {
+    const el = zoneRef.current;
+    const root = el?.closest('.mobile-view-rotator') || null;
+    const rot = mobileLayout.viewRotation || 0;
+    if (root) {
+      const p = clientToRootLocal(root, clientX, clientY, rot);
+      const r = el.getBoundingClientRect();
+      const c = clientToRootLocal(root, r.left + r.width / 2, r.top + r.height / 2, rot);
+      return { x: p.localX - c.localX, y: p.localY - c.localY };
     }
     const r = el.getBoundingClientRect();
-    const cx = r.left + r.width / 2;
-    const cy = r.top + r.height / 2;
-    return { dx: e.clientX - cx, dy: e.clientY - cy };
+    return { x: clientX - (r.left + r.width / 2), y: clientY - (r.top + r.height / 2) };
   };
 
-  const bind = {
-    onPointerDown: (e) => {
-      e.preventDefault();
-      e.currentTarget.setPointerCapture?.(e.pointerId);
-      const { dx, dy } = localPoint(e);
-      pointers.current.set(e.pointerId, sectorAt(dx, dy));
-      recompute();
-    },
-    onPointerMove: (e) => {
-      if (!pointers.current.has(e.pointerId)) return;
-      const { dx, dy } = localPoint(e);
-      pointers.current.set(e.pointerId, sectorAt(dx, dy));
-      recompute();
-    },
-    onPointerUp: (e) => {
-      pointers.current.delete(e.pointerId);
-      recompute();
-      e.currentTarget.releasePointerCapture?.(e.pointerId);
-    },
-    onPointerCancel: (e) => {
-      pointers.current.delete(e.pointerId);
-      recompute();
-    },
+  const updateFromClient = (clientX, clientY) => {
+    const p = localTouch(clientX, clientY);
+    const dx = p.x - originLocal.current.x;
+    const dy = p.y - originLocal.current.y;
+    const mag = Math.hypot(dx, dy);
+    const k = mag > KNOB_MAX ? KNOB_MAX / mag : 1;
+    const kx = dx * k, ky = dy * k;
+    setKnob({ x: kx, y: ky });
+    setAnalogMove(kx / KNOB_MAX, -ky / KNOB_MAX);
   };
 
   return (
-    <div className="mobile-dpad" aria-label="方向">
-      <div className="mobile-dpad__ring" aria-hidden />
-      <button
-        type="button"
-        ref={discRef}
-        className="mobile-dpad__disc"
-        aria-label="方向盘"
-        {...bind}
-      />
-      <span className="mobile-dpad__hint mobile-dpad__hint--up" aria-hidden>
-        ↑
-      </span>
-      <span className="mobile-dpad__hint mobile-dpad__hint--down" aria-hidden>
-        ↓
-      </span>
-      <span className="mobile-dpad__hint mobile-dpad__hint--left" aria-hidden>
-        ←
-      </span>
-      <span className="mobile-dpad__hint mobile-dpad__hint--right" aria-hidden>
-        →
-      </span>
+    <div
+      ref={zoneRef}
+      className={`mobile-joy${active ? ' mobile-joy--active' : ''}`}
+      aria-label="移动摇杆"
+      onPointerDown={(e) => {
+        if (pointerId.current !== null) return;
+        e.preventDefault();
+        const el = zoneRef.current;
+        pointerId.current = e.pointerId;
+        try {
+          el?.setPointerCapture?.(e.pointerId);
+        } catch {
+          // 合成事件或某些浏览器不支持捕获时仍用指针 id 过滤，不会卡住。
+        }
+        const p = localTouch(e.clientX, e.clientY);
+        const ox = clamp(p.x, -(ZONE_HALF - RING_R * 0.55), ZONE_HALF - RING_R * 0.55);
+        const oy = clamp(p.y, -(ZONE_HALF - RING_R * 0.55), ZONE_HALF - RING_R * 0.55);
+        // 圆心局部坐标与触点一致（不夹断触点的起手方向），仅视觉底盘位置夹在区内：
+        originLocal.current = { x: p.x, y: p.y };
+        setOriginOffset({ x: ox, y: oy });
+        setActive(true);
+        setKnob({ x: 0, y: 0 });
+        setAnalogMove(0, 0);
+      }}
+      onPointerMove={(e) => {
+        if (pointerId.current !== e.pointerId) return;
+        e.preventDefault();
+        updateFromClient(e.clientX, e.clientY);
+      }}
+      onPointerUp={(e) => {
+        if (pointerId.current !== e.pointerId) return;
+        try {
+          zoneRef.current?.releasePointerCapture?.(e.pointerId);
+        } catch {
+          // 忽略已释放的捕获。
+        }
+        reset();
+      }}
+      onPointerCancel={(e) => {
+        if (pointerId.current === e.pointerId) reset();
+      }}
+      onLostPointerCapture={() => {
+        if (pointerId.current !== null) reset();
+      }}
+    >
+      <div
+        className="mobile-joy__base"
+        style={{ transform: `translate(calc(-50% + ${originOffset.x}px), calc(-50% + ${originOffset.y}px))` }}
+      >
+        <div
+          className="mobile-joy__knob"
+          style={{ transform: `translate(calc(-50% + ${knob.x}px), calc(-50% + ${knob.y}px))` }}
+        />
+      </div>
     </div>
   );
 }

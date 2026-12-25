@@ -6,6 +6,7 @@ import Stand from '../../story/Stand';
 import { chapter, chapterView, leaveRoad, leaveToEast, leaveToWest, noteBoss, noteGuestGuard, noteRoad, returnInn } from '../../story/chapter1';
 import { hasRelic } from '../../story/relics';
 import { world } from '../../stores/combatStore';
+import { FxLight } from '../../fx/FxLight';
 import { publicUrl } from '../../../../lib/publicUrl';
 import FacetMesh from '../../../../lib/components/FacetMesh';
 import GridGround from '../kit/GridGround';
@@ -19,6 +20,30 @@ import { gateOf } from '../links';
 import { getMeadow, groundPaint } from './dress';
 import { BRIDGE, CREEK, GRID_X, GRID_Z, bridgeEnds, groundHeight, roadCenterX, terrainHeight } from './heightfield';
 import { roadMonsters } from './spawns';
+import { APPROACH_LANTERNS, buildApproachGeometry } from './buildApproach';
+
+/** 南口过渡段：回望可见雨雾里的半山居灯火，两座石灯笼照一段青石板小路再进山弯。 */
+function RoadApproach() {
+  const geo = useMemo(() => buildApproachGeometry(), []);
+  useEffect(
+    () => () => {
+      geo.solid.dispose();
+      geo.glow.dispose();
+    },
+    [geo],
+  );
+  return (
+    <group>
+      <FacetMesh geometry={geo.solid} roughness={0.9} />
+      <mesh geometry={geo.glow}>
+        <meshBasicMaterial vertexColors toneMapped={false} />
+      </mesh>
+      {APPROACH_LANTERNS.map((l, i) => (
+        <FxLight key={i} position={[l.x, l.y + 1.25, l.z]} color="#ffc070" intensity={3.2} distance={7.5} decay={2} />
+      ))}
+    </group>
+  );
+}
 
 function Prop({ kind, ...props }) {
   const geometry = useMemo(() => propMesh(kind), [kind]);
@@ -129,6 +154,7 @@ export default function YudaoScene() {
     <group>
       <GridGround heightAt={groundHeight} xs={GRID_X} zs={GRID_Z} paint={groundPaint} />
       <Flagstones />
+      <RoadApproach />
       <Meadow points={getMeadow()} />
       <Stream points={CREEK} heightAt={groundHeight} step={1.25} color="#5f7f86" shallow="#9fb4b4" />
       <StoneBridge deck={BRIDGE} y0={deckWest} y1={deckEast} />

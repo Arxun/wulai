@@ -347,7 +347,7 @@ describe('Xiaowu standalone skeletal preview asset', () => {
     }
   });
 
-  it.each([['Walk', .63], ['Jog', .46], ['Run', .36]])('%s keeps a narrow, forward-facing stance without foot drift', (name, stance) => {
+  it.each([['Walk', .63], ['Jog', .46], ['Run', .362]])('%s keeps a narrow, forward-facing stance without foot drift', (name, stance) => {
     const pose = loaded.animations.find((clip) => clip.name === name);
     const mixer = new AnimationMixer(loaded.scene);
     const action = mixer.clipAction(pose).play();
@@ -377,29 +377,32 @@ describe('Xiaowu standalone skeletal preview asset', () => {
         0, high - low - .025,
       );
     });
-    let largestError = 0;
-    const stanceX = [];
-    for (let i = 0; i < 80; i++) {
-      const phase = i / 80;
-      mixer.setTime(pose.duration * phase);
-      loaded.scene.updateMatrixWorld(true);
-      const ankles = getFeet();
-      expect(ankles[1].x - ankles[0].x).toBeGreaterThan(.105);
-      expect(ankles[1].x - ankles[0].x).toBeLessThan(.130);
-      for (const [j, foot] of ankles.entries()) {
-        const cycle = (phase + j / 2) % 1;
-        if (cycle > .015 && cycle < stance - .015) {
-          largestError = Math.max(largestError, Math.abs(foot.y - bind[j].y));
-          stanceX[j] ??= foot.x;
-          expect(Math.abs(foot.x - stanceX[j])).toBeLessThan(.003);
-          const shoe = shoeAxes[j].clone().applyQuaternion(feet[j].getWorldQuaternion(new Quaternion()));
-          expect(Math.abs(Math.atan2(shoe.x, shoe.z))).toBeLessThan(.12);
+    try {
+      let largestError = 0;
+      const stanceX = [];
+      for (let i = 0; i < 80; i++) {
+        const phase = i / 80;
+        mixer.setTime(pose.duration * phase);
+        loaded.scene.updateMatrixWorld(true);
+        const ankles = getFeet();
+        expect(ankles[1].x - ankles[0].x).toBeGreaterThan(.105);
+        expect(ankles[1].x - ankles[0].x).toBeLessThan(.130);
+        for (const [j, foot] of ankles.entries()) {
+          const cycle = (phase + j / 2) % 1;
+          if (cycle > .015 && cycle < stance - .015) {
+            largestError = Math.max(largestError, Math.abs(foot.y - bind[j].y));
+            stanceX[j] ??= foot.x;
+            expect(Math.abs(foot.x - stanceX[j])).toBeLessThan(.003);
+            const shoe = shoeAxes[j].clone().applyQuaternion(feet[j].getWorldQuaternion(new Quaternion()));
+            expect(Math.abs(Math.atan2(shoe.x, shoe.z))).toBeLessThan(.12);
+          }
         }
       }
+      expect(largestError).toBeLessThan(.008);
+    } finally {
+      action.stop();
+      mixer.uncacheRoot(loaded.scene);
     }
-    action.stop();
-    mixer.uncacheRoot(loaded.scene);
-    expect(largestError).toBeLessThan(.008);
   });
 
   it('does not bounce the body on every running step', () => {
@@ -452,7 +455,7 @@ describe('Xiaowu standalone skeletal preview asset', () => {
     const clip = loaded.animations.find((item) => item.name === name);
     const mixer = new AnimationMixer(loaded.scene);
     mixer.clipAction(clip).play();
-    const stance = { Walk: .63, Jog: .46, Run: .36 }[name];
+    const stance = { Walk: .63, Jog: .46, Run: .362 }[name];
     const hip = new Vector3();
     const knee = new Vector3();
     const ankle = new Vector3();
@@ -496,6 +499,7 @@ describe('Xiaowu standalone skeletal preview asset', () => {
     const jogMotion = sample(jog);
     const runMotion = sample(run);
     mixer.uncacheRoot(loaded.scene);
+    if (runMotion.flight.some((f) => f <= 3)) console.log('DEBUG CADENCE restY=', restY, 'jogFlight=', jogMotion.flight, 'runFlight=', runMotion.flight);
     expect(jogMotion.flight).toEqual([0, 0]);
     for (const frames of runMotion.flight) expect(frames).toBeGreaterThan(3);
 
@@ -503,6 +507,160 @@ describe('Xiaowu standalone skeletal preview asset', () => {
       const size = track.getValueSize();
       const last = track.values.length - size;
       for (let i = 0; i < size; i++) expect(track.values[i]).toBeCloseTo(track.values[last + i], 5);
+    }
+  });
+
+  it('Run keeps ankle sagittal flexion natural without sideways roll, and flicks heel back behind hip', () => {
+    const clip = loaded.animations.find(({ name }) => name === 'Run');
+    const mixer = new AnimationMixer(loaded.scene);
+    mixer.clipAction(clip).play();
+    loaded.scene.updateMatrixWorld(true);
+    const motion = loaded.scene.getObjectByName('Motion');
+    const feet = ['Foot_R', 'Foot_L'].map((side) => loaded.scene.getObjectByName(side));
+    const bindQ = feet.map((f) => f.quaternion.clone());
+    const bindY = feet.map((f) => f.getWorldPosition(new Vector3()).y);
+    let maxFlexX = 0, maxSwing = 0, bestLift = 0, bestBackZ = 0;
+    try {
+      for (let i = 0; i < 96; i++) {
+        mixer.setTime(clip.duration * (i / 96));
+        loaded.scene.updateMatrixWorld(true);
+        for (const [j, foot] of feet.entries()) {
+          const q = bindQ[j].clone().invert().multiply(foot.quaternion);
+          // Swing-twist decomposition around lateral X: twist X = sagittal flexion, swing = lateral yaw/roll skew.
+          const tl = Math.hypot(q.x, q.w) || 1;
+          const qTwistInv = new Quaternion(-q.x / tl, 0, 0, q.w / tl).normalize();
+          const qSwing = q.clone().multiply(qTwistInv).normalize();
+          maxFlexX = Math.max(maxFlexX, 2 * Math.acos(Math.min(1, Math.abs(q.w / tl))) * 180 / Math.PI);
+          maxSwing = Math.max(maxSwing, 2 * Math.acos(Math.min(1, Math.abs(qSwing.w))) * 180 / Math.PI);
+          const pos = foot.getWorldPosition(new Vector3());
+          const lift = (pos.y - bindY[j]) * 1.906;
+          const backM = (motion.getWorldPosition(new Vector3()).z - pos.z) * 1.906;
+          if (lift > bestLift) { bestLift = lift; bestBackZ = backM; }
+        }
+      }
+    } finally {
+      mixer.stopAllAction();
+      mixer.uncacheRoot(loaded.scene);
+    }
+    expect(maxFlexX).toBeLessThan(58); // anatomical sagittal ankle ROM
+    expect(maxSwing).toBeLessThan(20); // no sideways ankle twist/roll ("broken ankle" guard)
+    expect(bestLift).toBeGreaterThan(.24); // heel visibly lifts in recovery
+    expect(bestBackZ).toBeGreaterThan(.2); // and flicks back behind the hip, not forward
+  });
+
+  it('Run throws the thigh back and kicks the heel up with sole flipped upward instead of tucking inward', () => {
+    const clip = loaded.animations.find(({ name }) => name === 'Run');
+    const mixer = new AnimationMixer(loaded.scene);
+    const action = mixer.clipAction(clip).play();
+    loaded.scene.updateMatrixWorld(true);
+    const feet = ['Foot_R', 'Foot_L'].map((side) => loaded.scene.getObjectByName(side));
+    const bindY = feet.map((f) => f.getWorldPosition(new Vector3()).y);
+    let maxThighBackDeg = 0;
+    let bestScore = -Infinity;
+    const peak = { soleY: 0, soleZ: 0, toeZ: 0, aboveKneeM: 0, behindHipM: 0 };
+    try {
+      for (let i = 0; i < 120; i++) {
+        mixer.setTime(clip.duration * (i / 120));
+        loaded.scene.updateMatrixWorld(true);
+        for (const [j, side] of ['R', 'L'].entries()) {
+          const hip = loaded.scene.getObjectByName(`Thigh_${side}`).getWorldPosition(new Vector3());
+          const knee = loaded.scene.getObjectByName(`Shin_${side}`).getWorldPosition(new Vector3());
+          const tv = knee.clone().sub(hip);
+          maxThighBackDeg = Math.max(maxThighBackDeg, -Math.atan2(tv.z, -tv.y) * 180 / Math.PI);
+          const pos = feet[j].getWorldPosition(new Vector3());
+          const liftM = (pos.y - bindY[j]) * 1.906;
+          const behindHipM = (hip.z - pos.z) * 1.906;
+          if (behindHipM > .15 && liftM > .2) {
+            const fq = feet[j].getWorldQuaternion(new Quaternion());
+            const soleN = new Vector3(0, -1, 0).applyQuaternion(fq);
+            const toeW = new Vector3(0, 0, 1).applyQuaternion(fq);
+            const aboveKneeM = (pos.y - knee.y) * 1.906;
+            const score = liftM * 2 + aboveKneeM * 3 + soleN.y * .3 + behindHipM;
+            if (score > bestScore) {
+              bestScore = score;
+              Object.assign(peak, { soleY: soleN.y, soleZ: soleN.z, toeZ: toeW.z, aboveKneeM, behindHipM });
+            }
+          }
+        }
+      }
+    } finally {
+      action.stop();
+      mixer.stopAllAction();
+      mixer.uncacheRoot(loaded.scene);
+    }
+    expect(maxThighBackDeg).toBeGreaterThan(32); // hip extends thigh behind body on push-off/back-kick
+    expect(peak.soleY).toBeGreaterThan(.45); // sole flips upward
+    expect(peak.soleZ).toBeLessThan(-.3); // sole faces backward
+    expect(peak.toeZ).toBeLessThan(-.4); // toes point backward along the flick, not tucked forward
+    expect(peak.aboveKneeM).toBeGreaterThan(.02); // rear shin lifts the ankle above knee level
+    expect(peak.behindHipM).toBeGreaterThan(.3); // foot stays behind hip instead of folding under the body
+  });
+
+  it('Run opens a wide forward stride with moderate heel lift and keeps head level like Walk', () => {
+    const clip = loaded.animations.find(({ name }) => name === 'Run');
+    const mixer = new AnimationMixer(loaded.scene);
+    const action = mixer.clipAction(clip).play();
+    loaded.scene.updateMatrixWorld(true);
+    const head = loaded.scene.getObjectByName('Head');
+    const feet = ['Foot_R', 'Foot_L'].map((side) => loaded.scene.getObjectByName(side));
+    const bindY = feet.map((f) => f.getWorldPosition(new Vector3()).y);
+    let maxHeadRollDeg = 0, maxThighFwdDeg = 0, maxFrontAheadHipM = 0, maxAnkleSepZM = 0, maxLiftM = 0;
+    try {
+      for (let i = 0; i < 120; i++) {
+        mixer.setTime(clip.duration * (i / 120));
+        loaded.scene.updateMatrixWorld(true);
+        const hq = head.getWorldQuaternion(new Quaternion());
+        const hRight = new Vector3(1, 0, 0).applyQuaternion(hq);
+        maxHeadRollDeg = Math.max(maxHeadRollDeg, Math.asin(Math.min(1, Math.abs(hRight.y))) * 180 / Math.PI);
+        const pR = feet[0].getWorldPosition(new Vector3()), pL = feet[1].getWorldPosition(new Vector3());
+        maxAnkleSepZM = Math.max(maxAnkleSepZM, Math.abs(pR.z - pL.z) * 1.906);
+        for (const [j, side] of ['R', 'L'].entries()) {
+          const hip = loaded.scene.getObjectByName(`Thigh_${side}`).getWorldPosition(new Vector3());
+          const knee = loaded.scene.getObjectByName(`Shin_${side}`).getWorldPosition(new Vector3());
+          const pos = feet[j].getWorldPosition(new Vector3());
+          const tv = knee.clone().sub(hip);
+          maxThighFwdDeg = Math.max(maxThighFwdDeg, Math.atan2(tv.z, -tv.y) * 180 / Math.PI);
+          maxFrontAheadHipM = Math.max(maxFrontAheadHipM, (pos.z - hip.z) * 1.906);
+          maxLiftM = Math.max(maxLiftM, (pos.y - bindY[j]) * 1.906);
+        }
+      }
+    } finally {
+      action.stop();
+      mixer.stopAllAction();
+      mixer.uncacheRoot(loaded.scene);
+    }
+    expect(maxHeadRollDeg).toBeLessThan(2.0); // no sideways head tilt while sprinting
+    expect(maxThighFwdDeg).toBeGreaterThan(58); // front thigh swings forward openly
+    expect(maxFrontAheadHipM).toBeGreaterThan(.46); // foot reaches well ahead of hip
+    expect(maxAnkleSepZM).toBeGreaterThan(1.12); // wide front-to-back scissor opening
+    expect(maxLiftM).toBeLessThan(.45); // heel kick stays moderate, not over-lifted
+  });
+
+  it('Run and RunArmed keep shoulders settled without sideways upper-arm flare', () => {
+    for (const name of ['Run', 'RunArmed']) {
+      const clip = loaded.animations.find(({ name: n }) => n === name);
+      const mixer = new AnimationMixer(loaded.scene);
+      const action = mixer.clipAction(clip).play();
+      loaded.scene.updateMatrixWorld(true);
+      let maxLatL = 0, maxLatR = 0;
+      try {
+        for (let i = 0; i < 96; i++) {
+          mixer.setTime(clip.duration * i / 96);
+          loaded.scene.updateMatrixWorld(true);
+          for (const [side, sgn] of [['L', 1], ['R', -1]]) {
+            const sh = loaded.scene.getObjectByName(`UpperArm_${side}`).getWorldPosition(new Vector3());
+            const el = loaded.scene.getObjectByName(`ForeArm_${side}`).getWorldPosition(new Vector3());
+            const lat = sgn * (el.x - sh.x);
+            if (side === 'L') maxLatL = Math.max(maxLatL, lat); else maxLatR = Math.max(maxLatR, lat);
+          }
+        }
+      } finally {
+        action.stop();
+        mixer.stopAllAction();
+        mixer.uncacheRoot(loaded.scene);
+      }
+      expect(maxLatL, `${name} L`).toBeLessThan(.04); // no chicken-wing abduction at left shoulder
+      expect(maxLatR, `${name} R`).toBeLessThan(.04); // carrying arm also stays settled on torso
     }
   });
 

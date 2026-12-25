@@ -19,8 +19,10 @@ describe('第四程山脊图', () => {
     expect(luanshi.HALF).toBeGreaterThanOrEqual(110);
     expect(tingfeng.HALF).toBeGreaterThanOrEqual(90);
     expect(qingshan.HALF).toBeGreaterThanOrEqual(60);
-    expect(LINKS.bujian.leave.some((g) => g.to === 'ch4-luanshi')).toBe(true);
-    expect(LINKS['ch4-luanshi'].leave.map((g) => g.to).sort()).toEqual(['bujian', 'ch4-tingfeng']);
+    // 不见村两个上行出口：村外（三仙符）与黄山步道；第四章由黄山步道接乱石坡，不再从村里直跳
+    expect(LINKS.bujian.leave.map((g) => g.to).sort()).toEqual(['bujian-edge', 'huangshan', 'songjie']);
+    expect(LINKS.huangshan.leave.map((g) => g.to).sort()).toEqual(['bujian', 'ch4-luanshi']);
+    expect(LINKS['ch4-luanshi'].leave.map((g) => g.to).sort()).toEqual(['ch4-tingfeng', 'huangshan']);
     expect(LINKS['ch4-tingfeng'].leave.map((g) => g.to).sort()).toEqual(['ch4-luanshi', 'ch4-qingshan']);
     expect(LINKS['ch4-qingshan'].leave.map((g) => g.to)).toEqual(['ch4-tingfeng']);
   });

@@ -3,7 +3,7 @@ import { paifangPostBoxes } from '../kit/ch5Network';
 import { pushInside } from '../kit/terrain';
 import { edgeOver } from './heightfield';
 import {
-  ARCHES, BOARD_PLANS, BUILDINGS, EXIT_STELE, PROPS, STALL_PLANS, VIEW_STALL, boardPlace, stallPlace,
+  ARCHES, BOARD_PLANS, BUILDINGS, EXIT_STELE, EXIT_STAIR_PIER_BOXES, EXIT_STAIR_RAIL_BOXES, PROPS, STALL_PLANS, VIEW_STALL, boardPlace, stallPlace,
 } from './layout';
 
 export function stallBoxes() {
@@ -24,6 +24,8 @@ export function fixedBoxes() {
       return { x: pos.x, z: pos.z, yaw: pos.yaw, hw: (b.w ?? 1.0) / 2 + 0.1, hd: 0.24 };
     }),
     { x: EXIT_STELE.x, z: EXIT_STELE.z, yaw: EXIT_STELE.yaw, hw: EXIT_STELE.w / 2 + 0.1, hd: 0.2 },
+    ...EXIT_STAIR_RAIL_BOXES,
+    ...EXIT_STAIR_PIER_BOXES,
   ];
 }
 

@@ -2434,3 +2434,254 @@ html.mobile-touch-guard #root {
   width: 78px;
   height: 104px;
 }
+
+/* PPT 式剧情 CG 过场（纯视觉，无音效） */
+.cg-cutscene {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  background: #07090c;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+  user-select: none;
+  color: #efe8da;
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+}
+
+.cg-cutscene__stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, #1c2530 0%, #090c11 100%);
+}
+
+.cg-card__img-under {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cg-card__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  will-change: transform, opacity;
+  box-shadow: 0 0 120px rgba(0, 0, 0, 0.75) inset;
+}
+
+.cg-card__placeholder {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #26313e 0%, #3a4654 52%, #202832 100%);
+  overflow: hidden;
+}
+
+.cg-card__mountains {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.85;
+}
+
+.cg-card__ph-text {
+  position: relative;
+  z-index: 1;
+  max-width: 720px;
+  padding: 24px 32px;
+  border-radius: 14px;
+  background: rgba(12, 16, 22, 0.72);
+  border: 1px solid rgba(230, 196, 122, 0.35);
+  text-align: center;
+  backdrop-filter: blur(4px);
+}
+
+.cg-card__ph-badge {
+  color: #e7c27a;
+  font-size: 14px;
+  letter-spacing: 0.14em;
+}
+
+.cg-card__ph-file {
+  margin-top: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 15px;
+  color: #cfd8e3;
+}
+
+.cg-card__ph-prompt {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #9fb0c0;
+}
+
+.cg-cutscene__top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px;
+  background: linear-gradient(180deg, rgba(5, 7, 10, 0.72) 0%, rgba(5, 7, 10, 0) 100%);
+}
+
+.cg-cutscene__title {
+  font-size: 15px;
+  letter-spacing: 0.22em;
+  color: rgba(235, 222, 196, 0.85);
+}
+
+.cg-cutscene__skip {
+  border: 1px solid rgba(230, 200, 140, 0.45);
+  background: rgba(20, 24, 30, 0.7);
+  color: #ead9b8;
+  border-radius: 999px;
+  padding: 7px 16px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.cg-cutscene__skip:hover {
+  background: rgba(64, 52, 34, 0.85);
+}
+
+.cg-cutscene__caption {
+  position: relative;
+  z-index: 2;
+  margin: 0 auto 28px;
+  width: min(880px, 92vw);
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 18px 24px 14px;
+  border-radius: 14px;
+  background: rgba(12, 14, 18, 0.84);
+  border: 1px solid rgba(218, 184, 115, 0.28);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(6px);
+}
+
+.cg-cutscene__face {
+  width: 68px;
+  height: 90px;
+  border-radius: 8px;
+  object-fit: cover;
+  object-position: center 12%;
+  flex: none;
+  background: #1a1612;
+}
+
+.cg-cutscene__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.cg-cutscene__name {
+  font-size: 15px;
+  color: #e7c27a;
+  letter-spacing: 0.12em;
+  margin-bottom: 6px;
+}
+
+.cg-cutscene__text {
+  font-size: 18px;
+  line-height: 1.7;
+  color: #f2ece1;
+  min-height: 2.4em;
+}
+
+.cg-cutscene__meta {
+  margin-top: 10px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: rgba(218, 206, 186, 0.6);
+  letter-spacing: 0.06em;
+}
+
+.cg-cutscene--mobile .cg-cutscene__caption {
+  margin-bottom: max(18px, env(safe-area-inset-bottom));
+  padding: 14px 16px 12px;
+}
+
+.cg-cutscene--mobile .cg-cutscene__text {
+  font-size: 16px;
+}
+
+.cg-cutscene--mobile .cg-card__ph-prompt {
+  font-size: 11px;
+}
+
+@keyframes cgFade {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes cgZoomIn {
+  0% { transform: scale(1.0) translate3d(0, 0, 0); }
+  100% { transform: scale(1.12) translate3d(-1.2%, -1%, 0); }
+}
+
+@keyframes cgZoomOut {
+  0% { transform: scale(1.12) translate3d(0, 0, 0); }
+  100% { transform: scale(1.0) translate3d(0, 0, 0); }
+}
+
+@keyframes cgPanLeft {
+  0% { transform: scale(1.1) translate3d(2.5%, 0, 0); }
+  100% { transform: scale(1.1) translate3d(-2.5%, 0, 0); }
+}
+
+@keyframes cgPanRight {
+  0% { transform: scale(1.1) translate3d(-2.5%, 0, 0); }
+  100% { transform: scale(1.1) translate3d(2.5%, 0, 0); }
+}
+
+/* 第四章祈请阶段非阻塞人物喊话浮条（位于顶部共鸣条下方，不挡视线、不拦操作） */
+.rite-callout {
+  position: absolute;
+  top: 48px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 31;
+  max-width: 90vw;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(14, 18, 26, 0.84);
+  border: 1px solid rgba(235, 196, 112, 0.42);
+  color: #f5ecdc;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.rite-callout__name {
+  color: #f0c878;
+  margin-right: 2px;
+}
+
+.rite-callout--mobile {
+  top: 88px;
+  font-size: 12px;
+  padding: 6px 12px;
+}
+

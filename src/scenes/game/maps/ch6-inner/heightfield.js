@@ -1,35 +1,21 @@
 import { normalFrom } from '../normal';
 import { gridAxis, smoothstep } from '../kit/terrain';
 import { valueNoise2 } from '../../../../lib/math/noise';
-import { routeSdf, shapeSdf } from '../kit/ch5Network';
-import { BASE, BORDER_OUT, CLOUD_Y, HALF, MAP_SIZE, PADS, PLAZAS, ROUTES, SPAWN, SPAWN_DIST, SPAWN_PITCH, SPAWN_YAW } from './layout';
+import { BASE, BORDER_OUT, CLOUD_Y, HALF, MAP_SIZE, ROUTES, SPAWN, SPAWN_DIST, SPAWN_PITCH, SPAWN_YAW, walkSdf } from './layout';
 
 export { BASE, BORDER_OUT, CLOUD_Y, HALF, MAP_SIZE, ROUTES, SPAWN, SPAWN_DIST, SPAWN_PITCH, SPAWN_YAW };
 export const ROUTE_LIST = Object.values(ROUTES);
 
 export function edgeOver(x, z) {
-  let best = 1e9;
-  for (const r of ROUTE_LIST) {
-    const d = routeSdf(r, x, z);
-    if (d < best) best = d;
-  }
-  for (const p of PADS) {
-    const d = shapeSdf(p, x, z);
-    if (d < best) best = d;
-  }
-  for (const p of PLAZAS) {
-    const d = shapeSdf(p, x, z);
-    if (d < best) best = d;
-  }
-  return best;
+  return walkSdf(x, z);
 }
 
 export function terrainHeight(x, z) {
   const o = edgeOver(x, z);
-  if (o <= 0) return BASE;
-  const d = smoothstep(0, 3.3, o);
-  const rough = (valueNoise2(x * 0.14, z * 0.14, 7) - 0.5) * 2.2 * Math.min(1, o / 4);
-  return BASE - d * 10.0 - Math.max(0, o - 3.3) * 0.14 + rough;
+  if (o <= 1.6) return BASE;
+  const d = smoothstep(1.6, 5.0, o);
+  const rough = (valueNoise2(x * 0.14, z * 0.14, 7) - 0.5) * 2.2 * Math.min(1, (o - 1.6) / 2.5);
+  return BASE - d * 11.0 - Math.max(0, o - 5.0) * 0.16 + rough;
 }
 
 export function groundHeight(x, z) {

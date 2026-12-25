@@ -13,7 +13,7 @@ import { vehicle } from '../vehicles/runtime';
 import { makeWeaponPreviewFx } from '../../lowpoly/weaponPreviewFx';
 import { attackClipPhase, gaitCycleMeters, playbackFor, weaponFxPhase } from './rigPlayback';
 
-const MODEL = publicUrl('/models/hero/xiaowu-rig.glb?v=moves-4');
+const MODEL = publicUrl('/models/hero/xiaowu-rig.glb?v=run-shoulder-1');
 // 双手握的时候把武器绕握柄转四分之一圈，刃口朝着挥出去的方向，不是拿刀面拍人。
 const EDGE_TURN = -Math.PI / 2;
 
@@ -185,17 +185,32 @@ export default function RiggedXiaowu({ ghost = false }) {
       const gaitData = actor.root.userData.walkSpeed ? actor.root.userData : actor.root.children[0]?.userData || {};
       const authored = plan.clip.startsWith('Run') ? gaitData.runSpeed : gaitData.walkSpeed;
       const cycle = gaitCycleMeters(plan.clip, authored);
-      const speed = step / Math.max(dt, 1 / 120);
+      const measured = step / Math.max(dt, 1 / 120);
+      // EMA-smooth speed and playback rate so per-frame position jitter never shakes the pose.
+      if (remembered.gaitClip !== plan.clip || !remembered.speedReady) {
+        remembered.speedEma = Math.min(measured, 12);
+        remembered.scaleEma = null;
+      } else if (measured < 25) {
+        remembered.speedEma += (measured - remembered.speedEma) * (1 - Math.exp(-dt / .08));
+      }
+      remembered.gaitClip = plan.clip;
+      remembered.speedReady = true;
       action.enabled = true;
       action.paused = false;
-      action.setEffectiveWeight(1);
+      // Never call setEffectiveWeight(1) here: it overwrites play()'s fadeIn and pops on clip switches.
       const clipSpeed = duration > 0 ? cycle / duration : 0;
-      // Walk is about 2.6x the authored clip, run about 3.2x. The cap has to
-      // reach that, or the feet lag and the body looks like it is sliding.
-      action.timeScale = clipSpeed > 0 ? Math.min(3.4, Math.max(0.8, speed / clipSpeed)) : 1;
+      // Low timeScale floor keeps decelerating steps from locking against the ground.
+      const targetScale = clipSpeed > 0 ? Math.min(3.4, Math.max(.45, remembered.speedEma / clipSpeed)) : 1;
+      if (remembered.scaleEma == null) remembered.scaleEma = targetScale;
+      else remembered.scaleEma += (targetScale - remembered.scaleEma) * (1 - Math.exp(-dt / .06));
+      action.timeScale = remembered.scaleEma;
     } else if (plan.mode === 'loop') {
+      remembered.gaitClip = '';
+      remembered.speedReady = false;
       action.timeScale = 1;
     } else {
+      remembered.gaitClip = '';
+      remembered.speedReady = false;
       action.timeScale = 0;
       action.setEffectiveWeight(1);
       const progress = typeof plan.progress === 'number'

@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import FacetMesh from '../../../../lib/components/FacetMesh';
-import { leaveLuanshi, returnVillage } from '../../story/chapter1';
+import { leaveLuanshi, returnFromLuanshi } from '../../story/chapter1';
 import GridGround from '../kit/GridGround';
 import Meadow from '../kit/Meadow';
 import MapGate from '../MapGate';
@@ -15,7 +15,7 @@ import { getMeadow, groundPaint } from './dress';
 import { BORDER_OUT, CLOUD_Y, GRID_X, GRID_Z, HALF, pathX, terrainHeight } from './heightfield';
 import { CARVE, LOOK, SIGN } from './layout';
 
-const BACK = gateOf('ch4-luanshi', 'bujian');
+const BACK = gateOf('ch4-luanshi', 'huangshan');
 const NEXT = gateOf('ch4-luanshi', 'ch4-tingfeng');
 
 function Mark({ kind, x, z, yaw = 0, scale = 1 }) {
@@ -50,7 +50,7 @@ export default function LuanshiScene() {
       <Mark kind="millstone" x={LOOK.x} z={LOOK.z} scale={1.35} />
       <Mark kind="brokenStele" x={CARVE.x} z={CARVE.z} yaw={CARVE.yaw} scale={1.3} />
       <Mark kind="signpost" x={SIGN.x} z={SIGN.z} yaw={SIGN.yaw} scale={1.2} />
-      <MapGate {...BACK} onEnter={returnVillage} />
+      <MapGate {...BACK} onEnter={returnFromLuanshi} />
       <MapGate {...NEXT} onEnter={leaveLuanshi} />
       <Ch4Cast />
     </group>

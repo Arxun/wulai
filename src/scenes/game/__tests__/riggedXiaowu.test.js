@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { MOVES } from '../../../lib/animation/combatMoves';
 import {
-  advanceGaitPhase, attackClipPhase, CONTACT, gaitCycleMeters, playbackFor, weaponFxPhase,
+  advanceGaitPhase, attackClipPhase, CONTACT, gaitCycleMeters, RUN_CLIP_DURATION, playbackFor, weaponFxPhase,
 } from '../hero/rigPlayback';
 
 describe('主线小武蒙皮', () => {
@@ -40,8 +40,21 @@ describe('主线小武蒙皮', () => {
     expect(advanceGaitPhase(0, 2.8 / 60, walkCycle)).toBeGreaterThan(0);
     expect(advanceGaitPhase(0, 2.8 / 60, walkCycle)).toBeLessThan(.05);
     expect(advanceGaitPhase(.2, 8, walkCycle)).toBe(.2);
-    expect(gaitCycleMeters('RunArmed', 2.33)).toBeCloseTo(2.33 * .66, 2);
+    expect(gaitCycleMeters('RunArmed', 2.33)).toBeCloseTo(2.33 * RUN_CLIP_DURATION, 4);
     expect(playbackFor({ air: true, weapon: 'iron' }).clip).toBe('Jump');
+  });
+
+  it('奔跑播放倍速与烘焙支撑脚速一致（零滑步恒等式）', () => {
+    const baked = readFileSync(new URL('../../../../public/models/hero/xiaowu-rig.glb', import.meta.url));
+    const json = JSON.parse(baked.toString('utf8', 20, 20 + baked.readUInt32LE(12)));
+    const runClip = json.animations.find((c) => c.name === 'Run');
+    const runAcc = json.accessors[runClip.samplers[runClip.channels.find((ch) => ch.target.path === 'translation').sampler].input];
+    expect(runAcc.max[0]).toBeCloseTo(RUN_CLIP_DURATION, 4);
+    const runSpeed = json.nodes.find((n) => n.extras?.runSpeed)?.extras?.runSpeed;
+    expect(runSpeed).toBeGreaterThan(2.5);
+    expect(runSpeed).toBeLessThan(6);
+    // clipSpeed = gaitCycleMeters / duration = runSpeed -> timeScale = speed / runSpeed at any movement speed.
+    expect(gaitCycleMeters('Run', runSpeed) / runAcc.max[0]).toBeCloseTo(runSpeed, 4);
   });
 
   it('Eteru 1~8 测试技能接上小武的施法动作', () => {
@@ -56,7 +69,7 @@ describe('主线小武蒙皮', () => {
     expect(tail.anchor).toBeNull();
     const src = readFileSync(new URL('../skills/eteru/EteruSkillFx.jsx', import.meta.url), 'utf8');
     const casts = [...src.matchAll(/cast: '(SealCast|MountainCast)'/g)].map((m) => m[1]);
-    expect(casts.length).toBe(8);
+    expect(casts.length).toBe(6);
     for (const clip of casts) expect(names.has(clip), clip).toBe(true);
     expect(src).toContain('world.cast = run.cast');
   });

@@ -64,8 +64,11 @@ describe('剧情特效', () => {
     breakSeal('seal-road');
     while (story.talkId) advanceTalk();
     const afterSeals = breakSeal('seal-slope');
-    while (story.talkId && story.scriptId !== 'envoy-7' && guard++ < 240) advanceTalk();
+    while (story.talkId) advanceTalk();
     await afterSeals;
+    const { returnFromEdge, noteEnvoyReturnWatch } = await import('../story/chapter1');
+    await returnFromEdge();
+    expect(noteEnvoyReturnWatch(0, 2.5)).toBe(true);
     const reach = storyFxList().find((item) => item.id === 'envoy-reach');
     expect(reach, '金光探喉').toBeTruthy();
     expect(reach.x).toBeCloseTo(VILLAGE.qing.x);

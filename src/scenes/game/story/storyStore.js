@@ -27,6 +27,13 @@ export const story = {
 let onReset = null;
 let onChoose = null;
 let onFx = null;
+let customChoose = null;
+let inputGuard = null;
+
+/** 外部演出（如 CG 过场）注册输入拦截：返回 true 时忽略 advanceTalk / choose / closeTalk。 */
+export function setDialogueInputGuard(fn) {
+  inputGuard = typeof fn === 'function' ? fn : null;
+}
 
 export function onStoryReset(fn) {
   onReset = fn;
@@ -34,6 +41,11 @@ export function onStoryReset(fn) {
 
 export function onStoryChoose(fn) {
   onChoose = fn;
+}
+
+/** 章节自定义选项拦截（懒加载章节用，如第九程《抉择》）；返回 true 表示已消费。 */
+export function setCustomChoose(fn) {
+  customChoose = typeof fn === 'function' ? fn : null;
 }
 
 /** 一句台词上带着 fx 时，开口的这一刻叫一声。 */
@@ -110,6 +122,7 @@ export function playLines(lines, after) {
 
 /** 下一句。这段说完就关上。选项还在时，不往下跳。 */
 export function advanceTalk() {
+  if (inputGuard?.()) return false;
   if (!story.talkId) return false;
   if (story.choices) return false;
   if (story.text) {
@@ -148,7 +161,9 @@ export function advanceTalk() {
 }
 
 export function choose(id) {
+  if (inputGuard?.()) return false;
   if (!story.choices?.some((c) => c.id === id)) return false;
+  if (customChoose && customChoose(id)) return true;
   story.choices = null;
   touch();
   onChoose?.(id);
@@ -156,12 +171,27 @@ export function choose(id) {
 }
 
 export function closeTalk() {
+  if (inputGuard?.()) return;
   if (!story.talkId) return;
   if (story.text) return;
   story.talkId = '';
   story.line = 0;
   story.text = '';
   story.choices = null;
+  story.queue = [];
+  story.after = null;
+  touch();
+}
+
+export function closeTalkForce() {
+  story.talkId = '';
+  story.text = '';
+  story.line = 0;
+  story.speaker = '';
+  story.portrait = '';
+  story.choices = null;
+  story.marks = null;
+  story.aside = '';
   story.queue = [];
   story.after = null;
   touch();

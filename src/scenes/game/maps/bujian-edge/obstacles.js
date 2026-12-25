@@ -1,10 +1,12 @@
 import { chapter } from '../../story/chapter1';
 import { pushCircles } from '../kit/block';
+import { pushCircleAABBs } from '../push';
 import { pushInside } from '../kit/terrain';
 import { getDress } from './dress';
 import { SEALS, edgeOver } from './heightfield';
 import { pushStoneGate } from '../kit/stoneGate';
 import { BAMBOO, GATE_ROCKS, HERO_PINES, HERO_ROCKS, STONE_GATE } from './layout';
+import { EDGE_NORTH_PERMA_BOXES } from '../bujian/gatePlan';
 
 /** 碰撞半径按模型落地后的占地，不按树冠或叶尖。碎掉的符印不再挡人。 */
 const SEAL_R = 0.42;
@@ -64,7 +66,10 @@ export function resolvePlayerObstacles(px, pz) {
   const at = seals.hit
     ? { x: seals.x, z: seals.z, nx: seals.nx || blocked.nx, nz: seals.nz || blocked.nz, hit: true }
     : blocked;
-  return pushStoneGate(at, STONE_GATE);
+  const g = pushStoneGate(at, STONE_GATE);
+  const fenceBoxes = EDGE_NORTH_PERMA_BOXES;
+  const f = pushCircleAABBs(g.x, g.z, 0.34, fenceBoxes);
+  return { x: f.x, z: f.z, nx: f.hit ? f.nx : g.nx, nz: f.hit ? f.nz : g.nz, hit: g.hit || f.hit };
 }
 
 export function resolveDriveBlockers(px, pz) {

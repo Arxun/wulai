@@ -12,7 +12,7 @@ import { makePreviewSword } from './previewSword';
 import { groundHeight } from './Terrain';
 import { makeWeaponPreviewFx } from './weaponPreviewFx';
 
-const MODEL = publicUrl('/models/hero/xiaowu-rig.glb?v=moves-4');
+const MODEL = publicUrl('/models/hero/xiaowu-rig.glb?v=run-shoulder-1');
 const START_Y = groundHeight(0, 0);
 const MOVEMENT = new Set([
   'KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'Space',

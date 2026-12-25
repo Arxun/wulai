@@ -109,10 +109,10 @@ function bakeTemplate(gltf, tint) {
   return { geometry: merged };
 }
 
-function getTemplate(model, tint) {
+function getTemplate(model, tint, models = CH7_MODELS) {
   const key = `${model}|${tint ?? 1}`;
   if (templatePromises.has(key)) return templatePromises.get(key);
-  const rel = CH7_MODELS[model];
+  const rel = models[model];
   if (!rel) return Promise.reject(new Error(`未知第七章模型: ${model}`));
   const task = new GLTFLoader().loadAsync(publicUrl(rel)).then((gltf) => {
     const tpl = bakeTemplate(gltf, tint);
@@ -123,7 +123,7 @@ function getTemplate(model, tint) {
   return task;
 }
 
-function ModelBatch({ model, tint, items, yAt }) {
+function ModelBatch({ model, tint, items, yAt, models = CH7_MODELS }) {
   const ref = useRef();
   const key = `${model}|${tint ?? 1}`;
   const [tpl, setTpl] = useState(() => resolvedTemplates.get(key) || null);
@@ -131,12 +131,12 @@ function ModelBatch({ model, tint, items, yAt }) {
   useEffect(() => {
     let alive = true;
     setTpl(resolvedTemplates.get(key) || null);
-    getTemplate(model, tint).then(
+    getTemplate(model, tint, models).then(
       (t) => { if (alive) setTpl(t); },
       (err) => console.warn('[ch7 模型加载失败]', model, err),
     );
     return () => { alive = false; };
-  }, [model, tint, key]);
+  }, [model, tint, key, models]);
 
   const matrices = useMemo(() => {
     if (!tpl) return [];
@@ -173,7 +173,7 @@ function ModelBatch({ model, tint, items, yAt }) {
   );
 }
 
-export function InstancedPack({ items = [], yAt }) {
+export function InstancedPack({ items = [], yAt, models = CH7_MODELS }) {
   const groups = useMemo(() => {
     const map = new Map();
     for (const it of items) {
@@ -188,7 +188,7 @@ export function InstancedPack({ items = [], yAt }) {
     <group>
       {groups.map((g) => (
         <Suspense key={`${g.model}|${g.tint}`} fallback={null}>
-          <ModelBatch model={g.model} tint={g.tint} items={g.list} yAt={yAt} />
+          <ModelBatch model={g.model} tint={g.tint} items={g.list} yAt={yAt} models={models} />
         </Suspense>
       ))}
     </group>

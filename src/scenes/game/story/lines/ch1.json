@@ -471,7 +471,7 @@
       "scene": "inn",
       "kind": "say",
       "speaker": "wanning",
-      "text": "姐姐晚姝，三天之前，替天都观递送一份文书上山。直至如今，人还没有回来。",
+      "text": "姐姐晚姝，十天之前，替天都观递送一份文书上山。原说来回两三日，直至如今，人还没有回来。",
       "marks": [
         {
           "type": "name",
@@ -509,7 +509,7 @@
       "scene": "inn",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "你姐姐去了三天，你不怕她遇上什么事？",
+      "text": "来回两三日的路，你姐姐去了十天，你不怕她遇上什么事？",
       "next": "inn-sister-2c"
     },
     {
@@ -517,7 +517,7 @@
       "scene": "inn",
       "kind": "say",
       "speaker": "wanning",
-      "text": "怕有什么用。她要是能回来，早该有消息了。",
+      "text": "怕有什么用。头两三天我还哄自己，说山里雨大路滑。到了第十天，连哄自己的话都没了。",
       "next": "inn-sister-2d"
     },
     {
@@ -534,7 +534,7 @@
       "kind": "say",
       "speaker": "wanning",
       "text": "嗯。她说只是送一趟文书，来回两三日。她走的时候还跟我说，要是她回来得晚，让我先把柜台后的窗料换掉，别让漏雨泡坏了木料。",
-      "next": "inn-sister-2f"
+      "next": "inn-sister-2e1"
     },
     {
       "id": "inn-sister-2f",
@@ -549,7 +549,7 @@
       "scene": "inn",
       "kind": "say",
       "speaker": "wanning",
-      "text": "她要是真的只是耽搁了，不会连一句话都不捎回来。",
+      "text": "十天了，她要是真的只是耽搁了，不会连一句口信都不往回捎。",
       "next": "inn-sister-2h"
     },
     {
@@ -659,7 +659,7 @@
       "scene": "inn",
       "kind": "say",
       "speaker": "wanning",
-      "text": "没有。",
+      "text": "没有。上去十天了，山上别说下来找人，连个捎口信的道人都没有。",
       "next": "inn-sister-ask-temple-3"
     },
     {
@@ -1256,8 +1256,8 @@
       "scene": "road",
       "kind": "narr",
       "speaker": "narr",
-      "text": "雾更重了。前面的石阶通向更深的松林。后面的山道还能看见来处，半山居的灯火却已经看不见了。",
-      "next": "road-together-5"
+      "text": "雾更重了。青石板路在前面的山弯收进松林，两边湿黑的松枝往路心挤。回头望，半山居的灯火在雨雾里缩成几点昏黄的光，再往上走就看不见了。",
+      "next": "road-why-1"
     },
     {
       "id": "road-together-5",
@@ -1271,7 +1271,7 @@
       "scene": "road",
       "kind": "narr",
       "speaker": "narr",
-      "text": "寅时。雨小了，雾却起来了。台阶被雨水洗得发亮，踩上去有一点滑。远处松针滴水，一声一声，像有人在雾里轻轻敲着什么东西。半山居门口空无一人。门槛边有一串湿脚印，沿着石阶向上，已经被雾遮去一半。她先走了。雾里只看得见自己的呼吸。",
+      "text": "寅时。雨小了，雾却起来了。台阶被雨水洗得发亮，踩上去有一点滑。远处松针滴水，一声一声，像有人在雾里轻轻敲着什么东西。身后半山居的院门已经合上，门缝里漏出的暖光被雨雾一层层吞掉。门前湿石板上有一串脚印，沿着山道往上去，已经被雾遮去一半。她先走了。雾里只看得见自己的呼吸。",
       "next": "road-alone-1"
     },
     {
@@ -1288,7 +1288,7 @@
       "kind": "say",
       "speaker": "xiaowu",
       "text": "……走这么快做什么。",
-      "next": "road-alone-3"
+      "next": "road-alone-why-1"
     },
     {
       "id": "road-alone-3",
@@ -2356,6 +2356,70 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "冷雾慢慢散开，石阶重新露出来。前面出现一小段向上的平台，平台尽头被更浓的白雾封死。雾里隐约有个影子。它没有像这些残魂一样扑过来，只是在原地慢慢来回踱步。"
+    },
+    {
+      "id": "inn-sister-2e1",
+      "scene": "inn",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "只有一样不对。从小到大，她出门从没有超过五日不捎信回来的。走前那晚她在灶边坐到后半夜，临睡跟我说了一句：要是过了五日她还没回来，就把店门锁好，哪儿也别去。",
+      "next": "inn-sister-2e1b"
+    },
+    {
+      "id": "inn-sister-2e1b",
+      "scene": "inn",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "她连日子都替你定好了？那你当时就没再多问一句？",
+      "next": "inn-sister-2e1c"
+    },
+    {
+      "id": "inn-sister-2e1c",
+      "scene": "inn",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "问了。她笑笑，说山里的事等她回来再讲。我当她嫌我啰嗦。",
+      "next": "inn-sister-2f"
+    },
+    {
+      "id": "road-why-1",
+      "scene": "road",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "这才离开半山居多远，雾里怎么就有东西晃？刚出店门那一截反倒清净。",
+      "next": "road-why-2"
+    },
+    {
+      "id": "road-why-2",
+      "scene": "road",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "半山居门口有老灯照着，那些东西不爱往那儿凑。今年五十年一轮的灯帖下得反常，雾压得比往年低，路就不好走了。苔缠、雾虱是闻见潮气往路上聚；再往里飘着的雨绊魂，老辈人说就是五十年前山里出大变故时困在雾里没走出去的人，剩下一口散不掉的念想。",
+      "next": "road-why-3"
+    },
+    {
+      "id": "road-why-3",
+      "scene": "road",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "记住，它们不是活人，打散了就散了。路上听见有人喊你名字，千万别应。前面山弯就有。",
+      "next": "road-together-5"
+    },
+    {
+      "id": "road-alone-why-1",
+      "scene": "road",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "半山居门前那截路雾还薄，往前面的山弯望进去，雾却沉得发青。雾里有些一晃一晃的影子，只有很低的叹息，不像活人。",
+      "next": "road-alone-why-2"
+    },
+    {
+      "id": "road-alone-why-2",
+      "scene": "road",
+      "kind": "aside",
+      "speaker": "narr",
+      "text": "山里的旧话讲，五十年一轮的灯帖一动，山根底下的旧雾就要翻一回。老人都说雾里沉着早些年没走出去的人，忌讳在雾里被叫名字。",
+      "next": "road-alone-3"
     }
   ]
 }

@@ -1,11 +1,11 @@
-/** 第六章 · 云海长路·天都峰山门：夜市散尽后的残夜，天边泛一线灰白，风冷。 */
+/** 第六章 · 云海长路·天都峰山门：残夜向灰白天光过渡，云海冷青，近处看得清石纹，远处融进寒雾。 */
 export const MAP_ENV = {
   id: 'ch6-cloudroad',
   label: '云海长路·天都峰山门',
-  haze: '#2b343c',
-  fog: ['#2b343c', 34, 172],
-  sky: { top: '#0f1722', horizon: '#9d9996', bottom: '#2a3239', radius: 430 },
-  hemi: ['#9fb0c0', '#131a20', 0.98],
-  sun: 0.8,
-  sunColor: '#e9ddc9',
+  haze: '#7b8c99',
+  fog: ['#7d8f9c', 42, 215],
+  sky: { top: '#1c2b3d', horizon: '#aeb6b9', bottom: '#4d5d6b', radius: 460 },
+  hemi: ['#b6c6d4', '#202a32', 0.86],
+  sun: 0.85,
+  sunColor: '#ece4d2',
 };

@@ -12,6 +12,7 @@ import {
   jumpPose,
 } from '../../../lib/animation/gait';
 import { moveAxis, useKeyboard } from '../../../lib/hooks/useKeyboard';
+import { normalizeKeyCode } from '../skills/keybinds';
 import { hasSu7 } from '../story/ride';
 import { advanceTalk, closeTalk, story } from '../story/storyStore';
 import { canUseWulai, interact, notePlayerDown } from '../story/chapter1';
@@ -74,8 +75,7 @@ import {
   tickBuffs,
   tryPickup,
   usePotion,
-  world,
-} from '../stores/combatStore';
+  world, playerSpeedMult } from '../stores/combatStore';
 import { guardFrame } from '../debug/reportError';
 import { getPlayerState } from '../stores/gameSession';
 import { surfaceHeight } from '../vehicles/carGround';
@@ -358,23 +358,50 @@ export default function Player({ lightRef, skidRef, lineRef }) {
     const setSword = (on) => {
       el.classList.toggle('sword-cursor', on);
     };
+    // 鼠标点按 vs 拖拽转镜头：位移小于阈值才算点按（点左键普攻、点右键崩击），拖拽只转镜头不挥刀。
+    const click = { button: -1, x: 0, y: 0, lx: 0, ly: 0, dist: 0, attacked: false };
     const down = (e) => {
       if (world.paused || story.talkId) return;
       const ae = document.activeElement;
       if (ae && ae !== document.body && typeof ae.blur === 'function') ae.blur();
-      if (e.button === 0 && e.pointerType === 'mouse' && monsterAt(e.clientX, e.clientY)) {
-        tryLightAttack(world, { air: s.air });
-        return;
+      if (e.pointerType === 'mouse') {
+        click.button = e.button;
+        click.x = click.lx = e.clientX;
+        click.y = click.ly = e.clientY;
+        click.dist = 0;
+        click.attacked = false;
+        if (e.button === 0 && monsterAt(e.clientX, e.clientY)) {
+          tryLightAttack(world, { air: s.air });
+          click.attacked = true;
+          return;
+        }
       }
       s.dragging = true;
       el.setPointerCapture?.(e.pointerId);
     };
     const up = (e) => {
+      if (e.pointerType === 'mouse' && e.button === click.button) {
+        const moved = click.dist + Math.hypot(e.clientX - click.lx, e.clientY - click.ly);
+        if (moved < 8 && !click.attacked && !world.paused && !story.talkId) {
+          if (e.button === 0) keys.press?.(normalizeKeyCode('MouseLeft'));
+          else if (e.button === 2) keys.press?.(normalizeKeyCode('MouseRight'));
+        }
+        click.button = -1;
+      }
       s.dragging = false;
-      el.releasePointerCapture?.(e.pointerId);
+      try {
+        el.releasePointerCapture?.(e.pointerId);
+      } catch {
+        // 指针已被浏览器提前释放（如 pointercancel/移出窗口）时忽略释放异常。
+      }
     };
     const move = (e) => {
       if (s.dragging) {
+        if (e.pointerType === 'mouse' && click.button !== -1) {
+          click.dist += Math.hypot(e.clientX - click.lx, e.clientY - click.ly);
+          click.lx = e.clientX;
+          click.ly = e.clientY;
+        }
         const { dx, dy } = pointerDeltaForView(e.movementX, e.movementY, mobileLayout.viewRotation);
         // 指针偶尔会吐出几百像素的跳变，转镜头会甩一下。几猫直接丢掉这种采样
         if (Math.abs(dx) > 400 || Math.abs(dy) > 400) return;
@@ -391,7 +418,10 @@ export default function Player({ lightRef, skidRef, lineRef }) {
     };
     const loseDrag = () => {
       s.dragging = false;
+      click.button = -1;
     };
+    const contextMenu = (e) => e.preventDefault();
+    el.addEventListener('contextmenu', contextMenu);
     el.addEventListener('pointerdown', down);
     el.addEventListener('pointerup', up);
     el.addEventListener('pointercancel', up);
@@ -402,6 +432,7 @@ export default function Player({ lightRef, skidRef, lineRef }) {
     el.addEventListener('pointerleave', leave);
     return () => {
       setSword(false);
+      el.removeEventListener('contextmenu', contextMenu);
       el.removeEventListener('pointerleave', leave);
       el.removeEventListener('pointerdown', down);
       el.removeEventListener('pointerup', up);
@@ -621,7 +652,8 @@ export default function Player({ lightRef, skidRef, lineRef }) {
       (boosting ? BOOST_MULT : 1) *
       (inCar ? activeVehicleSpeedMult() : 1) *
       plant *
-      (combat.slow > 0 ? 0.72 : 1);
+      (combat.slow > 0 ? 0.72 : 1) *
+      playerSpeedMult();
 
     if (s.air) {
       // 空中：水平速度原样带着走。还按着方向的话只转朝向，不改快慢。

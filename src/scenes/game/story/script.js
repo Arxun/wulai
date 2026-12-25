@@ -2,12 +2,16 @@ import { publicUrl } from '../../../lib/publicUrl';
 import { STORY_FX } from '../fx/storyFxCatalog';
 import { STORY_ANCHOR_NAMES } from '../maps/anchors';
 import { giveRelic, hasRelic, RELICS, takeRelic } from './relics';
+import { syncProgressAccessories } from './accessoryRewards';
 import ch1 from './lines/ch1.json';
 import ch2 from './lines/ch2.json';
 import ch3 from './lines/ch3.json';
 import ch4 from './lines/ch4.json';
+import ch6 from './lines/ch6.json';
 import ch7 from './lines/ch7.json';
 import { playLines, story } from './storyStore';
+import { CUTSCENES, cgPlaybackRel, cutsceneReady } from './cutscenes';
+import { startCutscene } from './cutsceneStore';
 
 /**
  * 台词按场记在 story/lines/chN.json，不挂在人物身上。
@@ -26,7 +30,7 @@ const SPEAKERS = {
   qingwu: { id: 'qingwu', name: '青芜', portrait: publicUrl('/portraits/qingwu/qingwu.jpg') },
   envoy: { id: 'envoy', name: '仙使', portrait: publicUrl('/portraits/envoy/envoy.jpg') },
   elder: { id: 'elder', name: '老村长', portrait: publicUrl('/portraits/villager/elder.jpg') },
-  villager: { id: 'villager', name: '门里的人', portrait: '' },
+  villager: { id: 'villager', name: '门里的人', portrait: publicUrl('/portraits/villager/villager.jpg') },
   asang: { id: 'asang', name: '阿桑', portrait: publicUrl('/portraits/asang/asang.jpg') },
   xiaoman: { id: 'xiaoman', name: '小满', portrait: publicUrl('/portraits/xiaoman/xiaoman.jpg') },
   beanwife: { id: 'beanwife', name: '剥豆的老妇', portrait: publicUrl('/portraits/beanwife/beanwife.jpg') },
@@ -39,13 +43,17 @@ const SPEAKERS = {
   qin: { id: 'qin', name: '守松人老秦', portrait: publicUrl('/portraits/qin/qin.jpg') },
   xiaowu: { id: 'xiaowu', name: '小武', portrait: '' },
   wanshu: { id: 'wanshu', name: '晚姝', portrait: publicUrl('/portraits/wanshu/wanshu.jpg') },
-  shiliu: { id: 'shiliu', name: '石六', portrait: publicUrl('/portraits/stonealley/stonealley.jpg') },
-  laozao: { id: 'laozao', name: '老灶', portrait: publicUrl('/portraits/villager/elder.jpg') },
+  shiliu: { id: 'shiliu', name: '石六', portrait: publicUrl('/portraits/shiliu/shiliu.jpg') },
+  laozao: { id: 'laozao', name: '老灶', portrait: publicUrl('/portraits/laozao/laozao.jpg') },
+  luchen: { id: 'luchen', name: '陆沉', portrait: publicUrl('/portraits/luchan/luchan.jpg') },
+  qinghe: { id: 'qinghe', name: '清和', portrait: publicUrl('/portraits/qinghe/qinghe.jpg') },
+  xuanyi: { id: 'xuanyi', name: '玄一', portrait: publicUrl('/portraits/xuanyi/xuanyi.jpg') },
+  daotong: { id: 'daotong', name: '观门道童影', portrait: publicUrl('/portraits/daotong/daotong.jpg') },
 };
 
-export const FLAG_KEYS = ['fork', 'greet', 'soup', 'earring', 'letter', 'letterPut', 'riceOnGround', 'metQing', 'metDoor', 'metYard', 'metTruth', 'metAsang', 'metXiaoman', 'sideDoors', 'sideShoes', 'sideKite', 'needleTaken', 'coldRice', 'caught', 'woke', 'zhouMet', 'zhouSalt', 'zhouOil', 'zhouDone', 'zhouPass', 'qinMet', 'qinStele', 'qinDone', 'steleSeen', 'songFog', 'mistUsed', 'songWraith', 'songVine', 'songBug', 'songGuestMet', 'songAfterXie', 'songWanAfter', 'songNorth', 'xieGone', 'xieSpar', 'innAskAlone', 'innAskWindow', 'innAskMountain', 'songWanAskTog', 'songWanAskAlone', 'songWanAskFog', 'songWanAskWraith', 'songWanAskQin', 'songWanAskGuest', 'askLook', 'askWind1', 'askWind2', 'askWind3', 'sideWind', 'askStele', 'askStone', 'askDeck', 'askFront', 'askVow', 'askHeard', 'askCost', 'askDown', 'ch7Entered', 'ch7SawStreet', 'ch7MetWanshu', 'ch7SistersTalked', 'ch7FoodRested', 'ch7RiceSentOff', 'ch7GateWarned', 'ch7GotScore', 'ch7StoveOpen', 'ch7StoveWood', 'ch7StoveFire', 'ch7StoveDone', 'ch7ShiliuOpen', 'ch7ShiliuLamp', 'ch7ShiliuP1', 'ch7ShiliuP2', 'ch7ShiliuLast'];
+export const FLAG_KEYS = ['fork', 'greet', 'soup', 'earring', 'letter', 'letterPut', 'riceOnGround', 'metQing', 'metDoor', 'metYard', 'metTruth', 'metAsang', 'metXiaoman', 'sideDoors', 'sideShoes', 'sideKite', 'needleTaken', 'coldRice', 'caught', 'woke', 'zhouMet', 'zhouSalt', 'zhouOil', 'zhouDone', 'zhouPass', 'qinMet', 'qinStele', 'qinDone', 'steleSeen', 'songFog', 'mistUsed', 'songWraith', 'songVine', 'songBug', 'songGuestMet', 'songAfterXie', 'songWanAfter', 'songNorth', 'xieGone', 'xieSpar', 'innAskAlone', 'innAskWindow', 'innAskMountain', 'songWanAskTog', 'songWanAskAlone', 'songWanAskFog', 'songWanAskWraith', 'songWanAskQin', 'songWanAskGuest', 'askLook', 'askWind1', 'askWind2', 'askWind3', 'sideWind', 'askStele', 'askStone', 'askDeck', 'askFront', 'askVow', 'askHeard', 'askCost', 'askDown', 'ch7Entered', 'ch7SawStreet', 'ch7MetWanshu', 'ch7SistersTalked', 'ch7FoodRested', 'ch7RiceSentOff', 'ch7GateWarned', 'ch7GotScore', 'ch7StoveOpen', 'ch7StoveWood', 'ch7StoveFire', 'ch7StoveDone', 'ch7ShiliuOpen', 'ch7ShiliuLamp', 'ch7ShiliuP1', 'ch7ShiliuP2', 'ch7ShiliuLast', 'ch6SawRoad', 'ch6SawPeakStele', 'ch6PassedGate', 'ch6GateAnswer', 'ch6MetQinghe', 'ch6SawStarTerrace', 'ch6SawArmory', 'ch6SawCommandments', 'ch6FoundRegisterPage', 'ch6SideLamp', 'ch6SideLampDone', 'ch6SideWell', 'ch6WellLeavesDone', 'ch6WellLampLit', 'ch6SongHeard', 'ch6WellOpened', 'ch6QingwuGoesDown', 'ch6BlackfogFollowed', 'ch6MetLuchen', 'ch6SawRitual'];
 
-const book = { lines: [...ch1.lines, ...ch2.lines, ...ch3.lines, ...ch4.lines, ...ch7.lines] };
+const book = { lines: [...ch1.lines, ...ch2.lines, ...ch3.lines, ...ch4.lines, ...ch6.lines, ...ch7.lines] };
 const KINDS = new Set(['say', 'narr', 'aside']);
 const MARK_TYPES = new Set(['name', 'item', 'key']);
 
@@ -104,6 +112,12 @@ function applyEffects(chain) {
       for (const id of line.give) giveRelic(id);
     }
   }
+  syncProgressAccessories(state);
+}
+
+/** 背包打开/读档时按当前剧情 flag 补齐支线配饰（幂等）。 */
+export function syncStoryRewards() {
+  return syncProgressAccessories(stateOf());
 }
 
 function applyBeat(chain, when) {
@@ -145,6 +159,105 @@ export function playScript(startId, after) {
     applyBeat(chain, 'end');
     after?.();
   });
+}
+
+/** 查询这条链实际会播的句子 id（含 when 条件过滤），供 CG 分镜覆盖校验用。 */
+export function scriptChainIds(startId) {
+  return collect(startId).map((l) => l.id);
+}
+
+function bubbleFromLine(line) {
+  const b = toBubble(line);
+  return { name: b.name, text: b.text, portrait: b.portrait, marks: b.marks };
+}
+
+function buildCgSlides(def, chain) {
+  const byId = Object.fromEntries(chain.map((l) => [l.id, l]));
+  const hasExplicit = def.slots.every((s) => s.lineIds || s.text || s.texts);
+  let buckets;
+  if (hasExplicit) {
+    buckets = def.slots.map((slot) => {
+      if (slot.texts) return slot.texts.map((t) => ({ name: '', text: t, portrait: '', marks: null }));
+      if (slot.text) return [{ name: '', text: slot.text, portrait: '', marks: null }];
+      return slot.lineIds.map((id) => byId[id]).filter(Boolean).map(bubbleFromLine);
+    });
+  } else {
+    // 未写 lineIds 时按顺序均衡分到各图，一句不漏
+    buckets = def.slots.map(() => []);
+    chain.forEach((line, i) => {
+      const idx = Math.min(def.slots.length - 1, Math.floor((i * def.slots.length) / chain.length));
+      buckets[idx].push(bubbleFromLine(line));
+    });
+  }
+  const out = [];
+  def.slots.forEach((slot, i) => {
+    if (!buckets[i].length) return;
+    out.push({
+      file: slot.file,
+      src: publicUrl(`/cg/${cgPlaybackRel(slot.file)}`),
+      motion: slot.motion || 'zoomIn',
+      lines: buckets[i],
+    });
+  });
+  return out;
+}
+
+/**
+ * 带 CG 图卡模式的剧本播放：
+ * - 该场 CG 全部图片都已在 public/cg 落盘时 → 播 PPT 式图卡（字幕翻句/切图，文案取自剧本链本身，一句不丢）；
+ * - 图未齐（或无 DOM 的单测环境）→ 100% 回退到原 playScript（3D 技能特效 + 对话框），剧情与 flag 完全一致。
+ * 返回 true 表示本次走了 CG 图卡，false 表示走了普通剧本。
+ */
+export function playScriptWithCg(startId, cgId, after) {
+  const def = CUTSCENES[cgId];
+  if (typeof document !== 'undefined' && def && cutsceneReady(cgId)) {
+    const chain = collect(startId);
+    if (chain.length) {
+      const slides = buildCgSlides(def, chain);
+      if (slides.length) {
+        applyEffects(chain);
+        applyBeat(chain, 'start');
+        const ok = startCutscene({
+          id: cgId,
+          title: def.title,
+          slides,
+          onDone: () => {
+            applyBeat(chain, 'end');
+            after?.();
+          },
+        });
+        if (ok) return true;
+      }
+    }
+  }
+  playScript(startId, after);
+  return false;
+}
+
+/** 调试预览：`?cg=<cgId>` 预览过场版式（缺图的槽位显示分镜提示占位卡，不影响正式剧情流程）。 */
+export function previewCutsceneById(cgId) {
+  const def = CUTSCENES[cgId];
+  if (!def) return false;
+  const chain = collect(def.startId);
+  const slides = def.slots.map((slot, idx) => {
+    let lines;
+    if (slot.texts) lines = slot.texts.map((t) => ({ name: '', text: t, portrait: '', marks: null }));
+    else if (slot.text) lines = [{ name: '', text: slot.text, portrait: '', marks: null }];
+    else if (slot.lineIds) {
+      const map = Object.fromEntries(chain.map((l) => [l.id, l]));
+      lines = slot.lineIds.map((id) => map[id]).filter(Boolean).map(bubbleFromLine);
+    } else {
+      lines = chain.length ? [bubbleFromLine(chain[Math.min(chain.length - 1, Math.floor((idx * chain.length) / def.slots.length))])] : [];
+    }
+    return {
+      file: slot.file,
+      src: publicUrl(`/cg/${cgPlaybackRel(slot.file)}`),
+      motion: slot.motion || 'zoomIn',
+      prompt: slot.prompt || '',
+      lines: lines.length ? lines : [{ name: '', text: def.title, portrait: '', marks: null }],
+    };
+  });
+  return startCutscene({ id: cgId, title: def.title, slides, force: true, onDone: null });
 }
 
 export function playChoice(choiceId) {
@@ -195,10 +308,13 @@ export function checkScript(source = book, relicIds = Object.keys(RELICS)) {
       if (line.when.relicNot && !relicIds.includes(line.when.relicNot)) errors.push(`${line.id} 的道具条件不认识`);
     }
     if (line.fx) {
-      const fx = line.fx;
-      if (typeof fx !== 'object' || Array.isArray(fx)) {
-        errors.push(`${line.id} 的 fx 不认识`);
-      } else {
+      const list = Array.isArray(line.fx) ? line.fx : [line.fx];
+      if (!list.length) errors.push(`${line.id} 的 fx 是空数组`);
+      for (const fx of list) {
+        if (!fx || typeof fx !== 'object' || Array.isArray(fx)) {
+          errors.push(`${line.id} 的 fx 不认识`);
+          continue;
+        }
         if (!STORY_FX[fx.id]) errors.push(`${line.id} 的 fx 没有这个效果：${fx.id}`);
         if (!fx.at) errors.push(`${line.id} 的 fx 没写落点`);
         else if (fx.at !== 'player' && !STORY_ANCHOR_NAMES.includes(fx.at)) {

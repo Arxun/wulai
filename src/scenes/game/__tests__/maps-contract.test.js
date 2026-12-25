@@ -7,7 +7,7 @@ import { enterMap, loadedMap, MAPS, takePlaceRequest } from '../maps/registry';
  */
 describe('地图契约 maps/contract', () => {
   it('目录里每张图只有 id、label、load，模块要进图才挂上', () => {
-    expect(Object.keys(MAPS).sort()).toEqual(['banshan', 'bujian', 'bujian-edge', 'ch4-luanshi', 'ch4-qingshan', 'ch4-tingfeng', 'ch5-market-a', 'ch5-market-b', 'ch5-nightroad', 'ch6-cloudroad', 'ch6-inner', 'ch6-outer', 'ch6-well', 'ch7-gate', 'ch7-stair', 'ch7-street', 'huangshan', 'songjie', 'yudao', 'yudao-east', 'yudao-west']);
+    expect(Object.keys(MAPS).sort()).toEqual(['banshan', 'bujian', 'bujian-edge', 'ch4-luanshi', 'ch4-qingshan', 'ch4-tingfeng', 'ch5-market-a', 'ch5-market-b', 'ch5-nightroad', 'ch6-cloudroad', 'ch6-inner', 'ch6-outer', 'ch6-well', 'ch7-gate', 'ch7-stair', 'ch7-street', 'ch8-bloodsea', 'ch8-fall', 'ch8-stele-maze', 'ch8-steps', 'ch9-night', 'ch9-pine', 'ch9-well', 'huangshan', 'songjie', 'yudao', 'yudao-east', 'yudao-west']);
     for (const [id, entry] of Object.entries(MAPS)) {
       expect(Object.keys(entry).sort(), id).toEqual(['id', 'label', 'load']);
       expect(entry.id, id).toBe(id);

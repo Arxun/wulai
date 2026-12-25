@@ -13,10 +13,12 @@ import { useEffect, useRef } from 'react';
  */
 
 import {
+  analogMove,
   mobileKeys,
   subscribeMobilePress,
   subscribeMobileRelease,
 } from '../../scenes/game/mobile/mobileInputStore';
+import { isExtraActionKey, normalizeKeyCode } from '../../scenes/game/skills/keybinds';
 
 const BLOCK = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space']);
 
@@ -59,11 +61,11 @@ export function useKeyboard(onPress, onRelease) {
   cbUp.current = onRelease;
   useEffect(() => {
     const down = (e) => {
-      if (GAME_KEYS.has(e.code)) {
+      if (GAME_KEYS.has(e.code) || isExtraActionKey(e.code)) {
         e.preventDefault();
         blurFocusedControl();
       }
-      if (!e.repeat) cb.current?.(e.code);
+      if (!e.repeat) cb.current?.(normalizeKeyCode(e.code));
       keys.current.add(e.code);
     };
     const up = (e) => {
@@ -95,6 +97,8 @@ export function useKeyboard(onPress, onRelease) {
       unsubMobileUp();
     };
   }, []);
+  // 暴露一个按回调派发动作的方法，供鼠标点按等非键盘来源走同一条出招分支。
+  keys.press = (code) => cb.current?.(code);
   return keys;
 }
 
@@ -106,7 +110,12 @@ export function useKeyboard(onPress, onRelease) {
  */
 export function moveAxis(keys) {
   const k = (...names) => names.some((n) => keys.has(n) || mobileKeys.has(n));
-  const y = (k('KeyW', 'ArrowUp') ? 1 : 0) - (k('KeyS', 'ArrowDown') ? 1 : 0);
-  const x = (k('KeyD', 'ArrowRight') ? 1 : 0) - (k('KeyA', 'ArrowLeft') ? 1 : 0);
+  let y = (k('KeyW', 'ArrowUp') ? 1 : 0) - (k('KeyS', 'ArrowDown') ? 1 : 0);
+  let x = (k('KeyD', 'ArrowRight') ? 1 : 0) - (k('KeyA', 'ArrowLeft') ? 1 : 0);
+  if (x === 0 && y === 0 && analogMove.active) {
+    const mag = Math.hypot(analogMove.x, analogMove.y) || 1;
+    x = analogMove.x / mag;
+    y = analogMove.y / mag;
+  }
   return { x, y, drift: k('ShiftLeft', 'ShiftRight') };
 }

@@ -1,6 +1,31 @@
 /** 虚拟方向键按下的 KeyboardEvent.code，与 useKeyboard / moveAxis 共用 */
 export const mobileKeys = new Set();
 
+/** 360° 模拟摇杆向量：x 右正、y 前正（归一化方向；magnitude 0..1，magnitude<dead 时清零）。 */
+export const analogMove = { x: 0, y: 0, active: false };
+
+export function setAnalogMove(x, y) {
+  const mag = Math.hypot(x, y);
+  if (!(mag > 0.12)) {
+    analogMove.x = 0;
+    analogMove.y = 0;
+    analogMove.active = false;
+    return;
+  }
+  // 方向单位向量 + 幅度记在 active 里；moveAxis 用单位方向保证 360° 平滑且与键盘速度体系一致。
+  const nx = x / mag, ny = y / mag;
+  const s = Math.min(1, mag);
+  analogMove.x = nx * Math.min(1, s * 1.15);
+  analogMove.y = ny * Math.min(1, s * 1.15);
+  analogMove.active = true;
+}
+
+export function clearAnalogMove() {
+  analogMove.x = 0;
+  analogMove.y = 0;
+  analogMove.active = false;
+}
+
 const pressSubs = new Set();
 
 export function setMobileKey(code, down) {

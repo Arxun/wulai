@@ -3,18 +3,13 @@ import { gridCircles, pushCircles } from '../kit/block';
 import { pushStoneGate } from '../kit/stoneGate';
 import { pushInside } from '../kit/terrain';
 import { LINKS } from '../links';
-import { chapter } from '../../story/chapter1';
+import { canEnterEdge, canLeaveVillage } from '../../story/chapter1';
 import { getDress } from './dress';
 import { edgeOver } from './heightfield';
 import { CUSTOM_SOLIDS, EXTRA_BUILDINGS, EXTRA_PROPS, HOUSES, SHRINE } from './layout';
+import { BACKSTOP_BOX, EDGE_DOOR_BOX, PERMA_FENCE_BOXES, TRAIL_DOOR_BOX } from './gatePlan';
 
 const SOUTH_GATE = LINKS.bujian.leave.find((g) => g.kind === 'gate');
-
-/**
- * 北口竹栏横满路心那条缝，两头伸进土坎里。缝外的坡本身就走不上去。
- * 仙使那场过了才撤。
- */
-const NORTH_FENCE = { x: 0, z: -29.2, hw: 5.2, hd: 0.5 };
 
 const EXTRA_OBB = [
   ...EXTRA_BUILDINGS.map((b) => ({ x: b.x, z: b.z, yaw: b.yaw, hw: b.hw, hd: b.hd })),
@@ -28,7 +23,10 @@ export function resolvePlayerObstacles(px, pz) {
     { x: 2.8, z: -4.2, hw: 0.55, hd: 0.55 },
     { x: SHRINE.x, z: SHRINE.z, hw: SHRINE.w / 2, hd: SHRINE.d / 2 },
   ];
-  if (chapter.beat !== 'rite' && chapter.beat !== 'envoy') boxes.push(NORTH_FENCE);
+  // 北口双车道：常驻左右外栏、中央分流栏、门后乱石（均有同尺寸可见模型）；门板按各自门控开关
+  boxes.push(...PERMA_FENCE_BOXES, BACKSTOP_BOX);
+  if (!canEnterEdge()) boxes.push(EDGE_DOOR_BOX);
+  if (!canLeaveVillage()) boxes.push(TRAIL_DOOR_BOX);
   const wall = pushCircleAABBs(px, pz, 0.34, boxes);
   const extraWall = pushCircleOBBs(wall.x, wall.z, 0.34, EXTRA_OBB);
   const tree = pushCircles(extraWall.x, extraWall.z, 0.34, getDress().grid);

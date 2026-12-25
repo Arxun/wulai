@@ -7,6 +7,10 @@ import { ASK, EDGE, FRONT } from '../maps/ch4-qingshan/layout';
 import * as C7_STAIR from '../maps/ch7-stair/layout';
 import * as C7_STREET from '../maps/ch7-street/layout';
 import * as C7_GATE from '../maps/ch7-gate/layout';
+import * as C6_CLOUD from '../maps/ch6-cloudroad/layout';
+import * as C6_OUTER from '../maps/ch6-outer/layout';
+import * as C6_INNER from '../maps/ch6-inner/layout';
+import * as C6_WELL from '../maps/ch6-well/layout';
 import { resetRiteToPhase, rite, startRite, stopRite } from './askRite';
 import { HERB as EAST_HERB } from '../maps/yudao-east/layout';
 import { HERB as WEST_HERB } from '../maps/yudao-west/layout';
@@ -16,13 +20,16 @@ import { enterMap, getMapId } from '../maps/registry';
 import { terrainHeight } from '../maps/ground';
 import { clearStoryFx, playStoryFx } from '../fx/storyFxStore';
 import { clearStoryFade, playStoryFade } from './storyFade';
+import { triggerWellBlackMist } from './ch6WellFx';
 import { bootHoldsInn } from '../stores/boot';
-import { combat, grantArmor, grantBuffItem, grantPermanentItem, liveStats, POTIONS, WEAPON_ORDER, world } from '../stores/combatStore';
+import { combat, ARMOR_ORDER, equipArmor, equipWeapon, grantArmor, grantBuffItem, grantPermanentItem, liveStats, POTIONS, WEAPON_ORDER, world } from '../stores/combatStore';
 import { peekPlayerState } from '../stores/gameSession';
 import { giveMat, giveRelic, hasRelic, matCount, resetRelics, takeMat } from './relics';
 import { sprinkle } from './mist';
-import { bindScriptState, playChoice, playScript } from './script';
-import { closeTalk, onStoryChoose, onStoryFx, onStoryReset, story } from './storyStore';
+import { bindScriptState, playChoice, playScript, playScriptWithCg } from './script';
+import { closeTalk, closeTalkForce, onStoryChoose, onStoryFx, onStoryReset, story } from './storyStore';
+import { bindCh8SyncProviders, ch8InteractSync, ch8Reset, ch8Restore, ch8Snapshot, ch8SpotsSync } from './ch8Bridge';
+import { ch9InteractSync, ch9ResetBridge, ch9SpotsSync } from './ch9Bridge';
 
 const WAN = publicUrl('/portraits/wanning/wanning-stand.png');
 const QING = publicUrl('/portraits/qingwu/qingwu-stand.png');
@@ -60,10 +67,42 @@ const CH7_FLAGS = [
   'ch7ShiliuLast',
 ];
 
+const CH9_STR_FLAGS = ['CH09_night_choice', 'CH09_qingwu_answer', 'CH09_route_key', 'CH09_gourd_branch', 'CH09_choice_via'];
+const CH9_BOOL_FLAGS = [
+  'CH09_returned_to_guan', 'CH09_xie_guard_seen', 'CH09_lu_chen_plan_heard', 'CH09_xian_warning_seen',
+  'CH09_mojie_offer_heard', 'CH09_xie_gave_gourd', 'CH09_dawn', 'CH09_end_cliffhanger', 'CH09_choice_menu_open',
+  'CH09_optional_talk_luchen', 'CH09_optional_talk_xie', 'CH09_optional_talk_qingwu',
+  'CH09_sovereign_repelled', 'CH09_avatar_repelled', 'CH09_sovereign_xp_given', 'CH09_avatar_xp_given',
+];
+const CH6_STR_FLAGS = new Set(['ch6GateAnswer', 'ch6SideLamp', 'ch6SideWell']);
+const CH6_FLAGS = [
+  'ch6SawRoad',
+  'ch6SawPeakStele',
+  'ch6PassedGate',
+  'ch6GateAnswer',
+  'ch6MetQinghe',
+  'ch6SawStarTerrace',
+  'ch6SawArmory',
+  'ch6SawCommandments',
+  'ch6FoundRegisterPage',
+  'ch6SideLamp',
+  'ch6SideLampDone',
+  'ch6SideWell',
+  'ch6WellLeavesDone',
+  'ch6WellLampLit',
+  'ch6SongHeard',
+  'ch6WellOpened',
+  'ch6QingwuGoesDown',
+  'ch6BlackfogFollowed',
+  'ch6MetLuchen',
+  'ch6SawRitual',
+];
+
 export const chapter = {
   started: false,
   where: 'banshan',
   beat: 'start',
+  CH05_pact: false,
   fork: '',
   greet: '',
   soup: false,
@@ -98,6 +137,7 @@ export const chapter = {
   calmedAlley: false,
   calmedSlope: false,
   seals: 0,
+  huTrailSeen: false,
   climbed: false,
   caught: false,
   woke: null,
@@ -145,8 +185,12 @@ export const chapter = {
   picked: {},
 };
 for (const k of CH7_FLAGS) chapter[k] = false;
+for (const k of CH6_FLAGS) chapter[k] = CH6_STR_FLAGS.has(k) ? '' : false;
+for (const k of CH9_BOOL_FLAGS) chapter[k] = false;
+for (const k of CH9_STR_FLAGS) chapter[k] = '';
 
 function resetChapter() {
+  ch8Reset();
   chapter.started = false;
   chapter.where = 'banshan';
   chapter.beat = 'start';
@@ -185,6 +229,7 @@ function resetChapter() {
   chapter.calmedSlope = false;
   chapter.seals = 0;
   chapter.climbed = false;
+  chapter.huTrailSeen = false;
   chapter.caught = false;
   chapter.woke = null;
   chapter.zhouMet = false;
@@ -234,6 +279,10 @@ function resetChapter() {
   wander = 0;
   wanderLast = null;
   for (const k of CH7_FLAGS) chapter[k] = false;
+  for (const k of CH6_FLAGS) chapter[k] = CH6_STR_FLAGS.has(k) ? '' : false;
+  for (const k of CH9_BOOL_FLAGS) chapter[k] = false;
+  for (const k of CH9_STR_FLAGS) chapter[k] = '';
+  ch9ResetBridge();
   resetRelics();
   clearStoryFade();
   resetRoad?.();
@@ -261,7 +310,7 @@ const CHAPTER_SAVE_KEYS = [
   'coldRice', 'bossPhase', 'bossIntro', 'bossHint', 'cleared',
   'metQing', 'metDoor', 'metYard', 'metYardChild', 'metTruth', 'metAsang', 'metXiaoman',
   'sideDoors', 'sideShoes', 'sideKite', 'needleTaken', 'calmedAlley', 'calmedSlope',
-  'seals', 'climbed', 'caught', 'woke',
+  'seals', 'climbed', 'huTrailSeen', 'caught', 'woke',
   'zhouMet', 'zhouSalt', 'zhouOil', 'zhouDone', 'zhouPass',
   'qinMet', 'qinStele', 'qinDone',
   'steleSeen', 'songFog', 'mistUsed', 'songWraith', 'songVine', 'songBug',
@@ -270,11 +319,15 @@ const CHAPTER_SAVE_KEYS = [
   'songNorth', 'xieGone', 'xieSpar',
   'askLook', 'askWind1', 'askWind2', 'askWind3', 'sideWind',
   'askStele', 'askStone', 'askDeck', 'askFront', 'askVow', 'wulaiAwake', 'askHeard', 'askCost', 'askDown',
+  'CH05_pact',
   ...CH7_FLAGS,
+  ...CH6_FLAGS,
+  ...CH9_BOOL_FLAGS,
+  ...CH9_STR_FLAGS,
 ];
 
 export function snapshotChapter() {
-  const out = { picked: { ...chapter.picked } };
+  const out = { picked: { ...chapter.picked }, ch8: ch8Snapshot() };
   for (const key of CHAPTER_SAVE_KEYS) out[key] = chapter[key];
   return out;
 }
@@ -310,6 +363,7 @@ function inferChapter(mapId, relics = {}) {
   if (mapId === 'bujian' || mapId === 'bujian-edge') chapter.beat = 'village';
   if (mapId === 'ch4-luanshi' || mapId === 'ch4-tingfeng' || mapId === 'ch4-qingshan' || mapId === 'huangshan') {
     chapter.beat = chapter.askDown ? 'ask' : 'envoy';
+    if (mapId === 'huangshan' && chapter.seals < 3) chapter.seals = 3;
   }
   if (mapId === 'bujian' || mapId === 'bujian-edge' || mapId === 'huangshan' || mapId === 'ch4-luanshi' || mapId === 'ch4-tingfeng' || mapId === 'ch4-qingshan') {
     if (!relics.creed) giveRelic('creed');
@@ -320,7 +374,9 @@ function inferChapter(mapId, relics = {}) {
 }
 
 export function applyChapter(raw, mapId, relics = {}) {
+  ensureCh8Providers();
   if (raw && typeof raw === 'object') {
+    ch8Restore(raw.ch8);
     for (const key of CHAPTER_SAVE_KEYS) {
       if (raw[key] !== undefined) chapter[key] = raw[key];
     }
@@ -332,6 +388,7 @@ export function applyChapter(raw, mapId, relics = {}) {
     if (relics.creed && raw.xieGone === undefined) chapter.xieGone = true;
     return;
   }
+  ch8Reset();
   inferChapter(mapId, relics);
 }
 
@@ -340,6 +397,34 @@ export function noteLoadedPlace(mapId) {
   if (!mapId) return;
   chapter.where = mapId;
   if (mapId !== 'banshan' && HOLD_INN.has(chapter.beat)) chapter.beat = 'road';
+}
+
+/**
+ * 血海四图（ch8-*）试玩专用战斗补给：外圈鬼怪攻 128–172、防 32–46，Lv.1 木杖 130 血会被一刀秒。
+ * 给 Lv.60 + 血棘魔剑/血海玄纹护心 + 全武器全甲背包可切换 + 足量丹药（Q 默认喝还魂丹回 420）。
+ * 只改内存中的 combat 字段，不写 localStorage（存档本就仅手动 Esc 保存）；仅用于 ?drill=1 且目标图是 ch8-*。
+ */
+export function applyCh8DrillBuild() {
+  combat.level = 60;
+  combat.xp = 0;
+  for (const id of WEAPON_ORDER) combat.owned[id] = true;
+  for (const id of ARMOR_ORDER) combat.ownedArmor[id] = true;
+  equipWeapon('blood');
+  equipArmor('bloodVest');
+  combat.pots.hp = 30;
+  combat.pots.hpMid = 30;
+  combat.pots.hpBig = 50;
+  combat.pots.mp = 30;
+  combat.pots.mpBig = 30;
+  combat.quickPot = 'hpBig';
+  combat.dead = false;
+  combat.deathAge = 0;
+  combat.deathStain = null;
+  const st = liveStats();
+  combat.hp = st.maxHp;
+  combat.mp = st.maxMp;
+  combat.toast = '试玩补给：Lv.60 + 血棘魔剑/玄纹护心（Q 喝还魂丹，背包可换装）';
+  combat.toastAge = 5.0;
 }
 
 /** 试招页：跳过序言和开场对白，人可以马上走、马上出招。`?drill=1`，可选 `?map=yudao`。 */
@@ -352,6 +437,7 @@ export function prepareDrill(mapId = '') {
   giveRelic('creed');
   closeTalk();
   const id = MAPS_DRILL.has(mapId) ? mapId : '';
+  if (id.startsWith('ch8-')) applyCh8DrillBuild();
   if (!id || id === getMapId()) return;
   chapter.where = id;
   if (id === 'bujian' || id === 'ch4-luanshi' || id === 'ch4-tingfeng' || id === 'ch4-qingshan') {
@@ -371,9 +457,136 @@ export function canUseWulai() {
   return chapter.wulaiAwake === true;
 }
 
-const MAPS_DRILL = new Set(['banshan', 'yudao', 'yudao-east', 'yudao-west', 'songjie', 'bujian', 'bujian-edge', 'huangshan', 'ch4-luanshi', 'ch4-tingfeng', 'ch4-qingshan', 'ch5-nightroad', 'ch5-market-a', 'ch5-market-b', 'ch6-cloudroad', 'ch6-outer', 'ch6-inner', 'ch6-well', 'ch7-stair', 'ch7-street', 'ch7-gate']);
+const MAPS_DRILL = new Set(['banshan', 'yudao', 'yudao-east', 'yudao-west', 'songjie', 'bujian', 'bujian-edge', 'huangshan', 'ch4-luanshi', 'ch4-tingfeng', 'ch4-qingshan', 'ch5-nightroad', 'ch5-market-a', 'ch5-market-b', 'ch6-cloudroad', 'ch6-outer', 'ch6-inner', 'ch6-well', 'ch7-stair', 'ch7-street', 'ch7-gate', 'ch8-bloodsea', 'ch8-fall', 'ch8-stele-maze', 'ch8-steps', 'ch9-well', 'ch9-night', 'ch9-pine']);
+
+const CH8_MAP_IDS = new Set(['ch8-fall', 'ch8-bloodsea', 'ch8-stele-maze', 'ch8-steps']);
+const CH9_MAP_IDS = new Set(['ch9-well', 'ch9-night', 'ch9-pine']);
+const LEGACY_CH6_MAP_IDS = new Set(['ch6-cloudroad', 'ch6-outer', 'ch6-inner', 'ch6-well']);
+/** 已进入第九程主线进度（任何核心 CH09 旗标已亮）却读旧档落在 ch6 地图时，开启严格隔离防触发前章剧情。 */
+export function isLegacyCh6MapInCh9Progress() {
+  const mid = getMapId();
+  if (!LEGACY_CH6_MAP_IDS.has(mid)) return false;
+  return Boolean(
+    chapter.CH09_returned_to_guan || chapter.CH09_xie_guard_seen || chapter.CH09_lu_chen_plan_heard
+    || chapter.CH09_mojie_offer_heard || chapter.CH09_xie_gave_gourd || chapter.CH09_dawn
+  );
+}
+const CH9_GATE_HOTSPOTS = new Set(['ch9ToNightFromWell', 'ch9ToPineFromWell', 'ch9ToWellFromNight', 'ch9ToPineFromNight', 'ch9ToWellFromPine', 'ch9ToNightFromPine']);
+// 第八程路口门牌对应剧情热点（与 maps/links.js 的 leave.hotspot.id 一一对应）
+const CH8_LINK_HOTSPOTS = new Set(['toBloodsea', 'backFall', 'toSteleMaze', 'backBloodseaFromMaze', 'toEscapeSteps', 'backBloodseaFromSteps']);
+void CH8_LINK_HOTSPOTS;
+let ch8ProvidersBound = false;
+function ensureCh8Providers() {
+  if (ch8ProvidersBound) return;
+  ch8ProvidersBound = true;
+  bindCh8SyncProviders({
+    peekPlayer: peekPlayerState,
+    readPact: () => Boolean(chapter.CH05_pact || urlParam.bool('pact')),
+  });
+}
+
+let storyEntryRunSeq = 0;
+let storyEntryAppliedKey = '';
+
+/** 各档位的目标地图与“已经就位”判断，供自愈幂等用。 */
+const STORY_ENTRY_MAP = {
+  bujian: 'bujian',
+  'bujian-seal': 'bujian',
+  'bujian-return': 'bujian',
+  'ch4-front': 'ch4-qingshan',
+};
+
+function isStoryEntryInPlace(preset) {
+  if (storyEntryAppliedKey !== preset) return false;
+  if (getMapId() !== STORY_ENTRY_MAP[preset] || chapter.where !== STORY_ENTRY_MAP[preset]) return false;
+  if (preset === 'bujian') return chapter.beat === 'village' || chapter.beat === 'hearth';
+  if (preset === 'bujian-seal') return Boolean(story.talkId) || chapter.beat === 'rite' || chapter.beat === 'envoy' || chapter.seals > 0;
+  return true; // bujian-return / ch4-front 只要人已在目标图且章节字段就位即算已生效
+}
+
+/**
+ * 剧情试玩直达入口（URL `?mode=game&story=<档位>`，跳过主菜单但不走试招作弊档）：
+ * 全部复用真实剧情函数（leaveSong / interact('envoy') / lookPeak），初始化后玩家可顺着原状态机一路玩到底。
+ * 幂等与自愈：开发模式 StrictMode 启动早期异步清理若把会话重置回半山居，startInn 会再次补进目标入口；
+ * 已经就位时重复调用不会重播开场或打断玩家。
+ * 档位：
+ *  - bujian：第三章完整开场（松间石阶正常走进不见村，自动播 village-1，结束到 hearth）
+ *  - bujian-seal：仙使已现身放符起点（直接播 envoy-1 仙使降临链 → rite 去拆三符）
+ *  - bujian-return：三符刚拆完回到不见村北口，等玩家往村里走近触发谢孤鸿挡印冲突
+ *  - ch4-front：第四章请山台前（青芜新「我不想选」链，随后台心立誓/20s 法阵/插图 CG）
+ */
+export async function startStoryEntry(name = 'bujian') {
+  const preset = Object.hasOwn(STORY_ENTRY_MAP, name) ? name : 'bujian';
+  if (isStoryEntryInPlace(preset)) return;
+  const runId = ++storyEntryRunSeq;
+  closeTalkForce();
+  clearStoryFx();
+  clearStoryFade();
+  chapter.started = true;
+  chapter.cleared = true;
+  chapter.caught = true;
+  chapter.woke = true;
+  chapter.xieSpar = 1;
+  if (!chapter.fork) chapter.fork = 'together';
+  giveRelic('creed');
+  combat.pots.hp = Math.max(combat.pots.hp || 0, 8);
+
+  if (preset === 'bujian') {
+    chapter.where = 'songjie';
+    chapter.beat = 'song';
+    storyEntryAppliedKey = preset;
+    await leaveSong(); // 原生入口：设置 bujian + village 并播 village-1（末尾 beat=hearth）
+    return;
+  }
+
+  if (preset === 'bujian-seal') {
+    chapter.where = 'songjie';
+    chapter.beat = 'song';
+    await leaveSong();
+    if (runId !== storyEntryRunSeq) return;
+    closeTalkForce(); // 跳过村民开场闲聊，直接让仙使现身
+    chapter.metQing = true;
+    chapter.metDoor = true;
+    storyEntryAppliedKey = preset;
+    interact('envoy'); // 走正常 interact('envoy') → envoy-1 降临链 → beat=rite
+    return;
+  }
+
+  if (preset === 'bujian-return') {
+    chapter.metQing = true;
+    chapter.metDoor = true;
+    chapter.seals = 3;
+    chapter.beat = 'rite';
+    chapter.where = 'bujian';
+    chapter.climbed = false;
+    chapter.huTrailSeen = false;
+    storyEntryAppliedKey = preset;
+    await enterMap('bujian', { place: 'edge' }); // 落在左车道内侧 (-2.1, -27.3)，往村里走约 28m 触发
+    if (runId !== storyEntryRunSeq) return;
+    combat.toast = '三处仙符已拆完。顺着村道往南（画面深处）走，走到能看清仙使和谢孤鸿的位置会自动触发剧情。';
+    combat.toastAge = 9;
+    return;
+  }
+
+  // ch4-front
+  chapter.seals = 3;
+  chapter.climbed = true;
+  giveRelic('needle');
+  chapter.where = 'ch4-qingshan';
+  chapter.beat = 'envoy';
+  storyEntryAppliedKey = preset;
+  return enterMap('ch4-qingshan', { place: 'south' }).then(() => {
+    if (runId !== storyEntryRunSeq) return;
+    if (!chapter.askFront) lookPeak(); // 播 ch4-front 青芜新「我不想选」链（幂等不重播）
+  });
+}
 
 export function startInn() {
+  const storyEntry = urlParam.string('story');
+  if (storyEntry) {
+    void startStoryEntry(storyEntry);
+    return;
+  }
   if (urlParam.bool('drill')) {
     prepareDrill(urlParam.string('map'));
     return;
@@ -424,7 +637,7 @@ export function leaveInn() {
   chapter.where = 'yudao';
   if (first) chapter.beat = 'road';
   const lineId = chapter.fork === 'together' ? 'road-together-0' : 'road-alone-0';
-  return enterMap('yudao', { place: true }).then(() => {
+  return enterMap('yudao', { place: 'south' }).then(() => {
     if (first) playScript(lineId);
   });
 }
@@ -437,11 +650,21 @@ export function returnInn() {
 
 export function interact(id) {
   if (story.talkId) return;
+  if (isLegacyCh6MapInCh9Progress()) {
+    // 已进入第九程（旧档落在 ch6-* 图）时，严禁触发任何第六章旧剧情/下井/去夜市门，只放行回第九程
+    if (id === 'ch9ReturnFromLegacyCh6') ch9InteractSync(id);
+    return;
+  }
+  if (CH8_MAP_IDS.has(getMapId())) { ensureCh8Providers(); ch8InteractSync(id); return; }
+  if (CH9_MAP_IDS.has(getMapId()) || CH9_GATE_HOTSPOTS.has(id) || (typeof id === 'string' && id.startsWith('ch9'))) { ch9InteractSync(id); return; }
   if (id === 'toDoorStreet') { leaveStairToStreet(); return; }
   if (id === 'toWellStair') { leaveStreetToStair(); return; }
   if (id === 'toGatehouse') { leaveStreetToGate(); return; }
   if (id === 'backDoorStreet') { leaveGateToStreet(); return; }
+  if (id === 'toCloudroad') return leaveMarketBToCloudroad();
+  if (id === 'backMarket') return returnMarketBFromCloudroad();
   if (typeof id === 'string' && id.startsWith('ch7')) { interactCh7(id); return; }
+  if (typeof id === 'string' && id.startsWith('ch6')) { interactCh6(id); return; }
   if (id === 'wanning') {
     if (chapter.where === 'bujian') {
       if (chapter.beat === 'rite' || chapter.beat === 'envoy') playScript('village-wan-envoy');
@@ -511,7 +734,7 @@ export function interact(id) {
   }
   if (id === 'xie') {
     if (chapter.where === 'bujian') {
-      if (chapter.beat === 'envoy') playScript('xie-after-1');
+      if (envoyStoryDone()) playScript('xie-after-1', () => playScriptWithCg('xie-after-12', 'ch3-xie-flashback'));
       return;
     }
     talkXie();
@@ -527,7 +750,7 @@ export function interact(id) {
       return;
     }
     if (chapter.beat === 'rite') {
-      playScript('envoy-rite-wait');
+      playScript(chapter.seals >= 3 ? 'ch3-envoy-return-hint' : 'envoy-rite-wait');
       return;
     }
     playScript('envoy-1');
@@ -746,11 +969,15 @@ export function interact(id) {
   else if (id === 'xie') talkXie();
   else if (id === 'edge') lookEdge();
   else if (id === 'backSong') returnSong();
-  else if (id === 'toTrail') {
-    if (chapter.where === 'bujian' && riteOpen()) enterEdge();
-    else leaveVillage();
+  else if (id === 'toTrail') leaveVillage();
+  else if (id === 'toHuangshan') leaveVillage();
+  else if (id === 'backVillage') {
+    if (chapter.where === 'huangshan' || getMapId() === 'huangshan') returnVillage();
+    else returnFromLuanshi();
   }
-  else if (id === 'backVillage') returnVillage();
+  else if (id === 'backHuangshan') returnFromLuanshi();
+  else if (id === 'backVillageTrail') returnVillage();
+  else if (id === 'toLuanshiTrail') leaveHuangshan();
   else if (id === 'toTingfeng') leaveLuanshi();
   else if (id === 'backLuanshi') returnLuanshi();
   else if (id === 'toQingshan') leaveTingfeng();
@@ -1181,6 +1408,272 @@ function ch7GateSpots() {
   return list;
 }
 
+
+/* =====================================================================
+ * 第六章 · 天都峰·天都观：探索旁白、观星台/祭器库/戒律廊线索、两条灯支线、
+ * 井壁山纹玉片滑石门与单向石阶下井转场（全程不加音效，fade 只用黑场 'night'）。
+ * ===================================================================== */
+export const ch6Flow = {
+  gateEnterPending: false,
+  wellDescendBusy: false,
+};
+
+function ch6Toast(text, age = 5.2) {
+  combat.toast = text;
+  combat.toastAge = age;
+}
+
+/** 云海长路白石山门 MapGate 的 onEnter：未过戒律问路则先演三问，答完由 pollCh6GateEnter 放行。 */
+export function enterCloudroadGate() {
+  if (chapter.ch6PassedGate || urlParam.bool('drill')) {
+    ch6Flow.gateEnterPending = false;
+    return leaveCloudroadToOuter();
+  }
+  ch6Flow.gateEnterPending = true;
+  return interact('ch6GateSpirit');
+}
+
+export function pollCh6GateEnter() {
+  if (ch6Flow.gateEnterPending && chapter.ch6PassedGate && !story.talkId) {
+    ch6Flow.gateEnterPending = false;
+    leaveCloudroadToOuter();
+  }
+}
+
+/** 井壁旧门已移开后，触发下井同行与陆沉警告，随后黑雾一闪、黑场进第七章。 */
+export function startWellDescent() {
+  if (!chapter.ch6WellOpened || ch6Flow.wellDescendBusy) return;
+  if (story.talkId) return;
+  ch6Flow.wellDescendBusy = true;
+  playScript('ch6-well-descend-1', () => {
+    playScript('ch6-well-luchen-warn-1', () => {
+      triggerWellBlackMist(3.3);
+      playScript('ch6-well-final-1', () => {
+        chapter.ch6BlackfogFollowed = true;
+        // 'night' 背景为 #05070a 纯黑场，绝不使用白色雾白转场；在黑场最黑时切入第七章
+        playStoryFade('night', '第六程 · 天都峰·天都观 完', 3.2);
+        setTimeout(() => finishWellDescent(), 980);
+      });
+    });
+  });
+}
+
+export function finishWellDescent() {
+  if (!ch6Flow.wellDescendBusy) return;
+  ch6Flow.wellDescendBusy = false;
+  return enterLaiChengFromWell();
+}
+
+function interactCh6WellGate() {
+  if (!chapter.ch6WellOpened) {
+    if (story.talkId) return;
+    // 青芜随身带着山纹玉片；即使老档背包计数缺失，也从布囊摸出，绝不锁主线
+    playScript('ch6-well-jade-1', () => {
+      chapter.ch6WellOpened = true;
+      playScript('ch6-well-open-1');
+    });
+    return;
+  }
+  startWellDescent();
+}
+
+function interactCh6(id) {
+  switch (id) {
+    case 'ch6RoadFork':
+      playScript(chapter.ch6SawRoad ? 'ch6-road-fork-1' : 'ch6-road-fork-1');
+      return;
+    case 'ch6PeakStele':
+      playScript('ch6-peak-stele-1');
+      return;
+    case 'ch6GateStele':
+      playScript('ch6-gate-stele-1');
+      return;
+    case 'ch6XieRoot':
+      playScript('ch6-xie-root-1');
+      return;
+    case 'ch6GateSpirit':
+      if (!chapter.ch6PassedGate) playScript('ch6-gate-riddle-1');
+      else ch6Toast('道童影已经让开石阶，山门的白石柱间安静得很。', 4.0);
+      return;
+    case 'ch6CloudWanning':
+      playScript('ch6-cloud-wanning-1');
+      return;
+    case 'ch6CloudQingwu':
+      playScript('ch6-cloud-qingwu-1');
+      return;
+
+    /* ---- 外院 ---- */
+    case 'ch6Qinghe':
+      if (chapter.ch6SideLamp === 'lit') { playScript('ch6-qinghe-thanks-1'); return; }
+      if (!chapter.ch6MetQinghe) { playScript('ch6-qinghe-greet-1'); return; }
+      if (chapter.ch6SideLamp === 'open') { playScript('ch6-qinghe-remind-oil-1'); return; }
+      if (chapter.ch6SideLamp === 'oil') { playScript('ch6-qinghe-remind-door-1'); return; }
+      playScript('ch6-qinghe-daily-1');
+      return;
+    case 'ch6SideDoorLamp':
+      if (chapter.ch6SideLamp === 'oil') { playScript('ch6-side-lamp-light-1'); return; }
+      if (chapter.ch6SideLamp === 'lit' || chapter.ch6SideLamp === 'done') {
+        ch6Toast('侧门灯龛里的灯亮着，暖暖地照出一小截山道石阶。');
+        return;
+      }
+      playScript('ch6-side-lamp-dry-1');
+      return;
+    case 'ch6Bell':
+      ch6Toast('钟亭的铜钟覆着薄灰，钟槌用旧布条缠着，像很久没人敲过。', 5.5);
+      return;
+    case 'ch6StarSteles':
+      playScript('ch6-star-steles-1');
+      return;
+    case 'ch6ArmoryItems':
+      playScript('ch6-armory-items-1');
+      return;
+    case 'ch6WoodHorse':
+      playScript('ch6-armory-horse-1');
+      return;
+    case 'ch6OuterWanning':
+      playScript('ch6-outer-wanning-1');
+      return;
+    case 'ch6OuterQingwu':
+      playScript('ch6-outer-qingwu-1');
+      return;
+
+    /* ---- 内院 ---- */
+    case 'ch6Commandment':
+      playScript('ch6-commandments-1');
+      return;
+    case 'ch6PaperSlot':
+      playScript('ch6-paper-slot-1');
+      return;
+    case 'ch6Luchen':
+      playScript(chapter.ch6MetLuchen ? 'ch6-luchen-again-1' : 'ch6-luchen-tea-1');
+      return;
+    case 'ch6OilRack':
+      if (chapter.ch6SideLamp === 'oil') {
+        ch6Toast('小灯油壶已经取下了，送到外院东侧旧木门的灯龛去。');
+        return;
+      }
+      if (chapter.ch6SideLamp === 'lit' || chapter.ch6SideLamp === 'done') {
+        ch6Toast('铜壶里还剩小半壶灯油，壶身的灰被擦掉了。');
+        return;
+      }
+      playScript('ch6-oil-take-1');
+      return;
+    case 'ch6Ritual':
+      playScript('ch6-ritual-court-1');
+      return;
+    case 'ch6SealedHall':
+      playScript('ch6-sealed-hall-1');
+      return;
+    case 'ch6InnerWanning':
+      playScript('ch6-inner-wanning-1');
+      return;
+    case 'ch6InnerQingwu':
+      playScript('ch6-inner-qingwu-1');
+      return;
+
+    /* ---- 古井 ---- */
+    case 'ch6Xuanyi':
+      if (chapter.ch6WellLampLit && chapter.ch6WellLeavesDone && chapter.ch6SideWell !== 'done') {
+        playScript('ch6-xuanyi-after-1');
+        return;
+      }
+      if (!chapter.ch6SideWell) { playScript('ch6-xuanyi-intro-1'); return; }
+      if (chapter.ch6WellLampLit && chapter.ch6WellLeavesDone) { playScript('ch6-xuanyi-after-1'); return; }
+      playScript('ch6-xuanyi-remind-1');
+      return;
+    case 'ch6WellLeaves':
+      if (!chapter.ch6WellLeavesDone) playScript('ch6-well-leaves-1');
+      else ch6Toast('井边石缝里的湿落叶已经拾干净了，玄一把簸箕摆得很齐。');
+      return;
+    case 'ch6WellLampOil':
+      if (!chapter.ch6WellLampLit) playScript('ch6-well-lamp-oil-1');
+      else ch6Toast('井边旧石灯亮着，灯焰被井风吹得微微晃。');
+      return;
+    case 'ch6WellListen':
+      playScript(chapter.ch6SongHeard ? 'ch6-well-water-vision-1' : 'ch6-well-song-1');
+      return;
+    case 'ch6WellWater':
+      playScript(chapter.ch6SongHeard ? 'ch6-well-water-vision-1' : 'ch6-well-water-still-1');
+      return;
+    case 'ch6WellStairGate':
+      interactCh6WellGate();
+      return;
+    case 'ch6WellStairGo':
+      startWellDescent();
+      return;
+    case 'ch6WellWanning':
+      playScript('ch6-well-wanning-1');
+      return;
+    case 'ch6WellQingwu':
+      playScript('ch6-well-qingwu-1');
+      return;
+    default:
+      ch6Toast('山里的风很冷，石头上只剩旧苔。', 3.4);
+  }
+}
+
+function ch6Spots(mapId) {
+  if (mapId === 'ch6-cloudroad') {
+    const S = C6_CLOUD.LORE_SPOTS;
+    const list = [
+      { id: 'ch6RoadFork', label: '失向的山路岔口', x: S.fork.x, z: S.fork.z, reach: 3.0 },
+      { id: 'ch6PeakStele', label: '断碑“天都峰”', x: S.stele.x, z: S.stele.z, reach: 3.0 },
+      { id: 'ch6GateStele', label: '镇山碑与山门旧联', x: S.gateStele.x, z: S.gateStele.z, reach: 3.2 },
+      { id: 'ch6XieRoot', label: '老松根下的旧袍人影', x: S.xieRoot.x, z: S.xieRoot.z, reach: 3.0 },
+      { id: 'ch6GateSpirit', label: chapter.ch6PassedGate ? '观门道童影（已放行）' : '观门道童影·戒律问路', x: S.spirit.x, z: S.spirit.z, reach: 3.4, priority: chapter.ch6PassedGate ? 0 : 1 },
+      { id: 'ch6CloudWanning', label: '晚宁', x: S.wanning.x, z: S.wanning.z, reach: 2.4 },
+      { id: 'ch6CloudQingwu', label: '青芜', x: S.qingwu.x, z: S.qingwu.z, reach: 2.4 },
+    ];
+    return list;
+  }
+  if (mapId === 'ch6-outer') {
+    const S = C6_OUTER.LORE_SPOTS;
+    return [
+      { id: 'ch6Qinghe', label: chapter.ch6SideLamp === 'lit' ? '清和（告诉他灯亮了）' : '小道童清和', x: S.qinghe.x, z: S.qinghe.z, reach: 2.8, priority: 1 },
+      { id: 'ch6SideDoorLamp', label: chapter.ch6SideLamp === 'oil' ? '侧门灯座（添油点灯）' : '东侧门灯龛', x: S.sideDoor.x, z: S.sideDoor.z, reach: 2.6 },
+      { id: 'ch6StarSteles', label: '观星台旧碑与星盘', x: S.starSteles.x, z: S.starSteles.z, reach: 3.2 },
+      { id: 'ch6ArmoryItems', label: '祭器库的旧物与年份牌', x: S.armory.x, z: S.armory.z, reach: 2.6 },
+      { id: 'ch6WoodHorse', label: '掉了漆的小木马', x: S.woodHorse.x, z: S.woodHorse.z, reach: 2.2, priority: 1 },
+      { id: 'ch6Bell', label: '旧钟亭的铜钟', x: S.bell.x, z: S.bell.z, reach: 2.8 },
+      { id: 'ch6OuterWanning', label: '晚宁', x: S.wanning.x, z: S.wanning.z, reach: 2.4 },
+      { id: 'ch6OuterQingwu', label: '青芜', x: S.qingwu.x, z: S.qingwu.z, reach: 2.4 },
+    ];
+  }
+  if (mapId === 'ch6-inner') {
+    const S = C6_INNER.LORE_SPOTS;
+    return [
+      { id: 'ch6Commandment', label: '戒律廊刻字', x: S.commandment.x, z: S.commandment.z, reach: 3.0 },
+      { id: 'ch6PaperSlot', label: '旧纸槽暗格', x: S.paperSlot.x, z: S.paperSlot.z, reach: 2.8 },
+      { id: 'ch6Luchen', label: '陆沉（茶寮）', x: S.luchen.x, z: S.luchen.z, reach: 2.8, priority: 1 },
+      { id: 'ch6OilRack', label: chapter.ch6SideLamp === 'open' || chapter.ch6SideLamp === '' ? '灶边旧灯油壶（取灯油）' : '灶边灯油架', x: S.oilRack.x, z: S.oilRack.z, reach: 2.4 },
+      { id: 'ch6Ritual', label: '中庭戒律阵石台', x: S.ritual.x, z: S.ritual.z, reach: 3.2 },
+      { id: 'ch6SealedHall', label: '封门的旧殿', x: S.sealedHall.x, z: S.sealedHall.z, reach: 3.0 },
+      { id: 'ch6InnerWanning', label: '晚宁', x: S.wanning.x, z: S.wanning.z, reach: 2.4 },
+      { id: 'ch6InnerQingwu', label: '青芜', x: S.qingwu.x, z: S.qingwu.z, reach: 2.4 },
+    ];
+  }
+  if (mapId === 'ch6-well') {
+    const S = C6_WELL.LORE_SPOTS;
+    const list = [
+      { id: 'ch6Xuanyi', label: '守井道人玄一', x: S.xuanyi.x, z: S.xuanyi.z, reach: 2.8, priority: 1 },
+      { id: 'ch6WellLeaves', label: chapter.ch6WellLeavesDone ? '拾净的井边' : '井边湿落叶（帮玄一拾叶）', x: S.leaves.x, z: S.leaves.z, reach: 2.4 },
+      { id: 'ch6WellLampOil', label: chapter.ch6WellLampLit ? '井边亮着的石灯' : '井边旧石灯（添油点灯）', x: S.wellLamp.x, z: S.wellLamp.z, reach: 2.8 },
+      { id: 'ch6WellListen', label: chapter.ch6SongHeard ? '俯看井水倒影' : '俯身听井', x: S.listen.x, z: S.listen.z, reach: 2.4 },
+      { id: 'ch6WellWater', label: '观后祖井', x: S.wellWater.x, z: S.wellWater.z, reach: 3.4 },
+      { id: 'ch6WellWanning', label: '晚宁', x: S.wanning.x, z: S.wanning.z, reach: 2.4 },
+      { id: 'ch6WellQingwu', label: '青芜', x: S.qingwu.x, z: S.qingwu.z, reach: 2.4 },
+    ];
+    if (chapter.ch6WellOpened) {
+      list.push({ id: 'ch6WellStairGo', label: '沿石阶下井（单向）', x: S.goDown.x, z: S.goDown.z, reach: 3.2, priority: 2 });
+      list.push({ id: 'ch6WellStairGate', label: '井壁旧石阶', x: S.gate.x, z: S.gate.z, reach: 3.0 });
+    } else {
+      list.push({ id: 'ch6WellStairGate', label: '井壁缺角旧纹（嵌山纹玉片）', x: S.gate.x, z: S.gate.z, reach: 3.4, priority: 1 });
+    }
+    return list;
+  }
+  return [];
+}
+
 export function leaveRoad() {
   if (chapter.where !== 'yudao' || !chapter.cleared) return;
   if (chapter.riceOnGround && !hasRelic('rice') && !chapter.riceAsked) {
@@ -1327,79 +1820,167 @@ export function returnSong() {
   return enterMap('songjie', { place: 'north' });
 }
 
-function riteOpen() {
+/** 拆符窗口：仙使现身落下三符后（beat=rite），或异常卡在 envoy 但符未拆完时。 */
+export function riteOpen() {
   return chapter.beat === 'rite' || (chapter.beat === 'envoy' && chapter.seals < 3);
 }
 
+/** 仙使剧情是否已处理完：三符已拆尽且仙使主线演完（或玩家已上过山/请过山后从第四章走回来，同样保持放行不锁回程）。 */
+export function envoyStoryDone() {
+  if (chapter.seals < 3) return false;
+  if (chapter.climbed || chapter.askHeard) return true;
+  return chapter.beat === 'envoy' || chapter.beat === 'ask';
+}
+
+/** 不见村左口（村界外仙符）：只在拆符窗口开放去拆符；仙使了结后可回访，其他前期不可随便进入。 */
+export function canEnterEdge() {
+  return !story.talkId && (riteOpen() || envoyStoryDone());
+}
+
+/** 不见村右口（直通黄山步道）与村外北口去黄山步道：都必须等仙使剧情处理完。 */
+export function canLeaveVillage() {
+  return !story.talkId && envoyStoryDone();
+}
+
+export function canLeaveEdgeNorth() {
+  return !story.talkId && envoyStoryDone();
+}
+
+function lockedRidgeScript() {
+  if (chapter.seals < 3) return 'ch3-gate-ridge-locked-seals';
+  return 'ch3-gate-ridge-locked-envoy';
+}
+
 export function enterEdge() {
-  if (chapter.where !== 'bujian' || !riteOpen()) return;
+  if (chapter.where !== 'bujian' && getMapId() !== 'bujian') return;
+  if (!canEnterEdge()) {
+    if (!story.talkId) playScript('ch3-gate-edge-locked');
+    return;
+  }
   chapter.where = 'bujian-edge';
   return enterMap('bujian-edge', { place: 'south' });
 }
 
 export function returnFromEdge() {
-  if (chapter.where !== 'bujian-edge') return;
+  if (chapter.where !== 'bujian-edge' && getMapId() !== 'bujian-edge') return;
   chapter.where = 'bujian';
-  return enterMap('bujian', { place: 'north' });
+  return enterMap('bujian', { place: 'edge' });
 }
 
+/** 仙符崩碎时取世界坐标（与 bujian-edge/heightfield.js 的 SEALS 对齐），用于就地播放技能素材库特效。 */
+const EDGE_SEAL_POS = [[-6.5, 8], [7.2, 1], [0.4, -10]];
+
+/** 兼容保留：村外北端是落石封死的死路不是出口（上山一律走不见村的「黄山步道」口）。 */
 export function leaveEdgeNorth() {
-  if (chapter.where !== 'bujian-edge' || chapter.seals < 3) return;
+  if (chapter.where !== 'bujian-edge' && getMapId() !== 'bujian-edge') return;
+  if (!story.talkId) playScript('ch3-edge-north-blocked');
+}
+
+function enterHuangshan() {
   if (!chapter.needleTaken) {
     chapter.needleTaken = true;
     giveRelic('needle');
   }
-  const first = !chapter.climbed;
-  chapter.where = 'ch4-luanshi';
-  chapter.climbed = true;
-  return enterMap('ch4-luanshi', { place: 'south' }).then(() => {
-    if (first) playScript('ch4-arrive');
+  chapter.where = 'huangshan';
+  const first = !chapter.huTrailSeen;
+  chapter.huTrailSeen = true;
+  return enterMap('huangshan', { place: 'south' }).then(() => {
+    if (first) {
+      playStoryFade('mist', '黄山步道', 1.8);
+      playScript('ch4-trail-intro');
+    }
   });
 }
 
 const SEAL_ORDER = ['seal-gate', 'seal-road', 'seal-slope'];
 
 export function breakSeal(id) {
-  if (chapter.where !== 'bujian-edge') return;
+  if (chapter.where !== 'bujian-edge' && getMapId() !== 'bujian-edge') return;
   if (SEAL_ORDER[chapter.seals] !== id) {
     playScript('seal-wait');
     return;
   }
+  const idx = chapter.seals;
   chapter.seals += 1;
+  const [sx, sz] = EDGE_SEAL_POS[idx] || [0, 0];
+  const sy = terrainHeight(sx, sz);
+  // 就地播放素材库剑气斩与仙符崩碎金屑地裂（纯画面无音效）
+  playStoryFx('seal-shatter', { x: sx, z: sz, y: sy, duration: 2.4 });
+  const p = peekPlayerState();
+  if (p?.pos) {
+    playStoryFx('sword-qi-slash', { x: sx, z: sz, y: sy, fromX: p.pos.x, fromZ: p.pos.z, fromY: p.pos.y, duration: 1.6 });
+  }
   if (chapter.seals < 3) {
     playScript(`seal-${chapter.seals}`);
     return;
   }
   return new Promise((resolve) => {
     playScript('seal-3', () => {
-      chapter.where = 'bujian';
-      enterMap('bujian', { place: 'north' }).then(() => {
-        playScript('envoy-7');
-        resolve();
-      });
+      // 留在村外，明确提示玩家自己走回不见村；走近仙使与谢孤鸿附近再由 noteEnvoyReturnWatch 触发冲突
+      chapter.where = 'bujian-edge';
+      combat.toast = '三处仙符已拆尽。顺着金色光点往南回不见村，到能看见仙使和谢孤鸿的地方触发剧情。';
+      combat.toastAge = 7.0;
+      resolve();
     });
   });
 }
 
-export function leaveVillage() {
-  if (chapter.where !== 'bujian' || chapter.beat !== 'envoy' || chapter.seals < 3) return;
-  // 缝针是第三程主线必带物：没专门拾取也在这里补上，免得推进到第四程缺道具。
-  if (!chapter.needleTaken) {
-    chapter.needleTaken = true;
-    giveRelic('needle');
+/** 仙使冲突接近触发的观察点（仙使在 (3.2,13.2)，谢孤鸿挡位 (2.85,11.5)，触发半径 12 米保证能看清两人动画又不必贴脸）。 */
+const ENVOY_CLASH_FOCUS = { x: 2.0, z: 12.2, radius: 12 };
+
+/**
+ * 拆完三符后玩家自己从村外走回不见村：走到能清楚看见仙使与谢孤鸿的位置自动触发 env-7 冲突链。
+ * 场景 useFrame 每帧调用；单测也可直接传坐标验证远近触发边界。返回 true 表示本帧触发了剧情。
+ */
+export function noteEnvoyReturnWatch(px = world.x, pz = world.z) {
+  if (getMapId() !== 'bujian' || chapter.where !== 'bujian') return false;
+  if (chapter.seals < 3 || chapter.beat !== 'rite' || story.talkId) return false;
+  if (Math.hypot(px - ENVOY_CLASH_FOCUS.x, pz - ENVOY_CLASH_FOCUS.z) > ENVOY_CLASH_FOCUS.radius) return false;
+  // 平滑把镜头转向两人之间，不瞬移切角度，玩家视线里正好看到谢孤鸿冲刺护人与法印砸胸
+  const s = peekPlayerState();
+  if (s) {
+    s.camYaw = Math.atan2(px - 1.6, pz - 12.2);
+    s.camPitch = 0.18;
+    s.camDist = Math.max(5.2, Math.min(7.5, s.camDist || 6));
   }
-  const first = !chapter.climbed;
+  playScript('envoy-7');
+  return true;
+}
+
+/** 不见村右口「黄山步道」：仙使主线处理完才放行，进入黄山步道而不是直跳第四章。 */
+export function leaveVillage() {
+  if (chapter.where !== 'bujian' && getMapId() !== 'bujian') return;
+  if (!canLeaveVillage()) {
+    if (!story.talkId) playScript(lockedRidgeScript());
+    return;
+  }
+  return enterHuangshan();
+}
+
+/** 黄山步道北口 → 乱石坡（第四章请山道起点）；首次踏入乱石坡播 ch4-arrive 并记 climbed。 */
+export function leaveHuangshan() {
+  if (chapter.where !== 'huangshan' && getMapId() !== 'huangshan') return;
+  if (story.talkId) return;
   chapter.where = 'ch4-luanshi';
+  const first = !chapter.climbed;
   chapter.climbed = true;
   return enterMap('ch4-luanshi', { place: 'south' }).then(() => {
     if (first) playScript('ch4-arrive');
   });
 }
 
+/** 从黄山步道南口回不见村（落在右车道内侧安全点 land.trail）。 */
 export function returnVillage() {
-  if (chapter.where !== 'ch4-luanshi' && getMapId() !== 'ch4-luanshi') return;
+  if (chapter.where !== 'huangshan' && getMapId() !== 'huangshan') return;
   chapter.where = 'bujian';
-  return enterMap('bujian', { place: 'north' });
+  return enterMap('bujian', { place: 'trail' });
+}
+
+/** 从乱石坡南口回黄山步道（落在黄山步道北口内侧 land.north）。 */
+export function returnFromLuanshi() {
+  if (chapter.where !== 'ch4-luanshi' && getMapId() !== 'ch4-luanshi') return;
+  chapter.where = 'huangshan';
+  return enterMap('huangshan', { place: 'north' });
 }
 
 export function leaveLuanshi() {
@@ -1463,10 +2044,17 @@ function startVow() {
   });
 }
 
+/** 阶段喊话走非阻塞浮条 + 当场技能特效：共鸣一秒不停，不弹对话框卡玩家点字。 */
 function onAskPhase(phase) {
-  if (phase === 2) playScript('ch4-phase2');
-  else if (phase === 3) playScript('ch4-phase3');
-  else if (phase === 78) playScript('ch4-enough');
+  if (phase === 2) {
+    rite.callout = { name: '小武', text: '那就再说一遍。让他们……走出村口。看看村外的天。', age: 0 };
+    playStoryFx('mountain-pulse', { x: ASK.x, z: ASK.z, y: terrainHeight(ASK.x, ASK.z), duration: 2.4 });
+  } else if (phase === 3) {
+    rite.callout = { name: '', text: '请山台从边缘裂开，金光压得更低。台心那圈浅凹仍要人站着。', age: 0 };
+    playStoryFx('heavenly-stamp', { x: ASK.x, z: ASK.z, y: terrainHeight(ASK.x, ASK.z), duration: 2.6 });
+  } else if (phase === 78) {
+    rite.callout = { name: '晚宁 / 小武', text: '「小武！够了！」——「还没说完。」', age: 0 };
+  }
 }
 
 function finishAsk() {
@@ -1474,8 +2062,8 @@ function finishAsk() {
   chapter.beat = 'ask';
   playScript('ch4-allow', () => {
     chapter.askCost = true;
-    playScript('ch4-cost', () => {
-      playScript('ch4-village', () => {
+    playScriptWithCg('ch4-cost', 'ch4-memory-taken', () => {
+      playScriptWithCg('ch4-village', 'ch4-first-outside', () => {
         playScript('ch4-qing', () => {
           playScript('ch4-hear', () => {
             chapter.where = 'ch4-tingfeng';
@@ -1692,9 +2280,25 @@ function lookEdge() {
 }
 
 export function spots() {
+  if (isLegacyCh6MapInCh9Progress()) {
+    return [{ id: 'ch9ReturnFromLegacyCh6', label: '回到观外（第九程·抉择）', x: world.x, z: world.z, reach: 12, priority: 9 }];
+  }
+  if (CH8_MAP_IDS.has(getMapId())) { ensureCh8Providers(); return ch8SpotsSync(); }
+  if (CH9_MAP_IDS.has(getMapId())) return ch9SpotsSync();
   if (chapter.where === 'ch7-stair') return ch7StairSpots();
   if (chapter.where === 'ch7-street') return ch7StreetSpots();
   if (chapter.where === 'ch7-gate') return ch7GateSpots();
+  if (chapter.where === 'ch5-market-b') return [
+    { id: 'toCloudroad', label: '上云海长路（天都峰）', ...hotspotOf('ch5-market-b', 'toCloudroad'), reach: 3.6 },
+  ];
+  if (chapter.where && chapter.where.startsWith('ch6-')) {
+    const list = ch6Spots(chapter.where);
+    // 若已在古井图且第八程已撤退回井（兼容旧存档在 ch6-well 落地），给第九程手动接续入口，无需改 ch6-well 文件
+    if (chapter.where === 'ch6-well' && ch8Snapshot()?.CH08_retreated_to_well && !chapter.CH09_returned_to_guan) {
+      list.push({ id: 'ch9EnterFromWell', label: '上观外石阶（第九程 · 抉择）', x: 0, z: 30, reach: 16, priority: 2 });
+    }
+    return list;
+  }
   if (chapter.where === 'yudao') {
     const list = [];
     if (chapter.fork === 'together') list.push({ id: 'wanning', label: '晚宁', x: 3.6, z: 11 });
@@ -1789,11 +2393,9 @@ export function spots() {
     if (chapter.sideShoes === 'open' && chapter.picked.sewingNeedle && chapter.picked.spool && !chapter.picked.shoesDelivered) {
       list.push({ id: 'bench', label: '村口木凳', ...V3.bench });
     }
-    if (riteOpen()) {
-      list.push({ id: 'toEdge', label: '往村界外', ...hotspotOf('bujian', 'toEdge') });
-    }
-    if (chapter.beat === 'envoy' && chapter.seals >= 3) {
-      list.push({ id: 'toTrail', label: '村后小坡·上乱石坡', ...hotspotOf('bujian', 'toTrail') });
+    list.push({ id: 'toEdge', label: canEnterEdge() ? '往村界外（仙符）' : '村外竹栅（暂封）', ...hotspotOf('bujian', 'toEdge') });
+    list.push({ id: 'toHuangshan', label: canLeaveVillage() ? '往黄山步道' : '黄山步道口（仙使未了结）', ...hotspotOf('bujian', 'toHuangshan') });
+    if (envoyStoryDone()) {
       if (!chapter.needleTaken) list.push({ id: 'needlePickup', label: '地上的旧银针', ...V3.needle });
       list.push({ id: 'xie', label: '谢孤鸿', ...VILLAGE.xieDown });
     }
@@ -1815,9 +2417,17 @@ export function spots() {
     }
     return list;
   }
+  if (chapter.where === 'huangshan') {
+    return [
+      { id: 'backVillageTrail', label: '回不见村', ...hotspotOf('huangshan', 'backVillageTrail') },
+      { id: 'toLuanshiTrail', label: '上乱石坡（往请山台）', ...hotspotOf('huangshan', 'toLuanshiTrail') },
+      { id: 'ridgeSign', label: '旧行路标', x: -14.66, z: 38 },
+      { id: 'ridgeCarve', label: '崖边石刻', x: 18.2, z: -14 },
+    ];
+  }
   if (chapter.where === 'ch4-luanshi') {
     return [
-      { id: 'backVillage', label: '回不见村', ...hotspotOf('ch4-luanshi', 'backVillage') },
+      { id: 'backHuangshan', label: '回黄山步道', ...hotspotOf('ch4-luanshi', 'backHuangshan') },
       { id: 'lookStone', label: '回望石', ...LOOK },
       { id: 'wind1', label: '乱石坡高石', ...WIND1 },
       { id: 'ridgeCarve', label: '崖边石刻', ...CARVE },
@@ -1876,9 +2486,14 @@ export function spots() {
 }
 
 function envoyOnStage() {
-  if (chapter.beat === 'rite' || chapter.beat === 'envoy') return true;
+  const id = story.scriptId || '';
+  const n = envoyLineNo(id);
+  // 说到「化作金线退入村界外雾中」（envoy-13）起当场退走；演完后也不再站在村口
+  if (story.talkId && id.startsWith('envoy') && n >= 13 && !id.startsWith('envoy-again')) return false;
+  if (chapter.beat === 'rite') return true;
+  if (chapter.beat === 'envoy') return false;
   if (chapter.beat === 'hearth' && chapter.metQing && chapter.metDoor) return true;
-  return story.scriptId.startsWith('envoy');
+  return id.startsWith('envoy') && n < 13;
 }
 
 function envoyLineNo(id) {
@@ -1888,13 +2503,15 @@ function envoyLineNo(id) {
 
 function xieOnStage() {
   if (chapter.beat === 'envoy') return true;
-  const id = story.scriptId;
-  return envoyLineNo(id) >= 7 || id.startsWith('envoy-again');
+  if (chapter.seals >= 3 && chapter.beat === 'rite') return true; // 三符拆完后他在界碑旁候着，玩家走近能看见
+  const id = story.scriptId || '';
+  return envoyLineNo(id) >= 7 || id.startsWith('envoy-again') || id.startsWith('xie-after');
 }
 
 /** 法印砸中的那一句起，人就要到界碑旁。画面上再飞过去。 */
 function xieDown() {
   if (chapter.beat === 'envoy') return true;
+  if ((story.scriptId || '').startsWith('xie-after')) return true;
   const id = story.scriptId;
   return envoyLineNo(id) >= 9 || id.startsWith('envoy-again');
 }
@@ -1923,24 +2540,42 @@ export function chapterView() {
       envoyPose: { x: ASK.x + 8.4, z: ASK.z - 2.2 },
     };
   }
+  if (chapter.where === 'huangshan') {
+    return {
+      wanPose: { key: 'hu-trail-wan', url: WAN, x: -5.4, z: 24, yaw: 0 },
+      qingPose: { key: 'hu-trail-qing', url: QING, x: -8.6, z: 21, yaw: 0 },
+      envoy: false,
+    };
+  }
   if (chapter.where === 'bujian') {
     const shown = chapter.beat === 'hearth' || chapter.beat === 'rite' || chapter.beat === 'envoy' || chapter.beat === 'village';
     const xie = xieOnStage();
     return {
       wanPose: shown ? { key: 'village', url: WAN, x: VILLAGE.wan.x, z: VILLAGE.wan.z, yaw: 0 } : null,
       qingPose: shown ? { key: 'rack', url: QING, x: VILLAGE.qing.x, z: VILLAGE.qing.z, yaw: 0 } : null,
-      xiePose: xie ? {
-        key: xieDown() ? 'hurt' : 'block',
-        url: XIE,
-        x: xieDown() ? VILLAGE.xieDown.x : VILLAGE.xie.x,
-        z: xieDown() ? VILLAGE.xieDown.z : VILLAGE.xie.z,
-        yaw: 0,
-      } : null,
+      xiePose: xie ? (chapter.beat === 'rite' && chapter.seals >= 3 && envoyLineNo(story.scriptId) < 7
+        ? { key: 'ready', x: -3.3, z: 11.6, url: XIE, yaw: 0 }
+        : {
+          key: xieDown() ? 'hurt' : 'block',
+          url: XIE,
+          x: xieDown() ? VILLAGE.xieDown.x : VILLAGE.xie.x,
+          z: xieDown() ? VILLAGE.xieDown.z : VILLAGE.xie.z,
+          yaw: 0,
+        }) : null,
       envoy: envoyOnStage(),
     };
   }
   if (chapter.where === 'yudao' && chapter.fork === 'together' && (chapter.beat === 'road' || chapter.beat === 'clear')) {
-    return { wanPose: { key: 'road', url: WAN, x: 3.6, z: 11, yaw: 0 }, qingPose: null, envoy: false };
+    // 南口过渡段先在前方石板路上提灯引路（玩家从 z≈35.2 出来能直接看见她回头等），走进山弯后再到前头高坎守望
+    const p = peekPlayerState();
+    const nearInnMouth = p?.pos ? p.pos.z > 24.5 : true;
+    return {
+      wanPose: nearInnMouth
+        ? { key: 'road-guide', url: WAN, x: 1.85, z: 28.2, yaw: 0 }
+        : { key: 'road', url: WAN, x: 3.6, z: 11, yaw: 0 },
+      qingPose: null,
+      envoy: false,
+    };
   }
   if (chapter.beat === 'road' || chapter.beat === 'clear' || chapter.beat === 'song' || chapter.beat === 'village' || chapter.beat === 'hearth' || chapter.beat === 'rite' || chapter.beat === 'envoy') {
     return { wanPose: null, qingPose: null, envoy: false };
@@ -2272,16 +2907,20 @@ function anchorSpot(name) {
 
 /** 台词上挂着 fx 的，就按落点把那张特效排上。落点找不到就不放，不猜。 */
 onStoryFx((fx) => {
-  const spot = anchorSpot(fx.at);
-  if (!spot) return;
-  const from = anchorSpot(fx.from);
-  playStoryFx(fx.id, {
-    x: spot.x,
-    z: spot.z,
-    y: terrainHeight(spot.x, spot.z),
-    fromX: from?.x,
-    fromZ: from?.z,
-    fromY: from ? terrainHeight(from.x, from.z) : undefined,
-    duration: fx.duration,
-  });
+  const list = Array.isArray(fx) ? fx : [fx];
+  for (const item of list) {
+    if (!item) continue;
+    const spot = anchorSpot(item.at);
+    if (!spot) continue;
+    const from = anchorSpot(item.from);
+    playStoryFx(item.id, {
+      x: spot.x,
+      z: spot.z,
+      y: terrainHeight(spot.x, spot.z),
+      fromX: from?.x,
+      fromZ: from?.z,
+      fromY: from ? terrainHeight(from.x, from.z) : undefined,
+      duration: item.duration,
+    });
+  }
 });

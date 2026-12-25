@@ -3,12 +3,13 @@ import { useFrame } from '@react-three/fiber';
 import { Suspense, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { publicUrl } from '../../../../lib/publicUrl';
-import { chapter, leaveEdgeNorth, returnFromEdge } from '../../story/chapter1';
+import { chapter, returnFromEdge } from '../../story/chapter1';
 import Meadow from '../kit/Meadow';
 import MapGate from '../MapGate';
 import { gateOf } from '../links';
 import { MEADOW_PALETTE, getMeadow } from './dress';
-import { NORTH_GATE, SEALS, terrainHeight } from './heightfield';
+import { SEALS, terrainHeight } from './heightfield';
+import { EDGE_NORTH_PERMA_BOXES } from '../bujian/gatePlan';
 import { BAMBOO, GATE_ROCKS, HERO_PINES, HERO_ROCKS } from './layout';
 
 const BACK = gateOf('bujian-edge', 'bujian');
@@ -263,14 +264,66 @@ function SealMarks() {
   );
 }
 
-function NorthGate() {
-  const [open, setOpen] = useState(() => chapter.seals >= 3);
-  useFrame(() => {
-    const next = chapter.seals >= 3;
-    setOpen((prev) => (prev === next ? prev : next));
+/** 村外北端尽头：可见落石塌方与竹篱封住去路（与 EDGE_NORTH_PERMA_BOXES 碰撞对齐），提醒从南口回村。 */
+function NorthClosedEnd() {
+  return (
+    <group>
+      {EDGE_NORTH_PERMA_BOXES.map((b, i) => (
+        <group key={i}>
+          {[-0.36, 0, 0.36].map((f, k) => {
+            const x = b.x + f * (b.hw * 2);
+            return (
+              <mesh key={k} position={[x, terrainHeight(x, b.z) + 0.45, b.z]} rotation={[i * 0.2, x * 0.7, 0]} castShadow receiveShadow>
+                <dodecahedronGeometry args={[0.85 + (k % 2) * 0.25, 0]} />
+                <meshStandardMaterial color={k % 2 ? '#5b5a54' : '#6d6a62'} roughness={0.95} flatShading />
+              </mesh>
+            );
+          })}
+          <mesh position={[b.x, terrainHeight(b.x, b.z) + 0.75, b.z - 0.25]} castShadow>
+            <boxGeometry args={[b.hw * 1.8, 0.12, 0.12]} />
+            <meshStandardMaterial color="#5c4630" roughness={0.9} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
+
+/** 三符拆完后铺在回南门路上的金色引路光点：玩家不用记地图也知道顺着光往南回不见村（贴地纯视觉无碰撞）。 */
+function ReturnGuideLights() {
+  const ref = useRef();
+  const count = 14;
+  const showRef = useRef(chapter.seals >= 3 && chapter.beat === 'rite');
+  useFrame((state) => {
+    const show = chapter.seals >= 3 && chapter.beat === 'rite';
+    showRef.current = show;
+    const mesh = ref.current;
+    if (!mesh) return;
+    mesh.visible = show;
+    if (!show) return;
+    const t = state.clock.elapsedTime;
+    const m = new THREE.Matrix4();
+    const q = new THREE.Quaternion();
+    const s = new THREE.Vector3();
+    const p = new THREE.Vector3();
+    for (let i = 0; i < count; i++) {
+      const z = -8 + i * 3.1;
+      const x = Math.sin(z * 0.18) * 0.35;
+      const pulse = 0.8 + Math.sin(t * 3.5 - i * 0.6) * 0.22;
+      p.set(x, terrainHeight(x, z) + 0.08 + Math.sin(t * 2.5 - i) * 0.03, z);
+      q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), t * 1.2 + i);
+      s.set(pulse, pulse, pulse);
+      m.compose(p, q, s);
+      mesh.setMatrixAt(i, m);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
   });
-  if (!open) return null;
-  return <MapGate {...NORTH_GATE} onEnter={leaveEdgeNorth} />;
+  return (
+    <instancedMesh ref={ref} args={[undefined, undefined, count]} frustumCulled={false}>
+      <octahedronGeometry args={[0.17, 0]} />
+      <meshBasicMaterial color="#ffd36b" transparent opacity={0.88} toneMapped={false} />
+    </instancedMesh>
+  );
 }
 
 export default function EdgeScene() {
@@ -280,7 +333,8 @@ export default function EdgeScene() {
       <SealMarks />
       <ConceptPieces />
       <MapGate {...BACK} onEnter={returnFromEdge} />
-      <NorthGate />
+      <NorthClosedEnd />
+      <ReturnGuideLights />
     </group>
   );
 }

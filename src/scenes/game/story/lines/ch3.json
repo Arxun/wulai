@@ -470,7 +470,13 @@
           "text": "请山台"
         }
       ],
-      "next": "envoy-8b"
+      "next": "envoy-8b",
+      "fx": {
+        "id": "sword-ward",
+        "at": "xie",
+        "from": "envoy",
+        "duration": 3.8
+      }
     },
     {
       "id": "envoy-9",
@@ -1289,7 +1295,13 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "白岑抬手。三枚接引符印在村界外分开，落向村口、村道侧面、村后小坡方向，光丝从符印中心牵向青芜。",
-      "next": "envoy-6c"
+      "next": "envoy-6c",
+      "fx": {
+        "id": "golden-tethers",
+        "at": "qing",
+        "from": "envoy",
+        "duration": 4.2
+      }
     },
     {
       "id": "envoy-6c",
@@ -1754,7 +1766,7 @@
       "kind": "say",
       "speaker": "qingwu",
       "text": "你认得这个村子？",
-      "next": "xie-after-12"
+      "next": null
     },
     {
       "id": "xie-after-12",
@@ -1845,7 +1857,7 @@
       "scene": "village",
       "kind": "narr",
       "speaker": "narr",
-      "text": "三处符印都碎了。三根金色光丝同时断开，像被剪断的线头落回地面。"
+      "text": "三处符印都碎了。三根金色光丝同时断开，像被剪断的线头落回地面。往南走回不见村——顺着地上的金色光点，去能看见仙使的地方看看。"
     },
     {
       "id": "stone-foot",
@@ -1976,6 +1988,46 @@
       "kind": "say",
       "speaker": "stoneSlope",
       "text": "请山台在上头。别怪我们挡路。脚一响，人就站不稳。"
+    },
+    {
+      "id": "ch3-gate-edge-locked",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "村后小坡左侧的竹栏还横着，栏外只有湿漉漉的雾，看不到符印的光。村子的名堂还没问清楚，不必急着往村外闯。",
+      "next": null
+    },
+    {
+      "id": "ch3-gate-ridge-locked-seals",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "右边登山的竹栅还被金光封着。你看，光丝是从村外那三处仙符牵过来的——不先拆了它们，这条路走不通。",
+      "next": null
+    },
+    {
+      "id": "ch3-gate-ridge-locked-envoy",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "仙使还没退，谢孤鸿正挡在界碑前！现在从这儿上山等于把青芜一个人丢在这儿。先回村口，把仙使的事处理完。",
+      "next": null
+    },
+    {
+      "id": "ch3-edge-north-blocked",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "北坡外的山口被塌下来的山石堵死了。要往黄山步道上走，得先回村里走北口右侧那条道。",
+      "next": null
+    },
+    {
+      "id": "ch3-envoy-return-hint",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "三处符印已经断干净了，仙使还没有走，法印悬在村口。往村口走近些，看看他要做什么。",
+      "next": null
     }
   ]
 }

@@ -61,8 +61,12 @@ export function advanceGaitPhase(phase = 0, step = 0, cycleMeters = 0) {
 }
 
 /** Meters one cycle should cover at the game's walk or run speed. */
+/** Baked Run clip duration in seconds (matches running.duration in tools/cast/rig-xiaowu.mjs). */
+export const RUN_CLIP_DURATION = .64;
+
 export function gaitCycleMeters(clip = '', metersPerSecond = 0) {
-  if (clip.startsWith('Run')) return metersPerSecond > 0 ? metersPerSecond * .66 : RUN_SPEED * .22;
+  // cycle / duration must equal the authored stance foot speed for zero ground slip at any timeScale.
+  if (clip.startsWith('Run')) return metersPerSecond > 0 ? metersPerSecond * RUN_CLIP_DURATION : RUN_SPEED * .22;
   if (clip.startsWith('Walk')) return metersPerSecond > 0 ? metersPerSecond * 1.2 : WALK_SPEED * .45;
   return 0;
 }

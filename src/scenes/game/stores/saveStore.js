@@ -2,7 +2,8 @@ import { terrainHeight } from '../maps/ground';
 import { DEFAULT_MAP_ID, MAPS, enterMap, getMapId } from '../maps/registry';
 import { MATS, RELIC_ORDER, applyMats, applyRelics, matSnapshot, relicSnapshot } from '../story/relics';
 import { hasSu7, setSu7Owned } from '../story/ride';
-import { applyChapter, snapshotChapter } from '../story/chapter1';
+import { applyChapter, chapter, snapshotChapter } from '../story/chapter1';
+import { syncProgressAccessories } from '../story/accessoryRewards';
 import { syncCarFromPlayer, vehicle } from '../vehicles/runtime';
 import { resetMoves } from '../../../lib/animation/combatMoves';
 import { drift } from './driftStore';
@@ -274,6 +275,7 @@ export async function applySave(slot) {
     data.z = land.z;
   }
   applyChapter(data.chapter, data.map, data.relics);
+  syncProgressAccessories(chapter);
   combat.skills = data.skills.slice();
   combat.dead = false;
   combat.deathAge = 0;

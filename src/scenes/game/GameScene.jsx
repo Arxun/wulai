@@ -98,6 +98,7 @@ function GameSceneInner() {
 
   useEffect(() => {
     const unsub = subscribeMap((id) => {
+      noteLoadedPlace(id);
       placeIfAsked();
       parkVehicleOnMap();
       clearStoryFx();

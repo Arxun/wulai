@@ -28,6 +28,13 @@ export const MAPS = {
   'ch7-stair': { id: 'ch7-stair', label: '来城入口', load: () => import('./ch7-stair') },
   'ch7-street': { id: 'ch7-street', label: '门底街', load: () => import('./ch7-street') },
   'ch7-gate': { id: 'ch7-gate', label: '门楼·守门台', load: () => import('./ch7-gate') },
+  'ch8-bloodsea': { id: 'ch8-bloodsea', label: '血海边缘·浅滩石脊', load: () => import('./ch8-bloodsea') },
+  'ch8-fall': { id: 'ch8-fall', label: '门隙裂口·坠落石台', load: () => import('./ch8-fall') },
+  'ch8-stele-maze': { id: 'ch8-stele-maze', label: '浅滩骨道·残碑滩', load: () => import('./ch8-stele-maze') },
+  'ch8-steps': { id: 'ch8-steps', label: '旧门阶残台·退路', load: () => import('./ch8-steps') },
+  'ch9-well': { id: 'ch9-well', label: '观后古井·夜井台', load: () => import('./ch9-well') },
+  'ch9-night': { id: 'ch9-night', label: '观外冷茶·抉择庭院', load: () => import('./ch9-night') },
+  'ch9-pine': { id: 'ch9-pine', label: '山门外·老松石阶', load: () => import('./ch9-pine') },
 };
 
 export const DEFAULT_MAP_ID = 'banshan';

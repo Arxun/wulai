@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { prefetchSu7 } from '../../lib/prefetchSu7';
 import { runWhenIdle } from './lib/runWhenIdle';
-import { getMapId } from './maps/registry';
+import { getMapId, subscribeMap } from './maps/registry';
 import { hasSu7 } from './story/ride';
 import { getGameLoadingState, subscribeGameLoading } from './stores/gameLoadingStore';
 
@@ -16,7 +16,10 @@ const Su7Block = lazy(() => import('./vehicles/su7/Su7Deferred'));
 export default function IdleDeferredLoad() {
   const [tier, setTier] = useState(0);
   const [owned, setOwned] = useState(hasSu7);
+  const [curMapId, setCurMapId] = useState(getMapId);
   const started = useRef(false);
+
+  useEffect(() => subscribeMap((id) => setCurMapId(id)), []);
 
   useFrame(() => {
     const next = hasSu7();
@@ -71,7 +74,7 @@ export default function IdleDeferredLoad() {
       <Suspense fallback={null}>
         <GameEnvironment />
       </Suspense>
-      {owned && tier >= 2 && getMapId() === 'huangshan' && (
+      {owned && ((curMapId === 'huangshan' && tier >= 2) || (curMapId === 'ch8-steps' && tier >= 1)) && (
         <Suspense fallback={null}>
           <Su7Block />
         </Suspense>

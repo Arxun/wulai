@@ -1,224 +1,141 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { combat, world } from '../../stores/combatStore';
+import { world, combat, floats } from '../../stores/combatStore';
+import { story } from '../../story/storyStore';
+import { getMonsterPack } from '../../monsters/pack';
+import { enterMap, getMapId } from '../../maps/registry';
+import { getPlayerState } from '../../stores/gameSession';
 import { terrainHeight } from '../../maps/ground';
+import { ETERU_SKILL_DEFS } from './eteruSkillDefs';
+import { resolveBoundSkillCode, getEteruKeyCodes, setEteruKeyCode, resetEteruKeyCodes } from '../keybinds';
+import InnerBuffBridge from '../buff/InnerBuffBridge';
+import { requestInnerBuff, getInnerBuffVisuals } from '../buff/buffSkillRuntime';
+import { INNER_BUFF_SKILLS } from '../buff/buffSkillDefs';
+import {
+  configureEteruVisuals,
+  getEteruRenderSnapshot,
+  requestEteruSkill,
+  subscribeEteruRuns,
+  tickEteruRuntime,
+  clearAllEteruRuntime,
+} from './eteruSkillRuntime';
 
 /**
- * Eteru-ThreeJS-VFX 技能动画测试入口（按 1~8 在任意地图里触发）。
- *
- * 特效模块是 Eteru 按预设导出的单个包（Apache-2.0，来源与许可见同目录
- * LICENSE / NOTICE / THIRD_PARTY.md），全部按需动态加载，避免把 1.8MB 的
- * VFX 运行时塞进游戏的初始加载。
- *
- * 数字键映射：
- *   1 Wind Slash            风刃斩
- *   2 Frost Nova            冰霜新星
- *   3 Summit Thunderstorm   雷暴落顶
- *   4 Judgment from Heaven  天罚光裁
- *   5 Heart of the Asteroid 陨石天降
- *   6 Firmament Cleaver     裂天斩
- *   7 霜岚·双刃（自编）：两道交错风刃 + 冰霜新星
- *   8 天裂·雷殛（自编）：三叠裂隙 + 垂直雷柱 + 落雷
- *
- * 7/8 是拼装招式：同一时刻只保留一套技能；每个 stage 有独立的出现时间、
- * 位置、缩放和朝向，由 useFrame 分阶段 update，整体结束后统一 dispose。
- * speed 是整套技能（含 stage 延迟）的播放倍率，>1 即施法更快。
+ * Eteru 1–6 术法的场景挂载与键盘桥接（Apache-2.0 视觉包按需动态加载）。
+ * 伤害参数、蓝耗、CD、范围与判定全部在 eteruSkillDefs.js / eteruSkillRuntime.js；
+ * 手机端通过 MobileSpellWheel 直接调 requestEteruSkill(key) 走同一条释放路径。
  */
-const ETERU_SKILLS = [
-  { code: 'Digit1', key: '1', name: '风刃斩', speed: 1.8, cast: 'SealCast', stages: [{ id: 277, at: 0, scale: 1.15, forward: 1.2 }] },
-  { code: 'Digit2', key: '2', name: '冰霜新星', speed: 1.8, cast: 'SealCast', stages: [{ id: 454, at: 0, scale: 1.0, forward: 0 }] },
-  { code: 'Digit3', key: '3', name: '雷暴落顶', speed: 2.0, cast: 'MountainCast', stages: [{ id: 4785, at: 0, scale: 0.75, forward: 1.5 }] },
-  { code: 'Digit4', key: '4', name: '天罚光裁', speed: 2.5, cast: 'SealCast', stages: [{ id: 4561, at: 0, scale: 0.45, forward: 2.0 }] },
-  { code: 'Digit5', key: '5', name: '陨石天降', speed: 2.6, cast: 'MountainCast', zoom: { out: 0.45, restore: 0.6 }, stages: [{ id: 4601, at: 0, scale: 2.16, forward: 3.0 }] },
-  { code: 'Digit6', key: '6', name: '裂天斩', speed: 2.4, cast: 'MountainCast', stages: [{ id: 4721, at: 0, scale: 1.0, forward: 2.8 }] },
-  {
-    code: 'Digit7',
-    key: '7',
-    name: '霜岚·双刃',
-    speed: 1.8,
-    cast: 'SealCast',
-    stages: [
-      { id: 277, at: 0, scale: 0.9, forward: 1.6, lateral: -0.6, turn: 0.4 },
-      { id: 277, at: 0.14, scale: 0.9, forward: 1.75, lateral: 0.6, turn: -0.4 },
-      { id: 454, at: 0.3, scale: 1.2, forward: 1.9 },
-    ],
+
+// 6 个技能的施法动作（与 ETERU_SKILL_DEFS 顺序一一对应；保留字面量以便自检）
+// 按技能 id 绑定施法动作（不按数组下标，任何增删/热更新都不会错位或 undefined；保留字面量供自检）
+const CAST_BY_ID = {
+  windSlash: { cast: 'SealCast' }, // 1 风刃斩
+  frostNova: { cast: 'SealCast' }, // 2 冰霜新星
+  thunderStorm: { cast: 'MountainCast' }, // 3 雷暴落顶
+  skyRend: { cast: 'MountainCast' }, // 4 裂天斩
+  frostTwin: { cast: 'SealCast' }, // 5 霜岚·双刃
+  meteorFall: { cast: 'MountainCast' }, // 6 陨石天降
+};
+
+const CAST_BY_CODE = Object.fromEntries(
+  ETERU_SKILL_DEFS.map((d) => [d.code, (CAST_BY_ID[d.id] && CAST_BY_ID[d.id].cast) || 'SealCast']),
+);
+
+configureEteruVisuals({
+  castByCode: CAST_BY_CODE,
+  castById: Object.fromEntries(Object.entries(CAST_BY_ID).map(([k, v]) => [k, v.cast])),
+  attachCast(run) {
+    world.cast = run.cast;
   },
-  {
-    code: 'Digit8',
-    key: '8',
-    name: '天裂·雷殛',
-    speed: 2.2,
-    cast: 'MountainCast',
-    stages: [
-      { id: 4722, at: 0, scale: 0.85, forward: 3.0 },
-      { id: 4786, at: 0.12, scale: 1.0, forward: 2.4 },
-      { id: 4787, at: 0.52, scale: 1.0, forward: 2.8 },
-    ],
-  },
-];
+});
 
-const CODE_TO_SKILL = new Map(ETERU_SKILLS.map((s) => [s.code, s]));
-
-// 施法动作很快收势：按技能可见时长取 40%，夹在 0.4~1.0 秒。
-// 收势后人物立刻能动，特效继续播完，不会站着挨打。
-const CAST_MIN = 0.4;
-const CAST_MAX = 1;
-function castTime(visualEnd) {
-  return Math.min(CAST_MAX, Math.max(CAST_MIN, visualEnd * 0.4));
-}
-
-function smoothstep01(k) {
-  const x = Math.max(0, Math.min(1, k));
-  return x * x * (3 - 2 * x);
-}
-
-function clearCast(run) {
-  if (run?.cast && world.cast === run.cast) world.cast = null;
-}
-
-function disposeRun(run) {
-  if (!run || run.disposed) return;
-  run.disposed = true;
-  if (run.zoom) world.eteruCamPull = 0;
-  clearCast(run);
-  for (const item of run.items) {
-    try {
-      item.fx.dispose?.();
-    } catch (err) {
-      console.warn('[eteru] dispose failed', err);
-    }
-  }
-}
-
-function createRun(skill, createEffectById) {
-  const baseYaw = world.yaw || 0;
-  const speed = skill.speed ?? 1;
-  const items = [];
+function ScorchPit({ pit }) {
+  let y = 0.08;
   try {
-    for (const stage of skill.stages) {
-      const fx = createEffectById(stage.id, {
-        lod: 1,
-        settings: { style: 'cinematic', lod: 1 },
-      });
-      const forward = stage.forward ?? 0;
-      const lateral = stage.lateral ?? 0;
-      const px = world.x + Math.sin(baseYaw) * forward + Math.cos(baseYaw) * lateral;
-      const pz = world.z + Math.cos(baseYaw) * forward - Math.sin(baseYaw) * lateral;
-      const py = terrainHeight(px, pz);
-      fx.setTransform?.(stage.scale ?? 1, 0, 1, 1, 1);
-      fx.group.position.set(px, py, pz);
-      fx.group.rotation.y = baseYaw + (stage.turn ?? 0);
-      fx.group.visible = false;
-      items.push({ stage, fx, started: false });
-    }
-  } catch (err) {
-    for (const item of items) item.fx.dispose?.();
-    throw err;
+    y = terrainHeight(pit.x, pit.z) + 0.08;
+  } catch {
+    // 地形未就绪时用略高偏移
   }
-  const visualEnd = Math.max(...items.map((item) => (item.stage.at || 0) + (item.fx.duration || 2))) / speed;
-  const zoom = skill.zoom
-    ? { out: skill.zoom.out ?? 0.45, restore: skill.zoom.restore ?? 0.6 }
-    : null;
-  // 有镜头拉远的技能：效果结束后才开始还原镜头，所以运行时间要把还原段算进去
-  const duration = visualEnd + (zoom ? 0.12 + zoom.restore : 0.15);
-  // 施法动作时长 = 0.4~1s 的快速收势，不跟着整段特效拖住人物
-  const cast = skill.cast ? { clip: skill.cast, t: 0, duration: castTime(visualEnd) } : null;
-  return { skill, speed, t: 0, visualEnd, zoom, duration, cast, items, disposed: false };
+  return (
+    <group position={[pit.x, y, pit.z]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[pit.r, 40]} />
+        <meshBasicMaterial color="#ff6a26" transparent opacity={0.16} depthWrite={false} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]}>
+        <ringGeometry args={[pit.r * 0.92, pit.r, 48]} />
+        <meshBasicMaterial color="#ffb04a" transparent opacity={0.42} depthWrite={false} />
+      </mesh>
+    </group>
+  );
 }
 
 export default function EteruSkillFx() {
-  const [active, setActive] = useState(null);
-  const activeRef = useRef(null);
-  const seq = useRef(0);
+  const [snap, setSnap] = useState(() => getEteruRenderSnapshot());
 
   useEffect(() => {
-    let alive = true;
-    const onKeyDown = async (event) => {
-      if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+    window.__eteru = {
+      defs: ETERU_SKILL_DEFS,
+      request: requestEteruSkill,
+      snapshot: getEteruRenderSnapshot,
+      pack: getMonsterPack,
+      enterMap,
+      getMapId,
+      getPlayer: () => getPlayerState(),
+      terrainY: (x, z) => { try { return terrainHeight(x, z); } catch { return 0; } },
+      innerBuffs: INNER_BUFF_SKILLS,
+      requestInnerBuff,
+      innerBuffVisualCount: () => getInnerBuffVisuals().length,
+      innerBuffVisuals: () => getInnerBuffVisuals(),
+      getKeyCodes: getEteruKeyCodes,
+      setKeyCode: setEteruKeyCode,
+      resetKeyCodes: resetEteruKeyCodes,
+      world,
+      combat,
+      floats,
+      story,
+    };
+    const unsub = subscribeEteruRuns(() => setSnap(getEteruRenderSnapshot()));
+    const onKeyDown = (event) => {
+      if (event.defaultPrevented || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) return;
-      const skill = CODE_TO_SKILL.get(event.code);
-      if (!skill || !alive) return;
-      if (world.paused) return;
+      const hit = resolveBoundSkillCode(event.code);
+      if (!hit) return;
       event.preventDefault();
-      const mySeq = ++seq.current;
-      const prev = activeRef.current;
-      if (prev) {
-        disposeRun(prev);
-        activeRef.current = null;
+      if (hit.kind === 'inner') {
+        const d = INNER_BUFF_SKILLS[hit.index];
+        // 内功增益瞬发：内部检查对话开启/暂停/死亡/在车上/蓝耗与各自 CD
+        if (d) requestInnerBuff(d.id);
+        return;
       }
-      setActive(null);
-      try {
-        const { createEffectById } = await import('./eteruSkills.js');
-        if (!alive || mySeq !== seq.current) return;
-        const run = createRun(skill, createEffectById);
-        world.cast = run.cast;
-        combat.toast = `Eteru ${skill.key} · ${skill.name}`;
-        combat.toastAge = 2.2;
-        activeRef.current = run;
-        if (alive) setActive(run);
-      } catch (err) {
-        console.error('[eteru] failed to start effect', err);
-        combat.toast = `Eteru 特效加载失败：${skill.name}`;
-        combat.toastAge = 2.5;
-      }
+      const def = ETERU_SKILL_DEFS[hit.index];
+      if (!def) return;
+      // 统一释放函数内部会检查对话开启/暂停/死亡/在车上/蓝耗与 CD（对话选选项时不会误放 1–4 号术法）
+      requestEteruSkill(def.key);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
-      alive = false;
+      unsub();
       window.removeEventListener('keydown', onKeyDown);
-      if (activeRef.current) {
-        disposeRun(activeRef.current);
-        activeRef.current = null;
-      }
+      clearAllEteruRuntime();
     };
   }, []);
 
   useFrame((_, dt) => {
-    const cur = activeRef.current;
-    if (!cur) return;
-    cur.t += Math.min(dt, 0.05);
-    if (cur.cast && world.cast === cur.cast) {
-      if (cur.t >= cur.cast.duration) clearCast(cur);
-      else cur.cast.t = cur.t;
-    }
-    if (cur.zoom) {
-      const restoreStart = cur.visualEnd + 0.12;
-      let pull;
-      if (cur.t <= cur.zoom.out) pull = smoothstep01(cur.t / cur.zoom.out);
-      else if (cur.t <= restoreStart) pull = 1;
-      else pull = 1 - smoothstep01((cur.t - restoreStart) / cur.zoom.restore);
-      world.eteruCamPull = Math.max(0, Math.min(1, pull));
-    }
-    const timeline = cur.t * cur.speed;
-    for (const item of cur.items) {
-      const at = item.stage.at || 0;
-      if (timeline < at) continue;
-      if (!item.started) {
-        item.started = true;
-        item.fx.group.visible = true;
-      }
-      item.fx.update(timeline - at);
-    }
-    if (cur.t > cur.duration) {
-      disposeRun(cur);
-      activeRef.current = null;
-      setActive((prev) => (prev === cur ? null : prev));
-    }
+    tickEteruRuntime(dt);
   });
 
-  useEffect(() => {
-    if (!active) return undefined;
-    return () => {
-      if (activeRef.current !== active) disposeRun(active);
-    };
-  }, [active]);
-
-  if (!active) return null;
   return (
-    <>
-      {active.items.map((item, i) => (
-        <primitive key={i} object={item.fx.group} />
+    <group>
+      <InnerBuffBridge />
+      {snap.runs.map((run) =>
+        run.items.map((item, i) => (
+          <primitive key={`${run.id}:${item.stage.id}:${i}`} object={item.fx.group} />
+        )),
+      )}
+      {snap.pits.map((pit, i) => (
+        <ScorchPit key={`pit:${i}:${Math.round(pit.x * 10)}:${Math.round(pit.z * 10)}`} pit={pit} />
       ))}
-    </>
+    </group>
   );
 }

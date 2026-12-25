@@ -5,9 +5,12 @@ import { meadowPoints } from '../kit/place';
 import { bankPins, overEdge, smoothstep } from '../kit/terrain';
 import { hash3 } from '../../../../lib/math/random';
 import { BRIDGE, CREEK_BED, HALF, groundHeight, roadCenterX, terrainHeight, trailZ } from './heightfield';
+import { APPROACH_LANTERNS } from './buildApproach';
 
 const AVOID = [
   { x: 0, z: 14, r: 4.2 },
+  { x: 0, z: 35.2, r: 4.2 },
+  ...APPROACH_LANTERNS.map((l) => ({ x: l.x, z: l.z, r: 1.8 })),
   { x: 0, z: 41.6, r: 3.6 },
   { x: 0, z: -41.6, r: 3.6 },
   { x: 0, z: -38.4, r: 2.6 },

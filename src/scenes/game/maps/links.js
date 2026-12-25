@@ -67,6 +67,7 @@ export const LINKS = {
       north: { x: 0, z: -38.4, yaw: Math.PI },
       east: { x: 38.4, z: 2, yaw: Math.PI / 2 },
       west: { x: -38.4, z: 2, yaw: -Math.PI / 2 },
+      south: { x: 0, z: 35.2, yaw: 0 },
     },
   },
   'yudao-east': {
@@ -132,25 +133,33 @@ export const LINKS = {
         hotspot: { id: 'backSong', label: '回松间石阶' },
       },
       {
-        to: 'ch4-luanshi',
-        kind: 'stele',
-        x: 0,
-        z: -32,
-        yaw: 0,
-        label: '乱石坡',
-        hotspot: { id: 'toTrail', label: '上乱石坡' },
-      },
-      {
         to: 'bujian-edge',
         kind: 'stele',
-        x: 0,
-        z: -30,
+        x: -2.1,
+        z: -30.6,
         yaw: 0,
+        halfW: 1.1,
+        halfD: 1.4,
         label: '村界外',
-        hotspot: { id: 'toEdge', label: '往村界外' },
+        hotspot: { id: 'toEdge', label: '往村界外（仙符）' },
+      },
+      {
+        to: 'huangshan',
+        kind: 'stele',
+        x: 2.2,
+        z: -30.6,
+        yaw: 0,
+        halfW: 1.25,
+        halfD: 1.4,
+        label: '黄山步道',
+        hotspot: { id: 'toHuangshan', label: '往黄山步道' },
       },
     ],
-    land: { north: { x: 0, z: -27, yaw: Math.PI } },
+    land: {
+      north: { x: 0, z: -27, yaw: Math.PI },
+      edge: { x: -2.1, z: -27.3, yaw: Math.PI },
+      trail: { x: 2.2, z: -27.3, yaw: Math.PI },
+    },
   },
   'bujian-edge': {
     leave: [
@@ -170,19 +179,45 @@ export const LINKS = {
     },
   },
   huangshan: {
-    leave: [],
-    land: { south: { x: 6.2, z: 112, yaw: 0 } },
-  },
-  'ch4-luanshi': {
     leave: [
       {
         to: 'bujian',
         kind: 'stele',
+        x: 8.1,
+        z: 114,
+        yaw: Math.PI,
+        halfW: 1.8,
+        halfD: 1.2,
+        label: '不见村',
+        hotspot: { id: 'backVillageTrail', label: '回不见村' },
+      },
+      {
+        to: 'ch4-luanshi',
+        kind: 'stele',
+        x: -7.2,
+        z: -42,
+        yaw: 0,
+        halfW: 1.8,
+        halfD: 1.2,
+        label: '乱石坡',
+        hotspot: { id: 'toLuanshiTrail', label: '上乱石坡（往请山台）' },
+      },
+    ],
+    land: {
+      south: { x: 6.25, z: 106, yaw: 0 },
+      north: { x: -2, z: -36, yaw: 0 },
+    },
+  },
+  'ch4-luanshi': {
+    leave: [
+      {
+        to: 'huangshan',
+        kind: 'stele',
         x: 0,
         z: 114,
         yaw: Math.PI,
-        label: '不见村',
-        hotspot: { id: 'backVillage', label: '回不见村' },
+        label: '黄山步道',
+        hotspot: { id: 'backHuangshan', label: '回黄山步道' },
       },
       {
         to: 'ch4-tingfeng',
@@ -293,11 +328,13 @@ export const LINKS = {
       },
       {
         to: 'ch6-cloudroad',
-        kind: 'stele',
+        kind: 'gate',
         x: 0,
         z: -108.6,
         yaw: 0,
         label: '天都峰',
+        halfW: 2.3,
+        halfD: 1.7,
         hotspot: { id: 'toCloudroad', label: '上云海长路' },
       },
     ],
@@ -310,11 +347,13 @@ export const LINKS = {
     leave: [
       {
         to: 'ch5-market-b',
-        kind: 'stele',
+        kind: 'gate',
         x: 0,
-        z: 105.5,
+        z: 105.6,
         yaw: Math.PI,
         label: '云海夜市',
+        halfW: 3.6,
+        halfD: 1.4,
         hotspot: { id: 'backMarket', label: '回云海夜市' },
       },
       {
@@ -324,6 +363,8 @@ export const LINKS = {
         z: -91,
         yaw: 0,
         label: '天都观',
+        halfW: 5.1,
+        halfD: 1.3,
         hotspot: { id: 'toOuter', label: '进天都观' },
       },
     ],
@@ -341,6 +382,8 @@ export const LINKS = {
         z: 76,
         yaw: Math.PI,
         label: '云海长路',
+        halfW: 5.1,
+        halfD: 1.3,
         hotspot: { id: 'backCloudroad', label: '回云海长路' },
       },
       {
@@ -350,6 +393,8 @@ export const LINKS = {
         z: -76,
         yaw: 0,
         label: '内院',
+        halfW: 1.6,
+        halfD: 1.2,
         hotspot: { id: 'toInner', label: '进内院' },
       },
     ],
@@ -367,21 +412,26 @@ export const LINKS = {
         z: 77,
         yaw: Math.PI,
         label: '外院',
+        halfW: 1.6,
+        halfD: 1.2,
         hotspot: { id: 'backOuter', label: '回外院' },
       },
       {
         to: 'ch6-well',
         kind: 'gate',
-        x: 0,
-        z: -77,
-        yaw: 0,
+        x: 42,
+        z: -18,
+        yaw: -Math.PI / 2,
         label: '观后古井',
+        halfW: 1.2,
+        halfD: 1.6,
         hotspot: { id: 'toWell', label: '往观后古井' },
       },
     ],
     land: {
       south: { x: 0, z: 68, yaw: 0 },
       north: { x: 0, z: -67, yaw: Math.PI },
+      east: { x: 38.0, z: -18, yaw: Math.PI / 2 },
     },
   },
   'ch6-well': {
@@ -389,14 +439,19 @@ export const LINKS = {
       {
         to: 'ch6-inner',
         kind: 'gate',
-        x: 0,
-        z: 44,
-        yaw: Math.PI,
+        x: 22,
+        z: 16,
+        yaw: -Math.PI / 2,
         label: '内院',
+        halfW: 1.2,
+        halfD: 1.6,
         hotspot: { id: 'backInner', label: '回内院' },
       },
     ],
-    land: { south: { x: 0, z: 37, yaw: 0 } },
+    land: {
+      east: { x: 18.0, z: 16, yaw: Math.PI / 2 },
+      south: { x: 18.0, z: 16, yaw: Math.PI / 2 },
+    },
   },
   'ch7-stair': {
     leave: [
@@ -407,6 +462,8 @@ export const LINKS = {
         z: -43,
         yaw: 0,
         label: '门底街',
+        halfW: 2.9,
+        halfD: 1.4,
         hotspot: { id: 'toDoorStreet', label: '往门底街' },
       },
     ],
@@ -433,6 +490,8 @@ export const LINKS = {
         z: -73.8,
         yaw: 0,
         label: '门楼内侧',
+        halfW: 2.3,
+        halfD: 1.2,
         hotspot: { id: 'toGatehouse', label: '往门楼内侧' },
       },
     ],
@@ -458,6 +517,79 @@ export const LINKS = {
       gateFront: { x: 0, z: -36, yaw: 0 },
     },
   },
+
+  // 第八程血海四图（用户 2026-12-24 扩展：坠落石台 → 浅滩石脊主战区 → 退路逃亡长图；残碑骨道为偏僻支线秘境）
+  // 回古井不走普通路牌：到旧门阶尽头石门后黑屏切既有 ch6-well（land.south）。
+  'ch8-fall': {
+    leave: [
+      { to: 'ch8-bloodsea', kind: 'gate', x: 0, z: -31, yaw: 0, label: '血海浅滩', hotspot: { id: 'toBloodsea', label: '下往血海浅滩' } },
+    ],
+    land: {
+      backFromBloodsea: { x: 0, z: -26.2, yaw: Math.PI },
+      top: { x: 0, z: 23.5, yaw: 0 },
+    },
+  },
+  'ch8-bloodsea': {
+    leave: [
+      { to: 'ch8-fall', kind: 'stele', x: -6.5, z: 42.2, yaw: Math.PI * 0.9, label: '门隙裂口', hotspot: { id: 'backFall', label: '回门隙裂口' } },
+      { to: 'ch8-stele-maze', kind: 'gate', x: -48.5, z: -41.5, yaw: Math.PI * 0.25, label: '残碑骨道·支线', hotspot: { id: 'toSteleMaze', label: '往残碑骨道（支线）' } },
+      { to: 'ch8-steps', kind: 'gate', x: 47.6, z: -42.2, yaw: -Math.PI * 0.28, label: '旧门阶退路', hotspot: { id: 'toEscapeSteps', label: '往旧门阶退路' } },
+    ],
+    land: {
+      fromFall: { x: 0, z: 37.0, yaw: 0 }, // 走坠落图北口石门下来落此，面北看向主战区
+      fromMaze: { x: -44.5, z: -37.5, yaw: -Math.PI * 0.7 }, // 走迷宫南出口回来落 B 石门内侧，面朝东南沿支线栈道回主路
+      fromSteps: { x: 43.4, z: -39.2, yaw: Math.PI * 0.85 }, // 从退路回来落东北角顶层残台上（距 C 石门 5.16m 防弹回），面朝西南顺石阶看主岛
+    },
+  },
+  'ch8-stele-maze': {
+    leave: [
+      { to: 'ch8-bloodsea', kind: 'gate', x: 0, z: 64.0, yaw: Math.PI, label: '血海浅滩', hotspot: { id: 'backBloodseaFromMaze', label: '回主血海浅滩' } },
+    ],
+    land: {
+      fromBloodsea: { x: 0, z: 59.0, yaw: 0 },
+    },
+  },
+  // 第九程《抉择》三张专属夜图：两两双向成环互连（契约 leave 全部成对；land 距各门牌 ≥5m 且 |x|,|z|<35 防落地弹回）
+  'ch9-well': {
+    leave: [
+      { to: 'ch9-night', kind: 'gate', x: 19.0, z: 12.0, yaw: -Math.PI * 0.5, halfW: 1.2, halfD: 1.6, label: '半山冷茶台', hotspot: { id: 'ch9ToNightFromWell', label: '穿月门往半山冷茶台' } },
+      { to: 'ch9-pine', kind: 'gate', x: -11.0, z: 20.5, yaw: 0, halfW: 1.5, halfD: 0.9, label: '山门外老松', hotspot: { id: 'ch9ToPineFromWell', label: '沿下山石阶往老松石阶' } },
+    ],
+    land: {
+      fromWell: { x: 0.0, z: -0.6, yaw: 0 },              // 血海撤退上来：就在祖井栏正南，抬头即见同一口井
+      fromNight: { x: 13.2, z: 12.0, yaw: -Math.PI * 0.5 }, // 从东侧茶台月门回来
+      fromPine: { x: -11.0, z: 14.5, yaw: Math.PI },        // 从南侧老松石阶门回来
+    },
+  },
+  'ch9-night': {
+    leave: [
+      { to: 'ch9-well', kind: 'gate', x: -20.0, z: 10.5, yaw: Math.PI * 0.5, halfW: 1.2, halfD: 1.5, label: '观后古井', hotspot: { id: 'ch9ToWellFromNight', label: '穿月门回观后古井' } },
+      { to: 'ch9-pine', kind: 'gate', x: -13.0, z: -20.0, yaw: 0, halfW: 1.4, halfD: 0.9, label: '老松石阶', hotspot: { id: 'ch9ToPineFromNight', label: '沿北山径往老松石阶' } },
+    ],
+    land: {
+      fromWell: { x: -13.5, z: 10.5, yaw: -Math.PI * 0.5 },  // 从西月门进来，面朝东北石桌
+      fromPine: { x: -12.5, z: -13.5, yaw: Math.PI * 0.65 }, // 从西北山径门进来
+      night: { x: 1.5, z: 7.5, yaw: -0.7 },                  // 默认落点：迎面见石桌冷茶与回廊暖窗
+    },
+  },
+  'ch9-pine': {
+    leave: [
+      { to: 'ch9-well', kind: 'gate', x: -15.5, z: 20.0, yaw: 0, halfW: 1.4, halfD: 0.9, label: '观后古井', hotspot: { id: 'ch9ToWellFromPine', label: '往观后古井夜台' } },
+      { to: 'ch9-night', kind: 'gate', x: 15.5, z: 20.0, yaw: 0, halfW: 1.4, halfD: 0.9, label: '冷茶茶台', hotspot: { id: 'ch9ToNightFromPine', label: '往半山冷茶茶台' } },
+    ],
+    land: {
+      fromWell: { x: -10.5, z: 18.0, yaw: 0 },               // 从西南古井山径进来，迎面见登山石阶与老松
+      fromNight: { x: 10.5, z: 18.0, yaw: 0 },               // 从东南茶台山径进来
+    },
+  },
+  'ch8-steps': {
+    leave: [
+      { to: 'ch8-bloodsea', kind: 'stele', x: 0, z: 82.0, yaw: Math.PI, label: '血海浅滩', hotspot: { id: 'backBloodseaFromSteps', label: '回血海浅滩（未开逃亡时）' } },
+    ],
+    land: {
+      fromBloodsea: { x: 0, z: 76.0, yaw: 0 },
+    },
+  },
 };
 
 /**
@@ -470,7 +602,7 @@ export function gateOf(mapId, to) {
     console.warn(`[maps] ${mapId} 没有通往 ${to} 的牌子`);
     return null;
   }
-  return { kind: g.kind, x: g.x, z: g.z, label: g.label, yaw: g.yaw };
+  return { kind: g.kind, x: g.x, z: g.z, label: g.label, yaw: g.yaw, halfW: g.halfW, halfD: g.halfD };
 }
 
 /** 剧情热点的坐标。id 和牌子一一对应。找不到就说一声，落在原点总比崩掉好。 */

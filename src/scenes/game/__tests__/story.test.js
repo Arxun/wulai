@@ -89,8 +89,8 @@ describe('第一程 · 半山夜雨', () => {
   });
 
   it('试招进不见村，北口开着，能走上乱石坡', async () => {
-    const { prepareDrill, chapter, leaveVillage } = await import('../story/chapter1');
-    const { resetStory } = await import('../story/storyStore');
+    const { prepareDrill, chapter, leaveVillage, leaveHuangshan } = await import('../story/chapter1');
+    const { resetStory, story, advanceTalk } = await import('../story/storyStore');
     const { getMapId, loadMap } = await import('../maps/registry');
     resetStory();
     prepareDrill('bujian');
@@ -98,6 +98,9 @@ describe('第一程 · 半山夜雨', () => {
     expect(chapter.seals).toBe(3);
     await vi.waitFor(() => expect(getMapId()).toBe('bujian'));
     await leaveVillage();
+    expect(getMapId()).toBe('huangshan');
+    while (story.talkId) advanceTalk();
+    await leaveHuangshan();
     expect(getMapId()).toBe('ch4-luanshi');
     resetStory();
     await loadMap('banshan');
@@ -201,7 +204,7 @@ describe('第一程 · 半山夜雨', () => {
     expect(chapterView().xiePose).toBeNull();
     const { hasRelic } = await import('../story/relics');
     expect(hasRelic('jade')).toBe(false);
-    const { breakSeal, enterEdge } = await import('../story/chapter1');
+    const { breakSeal, enterEdge, returnFromEdge, noteEnvoyReturnWatch } = await import('../story/chapter1');
     await enterEdge();
     expect(getMapId()).toBe('bujian-edge');
     breakSeal('seal-gate');
@@ -209,9 +212,16 @@ describe('第一程 · 半山夜雨', () => {
     breakSeal('seal-road');
     while (story.talkId) advanceTalk();
     const afterSeals = breakSeal('seal-slope');
-    while (story.talkId && story.scriptId !== 'envoy-7') advanceTalk();
+    while (story.talkId) advanceTalk();
     await afterSeals;
+    // 拆完第 3 枚留在村外提示回村；走回不见村后走近仙使与谢孤鸿才触发冲突
+    expect(getMapId()).toBe('bujian-edge');
+    expect(chapter.seals).toBe(3);
+    expect(chapter.beat).toBe('rite');
+    await returnFromEdge();
     expect(getMapId()).toBe('bujian');
+    expect(noteEnvoyReturnWatch(-2, -20)).toBe(false);
+    expect(noteEnvoyReturnWatch(0, 2.5)).toBe(true);
     while (story.talkId && !currentLine()?.text.includes('谢孤鸿挡在中间')) advanceTalk();
     const block = chapterView().xiePose;
     expect(block?.key).toBe('block');
@@ -233,7 +243,7 @@ describe('第一程 · 半山夜雨', () => {
 
   it('仙使说过之后，村北接上黄山步道', async () => {
     const { resetStory, advanceTalk, currentLine, story } = await import('../story/storyStore');
-    const { chapter, leaveVillage, returnVillage } = await import('../story/chapter1');
+    const { chapter, leaveVillage, leaveHuangshan, returnVillage, returnFromLuanshi } = await import('../story/chapter1');
     const { getMapId, loadMap } = await import('../maps/registry');
     const { LINKS } = await import('../maps/links');
     resetStory();
@@ -242,19 +252,28 @@ describe('第一程 · 半山夜雨', () => {
     await loadMap('bujian');
     expect(leaveVillage()).toBeUndefined();
     expect(getMapId()).toBe('bujian');
+    while (story.talkId) advanceTalk();
     chapter.beat = 'rite';
     await leaveVillage();
     expect(getMapId()).toBe('bujian');
+    while (story.talkId) advanceTalk();
     chapter.beat = 'envoy';
     chapter.seals = 3;
     await leaveVillage();
+    expect(getMapId()).toBe('huangshan');
+    expect(chapter.where).toBe('huangshan');
+    expect(currentLine()?.text || '', '首次进黄山步道应播 ch4-trail-intro').toContain('不见村');
+    while (story.talkId) advanceTalk();
+    await leaveHuangshan();
     expect(getMapId()).toBe('ch4-luanshi');
     expect(LINKS['ch4-luanshi'].land.south.z).toBeGreaterThan(100);
     expect(currentLine().text).toContain('不见村');
     while (story.talkId) advanceTalk();
+    await returnFromLuanshi();
+    expect(getMapId()).toBe('huangshan');
     await returnVillage();
     expect(getMapId()).toBe('bujian');
-    expect(LINKS.bujian.land.north.z).toBeLessThan(0);
+    expect(LINKS.bujian.land.trail.z).toBeLessThan(0);
     resetStory();
     await loadMap('banshan');
   });
@@ -397,7 +416,7 @@ describe('第一程 · 半山夜雨', () => {
     const { resetStory, advanceTalk, currentLine, story } = await import('../story/storyStore');
     const { chapter, interact, spots, leaveVillage } = await import('../story/chapter1');
     const { hasRelic } = await import('../story/relics');
-    const { loadMap } = await import('../maps/registry');
+    const { loadMap, getMapId } = await import('../maps/registry');
     const done = () => {
       let guard = 0;
       while (story.talkId && guard++ < 200) advanceTalk();
@@ -415,15 +434,19 @@ describe('第一程 · 半山夜雨', () => {
     done();
     expect(chapter.beat).toBe('rite');
     expect(hasRelic('jade')).toBe(false);
-    const { breakSeal, enterEdge } = await import('../story/chapter1');
+    const { breakSeal, enterEdge, returnFromEdge, noteEnvoyReturnWatch } = await import('../story/chapter1');
     await enterEdge();
     breakSeal('seal-gate');
     done();
     breakSeal('seal-road');
     done();
     const afterSeals = breakSeal('seal-slope');
-    while (story.talkId && story.scriptId !== 'envoy-7') advanceTalk();
+    while (story.talkId) advanceTalk();
     await afterSeals;
+    expect(getMapId()).toBe('bujian-edge');
+    await returnFromEdge();
+    expect(getMapId()).toBe('bujian');
+    expect(noteEnvoyReturnWatch(0, 2.5)).toBe(true);
     done();
     expect(chapter.beat).toBe('envoy');
     expect(hasRelic('jade')).toBe(true);

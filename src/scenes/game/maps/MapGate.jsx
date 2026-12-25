@@ -78,10 +78,17 @@ function signTexture(text, kind) {
   return tex;
 }
 
-function inside(kind, x, z) {
-  if (kind === 'array') return Math.hypot(world.x - x, world.z - z) < 1.15;
-  if (kind === 'gate') return Math.abs(world.x - x) < 0.72 && Math.abs(world.z - z) < 0.85;
-  return Math.abs(world.x - x) < 1.2 && Math.abs(world.z - z) < 1.05;
+/** 切图触发盒判定（导出供测试直接验证生产判定）。 */
+export function gateInside(kind, x, z, halfW, halfD, wx, wz) {
+  if (kind === 'array') return Math.hypot(wx - x, wz - z) < (halfW ?? 1.15);
+  if (kind === 'gate') {
+    return Math.abs(wx - x) < (halfW ?? 0.72) && Math.abs(wz - z) < (halfD ?? 0.85);
+  }
+  return Math.abs(wx - x) < (halfW ?? 1.2) && Math.abs(wz - z) < (halfD ?? 1.05);
+}
+
+function inside(kind, x, z, halfW, halfD) {
+  return gateInside(kind, x, z, halfW, halfD, world.x, world.z);
 }
 
 function paintModel(root) {
@@ -219,7 +226,7 @@ function EnterMark({ bob, pulse }) {
  * 法阵只留给剧情传送或去奇异地图，走路能到的下一张图不用它。
  * 牌子上方有会动的进入标记。人走进标记就换图。`yaw` 让字朝向来路。
  */
-export default function MapGate({ x, z, label, yaw = 0, kind = 'sign', onEnter, marker = true }) {
+export default function MapGate({ x, z, label, yaw = 0, kind = 'sign', onEnter, marker = true, showModel = true, halfW, halfD }) {
   const latched = useRef(false);
   const bob = useRef();
   const pulse = useRef();
@@ -244,7 +251,7 @@ export default function MapGate({ x, z, label, yaw = 0, kind = 'sign', onEnter, 
       glow.current.material.opacity = 0.16 + (Math.sin(t * 2.1) * 0.5 + 0.5) * 0.22;
       glow.current.scale.y = 0.92 + Math.sin(t * 1.7) * 0.08;
     }
-    const hit = inside(kind, x, z);
+    const hit = inside(kind, x, z, halfW, halfD);
     if (!hit) {
       latched.current = false;
       return;
@@ -256,10 +263,10 @@ export default function MapGate({ x, z, label, yaw = 0, kind = 'sign', onEnter, 
 
   return (
     <group position={[x, y, z]} rotation={[0, yaw, 0]}>
-      {marker && kind === 'stele' ? <Stele tex={tex} /> : null}
-      {marker && kind === 'gate' ? <Gate tex={tex} /> : null}
-      {marker && kind === 'array' ? <ArrayGate tex={tex} spin={spin} glow={glow} /> : null}
-      {marker && kind === 'sign' ? <Sign tex={tex} /> : null}
+      {showModel && marker && kind === 'stele' ? <Stele tex={tex} /> : null}
+      {showModel && marker && kind === 'gate' ? <Gate tex={tex} /> : null}
+      {showModel && marker && kind === 'array' ? <ArrayGate tex={tex} spin={spin} glow={glow} /> : null}
+      {showModel && marker && kind === 'sign' ? <Sign tex={tex} /> : null}
       {marker ? <EnterMark bob={bob} pulse={pulse} /> : null}
     </group>
   );

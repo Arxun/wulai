@@ -1,11 +1,11 @@
-/** 第六章 · 观后古井：山阴背光的小院，水汽重，青苔、湿石、旧灯一点暖。 */
+/** 第六章 · 观后古井：山阴背光，水汽湿冷，青苔深绿、湿石发暗，玄一点灯后一点暖。 */
 export const MAP_ENV = {
   id: 'ch6-well',
   label: '观后古井·祖井',
-  haze: '#a9b3b1',
-  fog: ['#aab4b2', 24, 132],
-  sky: { top: '#6c7c83', horizon: '#cdd3cb', bottom: '#afb8b5', radius: 330 },
-  hemi: ['#cfd8d3', '#565f5c', 0.9],
-  sun: 0.76,
-  sunColor: '#e6e3d5',
+  haze: '#86969b',
+  fog: ['#8b9b9f', 38, 175],
+  sky: { top: '#566771', horizon: '#adb8b7', bottom: '#828f8e', radius: 360 },
+  hemi: ['#c2cfd0', '#2d3839', 0.72],
+  sun: 0.68,
+  sunColor: '#dfe8e6',
 };

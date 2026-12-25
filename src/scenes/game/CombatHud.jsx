@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { moveOf } from './skills';
 import { HERO_NAME } from '../../config/lore';
 import { LEVEL_MAX, POTIONS, combat, liveStats, usePotion } from './stores/combatStore';
+import EteruHotbar from './ui/EteruHotbar';
 
 /**
  * 人物信息：头像 + 血蓝 + 等级经验 + 攻防武器 + Q 键血药（位于 MapHudHeader 下方）。
@@ -85,6 +86,7 @@ export default function CombatHud({ mobileCompact = false, onOpenMenu }) {
   void tick;
 
   return (
+    <>
     <div
       className={`chud${combat.hurt > 0 ? ' hit' : ''}${combat.dead ? ' down' : ''}${
         folded ? ' chud--folded' : ''
@@ -127,14 +129,14 @@ export default function CombatHud({ mobileCompact = false, onOpenMenu }) {
             </em>
           </div>
           <div className="chud-bar xp">
-            <i style={{ width: `${Math.max(0, Math.min(1, xp)) * 100}%` }} />
-            {folded && (
-              <em className="chud-xp-label">
-                {combat.level >= LEVEL_MAX
-                  ? `Lv.${combat.level} MAX`
-                  : `Lv.${combat.level} · ${Math.floor(combat.xp)}/${s.xpNeed}`}
-              </em>
-            )}
+            <i style={{ width: `${xp > 0 ? Math.max(2, Math.min(100, xp * 100)) : 0}%` }} />
+            <em className="chud-xp-label">
+              {combat.level >= LEVEL_MAX
+                ? `Lv.${combat.level} MAX`
+                : folded
+                  ? `Lv.${combat.level} · ${Math.floor(combat.xp)}/${s.xpNeed}`
+                  : `经验 ${Math.floor(combat.xp)}/${s.xpNeed}`}
+            </em>
           </div>
         </div>
         {!folded && (
@@ -167,5 +169,7 @@ export default function CombatHud({ mobileCompact = false, onOpenMenu }) {
         </div>
       )}
     </div>
+    <EteruHotbar mobileCompact={mobileCompact} />
+    </>
   );
 }

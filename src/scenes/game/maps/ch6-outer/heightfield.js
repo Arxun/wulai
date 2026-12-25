@@ -1,10 +1,9 @@
 import { normalFrom } from '../normal';
 import { gridAxis, smoothstep } from '../kit/terrain';
 import { valueNoise2 } from '../../../../lib/math/noise';
-import { routeSdf, shapeSdf } from '../kit/ch5Network';
 import {
-  BASE, BORDER_OUT, CLOUD_Y, HALF, MAP_SIZE, PADS, PLAZAS, ROUTES, SPAWN, SPAWN_DIST, SPAWN_PITCH, SPAWN_YAW,
-  TERRACE, TERRACE_Y,
+  BASE, BORDER_OUT, CLOUD_Y, HALF, MAP_SIZE, ROUTES, SPAWN, SPAWN_DIST, SPAWN_PITCH, SPAWN_YAW,
+  TERRACE, TERRACE_Y, walkSdf,
 } from './layout';
 
 export {
@@ -13,20 +12,7 @@ export {
 export const ROUTE_LIST = Object.values(ROUTES);
 
 export function edgeOver(x, z) {
-  let best = 1e9;
-  for (const r of ROUTE_LIST) {
-    const d = routeSdf(r, x, z);
-    if (d < best) best = d;
-  }
-  for (const p of PADS) {
-    const d = shapeSdf(p, x, z);
-    if (d < best) best = d;
-  }
-  for (const p of PLAZAS) {
-    const d = shapeSdf(p, x, z);
-    if (d < best) best = d;
-  }
-  return best;
+  return walkSdf(x, z);
 }
 
 export function terraceR(x, z) {
@@ -36,14 +22,14 @@ export function terraceR(x, z) {
 export function terrainHeight(x, z) {
   const o = edgeOver(x, z);
   let h;
-  if (o <= 0) {
+  // 整座外院连同墙根台地都是平整的，墙外 1.6m 台沿之后才落入云海
+  if (o <= 1.6) {
     h = BASE;
   } else {
-    const d = smoothstep(0, 3.3, o);
-    const rough = (valueNoise2(x * 0.14, z * 0.14, 7) - 0.5) * 2.2 * Math.min(1, o / 4);
-    h = BASE - d * 10.0 - Math.max(0, o - 3.3) * 0.14 + rough;
+    const d = smoothstep(1.6, 5.0, o);
+    const rough = (valueNoise2(x * 0.14, z * 0.14, 7) - 0.5) * 2.2 * Math.min(1, (o - 1.6) / 2.5);
+    h = BASE - d * 11.0 - Math.max(0, o - 5.0) * 0.16 + rough;
   }
-  // 观星台高台：中间平，四周一道宽石阶坡融进院子
   const r = terraceR(x, z);
   if (r < 1.07) {
     const k = 1 - smoothstep(0.76, 1.07, r);

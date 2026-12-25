@@ -20,6 +20,8 @@ const SPEC = {
   defOintment: { file: 'buff-defOintment', height: 0.30 },
   giantSoup: { file: 'buff-giantSoup', height: 0.32 },
   focusIncense: { file: 'buff-focusIncense', height: 0.42 },
+  cleansePowder: { file: 'buff-cleansePowder', height: 0.34 },
+  swiftPowder: { file: 'buff-swiftPowder', height: 0.34 },
 
   zhouKnot: { file: 'acc-zhouKnot', height: 0.24 },
   asangKit: { file: 'acc-asangKit', height: 0.29 },

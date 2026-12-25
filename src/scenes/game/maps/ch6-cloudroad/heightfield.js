@@ -28,7 +28,7 @@ export function edgeOver(x, z) {
   return best;
 }
 
-/** 山路由南往北缓缓升高，只看着 z 走，路两边和石阶都在同一条坡上。 */
+/** 山路由南往北缓缓升高，路、石阶与路缘石板共用同一条坡。 */
 export function gradeAt(z) {
   return BASE + RISE * smoothstep(SOUTH_Z, NORTH_Z, z);
 }
@@ -36,10 +36,11 @@ export function gradeAt(z) {
 export function terrainHeight(x, z) {
   const o = edgeOver(x, z);
   const top = gradeAt(z);
-  if (o <= 0) return top;
-  const fall = smoothstep(0, 3.6, o);
-  const rough = (valueNoise2(x * 0.16, z * 0.16, 7) - 0.5) * 2.6 * smoothstep(0, 2.2, o);
-  return top - fall * (top - (CLOUD_Y - 2.2)) - Math.max(0, o - 3.6) * 0.32 + rough;
+  if (o <= 1.25) return top;
+  // 路外留 1.25m 平缓路肩给护栏、树根与苔石落脚，再跌落进云海
+  const fall = smoothstep(1.25, 4.8, o);
+  const rough = (valueNoise2(x * 0.16, z * 0.16, 7) - 0.5) * 2.4 * smoothstep(1.4, 4.0, o);
+  return top - fall * (top - (CLOUD_Y - 2.2)) - Math.max(0, o - 4.8) * 0.3 + rough;
 }
 
 export function groundHeight(x, z) {

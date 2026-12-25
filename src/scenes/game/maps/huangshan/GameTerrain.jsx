@@ -10,6 +10,10 @@ import { getGamePerf } from '../../config/perf';
 import { propMesh } from '../kit/props';
 import { BORDER_OUT, HALF, MAP_SIZE, nearestPath, roadFactor, spawnPadFactor, terrainHeight } from './heightfield';
 import { RIDGE } from './layout';
+import MapGate from '../MapGate';
+import { gateOf } from '../links';
+import { leaveHuangshan, returnVillage } from '../../story/chapter1';
+import Ch4Cast from '../kit/Ch4Cast';
 
 /**
  * 地面网格 + 天际线上的远山。
@@ -317,6 +321,9 @@ function RidgeMark({ kind, x, z, yaw, scale = 1 }) {
   );
 }
 
+const GATE_VILLAGE = gateOf('huangshan', 'bujian');
+const GATE_LUANSHI = gateOf('huangshan', 'ch4-luanshi');
+
 export default function GameTerrain() {
   return (
     <group>
@@ -324,6 +331,9 @@ export default function GameTerrain() {
       <FarMountains />
       <RidgeMark kind="brokenStele" x={RIDGE.carve.x} z={RIDGE.carve.z} yaw={RIDGE.carve.yaw} scale={1.35} />
       <RidgeMark kind="signpost" x={RIDGE.sign.x} z={RIDGE.sign.z} yaw={RIDGE.sign.yaw} scale={1.2} />
+      <MapGate {...GATE_VILLAGE} onEnter={returnVillage} />
+      <MapGate {...GATE_LUANSHI} onEnter={leaveHuangshan} />
+      <Ch4Cast />
     </group>
   );
 }

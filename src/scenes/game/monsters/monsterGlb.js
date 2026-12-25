@@ -30,6 +30,16 @@ export const MONSTER_RIG = {
   windling: '/models/monsters/windling.glb?v=legion-1',
   talisman: '/models/monsters/talisman.glb?v=legion-1',
   talismanElder: '/models/monsters/talismanElder.glb?v=legion-1',
+  // 第八程 · 血海鬼蜮（本机 Blender 分件骨骼自建，见 build_bloodsea.py 与 CREDITS）
+  soulDrowned: '/models/monsters/soulDrowned.glb?v=blood-1',
+  crimsonGhoul: '/models/monsters/crimsonGhoul.glb?v=blood-1',
+  soulLantern: '/models/monsters/soulLantern.glb?v=blood-1',
+  bloodFiend: '/models/monsters/bloodFiend.glb?v=blood-1',
+  steleBloodFiend: '/models/monsters/bloodFiend.glb?v=blood-1',
+  bloodseaLord: '/models/monsters/bloodseaLord.glb?v=lord-1',
+  thresholdSovereign: '/models/monsters/thresholdSovereign.glb?v=ch9boss-4',
+  thunderAvatar: '/models/monsters/thunderAvatar.glb?v=ch9boss-4',
+  ch9BossAdd: '/models/monsters/soulDrowned.glb?v=blood-1',
 };
 
 export function isRiggedKind(kind) {

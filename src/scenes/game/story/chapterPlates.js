@@ -30,7 +30,7 @@ export const CHAPTER_PLATES = [
     index: '第四程',
     title: '武来·请山',
     src: '/props/zhangjie/4qingshan.jpg',
-    maps: ['ch4-luanshi', 'ch4-tingfeng', 'ch4-qingshan'],
+    maps: ['huangshan', 'ch4-luanshi', 'ch4-tingfeng', 'ch4-qingshan'],
   },
   {
     id: 'ch5',
@@ -58,14 +58,14 @@ export const CHAPTER_PLATES = [
     index: '第八程',
     title: '血海',
     src: '/props/zhangjie/8xuehai.jpg',
-    maps: [],
+    maps: ['ch8-fall', 'ch8-bloodsea', 'ch8-stele-maze', 'ch8-steps'],
   },
   {
     id: 'ch9',
     index: '第九程',
-    title: '一夜抉择',
+    title: '抉择',
     src: '/props/zhangjie/9yijue.jpg',
-    maps: [],
+    maps: ['ch9-well', 'ch9-night', 'ch9-pine'],
   },
   {
     id: 'ch10',

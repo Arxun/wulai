@@ -39,6 +39,7 @@ import {
   BOARD_PLANS,
   BUILDINGS,
   EXIT_STELE,
+  EXIT_STAIR_RAILS,
   PROPS,
   SCENERY,
   STALL_PLANS,
@@ -51,6 +52,7 @@ import {
 } from './layout';
 
 const GATE_BACK = gateOf('ch5-market-b', 'ch5-market-a');
+const GATE_TO_CLOUDROAD = gateOf('ch5-market-b', 'ch6-cloudroad');
 
 const RAIL_OPEN = (x, z) => edgeOver(x, z) < -0.06;
 
@@ -79,6 +81,17 @@ function ExitStairs() {
       const z = -109.6 - i * 0.8;
       const y = terrainHeight(0, z) - 0.09;
       parts.push(step(4.3, 0.2, 0.9, i % 2 ? '#666760' : '#5d605c', 0, y, z));
+    }
+    // 两侧收口石栏（底座 + 栏板 + 压顶石，与 EXIT_STAIR_RAIL_BOXES 尺寸严格一致）
+    for (const r of EXIT_STAIR_RAILS) {
+      const gy = terrainHeight(r.x, r.z);
+      parts.push(step(r.w, 0.24, r.d + 0.08, '#5d635e', r.x, gy + 0.12, r.z));
+      parts.push(step(r.w - 0.1, 0.62, r.d - 0.08, '#686e69', r.x, gy + 0.24 + 0.31, r.z));
+      parts.push(step(r.w + 0.06, 0.18, r.d + 0.08, '#7a807a', r.x, gy + 0.86 + 0.09, r.z));
+      // 栏板分缝立柱（贴在 r.d 厚度内）
+      for (const ox of [-r.w / 2 + 0.12, 0, r.w / 2 - 0.12]) {
+        parts.push(step(0.24, r.h - 0.12, r.d, '#737973', r.x + ox, gy + (r.h - 0.12) / 2 + 0.08, r.z));
+      }
     }
     for (const x of [-2.55, 2.55]) {
       for (let i = 0; i < 4; i++) {
@@ -282,6 +295,8 @@ export default function MarketBScene() {
       </Suspense>
 
       {GATE_BACK ? <MapGate {...GATE_BACK} onEnter={() => enterMap('ch5-market-a', { place: 'north' })} /> : null}
+      {/* 天都峰北出口：石阶与旧「天都峰」碑已摆在场上，只挂不可见切换触发盒，人走进石阶口即切到云海长路 */}
+      {GATE_TO_CLOUDROAD ? <MapGate {...GATE_TO_CLOUDROAD} marker={false} onEnter={() => enterMap('ch6-cloudroad', { place: 'south' })} /> : null}
     </group>
   );
 }

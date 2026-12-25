@@ -102,6 +102,11 @@ export function advanceBarState(m, spec, dt) {
  * 死亡变灰 / 淡出不在这里改材质：Monsters 合批时按 m.dead、m.fade 决定走哪一批。
  * @param refs {{ group, body, bar, fill }} 可能尚未 mount
  */
+const MANAGED_HIDDEN_AIS = new Set(['ch8Lord', 'ch9Boss', 'ch9Pin', 'ch9Add']);
+const SCRIPTED_DRIVEN_AIS = new Set(['ch8Lord', 'ch9Boss', 'ch9Pin']);
+function isManagedHide(m) { return MANAGED_HIDDEN_AIS.has(m.bossAi); }
+function isScriptedDrive(m) { return SCRIPTED_DRIVEN_AIS.has(m.bossAi); }
+
 export function tickMonster(m, refs, { dt, dtRaw, camera, frame }) {
   const group = refs.group?.current;
   const body = refs.body?.current;
@@ -111,6 +116,30 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame }) {
   const px = world.x;
   const pz = world.z;
   const dist = Math.hypot(px - m.x, pz - m.z);
+
+  // ch8 血海魔主：未登场/已消散时完全隐藏且不可锁定命中（m.dead=true 让外部目标筛选自动跳过）
+  if (isManagedHide(m) && (!m.spawned || m.dissolved)) {
+    m.dead = true;
+    m.moving = false;
+    if (group) group.visible = false;
+    if (bar) bar.visible = false;
+    return;
+  }
+  if (isScriptedDrive(m) && m.dead) {
+    // 已被打空血：保持可见播专属 Defeat 动作与下沉（由 bloodseaBoss 控制 m.yOffset / m.dissolved）
+    if (group) {
+      group.visible = true;
+      group.position.set(m.x, m.y + (m.yOffset || 0), m.z);
+      _look.setFromAxisAngle(_axis, m.yaw);
+      group.quaternion.slerp(_look, 1 - Math.exp(-12 * dt));
+    }
+    if (body) {
+      body.scale.setScalar(1);
+      body.rotation.z = 0;
+    }
+    if (bar) bar.visible = false;
+    return;
+  }
 
   if (m.dead) {
     m.respawn -= dtRaw;
@@ -165,7 +194,7 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame }) {
   if (group) group.visible = true;
 
   const far = dist > FAR_SIM;
-  if (far) {
+  if (far && !isScriptedDrive(m)) {
     if (group) {
       group.position.set(m.x, m.y, m.z);
       _look.setFromAxisAngle(_axis, m.yaw);
@@ -189,7 +218,7 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame }) {
       const hit = rollPlayerHit(me.atk * mv.mult, spec.def);
       let dmg = hit.dmg;
       let crit = hit.crit;
-      if (m.kind === 'guest' && m.guarded) {
+      if ((m.kind === 'guest' || m.bossAi === 'ch9Boss') && m.guarded) {
         dmg = Math.max(1, Math.round(dmg * 0.22));
         crit = false;
       }
@@ -225,7 +254,7 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame }) {
       const pit = MOVES.wulai;
       const me = liveStats();
       let dmg = rollDamage(me.atk * (pit.craterMult || 0.5), spec.def);
-      if (m.kind === 'guest' && m.guarded) dmg = Math.max(1, Math.round(dmg * 0.22));
+      if ((m.kind === 'guest' || m.bossAi === 'ch9Boss') && m.guarded) dmg = Math.max(1, Math.round(dmg * 0.22));
       m.hp -= dmg;
       m.hurt = 0.28;
       m.burnLock = pit.craterTick || 0.5;
@@ -240,6 +269,22 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame }) {
         return;
       }
     }
+  }
+
+  if (isScriptedDrive(m)) {
+    // 存活 Boss：上面公共受击段已结算完玩家砍击与 XP；这里只同步位置/朝向，招式位移交给 Boss AI
+    m.y = terrainHeight(m.x, m.z) + (m.yOffset || 0);
+    if (group) {
+      group.position.set(m.x, m.y, m.z);
+      _look.setFromAxisAngle(_axis, m.yaw);
+      group.quaternion.slerp(_look, 1 - Math.exp(-14 * dt));
+    }
+    if (body) {
+      body.scale.setScalar(1);
+      body.rotation.z = 0;
+    }
+    if (bar) bar.visible = false; // 用 BloodseaHud 大号 Boss 血条，头顶不重复画小条
+    return;
   }
 
   m.moving = false;

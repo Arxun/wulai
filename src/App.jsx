@@ -18,6 +18,7 @@ import { useMobileInputGuard } from './lib/hooks/useMobileInputGuard';
 import { usePageBox } from './lib/hooks/usePageBox';
 import { computeMobileViewLayout, isPortraitViewport, mobileCanvasKey } from './scenes/game/mobile/mobileViewLayout';
 import './App.css';
+import './scenes/game/ui/gameUi.css';
 
 const GameCanvasInner = lazy(() => import('./scenes/game/GameCanvasInner'));
 const GameModeUi = lazy(() => import('./scenes/game/GameModeUi'));
@@ -109,7 +110,7 @@ export default function App() {
   const controlsRef = useRef();
   const initialMode = MODES[urlParam.string('mode')] ? urlParam.string('mode') : DEFAULT_MODE;
   const [mode, setMode] = useState(initialMode);
-  const [playing, setPlaying] = useState(() => initialMode === 'game' && urlParam.bool('drill'));
+  const [playing, setPlaying] = useState(() => initialMode === 'game' && (urlParam.bool('drill') || urlParam.bool('story')));
   // 参考照片停用
   // const [showRef, setShowRef] = useState(urlParam.bool('ref', true));
   const [autoRotate, setAutoRotate] = useState(urlParam.bool('auto', mode === 'lowpoly'));

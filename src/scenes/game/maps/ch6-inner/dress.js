@@ -1,20 +1,14 @@
 import { hash3 } from '../../../../lib/math/random';
 import { lin, mixInto } from '../kit/paint';
-import { routeSdf, shapeSdf } from '../kit/ch5Network';
-import { dressMap } from '../kit/dress';
-import { meadowPoints } from '../kit/place';
-import { PADS, PLAZAS, ROUTES } from './layout';
-import { edgeOver, terrainHeight } from './heightfield';
+import { paveSdf } from './layout';
+import { edgeOver } from './heightfield';
 
-const GRASS = lin('#4f5c48');
-const MOSS = lin('#425240');
-const ROCK = lin('#71726c');
-const CLIFF = lin('#555e61');
-const COURT = lin('#8e908b');
-const COURT_DARK = lin('#787a75');
-const STONE = lin('#9f9e96');
-const STONE_EDGE = lin('#76746c');
-const CLOUDY = lin('#a4afb2');
+const LAWN = lin('#334438');
+const MOSS = lin('#2b3b30');
+const EARTH = lin('#3a3930');
+const STONE = lin('#555f64');
+const STONE_DARK = lin('#424b50');
+const CLIFF = lin('#374047');
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 
@@ -29,91 +23,24 @@ function fbmish(x, z) {
   return (v(xi, zi) * (1 - u) + v(xi + 1, zi) * u) * (1 - w) + (v(xi, zi + 1) * (1 - u) + v(xi + 1, zi + 1) * u) * w;
 }
 
-function yardDist(x, z) {
-  let d = 1e9;
-  for (const r of Object.values(ROUTES)) d = Math.min(d, routeSdf(r, x, z));
-  for (const p of [...PADS, ...PLAZAS]) d = Math.min(d, shapeSdf(p, x, z));
-  return d;
-}
-
 export function groundPaint(x, z, y, slope, out, offset) {
   const n = fbmish(x, z);
-  const d = yardDist(x, z);
-  out[offset] = GRASS[0];
-  out[offset + 1] = GRASS[1];
-  out[offset + 2] = GRASS[2];
-  mixInto(out, offset, MOSS, clamp01((n - 0.3) * 1.7) * 0.58);
-  if (d < 0.45) {
-    mixInto(out, offset, COURT_DARK, 1 - clamp01((d + 0.45) / 0.6));
-    mixInto(out, offset, COURT, 1 - clamp01((d + 0.05) / 0.42));
-    const jointX = Math.abs(((x * 0.66 + 0.2) % 1) / 1 - 0.5);
-    const jointZ = Math.abs(((z * 0.66 + 0.4) % 1) / 1 - 0.5);
-    if (jointX > 0.46 || jointZ > 0.46) mixInto(out, offset, COURT_DARK, 0.4);
-    if (d < 0.05) mixInto(out, offset, STONE_EDGE, 0.45);
-    // 戒律廊里更暗、更潮
-    if (x < -16 && z > -18 && z < 48) {
-      mixInto(out, offset, STONE_EDGE, 0.2);
-      mixInto(out, offset, MOSS, 0.12);
-    }
-  } else {
-    mixInto(out, offset, ROCK, clamp01(slope * 1.7) * 0.72);
-    if (slope > 0.48) mixInto(out, offset, CLIFF, clamp01((slope - 0.48) * 1.5) * 0.8);
-    if (y < 12) mixInto(out, offset, CLOUDY, clamp01((12 - y) / 8) * 0.65);
+  const o = edgeOver(x, z);
+  const pd = paveSdf(x, z);
+  out[offset] = LAWN[0];
+  out[offset + 1] = LAWN[1];
+  out[offset + 2] = LAWN[2];
+  mixInto(out, offset, MOSS, clamp01((n - 0.32) * 1.7) * 0.62);
+  mixInto(out, offset, EARTH, clamp01((0.34 - n) * 2) * 0.32);
+  if (pd < 0.6) {
+    mixInto(out, offset, STONE_DARK, 1 - clamp01((pd + 0.2) / 0.8));
+    mixInto(out, offset, STONE, 1 - clamp01((pd + 0.3) / 0.45));
   }
-  const shade = 0.89 + hash3(Math.floor(x * 2), Math.floor(z * 2), 1, 4) * 0.15;
+  // 戒律廊外一侧更阴冷潮湿
+  if (x < -20 && z > -22 && z < 48) mixInto(out, offset, MOSS, 0.22);
+  if (o > 0.5 || slope > 0.4) mixInto(out, offset, CLIFF, Math.max(clamp01((o - 0.5) / 3.5), clamp01((slope - 0.4) * 1.5)) * 0.85);
+  const shade = 0.88 + hash3(Math.floor(x * 2), Math.floor(z * 2), 1, 4) * 0.18;
   out[offset] *= shade;
   out[offset + 1] *= shade;
   out[offset + 2] *= shade;
-}
-
-let meadow = null;
-export function getMeadow() {
-  if (!meadow) {
-    meadow = meadowPoints({
-      count: 400,
-      seed: 721,
-      heightAt: terrainHeight,
-      pick: (rnd) => [(rnd() * 2 - 1) * 84, (rnd() * 2 - 1) * 84],
-      allow: (x, z) => {
-        const o = edgeOver(x, z);
-        if (o < 0.15 || o > 5.0) return 0;
-        if (fbmish(x + 2, z - 4) < 0.36) return 0;
-        return 0.5;
-      },
-    });
-  }
-  return meadow;
-}
-
-const RIM = { half: 85, edge: 0, maxSlope: 2.0, minClear: 1.0, avoid: [] };
-export function getDress() {
-  return dressMap('ch6-inner', {
-    half: 85,
-    heightAt: terrainHeight,
-    clearAt: () => 99,
-    avoid: [],
-    layers: [
-      {
-        kind: 'conifer',
-        count: 22,
-        seed: 731,
-        clearAt: (x, z) => {
-          const o = edgeOver(x, z);
-          return o > 0.6 && o < 15 ? 2 : 0;
-        },
-        ...RIM,
-      },
-      {
-        kind: 'boulder',
-        count: 10,
-        seed: 733,
-        clearAt: (x, z) => {
-          const o = edgeOver(x, z);
-          return o > 0.4 && o < 9 ? 2 : 0;
-        },
-        ...RIM,
-      },
-    ],
-    pins: [],
-  });
 }

@@ -30,7 +30,7 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "wanning",
-      "text": "你刚才不是说，要去问山吗？",
+      "text": "翻过前面断碑岭就快到请山台了。到了那儿，你真打算一个人跟山开口？",
       "next": "ch4-arrive-5"
     },
     {
@@ -38,7 +38,7 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "我说的是问。山答不答，是另一回事。"
+      "text": "话总要有人替他们带到山前去。走。"
     },
     {
       "id": "ch4-look",
@@ -310,7 +310,7 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "qingwu",
-      "text": "如果我真的是什么补山本源……那他们是不是因为我才留在这里？",
+      "text": "如果我真是补山本源……是不是因为我留在这儿，他们才五十年都迈不出村口？",
       "next": "ch4-front-3"
     },
     {
@@ -318,7 +318,7 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "qingwu",
-      "text": "如果他们出不来，是不是也因为我？",
+      "text": "仙使说，取回本源就能补山。那把我交出去换他们出来，村里的人是不是就不用再困在门里了？",
       "next": "ch4-front-4"
     },
     {
@@ -326,7 +326,7 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "wanning",
-      "text": "不是你的错。你连自己是谁都不知道，凭什么要你背这个。你是被他们放在这儿的。不是你选的。",
+      "text": "青芜，你知不知道自己在说什么？本源一被抽走，你会忘了周伯、忘了我，连你自己是谁都不记得！",
       "next": "ch4-front-5"
     },
     {
@@ -334,7 +334,7 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "qingwu",
-      "text": "可如果把我带走，能补山，他们是不是就能好过一点？如果留下我，他们又永远走不出村口。我不知道。我不想选。为什么你们都要我选？",
+      "text": "可他们被困了五十年。周伯出不了门，阿桑缝不完衣裳，小满连纸鸢都放不出去……如果我去能换他们出来，我愿意。",
       "next": "ch4-front-6"
     },
     {
@@ -342,7 +342,7 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "wanning",
-      "text": "青芜……",
+      "text": "你再说一遍试试？你要拿自己去换，先问过我答不答应！",
       "next": "ch4-front-7"
     },
     {
@@ -350,7 +350,7 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "那就别选。我没替你选，他也没替你选。谁说今天非得你选？",
+      "text": "站住，把这个念头收回去。白岑要的不是接你回家，是抽走你身上的本源。这条命不能这么白送。",
       "next": "ch4-front-8"
     },
     {
@@ -358,7 +358,7 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "qingwu",
-      "text": "什么？",
+      "text": "可你们拦着我，也不能看着他们一辈子困在门里……我不想选。能不能不让我在「丢掉我自己」和「看着他们受苦」之间挑？",
       "next": "ch4-front-9"
     },
     {
@@ -366,7 +366,7 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "有人来问你愿不愿意了吗？没有。那今天就先不问你的。",
+      "text": "他刚才已经亲口说了：谁挡，连同山私自留下来的残魂，也一并收回血海。你自己走进去救不了他们，还会把他们最后的指望也搭进去。",
       "next": "ch4-front-10"
     },
     {
@@ -374,7 +374,7 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "wanning",
-      "text": "你想做什么？",
+      "text": "听见没有？你的牺牲换不来他们的自由。我们也不要你拿命去填这条路。",
       "next": "ch4-front-11"
     },
     {
@@ -382,7 +382,7 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "去问问山。问它一句，能不能让他们自己走出村口，看看外面的天。至于之后的路，让他们自己选。",
+      "text": "所以不选他给的这两条死路。去问问山——问它能不能让他们自己走出村口，看看外面的天，而不是拿你的命去换。",
       "next": "ch4-front-12"
     },
     {
@@ -390,7 +390,7 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "qingwu",
-      "text": "你……替我出声？",
+      "text": "刚才我是真想拿自己去换他们的……听你们这么一说，我不想把命交给白岑来定。这第三条路，我想跟你们一起去问。",
       "next": "ch4-front-13"
     },
     {
@@ -398,7 +398,7 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "不是替你。是替那些站在村口、一辈子没迈出过一步的人。也不是我替他们选。只是把话带上去。",
+      "text": "一起走。不是谁替谁做决定，是我们把话带到山前，让村里人自己选以后的路。",
       "next": "ch4-front-14"
     },
     {
@@ -438,7 +438,12 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "话说完，就完了。没有炸雷，没有金光。风还在吹。然后一块石头轻轻震动。咚。第二声。咚。第三声。不是从脚下，是从整座山的深处传上来。",
-      "next": "ch4-vow-5"
+      "next": "ch4-vow-5",
+      "fx": {
+        "id": "mountain-pulse",
+        "at": "ask",
+        "duration": 2.8
+      }
     },
     {
       "id": "ch4-vow-5",
@@ -478,7 +483,12 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "云缝里落下一道金印，正压在台心。小武横杖去挡——",
-      "next": "ch4-beat-2"
+      "next": "ch4-beat-2",
+      "fx": {
+        "id": "heavenly-stamp",
+        "at": "ask",
+        "duration": 2.8
+      }
     },
     {
       "id": "ch4-beat-2",
@@ -486,7 +496,12 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "杖身撞上金光，震得他虎口发麻。金印一沉，他连退几步，单膝跪在台边，胸口发闷。",
-      "next": "ch4-beat-3"
+      "next": "ch4-beat-3",
+      "fx": {
+        "id": "seal-shatter",
+        "at": "player",
+        "duration": 2.2
+      }
     },
     {
       "id": "ch4-beat-3",
@@ -542,7 +557,12 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "他闭上眼。风还在吹。这一次他没再抡杖乱劈，只把脚站稳，顺着风势，把肩沉下去。杖尖嗡地响了一声。",
-      "next": "ch4-beat-10"
+      "next": "ch4-beat-10",
+      "fx": {
+        "id": "wulai-charge",
+        "at": "player",
+        "duration": 2.8
+      }
     },
     {
       "id": "ch4-beat-10",
@@ -550,7 +570,13 @@
       "kind": "say",
       "speaker": "xiaowu",
       "text": "武来——！",
-      "next": "ch4-beat-11"
+      "next": "ch4-beat-11",
+      "fx": {
+        "id": "wulai-cleave",
+        "at": "ask",
+        "from": "player",
+        "duration": 3.4
+      }
     },
     {
       "id": "ch4-beat-11",
@@ -558,7 +584,15 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "一杖挥出，没有金光，也没有雷。压在台心的金印裂开一道缝，碎成几点光散掉。小武虎口还在抖，手却握稳了。",
-      "next": "ch4-vow-9"
+      "next": "ch4-vow-9",
+      "fx": [
+        {
+          "id": "sword-qi-slash",
+          "at": "ask",
+          "from": "player",
+          "duration": 1.8
+        }
+      ]
     },
     {
       "id": "ch4-vow-9",
@@ -573,7 +607,12 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "山峰之间传来第一声回响。小武的话从远处传回来，像被石头慢慢记住。台下浮起一片没有脸的山影，只震碎压下来的符，不替他打架。",
-      "next": "ch4-phase2-2"
+      "next": "ch4-phase2-2",
+      "fx": {
+        "id": "mountain-pulse",
+        "at": "ask",
+        "duration": 2.8
+      }
     },
     {
       "id": "ch4-phase2-2",
@@ -587,7 +626,12 @@
       "scene": "huangshan",
       "kind": "narr",
       "speaker": "narr",
-      "text": "请山台从边缘裂开。金光压得更低。裂石还在爬。台心那圈浅凹仍要人站着。"
+      "text": "请山台从边缘裂开。金光压得更低。裂石还在爬。台心那圈浅凹仍要人站着。",
+      "fx": {
+        "id": "heavenly-stamp",
+        "at": "ask",
+        "duration": 2.8
+      }
     },
     {
       "id": "ch4-enough",
@@ -610,7 +654,12 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "风停了。不是变小，是停了。云海停在半空。小武听见很深的地底，有一声极低的回应。不是男声，不是女声。只有一个字：允。",
-      "next": "ch4-allow-2"
+      "next": "ch4-allow-2",
+      "fx": {
+        "id": "mountain-answer",
+        "at": "ask",
+        "duration": 5.4
+      }
     },
     {
       "id": "ch4-allow-2",
@@ -852,6 +901,38 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "请山台就在前面。先走到台前，再决定要不要站上台心。"
+    },
+    {
+      "id": "ch4-trail-intro",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "出了不见村的村界，脚下的土路接进一条高处的古道。路边歪斜的旧石柱指着山脊上方，风里第一次没有了村里那种闷闷的潮味。",
+      "next": "ch4-trail-intro-2"
+    },
+    {
+      "id": "ch4-trail-intro-2",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "这是我第一次走这么远。回头还能看见村口的灯……再往上，就看不见了。",
+      "next": "ch4-trail-intro-3"
+    },
+    {
+      "id": "ch4-trail-intro-3",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "谢孤鸿还在下面替我们拖着。别回头看了，顺着这条黄山步道往上走，前面接乱石坡，过了断碑岭就是请山台。",
+      "next": "ch4-trail-intro-4"
+    },
+    {
+      "id": "ch4-trail-intro-4",
+      "scene": "huangshan",
+      "kind": "aside",
+      "speaker": "narr",
+      "text": "沿路标与崖边旧石刻往前走到底，就是通往请山台的乱石坡；回南口的石碑可以返回不见村。",
+      "next": null
     }
   ]
 }

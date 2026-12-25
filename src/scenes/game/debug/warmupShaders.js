@@ -86,10 +86,41 @@ function restoreSnapshot(entries) {
 }
 
 async function compileScene(gl, scene, camera) {
-  if (typeof gl.compileAsync === 'function') {
-    await gl.compileAsync(scene, camera);
-  } else {
+  if (typeof gl.compileAsync !== 'function') {
     gl.compile(scene, camera);
+    gl.render(scene, camera);
+    return;
+  }
+  // Three 的 compileAsync 内部用 setTimeout(checkMaterialsReady, 10) 轮询 materialProperties.currentProgram。
+  // 若轮询途中切图卸载并 dispose 了场景里的材质，properties 被清空，currentProgram 变成 undefined，
+  // 会在 Three 内部的 setTimeout 里抛未捕获 TypeError（window.error）。
+  // 这里在编译期间把这些材质的 dispose 延后到编译结束（或超时兜底）后统一补执行：既不泄漏材质，也保证轮询不读到空 program。
+  const hooked = [];
+  const deferred = [];
+  scene.traverse((o) => {
+    if (!o.material) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    for (const m of mats) {
+      if (!m || typeof m.dispose !== 'function' || hooked.some((h) => h.m === m)) continue;
+      const orig = m.dispose;
+      hooked.push({ m, orig });
+      m.dispose = () => {
+        deferred.push(() => orig.call(m));
+      };
+    }
+  });
+  try {
+    let timer = null;
+    const timeout = new Promise((resolve) => {
+      timer = setTimeout(resolve, 2500);
+    });
+    await Promise.race([gl.compileAsync(scene, camera), timeout]);
+    if (timer) clearTimeout(timer);
+  } finally {
+    for (const { m, orig } of hooked) m.dispose = orig;
+    for (const fn of deferred) {
+      try { fn(); } catch (e) { void e; }
+    }
   }
   gl.render(scene, camera);
 }

@@ -1,0 +1,2029 @@
+{
+  "lines": [
+    {
+      "id": "ch6-road-fork-1",
+      "scene": "ch6-road",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "夜市被云海吞回去之后，山路就亮了。夜色退到云层下面，天边泛出一线灰白。",
+      "next": "ch6-road-fork-2",
+      "set": {
+        "ch6SawRoad": true
+      }
+    },
+    {
+      "id": "ch6-road-fork-2",
+      "scene": "ch6-road",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小武认得石阶，也记得来的时候怎么走。风还在吹，衣摆朝一边动，草叶朝一边倒。可他还是不知道，风是从哪边来的。哪条路是“回去”，也想不起来。",
+      "next": "ch6-road-fork-3"
+    },
+    {
+      "id": "ch6-road-fork-3",
+      "scene": "ch6-road",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "前面往左。",
+      "next": "ch6-road-fork-4"
+    },
+    {
+      "id": "ch6-road-fork-4",
+      "scene": "ch6-road",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "确定？",
+      "next": "ch6-road-fork-5"
+    },
+    {
+      "id": "ch6-road-fork-5",
+      "scene": "ch6-road",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "不确定。",
+      "next": "ch6-road-fork-6"
+    },
+    {
+      "id": "ch6-road-fork-6",
+      "scene": "ch6-road",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "那我们俩都不确定。",
+      "next": "ch6-road-fork-7"
+    },
+    {
+      "id": "ch6-road-fork-7",
+      "scene": "ch6-road",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "所以我才说往左。总得选一条。",
+      "next": "ch6-road-fork-8"
+    },
+    {
+      "id": "ch6-road-fork-8",
+      "scene": "ch6-road",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "右边石阶上有脚印。像是新的。",
+      "next": "ch6-road-fork-9"
+    },
+    {
+      "id": "ch6-road-fork-9",
+      "scene": "ch6-road",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "脚印买不了路。可右边石头高，像往上走的。",
+      "next": "ch6-road-fork-10"
+    },
+    {
+      "id": "ch6-road-fork-10",
+      "scene": "ch6-road",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "那就往上走。跟紧。"
+    },
+    {
+      "id": "ch6-peak-stele-1",
+      "scene": "ch6-peak-stele",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "路边断着一块石碑，只剩“天都峰”三个字。字很老，笔画被风磨圆了。下面刻着几道水波一样的纹，像山裂开的形状。",
+      "next": "ch6-peak-stele-2",
+      "set": {
+        "ch6SawPeakStele": true
+      }
+    },
+    {
+      "id": "ch6-peak-stele-2",
+      "scene": "ch6-peak-stele",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "青芜从随身布囊里摸出【山纹玉片】。手一靠近石碑，就停住了。",
+      "next": "ch6-peak-stele-3"
+    },
+    {
+      "id": "ch6-peak-stele-3",
+      "scene": "ch6-peak-stele",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "这个纹路……",
+      "next": "ch6-peak-stele-4"
+    },
+    {
+      "id": "ch6-peak-stele-4",
+      "scene": "ch6-peak-stele",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "她把玉片靠近石碑。两者没有完全拼合，只是像两个失散很久的东西，彼此认出了对方。玉片微微发热，碑上的纹极淡地亮了一下，又暗下去。",
+      "next": "ch6-peak-stele-5"
+    },
+    {
+      "id": "ch6-peak-stele-5",
+      "scene": "ch6-peak-stele",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "这是天都观的东西？",
+      "next": "ch6-peak-stele-6"
+    },
+    {
+      "id": "ch6-peak-stele-6",
+      "scene": "ch6-peak-stele",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "不知道。",
+      "next": "ch6-peak-stele-7"
+    },
+    {
+      "id": "ch6-peak-stele-7",
+      "scene": "ch6-peak-stele",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "你见过？",
+      "next": "ch6-peak-stele-8"
+    },
+    {
+      "id": "ch6-peak-stele-8",
+      "scene": "ch6-peak-stele",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "没有。……但它认识我。",
+      "next": "ch6-peak-stele-9"
+    },
+    {
+      "id": "ch6-peak-stele-9",
+      "scene": "ch6-peak-stele",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "山自己的东西，山自己认得。",
+      "next": "ch6-peak-stele-10"
+    },
+    {
+      "id": "ch6-peak-stele-10",
+      "scene": "ch6-peak-stele",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "那就往上走。"
+    },
+    {
+      "id": "ch6-gate-stele-1",
+      "scene": "ch6-gate",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "天都峰很高，天都观很安静。没有金碧辉煌，没有成群仙人。只有白石、旧木、风铃，和一层一层往上走的石阶。",
+      "next": "ch6-gate-stele-2"
+    },
+    {
+      "id": "ch6-gate-stele-2",
+      "scene": "ch6-gate",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "石阶最下一级刻着四个字：入观者，卸尘。山门两侧刻着一副旧联——守山者，不问善恶；守约者，不问亲疏。",
+      "next": "ch6-gate-stele-3"
+    },
+    {
+      "id": "ch6-gate-stele-3",
+      "scene": "ch6-gate",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "不问亲疏？",
+      "next": "ch6-gate-stele-4"
+    },
+    {
+      "id": "ch6-gate-stele-4",
+      "scene": "ch6-gate",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "听起来不像给人说的。",
+      "next": "ch6-gate-stele-5"
+    },
+    {
+      "id": "ch6-gate-stele-5",
+      "scene": "ch6-gate",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "像给人提醒的。",
+      "next": "ch6-gate-stele-6"
+    },
+    {
+      "id": "ch6-gate-stele-6",
+      "scene": "ch6-gate",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "我们身上可没多少能卸的。",
+      "next": "ch6-gate-stele-7"
+    },
+    {
+      "id": "ch6-gate-stele-7",
+      "scene": "ch6-gate",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "那就空着手上。"
+    },
+    {
+      "id": "ch6-xie-root-1",
+      "scene": "ch6-gate",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "山门外石阶下方的老松根旁，坐着一个披旧袍、背酒葫芦的远远人影。他没有上山门，只靠着树干歇着，脚边有酒气。",
+      "next": "ch6-xie-root-2"
+    },
+    {
+      "id": "ch6-xie-root-2",
+      "scene": "ch6-gate",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小武回头时，那人抬了抬酒葫芦，没过来。",
+      "next": "ch6-xie-root-3"
+    },
+    {
+      "id": "ch6-xie-root-3",
+      "scene": "ch6-gate",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "他没进观。让他歇一会儿吧。"
+    },
+    {
+      "id": "ch6-gate-riddle-1",
+      "scene": "ch6-gate",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "一个道童模样的人站在阶前。他脚下没有影子。不是鬼，更像一段留下来的规矩。",
+      "next": "ch6-gate-riddle-2"
+    },
+    {
+      "id": "ch6-gate-riddle-2",
+      "scene": "ch6-gate",
+      "kind": "say",
+      "speaker": "daotong",
+      "text": "来者何人？",
+      "next": "ch6-gate-riddle-3"
+    },
+    {
+      "id": "ch6-gate-riddle-3",
+      "scene": "ch6-gate",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "小武。",
+      "next": "ch6-gate-riddle-4"
+    },
+    {
+      "id": "ch6-gate-riddle-4",
+      "scene": "ch6-gate",
+      "kind": "say",
+      "speaker": "daotong",
+      "text": "为何入观？",
+      "next": "ch6-gate-riddle-5"
+    },
+    {
+      "id": "ch6-gate-riddle-5",
+      "scene": "ch6-gate",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "寻人。",
+      "next": "ch6-gate-riddle-6"
+    },
+    {
+      "id": "ch6-gate-riddle-6",
+      "scene": "ch6-gate",
+      "kind": "say",
+      "speaker": "daotong",
+      "text": "寻谁？",
+      "next": "ch6-gate-riddle-7"
+    },
+    {
+      "id": "ch6-gate-riddle-7",
+      "scene": "ch6-gate",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "晚姝。",
+      "next": "ch6-gate-riddle-8"
+    },
+    {
+      "id": "ch6-gate-riddle-8",
+      "scene": "ch6-gate",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "道童影沉默了一瞬。",
+      "next": "ch6-gate-riddle-9"
+    },
+    {
+      "id": "ch6-gate-riddle-9",
+      "scene": "ch6-gate",
+      "kind": "say",
+      "speaker": "daotong",
+      "text": "此人不在山上。",
+      "next": "ch6-gate-riddle-10"
+    },
+    {
+      "id": "ch6-gate-riddle-10",
+      "scene": "ch6-gate",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你知道她？",
+      "next": "ch6-gate-riddle-11"
+    },
+    {
+      "id": "ch6-gate-riddle-11",
+      "scene": "ch6-gate",
+      "kind": "say",
+      "speaker": "daotong",
+      "text": "知道她的名字。",
+      "next": "ch6-gate-riddle-12"
+    },
+    {
+      "id": "ch6-gate-riddle-12",
+      "scene": "ch6-gate",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "她在哪里？",
+      "next": "ch6-gate-riddle-13"
+    },
+    {
+      "id": "ch6-gate-riddle-13",
+      "scene": "ch6-gate",
+      "kind": "say",
+      "speaker": "daotong",
+      "text": "不能说。",
+      "next": "ch6-gate-riddle-14"
+    },
+    {
+      "id": "ch6-gate-riddle-14",
+      "scene": "ch6-gate",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他抬了抬手，石阶前浮出三行淡白的字。",
+      "next": "ch6-gate-riddle-15"
+    },
+    {
+      "id": "ch6-gate-riddle-15",
+      "scene": "ch6-gate",
+      "kind": "say",
+      "speaker": "daotong",
+      "text": "第一问：无名之人，何以问名？",
+      "next": "ch6-gate-riddle-16"
+    },
+    {
+      "id": "ch6-gate-riddle-16",
+      "scene": "ch6-gate",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "因为她是人。",
+      "next": "ch6-gate-riddle-17"
+    },
+    {
+      "id": "ch6-gate-riddle-17",
+      "scene": "ch6-gate",
+      "kind": "say",
+      "speaker": "daotong",
+      "text": "第二问：已入名册者，何以再问？",
+      "next": "ch6-gate-riddle-18"
+    },
+    {
+      "id": "ch6-gate-riddle-18",
+      "scene": "ch6-gate",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "名册写了她，不代表她已经交出自己。",
+      "next": "ch6-gate-riddle-19"
+    },
+    {
+      "id": "ch6-gate-riddle-19",
+      "scene": "ch6-gate",
+      "kind": "say",
+      "speaker": "daotong",
+      "text": "第三问：若知晓真相，便要违约，你还问吗？",
+      "choices": [
+        {
+          "id": "still",
+          "label": "仍要知道。",
+          "next": "ch6-gate-still-1"
+        },
+        {
+          "id": "see",
+          "label": "先看情况。",
+          "next": "ch6-gate-see-1"
+        },
+        {
+          "id": "refuse",
+          "label": "不答。",
+          "next": "ch6-gate-refuse-1"
+        }
+      ]
+    },
+    {
+      "id": "ch6-gate-still-1",
+      "scene": "ch6-gate",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "石阶前的淡白字迹轻轻一顿。",
+      "next": "ch6-gate-still-2",
+      "set": {
+        "ch6PassedGate": true,
+        "ch6GateAnswer": "still"
+      }
+    },
+    {
+      "id": "ch6-gate-still-2",
+      "scene": "ch6-gate",
+      "kind": "say",
+      "speaker": "daotong",
+      "text": "入观。",
+      "next": "ch6-gate-still-3"
+    },
+    {
+      "id": "ch6-gate-still-3",
+      "scene": "ch6-gate",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "话音落下，他的身影淡去，像写在石阶上的一层薄灰被风吹散。风铃重新响了一声。",
+      "next": "ch6-gate-still-4"
+    },
+    {
+      "id": "ch6-gate-still-4",
+      "scene": "ch6-gate",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "这就让进了？",
+      "next": "ch6-gate-still-5"
+    },
+    {
+      "id": "ch6-gate-still-5",
+      "scene": "ch6-gate",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "他问完了。",
+      "next": "ch6-gate-still-6"
+    },
+    {
+      "id": "ch6-gate-still-6",
+      "scene": "ch6-gate",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "他好像……只是替谁守着门。"
+    },
+    {
+      "id": "ch6-gate-see-1",
+      "scene": "ch6-gate",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "石阶前的淡白字迹安静了一瞬。",
+      "next": "ch6-gate-see-2",
+      "set": {
+        "ch6PassedGate": true,
+        "ch6GateAnswer": "see"
+      }
+    },
+    {
+      "id": "ch6-gate-see-2",
+      "scene": "ch6-gate",
+      "kind": "say",
+      "speaker": "daotong",
+      "text": "入观。",
+      "next": "ch6-gate-see-3"
+    },
+    {
+      "id": "ch6-gate-see-3",
+      "scene": "ch6-gate",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "话音落下，他的身影淡去，像写在石阶上的一层薄灰被风吹散。风铃重新响了一声。",
+      "next": "ch6-gate-see-4"
+    },
+    {
+      "id": "ch6-gate-see-4",
+      "scene": "ch6-gate",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "他好像……只是替谁守着门。"
+    },
+    {
+      "id": "ch6-gate-refuse-1",
+      "scene": "ch6-gate",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "你没有作答。三行淡字静静停了片刻，自己散了。",
+      "next": "ch6-gate-refuse-2",
+      "set": {
+        "ch6PassedGate": true,
+        "ch6GateAnswer": "refuse"
+      }
+    },
+    {
+      "id": "ch6-gate-refuse-2",
+      "scene": "ch6-gate",
+      "kind": "say",
+      "speaker": "daotong",
+      "text": "入观。",
+      "next": "ch6-gate-refuse-3"
+    },
+    {
+      "id": "ch6-gate-refuse-3",
+      "scene": "ch6-gate",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "道童影侧身让开石阶，身影淡去，像一层薄灰被风吹散。风铃重新响了一声。",
+      "next": "ch6-gate-refuse-4"
+    },
+    {
+      "id": "ch6-gate-refuse-4",
+      "scene": "ch6-gate",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "他好像……只是替谁守着门。"
+    },
+    {
+      "id": "ch6-qinghe-greet-1",
+      "scene": "ch6-outer",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "前院木柱下站着个十五六岁的小道童，袖口过大，端着一只茶盘。见你们进来，他忙把茶盘往前送了送。",
+      "next": "ch6-qinghe-greet-2"
+    },
+    {
+      "id": "ch6-qinghe-greet-2",
+      "scene": "ch6-outer",
+      "kind": "say",
+      "speaker": "qinghe",
+      "text": "几位是上山寻人的吧？先、先喝口热茶。观里夜里冷。",
+      "next": "ch6-qinghe-greet-3",
+      "set": {
+        "ch6MetQinghe": true,
+        "ch6SideLamp": "open"
+      }
+    },
+    {
+      "id": "ch6-qinghe-greet-3",
+      "scene": "ch6-outer",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "观里如今只有你一个人迎门？",
+      "next": "ch6-qinghe-greet-4"
+    },
+    {
+      "id": "ch6-qinghe-greet-4",
+      "scene": "ch6-outer",
+      "kind": "say",
+      "speaker": "qinghe",
+      "text": "师兄们都在后院做事。观规说，外客进门先奉茶，不许往外指远路，也不许在碑廊里乱问名字。",
+      "next": "ch6-qinghe-greet-5"
+    },
+    {
+      "id": "ch6-qinghe-greet-5",
+      "scene": "ch6-outer",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "茶先放下吧。问你件事，内院怎么走？",
+      "next": "ch6-qinghe-greet-6"
+    },
+    {
+      "id": "ch6-qinghe-greet-6",
+      "scene": "ch6-outer",
+      "kind": "say",
+      "speaker": "qinghe",
+      "text": "过了前院往北，月洞门进去就是内院。西边是观星台和祭器库，祭器库的木架……只许看，不能碰。",
+      "next": "ch6-qinghe-greet-7"
+    },
+    {
+      "id": "ch6-qinghe-greet-7",
+      "scene": "ch6-outer",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他说到“不能碰”时，手指不自觉攥紧了过大的袖口。过了会儿，他又压低声音。",
+      "next": "ch6-qinghe-greet-8"
+    },
+    {
+      "id": "ch6-qinghe-greet-8",
+      "scene": "ch6-outer",
+      "kind": "say",
+      "speaker": "qinghe",
+      "text": "那个……如果你们要去后山，能不能顺手帮个忙？东侧旧木门的门缝里总漏风，走夜路的人看不清阶。",
+      "next": "ch6-qinghe-greet-9"
+    },
+    {
+      "id": "ch6-qinghe-greet-9",
+      "scene": "ch6-outer",
+      "kind": "say",
+      "speaker": "qinghe",
+      "text": "后山茶寮灶边有一壶灯油。取一点，替我添到东侧门石阶边的灯座里，好不好？别让师兄看见。"
+    },
+    {
+      "id": "ch6-qinghe-remind-oil-1",
+      "scene": "ch6-outer",
+      "kind": "say",
+      "speaker": "qinghe",
+      "text": "灯油在后山茶寮的灶边杂物架上，铜壶嘴缺了一小块，很好认。",
+      "next": "ch6-qinghe-remind-oil-2"
+    },
+    {
+      "id": "ch6-qinghe-remind-oil-2",
+      "scene": "ch6-outer",
+      "kind": "say",
+      "speaker": "qinghe",
+      "text": "取到了，就送到咱们外院东边那扇旧木侧门，门边墙上有个小灯龛。"
+    },
+    {
+      "id": "ch6-qinghe-remind-door-1",
+      "scene": "ch6-outer",
+      "kind": "say",
+      "speaker": "qinghe",
+      "text": "灯油够不够？够了就快去东侧门吧，往东院走到底，白墙中间那扇旧木门就是。"
+    },
+    {
+      "id": "ch6-qinghe-thanks-1",
+      "scene": "ch6-outer",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小道童从廊角探出头，往东侧门的方向望了一眼。那边的暖黄灯光透过门缝照出一小截石阶。",
+      "next": "ch6-qinghe-thanks-2"
+    },
+    {
+      "id": "ch6-qinghe-thanks-2",
+      "scene": "ch6-outer",
+      "kind": "say",
+      "speaker": "qinghe",
+      "text": "亮了！谢谢你们！",
+      "next": "ch6-qinghe-thanks-3",
+      "set": {
+        "ch6SideLampDone": true,
+        "ch6SideLamp": "done"
+      }
+    },
+    {
+      "id": "ch6-qinghe-thanks-3",
+      "scene": "ch6-outer",
+      "kind": "say",
+      "speaker": "qinghe",
+      "text": "我把灯芯剪小一点，够亮就行，师兄不会注意的……你们往后走，自己当心。"
+    },
+    {
+      "id": "ch6-qinghe-daily-1",
+      "scene": "ch6-outer",
+      "kind": "say",
+      "speaker": "qinghe",
+      "text": "前院可以去，西边的观星台和祭器库也可以看。进了内院别大声说话，戒律廊的字……听久了心里发沉。"
+    },
+    {
+      "id": "ch6-oil-take-1",
+      "scene": "ch6-inner",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "灶边有只旧灯油壶，壶身擦得很干净，壶嘴缺了一小块。旁边压着一张折起来的纸条，字迹歪歪扭扭。",
+      "next": "ch6-oil-take-2"
+    },
+    {
+      "id": "ch6-oil-take-2",
+      "scene": "ch6-inner",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "纸条上写着：“灯油少添一点，够亮就行。别让师兄看见。”",
+      "next": "ch6-oil-take-3",
+      "set": {
+        "ch6SideLamp": "oil"
+      }
+    },
+    {
+      "id": "ch6-oil-take-3",
+      "scene": "ch6-inner",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "这小孩，做贼还留条。",
+      "next": "ch6-oil-take-4"
+    },
+    {
+      "id": "ch6-oil-take-4",
+      "scene": "ch6-inner",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "心不坏。",
+      "next": "ch6-oil-take-5"
+    },
+    {
+      "id": "ch6-oil-take-5",
+      "scene": "ch6-inner",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "怕别人走夜路摔着吧。"
+    },
+    {
+      "id": "ch6-side-lamp-light-1",
+      "scene": "ch6-outer",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "灯油顺着细壶嘴滴进干涸的灯芯。火折子微亮，一小团暖黄光在侧门石阶边升起来。",
+      "next": "ch6-side-lamp-light-2"
+    },
+    {
+      "id": "ch6-side-lamp-light-2",
+      "scene": "ch6-outer",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "侧门缝外，山道石阶被照亮一小截。风从门缝里过，灯焰晃了两下，没有灭。",
+      "next": "ch6-side-lamp-light-3",
+      "set": {
+        "ch6SideLamp": "lit"
+      }
+    },
+    {
+      "id": "ch6-side-lamp-light-3",
+      "scene": "ch6-outer",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "门缝外没有人。可灯亮着，像在告诉走夜路的人：这里有人。",
+      "next": "ch6-side-lamp-light-4"
+    },
+    {
+      "id": "ch6-side-lamp-light-4",
+      "scene": "ch6-outer",
+      "kind": "say",
+      "speaker": "qinghe",
+      "text": "亮了！谢谢你们！"
+    },
+    {
+      "id": "ch6-side-lamp-dry-1",
+      "scene": "ch6-outer",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "东侧旧木门的门板很厚，门缝对着山道。石阶边墙上有个凹槽，放着半截旧灯座和干了的灯芯。",
+      "next": "ch6-side-lamp-dry-2"
+    },
+    {
+      "id": "ch6-side-lamp-dry-2",
+      "scene": "ch6-outer",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "灯芯干得透了，没有灯油点不着。风从门缝里钻进来，吹得灯座冷凉。"
+    },
+    {
+      "id": "ch6-star-steles-1",
+      "scene": "ch6-outer-star",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "最早的一块石碑只刻着：“五十年一纪。”没有下文。再往后一块：“门隙有应。”再后：“一人入城，众生得安。”",
+      "next": "ch6-star-steles-2",
+      "set": {
+        "ch6SawStarTerrace": true
+      }
+    },
+    {
+      "id": "ch6-star-steles-2",
+      "scene": "ch6-outer-star",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "一人？",
+      "next": "ch6-star-steles-3"
+    },
+    {
+      "id": "ch6-star-steles-3",
+      "scene": "ch6-outer-star",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "没人回答。",
+      "next": "ch6-star-steles-4"
+    },
+    {
+      "id": "ch6-star-steles-4",
+      "scene": "ch6-outer-star",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "一人是谁？",
+      "next": "ch6-star-steles-5"
+    },
+    {
+      "id": "ch6-star-steles-5",
+      "scene": "ch6-outer-star",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "上面没写名字。",
+      "next": "ch6-star-steles-6"
+    },
+    {
+      "id": "ch6-star-steles-6",
+      "scene": "ch6-outer-star",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "没写名字的，通常就是谁都可以。",
+      "next": "ch6-star-steles-7"
+    },
+    {
+      "id": "ch6-star-steles-7",
+      "scene": "ch6-outer-star",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "她说得很轻，手却攥紧了衣袖。小武低头看见碑座几道被青苔盖住的旧槽，一直延向观后。",
+      "next": "ch6-star-steles-8"
+    },
+    {
+      "id": "ch6-star-steles-8",
+      "scene": "ch6-outer-star",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "这些槽……通到哪儿？",
+      "next": "ch6-star-steles-9"
+    },
+    {
+      "id": "ch6-star-steles-9",
+      "scene": "ch6-outer-star",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "往观后去。不是水槽……旧石头把什么东西往回引。像是非常旧的一条路。"
+    },
+    {
+      "id": "ch6-armory-items-1",
+      "scene": "ch6-outer-armory",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "祭器库里没有神像，只有旧物。木梳，草鞋，小刀，布包，玉佩，药瓶，还有一只掉了漆的小木马。",
+      "next": "ch6-armory-items-2",
+      "set": {
+        "ch6SawArmory": true
+      }
+    },
+    {
+      "id": "ch6-armory-items-2",
+      "scene": "ch6-outer-armory",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "每件东西前都有一块小木牌，上面只写年份，没有名字。所有旧物都擦得很干净，干净得像每天有人跟它们说早安晚安。",
+      "next": "ch6-armory-items-3"
+    },
+    {
+      "id": "ch6-armory-items-3",
+      "scene": "ch6-outer-armory",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "这些都是什么？",
+      "next": "ch6-armory-items-4"
+    },
+    {
+      "id": "ch6-armory-items-4",
+      "scene": "ch6-outer-armory",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "廊柱内侧刻着观规：“入城者已归旧约，名字不归人间；已入名册者，物归旧约。”",
+      "next": "ch6-armory-items-5"
+    },
+    {
+      "id": "ch6-armory-items-5",
+      "scene": "ch6-outer-armory",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "东西也属于旧约？",
+      "next": "ch6-armory-items-6"
+    },
+    {
+      "id": "ch6-armory-items-6",
+      "scene": "ch6-outer-armory",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "木牌上没有一个人的名字。他们连名字也没能留下。",
+      "next": "ch6-armory-items-7"
+    },
+    {
+      "id": "ch6-armory-items-7",
+      "scene": "ch6-outer-armory",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "晚宁的手伸向架前，又停在木栏杆外。栏杆被摸得发亮，像很多人都曾在这里停下过手。"
+    },
+    {
+      "id": "ch6-armory-horse-1",
+      "scene": "ch6-outer-armory",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "那只小木马掉了一块漆，露出浅色的木头。底座刻着一个歪歪扭扭的“福”字，木牌上的年份被磨得看不清。",
+      "next": "ch6-armory-horse-2"
+    },
+    {
+      "id": "ch6-armory-horse-2",
+      "scene": "ch6-outer-armory",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "这个……是孩子的吗？",
+      "next": "ch6-armory-horse-3"
+    },
+    {
+      "id": "ch6-armory-horse-3",
+      "scene": "ch6-outer-armory",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "没人回答。风从廊下穿过去，木牌轻轻磕了一下木架。"
+    },
+    {
+      "id": "ch6-commandments-1",
+      "scene": "ch6-inner-corr",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "戒律廊很长。墙上一行行旧字，被风磨得发灰。“不得私改祭名。”“名册既定，不可追问。”“守约者不问亲疏，问疏者自去。”",
+      "next": "ch6-commandments-2",
+      "set": {
+        "ch6SawCommandments": true
+      }
+    },
+    {
+      "id": "ch6-commandments-2",
+      "scene": "ch6-inner-corr",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "有些字被人用利器凿过，刮得深浅不一；唯独“不得私改祭名”六个字刻得很新，笔画被摸得发亮。",
+      "next": "ch6-commandments-3"
+    },
+    {
+      "id": "ch6-commandments-3",
+      "scene": "ch6-inner-corr",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "不得私改祭名。……既然特意写“不得私改”，说明有人改过。",
+      "next": "ch6-commandments-4"
+    },
+    {
+      "id": "ch6-commandments-4",
+      "scene": "ch6-inner-corr",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "你怎么知道？",
+      "next": "ch6-commandments-5"
+    },
+    {
+      "id": "ch6-commandments-5",
+      "scene": "ch6-inner-corr",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "不改规矩的地方，不用专门刻一句“不许改”。",
+      "next": "ch6-commandments-6"
+    },
+    {
+      "id": "ch6-commandments-6",
+      "scene": "ch6-inner-corr",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "或者，有人想改。",
+      "next": "ch6-commandments-7"
+    },
+    {
+      "id": "ch6-commandments-7",
+      "scene": "ch6-inner-corr",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "墙上的字刻得很深。深得像怕人看不见，又像怕人看见。"
+    },
+    {
+      "id": "ch6-paper-slot-1",
+      "scene": "ch6-inner-corr",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "石壁下缘有一处旧纸槽，外口被石框封着，里面却留了一个一指宽的暗格，抽屉被什么人拉开过一条细缝。",
+      "next": "ch6-paper-slot-2"
+    },
+    {
+      "id": "ch6-paper-slot-2",
+      "scene": "ch6-inner-corr",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "缝里夹着一册薄纸的边角，纸色发黄，折痕齐得像用刀比过。纸上没有名字，只一行一行排着旧年份。",
+      "next": "ch6-paper-slot-3",
+      "set": {
+        "ch6FoundRegisterPage": true
+      }
+    },
+    {
+      "id": "ch6-paper-slot-3",
+      "scene": "ch6-inner-corr",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "跟祭器库的木牌……是同一种写法。",
+      "next": "ch6-paper-slot-4"
+    },
+    {
+      "id": "ch6-paper-slot-4",
+      "scene": "ch6-inner-corr",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "名册副页。有人把它藏在这里，又不敢拿走。"
+    },
+    {
+      "id": "ch6-luchen-tea-1",
+      "scene": "ch6-inner-tea",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "茶寮外摆着一张矮桌，炭炉上的铁壶冒着白气。一个穿旧青布长衫的男人坐在桌旁，像旧时的教书先生，倒茶的手很稳。",
+      "next": "ch6-luchen-tea-2"
+    },
+    {
+      "id": "ch6-luchen-tea-2",
+      "scene": "ch6-inner-tea",
+      "kind": "say",
+      "speaker": "luchen",
+      "text": "坐。茶刚倒好，喝不喝随你们。桌上这一盏凉了也不换——慢慢喝的人，才听得了后面的话。",
+      "next": "ch6-luchen-tea-3"
+    },
+    {
+      "id": "ch6-luchen-tea-3",
+      "scene": "ch6-inner-tea",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "陆沉。我只问你一句：名册上原来写的是谁？",
+      "next": "ch6-luchen-tea-4"
+    },
+    {
+      "id": "ch6-luchen-tea-4",
+      "scene": "ch6-inner-tea",
+      "kind": "say",
+      "speaker": "luchen",
+      "text": "你想知道不见村为什么存在。好，我把中间最冷的那几段补上。",
+      "next": "ch6-luchen-tea-5",
+      "set": {
+        "ch6MetLuchen": true
+      }
+    },
+    {
+      "id": "ch6-luchen-tea-5",
+      "scene": "ch6-inner-tea",
+      "kind": "say",
+      "speaker": "luchen",
+      "text": "五十年前，地府门失衡，阴潮入世，山体受损，来城压着门。仙界与山有旧约，每五十年要一个活人守门。",
+      "next": "ch6-luchen-tea-6"
+    },
+    {
+      "id": "ch6-luchen-tea-6",
+      "scene": "ch6-inner-tea",
+      "kind": "say",
+      "speaker": "luchen",
+      "text": "名册按旧例填，不抽签，只写山道守灯户的当值守灯人。半山居守了多少代灯，这一代每天点灯的是晚宁。",
+      "next": "ch6-luchen-tea-7"
+    },
+    {
+      "id": "ch6-luchen-tea-7",
+      "scene": "ch6-inner-tea",
+      "kind": "say",
+      "speaker": "luchen",
+      "text": "晚姝替家里送帖上山，才看到名册写的是妹妹。",
+      "next": "ch6-luchen-tea-8"
+    },
+    {
+      "id": "ch6-luchen-tea-8",
+      "scene": "ch6-inner-tea",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "所以不是你们随手挑的？",
+      "next": "ch6-luchen-tea-9"
+    },
+    {
+      "id": "ch6-luchen-tea-9",
+      "scene": "ch6-inner-tea",
+      "kind": "say",
+      "speaker": "luchen",
+      "text": "不是随手挑。山认得那盏灯，也认得守灯人的人间气息。",
+      "next": "ch6-luchen-tea-10"
+    },
+    {
+      "id": "ch6-luchen-tea-10",
+      "scene": "ch6-inner-tea",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "那她为什么能改？",
+      "next": "ch6-luchen-tea-11"
+    },
+    {
+      "id": "ch6-luchen-tea-11",
+      "scene": "ch6-inner-tea",
+      "kind": "say",
+      "speaker": "luchen",
+      "text": "名册上的字只是提名，不是真正绑定。绑定要本人亲自走到门前承担。她趁未确认前把名字覆上去，然后自己走下来，站在门前。山认了她。",
+      "next": "ch6-luchen-tea-12"
+    },
+    {
+      "id": "ch6-luchen-tea-12",
+      "scene": "ch6-inner-tea",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你早就知道。",
+      "next": "ch6-luchen-tea-13"
+    },
+    {
+      "id": "ch6-luchen-tea-13",
+      "scene": "ch6-inner-tea",
+      "kind": "say",
+      "speaker": "luchen",
+      "text": "知道。我没有拦。拦，就是违约。",
+      "next": "ch6-luchen-tea-14"
+    },
+    {
+      "id": "ch6-luchen-tea-14",
+      "scene": "ch6-inner-tea",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "茶炉里的炭轻轻塌了一角。他面前的凉茶一口没动，像那盏凉茶是他的规矩。"
+    },
+    {
+      "id": "ch6-luchen-again-1",
+      "scene": "ch6-inner-tea",
+      "kind": "say",
+      "speaker": "luchen",
+      "text": "该说的旧约，我已经说了。你要问的不是“为什么是她”，是她站在门前以后，还愿不愿意有人替她进去。",
+      "next": "ch6-luchen-again-2"
+    },
+    {
+      "id": "ch6-luchen-again-2",
+      "scene": "ch6-inner-tea",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "我去问她。"
+    },
+    {
+      "id": "ch6-ritual-court-1",
+      "scene": "ch6-inner-court",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "中庭石台上刻着八卦与三圈旧槽。戒律不是从谁手里飞出来的，它像从墙里、碑里、观里自己长出来的。",
+      "next": "ch6-ritual-court-2",
+      "set": {
+        "ch6SawRitual": true
+      }
+    },
+    {
+      "id": "ch6-ritual-court-2",
+      "scene": "ch6-inner-court",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "阵心空着一个位置，像本来该写“问过”两个字，一直没人写。",
+      "next": "ch6-ritual-court-3"
+    },
+    {
+      "id": "ch6-ritual-court-3",
+      "scene": "ch6-inner-court",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "这里的风……压得人抬不起头。"
+    },
+    {
+      "id": "ch6-sealed-hall-1",
+      "scene": "ch6-inner-hall",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "这座旧殿的门被交叉的木条和铁锁封死了，门环上结着厚灰，檐下却挂着一串没沾灰的旧风铃。",
+      "next": "ch6-sealed-hall-2"
+    },
+    {
+      "id": "ch6-sealed-hall-2",
+      "scene": "ch6-inner-hall",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "门里隐隐透出一线冷光，像还有人在里面扫地。可门缝窄得连一张纸也塞不进去。",
+      "next": "ch6-sealed-hall-3"
+    },
+    {
+      "id": "ch6-sealed-hall-3",
+      "scene": "ch6-inner-hall",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "门是给人看的，也是拦人的。走吧。"
+    },
+    {
+      "id": "ch6-xuanyi-intro-1",
+      "scene": "ch6-well",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "观后有一口老井。井沿青苔很厚，井水却清。一个穿旧灰道袍的老道士拿着竹扫帚，慢慢扫井边落叶，像在数今年落了多少。",
+      "next": "ch6-xuanyi-intro-2"
+    },
+    {
+      "id": "ch6-xuanyi-intro-2",
+      "scene": "ch6-well",
+      "kind": "say",
+      "speaker": "xuanyi",
+      "text": "井边滑。站远点。",
+      "next": "ch6-xuanyi-intro-3"
+    },
+    {
+      "id": "ch6-xuanyi-intro-3",
+      "scene": "ch6-well",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "您一直守这口井？",
+      "next": "ch6-xuanyi-intro-4"
+    },
+    {
+      "id": "ch6-xuanyi-intro-4",
+      "scene": "ch6-well",
+      "kind": "say",
+      "speaker": "xuanyi",
+      "text": "守井。也扫地。今年的叶子比去年少三片。",
+      "next": "ch6-xuanyi-intro-5"
+    },
+    {
+      "id": "ch6-xuanyi-intro-5",
+      "scene": "ch6-well",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "您每年都数？",
+      "next": "ch6-xuanyi-intro-6"
+    },
+    {
+      "id": "ch6-xuanyi-intro-6",
+      "scene": "ch6-well",
+      "kind": "say",
+      "speaker": "xuanyi",
+      "text": "数了四十多年。记住每年落叶，就知道自己还在。",
+      "next": "ch6-xuanyi-intro-7"
+    },
+    {
+      "id": "ch6-xuanyi-intro-7",
+      "scene": "ch6-well",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他抬头看了三人一眼，目光在青芜身上停了停，又落到井口。",
+      "next": "ch6-xuanyi-intro-8"
+    },
+    {
+      "id": "ch6-xuanyi-intro-8",
+      "scene": "ch6-well",
+      "kind": "say",
+      "speaker": "xuanyi",
+      "text": "你们要下井？……那先把眼前这点小事做了也好。帮我把石缝里的湿叶子拾一拾；井边那盏旧石灯，灯芯干了，也劳烦添点油。",
+      "next": "ch6-xuanyi-intro-9",
+      "set": {
+        "ch6SideWell": "open"
+      }
+    },
+    {
+      "id": "ch6-xuanyi-intro-9",
+      "scene": "ch6-well",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "这口井叫什么？",
+      "next": "ch6-xuanyi-intro-10"
+    },
+    {
+      "id": "ch6-xuanyi-intro-10",
+      "scene": "ch6-well",
+      "kind": "say",
+      "speaker": "xuanyi",
+      "text": "没名字。就叫祖井。山根通着它，比观老，比山门老。观是后来围着它建的。"
+    },
+    {
+      "id": "ch6-xuanyi-remind-1",
+      "scene": "ch6-well",
+      "kind": "say",
+      "speaker": "xuanyi",
+      "text": "叶子在石缝里卡着，扫帚扫不出来，得用手拾。井边那盏石灯，添点油，火折子挡一挡风就着了。",
+      "next": "ch6-xuanyi-remind-2"
+    },
+    {
+      "id": "ch6-xuanyi-remind-2",
+      "scene": "ch6-well",
+      "kind": "say",
+      "speaker": "xuanyi",
+      "text": "不帮也不要紧。井在这儿，它不认谁勤快，只认谁记得回来。"
+    },
+    {
+      "id": "ch6-xuanyi-after-1",
+      "scene": "ch6-well",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "井边干净了，石灯也亮着。玄一收住扫帚，在井沿上坐了一会儿。",
+      "next": "ch6-xuanyi-after-2",
+      "set": {
+        "ch6SideWell": "done"
+      }
+    },
+    {
+      "id": "ch6-xuanyi-after-2",
+      "scene": "ch6-well",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "第一任守门者叫什么？",
+      "next": "ch6-xuanyi-after-3"
+    },
+    {
+      "id": "ch6-xuanyi-after-3",
+      "scene": "ch6-well",
+      "kind": "say",
+      "speaker": "xuanyi",
+      "text": "忘了。碑上没刻名字。我只记得他鞋码比我大一号。",
+      "next": "ch6-xuanyi-after-4"
+    },
+    {
+      "id": "ch6-xuanyi-after-4",
+      "scene": "ch6-well",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "没刻名字？",
+      "next": "ch6-xuanyi-after-5"
+    },
+    {
+      "id": "ch6-xuanyi-after-5",
+      "scene": "ch6-well",
+      "kind": "say",
+      "speaker": "xuanyi",
+      "text": "旧约只记“守门者”。名字……不归旧约。",
+      "next": "ch6-xuanyi-after-6"
+    },
+    {
+      "id": "ch6-xuanyi-after-6",
+      "scene": "ch6-well",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "那您记得他吗？",
+      "next": "ch6-xuanyi-after-7"
+    },
+    {
+      "id": "ch6-xuanyi-after-7",
+      "scene": "ch6-well",
+      "kind": "say",
+      "speaker": "xuanyi",
+      "text": "记得。每年叶子少三片，我就多想他一次。"
+    },
+    {
+      "id": "ch6-xuanyi-daily-1",
+      "scene": "ch6-well",
+      "kind": "say",
+      "speaker": "xuanyi",
+      "text": "井边滑，别探身。要说话，站石灯旁边说。"
+    },
+    {
+      "id": "ch6-well-leaves-1",
+      "scene": "ch6-well",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "落叶不多。井沿石缝里卡着几片，湿了，贴在青苔上。你们俯身把叶子一片片拾出来，放进玄一的竹簸箕里。",
+      "next": "ch6-well-leaves-2"
+    },
+    {
+      "id": "ch6-well-leaves-2",
+      "scene": "ch6-well",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "玄一接过去，一片片摆进簸箕，摆得很齐。",
+      "next": "ch6-well-leaves-3",
+      "set": {
+        "ch6WellLeavesDone": true,
+        "ch6SideWell": "open"
+      }
+    },
+    {
+      "id": "ch6-well-leaves-3",
+      "scene": "ch6-well",
+      "kind": "say",
+      "speaker": "xuanyi",
+      "text": "多谢。",
+      "next": "ch6-well-leaves-4"
+    },
+    {
+      "id": "ch6-well-leaves-4",
+      "scene": "ch6-well",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "落叶也要数得这么齐？",
+      "next": "ch6-well-leaves-5"
+    },
+    {
+      "id": "ch6-well-leaves-5",
+      "scene": "ch6-well",
+      "kind": "say",
+      "speaker": "xuanyi",
+      "text": "数齐了，就知道又过了一年。"
+    },
+    {
+      "id": "ch6-well-lamp-oil-1",
+      "scene": "ch6-well",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "灯芯干很久了，一添油就吸进去。火折子一吹，挡着风，灯焰在井口亮起来。很小，却把井沿青苔照得发暖。",
+      "next": "ch6-well-lamp-oil-2",
+      "set": {
+        "ch6WellLampLit": true,
+        "ch6SideWell": "open"
+      }
+    },
+    {
+      "id": "ch6-well-lamp-oil-2",
+      "scene": "ch6-well",
+      "kind": "say",
+      "speaker": "xuanyi",
+      "text": "这灯是给下井的人留的。",
+      "next": "ch6-well-lamp-oil-3"
+    },
+    {
+      "id": "ch6-well-lamp-oil-3",
+      "scene": "ch6-well",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "下面的人能看见？",
+      "next": "ch6-well-lamp-oil-4"
+    },
+    {
+      "id": "ch6-well-lamp-oil-4",
+      "scene": "ch6-well",
+      "kind": "say",
+      "speaker": "xuanyi",
+      "text": "看不见。是给上面的人看的。上面有灯，下去的人就知道还有人等。",
+      "next": "ch6-well-lamp-oil-5"
+    },
+    {
+      "id": "ch6-well-lamp-oil-5",
+      "scene": "ch6-well",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "那第一任守门者下井时，也有灯？",
+      "next": "ch6-well-lamp-oil-6"
+    },
+    {
+      "id": "ch6-well-lamp-oil-6",
+      "scene": "ch6-well",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "玄一看着灯焰，很久没有说话。",
+      "next": "ch6-well-lamp-oil-7"
+    },
+    {
+      "id": "ch6-well-lamp-oil-7",
+      "scene": "ch6-well",
+      "kind": "say",
+      "speaker": "xuanyi",
+      "text": "有。我点的。"
+    },
+    {
+      "id": "ch6-well-song-1",
+      "scene": "ch6-well-song",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "就在你俯身靠近井沿时，井底传来一声极轻的闷响——“咚。”",
+      "next": "ch6-well-song-2"
+    },
+    {
+      "id": "ch6-well-song-2",
+      "scene": "ch6-well-song",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "檐下的风铃全停了。又是一声：“咚。”像有什么东西在井底轻轻敲石。第三声落下后，井底浮起一段很轻的歌声。",
+      "next": "ch6-well-song-3",
+      "set": {
+        "ch6SongHeard": true
+      }
+    },
+    {
+      "id": "ch6-well-song-3",
+      "scene": "ch6-well-song",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "调子很软，像哄小孩睡觉时哼的。没有词，也不成曲。",
+      "next": "ch6-well-song-4"
+    },
+    {
+      "id": "ch6-well-song-4",
+      "scene": "ch6-well-song",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "这是……我姐姐。",
+      "next": "ch6-well-song-5"
+    },
+    {
+      "id": "ch6-well-song-5",
+      "scene": "ch6-well-song",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "谁唱的？",
+      "next": "ch6-well-song-6"
+    },
+    {
+      "id": "ch6-well-song-6",
+      "scene": "ch6-well-song",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "晚宁没有回答。她扶着井沿的手在抖，目光却落在水面深处。青芜怀里的山纹玉片在这时慢慢热了起来。",
+      "next": "ch6-well-song-7"
+    },
+    {
+      "id": "ch6-well-song-7",
+      "scene": "ch6-well-song",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "玉片在热……它一直往西边指。西侧井壁那边，有东西在应它。"
+    },
+    {
+      "id": "ch6-well-water-still-1",
+      "scene": "ch6-well",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "井水很静，静得像一面没照过人的镜子。水面映着一小方灰白的天，望不见底。",
+      "next": "ch6-well-water-still-2"
+    },
+    {
+      "id": "ch6-well-water-still-2",
+      "scene": "ch6-well",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "井沿内侧刻着许多细密的旧纹，越往深处越暗，像被几百年的水汽一寸寸泡进了石头里。"
+    },
+    {
+      "id": "ch6-well-water-vision-1",
+      "scene": "ch6-well",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "井水很清。里面没有小武的脸。",
+      "next": "ch6-well-water-vision-2"
+    },
+    {
+      "id": "ch6-well-water-vision-2",
+      "scene": "ch6-well",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "只有一座空城。城门紧闭，门内站着一个女人。长发，白衣。手里没有武器。她面向那扇门，低声唱着。",
+      "next": "ch6-well-water-vision-3"
+    },
+    {
+      "id": "ch6-well-water-vision-3",
+      "scene": "ch6-well",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "姐姐。",
+      "next": "ch6-well-water-vision-4"
+    },
+    {
+      "id": "ch6-well-water-vision-4",
+      "scene": "ch6-well",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "井水突然剧烈晃动，水纹一圈圈撞在井壁上，那扇城门和背影碎开，又慢慢合拢。"
+    },
+    {
+      "id": "ch6-well-jade-1",
+      "scene": "ch6-well-open",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "井壁四周刻着旧石纹与凹槽，被水汽泡得发暗。其中西侧这一处，缺了一角的纹路轮廓，正和山纹玉片相合。",
+      "next": "ch6-well-jade-2"
+    },
+    {
+      "id": "ch6-well-jade-2",
+      "scene": "ch6-well-open",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "怀里的山纹玉片隔着布囊微微发热，像已经认出了这里。",
+      "next": "ch6-well-jade-3",
+      "when": {
+        "relic": "jade"
+      }
+    },
+    {
+      "id": "ch6-well-jade-3",
+      "scene": "ch6-well-open",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "这边。它又在热了。",
+      "next": "ch6-well-jade-4"
+    },
+    {
+      "id": "ch6-well-jade-4",
+      "scene": "ch6-well-open",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "它想往山里去。可我还想站在外面。两个念头，不太像同一边的。",
+      "next": "ch6-well-jade-5"
+    },
+    {
+      "id": "ch6-well-jade-5",
+      "scene": "ch6-well-open",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "放上去试试。",
+      "next": "ch6-well-jade-6"
+    },
+    {
+      "id": "ch6-well-jade-6",
+      "scene": "ch6-well-open",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "玉片靠近旧纹，缺角正好合上那处缺口。没有金光。只有石头深处传来极轻的一沉，像一口旧锁认出了钥匙。"
+    },
+    {
+      "id": "ch6-well-open-1",
+      "scene": "ch6-well-open",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "井壁没有炸开。它像一扇早就留好的旧门，沿着石槽缓缓向内移开。",
+      "next": "ch6-well-open-2"
+    },
+    {
+      "id": "ch6-well-open-2",
+      "scene": "ch6-well-open",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "里面不是井水的深处，是一条向山腹横过去的石阶。石阶两旁嵌着小小的旧石灯。",
+      "next": "ch6-well-open-3"
+    },
+    {
+      "id": "ch6-well-open-3",
+      "scene": "ch6-well-open",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "玄一站起身，望着移开的封石，声音很低：“西侧那缺角，我看了几十年，原来是等这个。”",
+      "next": "ch6-well-open-4",
+      "when": {
+        "flag": "ch6WellLampLit"
+      }
+    },
+    {
+      "id": "ch6-well-open-4",
+      "scene": "ch6-well-open",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "石阶最上一级刻着：“门内不问来处。”下一级：“门外不问归处。”再下一级：“入者自负。”",
+      "next": "ch6-well-open-5"
+    },
+    {
+      "id": "ch6-well-open-5",
+      "scene": "ch6-well-open",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "入者自负。",
+      "next": "ch6-well-open-6"
+    },
+    {
+      "id": "ch6-well-open-6",
+      "scene": "ch6-well-open",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "谁也替不了谁。",
+      "next": "ch6-well-open-7"
+    },
+    {
+      "id": "ch6-well-open-7",
+      "scene": "ch6-well-open",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "嗯。"
+    },
+    {
+      "id": "ch6-well-descend-1",
+      "scene": "ch6-well-descend",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "我陪你。",
+      "next": "ch6-well-descend-2",
+      "set": {
+        "ch6QingwuGoesDown": true
+      }
+    },
+    {
+      "id": "ch6-well-descend-2",
+      "scene": "ch6-well-descend",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你不必。",
+      "next": "ch6-well-descend-3"
+    },
+    {
+      "id": "ch6-well-descend-3",
+      "scene": "ch6-well-descend",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "我知道。",
+      "next": "ch6-well-descend-4"
+    },
+    {
+      "id": "ch6-well-descend-4",
+      "scene": "ch6-well-descend",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "那你为什么还说？",
+      "next": "ch6-well-descend-5"
+    },
+    {
+      "id": "ch6-well-descend-5",
+      "scene": "ch6-well-descend",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "因为我想让你知道。如果你要进去，不是因为你没有别的选择。",
+      "next": "ch6-well-descend-6"
+    },
+    {
+      "id": "ch6-well-descend-6",
+      "scene": "ch6-well-descend",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "晚宁看着他，过了一会儿，点头：“走吧。”",
+      "next": "ch6-well-descend-7"
+    },
+    {
+      "id": "ch6-well-descend-7",
+      "scene": "ch6-well-descend",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "我也去。",
+      "next": "ch6-well-descend-8"
+    },
+    {
+      "id": "ch6-well-descend-8",
+      "scene": "ch6-well-descend",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "下面很危险。",
+      "next": "ch6-well-descend-9"
+    },
+    {
+      "id": "ch6-well-descend-9",
+      "scene": "ch6-well-descend",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "我知道。",
+      "next": "ch6-well-descend-10"
+    },
+    {
+      "id": "ch6-well-descend-10",
+      "scene": "ch6-well-descend",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你怕吗？",
+      "next": "ch6-well-descend-11"
+    },
+    {
+      "id": "ch6-well-descend-11",
+      "scene": "ch6-well-descend",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "怕。……但我想知道他们为什么叫我山妃。",
+      "next": "ch6-well-descend-12"
+    },
+    {
+      "id": "ch6-well-descend-12",
+      "scene": "ch6-well-descend",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "那就一起。",
+      "next": "ch6-well-descend-13"
+    },
+    {
+      "id": "ch6-well-descend-13",
+      "scene": "ch6-well-descend",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "嗯。"
+    },
+    {
+      "id": "ch6-well-luchen-warn-1",
+      "scene": "ch6-well-warn",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "井口上方，陆沉站在旧石灯旁，没有拦。他看了一眼移开的石门，又看向门内斜下去的石阶。",
+      "next": "ch6-well-luchen-warn-2"
+    },
+    {
+      "id": "ch6-well-luchen-warn-2",
+      "scene": "ch6-well-warn",
+      "kind": "say",
+      "speaker": "luchen",
+      "text": "进去以后，不要碰城门。",
+      "next": "ch6-well-luchen-warn-3"
+    },
+    {
+      "id": "ch6-well-luchen-warn-3",
+      "scene": "ch6-well-warn",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "为什么？",
+      "next": "ch6-well-luchen-warn-4"
+    },
+    {
+      "id": "ch6-well-luchen-warn-4",
+      "scene": "ch6-well-warn",
+      "kind": "say",
+      "speaker": "luchen",
+      "text": "因为那扇门不是给人开的。",
+      "next": "ch6-well-luchen-warn-5"
+    },
+    {
+      "id": "ch6-well-luchen-warn-5",
+      "scene": "ch6-well-warn",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "那给谁？",
+      "next": "ch6-well-luchen-warn-6"
+    },
+    {
+      "id": "ch6-well-luchen-warn-6",
+      "scene": "ch6-well-warn",
+      "kind": "say",
+      "speaker": "luchen",
+      "text": "给死人。",
+      "next": "ch6-well-luchen-warn-7"
+    },
+    {
+      "id": "ch6-well-luchen-warn-7",
+      "scene": "ch6-well-warn",
+      "kind": "say",
+      "speaker": "luchen",
+      "text": "还有。她唱那支歌，不是用来关门的。门靠的是她活着站在那儿。",
+      "next": "ch6-well-luchen-warn-8"
+    },
+    {
+      "id": "ch6-well-luchen-warn-8",
+      "scene": "ch6-well-warn",
+      "kind": "say",
+      "speaker": "luchen",
+      "text": "你们要是听见了，别以为歌停了门就会开。也别以为把歌抢走，就能把她带走。",
+      "next": "ch6-well-luchen-warn-9"
+    },
+    {
+      "id": "ch6-well-luchen-warn-9",
+      "scene": "ch6-well-warn",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "我们从没想抢她的歌。",
+      "next": "ch6-well-luchen-warn-10"
+    },
+    {
+      "id": "ch6-well-luchen-warn-10",
+      "scene": "ch6-well-warn",
+      "kind": "say",
+      "speaker": "luchen",
+      "text": "那就好。",
+      "next": "ch6-well-luchen-warn-11"
+    },
+    {
+      "id": "ch6-well-luchen-warn-11",
+      "scene": "ch6-well-warn",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他退后一步，让开井口，却又看了一眼观后古井。",
+      "next": "ch6-well-luchen-warn-12"
+    },
+    {
+      "id": "ch6-well-luchen-warn-12",
+      "scene": "ch6-well-warn",
+      "kind": "say",
+      "speaker": "luchen",
+      "text": "旧时观里在井口、观星台旧碑阵和山腹之间留过一条引魂旧径。它不能把活人抢回来，也不能横渡血海；若哪天底下有人跌进血海，只有门隙先稳住，那条旧径才有机会把人接回来。",
+      "next": "ch6-well-luchen-warn-13"
+    },
+    {
+      "id": "ch6-well-luchen-warn-13",
+      "scene": "ch6-well-warn",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "你怎么现在才说？",
+      "next": "ch6-well-luchen-warn-14"
+    },
+    {
+      "id": "ch6-well-luchen-warn-14",
+      "scene": "ch6-well-warn",
+      "kind": "say",
+      "speaker": "luchen",
+      "text": "因为这不是你们眼下能用的东西。记住有这么一条路，就够了。"
+    },
+    {
+      "id": "ch6-well-final-1",
+      "scene": "ch6-well-end",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "三人依次踩上石阶往下。石阶两侧的小石灯在身后渐渐变小，冷意顺着石壁往上漫。",
+      "next": "ch6-well-final-2"
+    },
+    {
+      "id": "ch6-well-final-2",
+      "scene": "ch6-well-end",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小武回头看了一眼井口。石缝里好像有一缕极淡的黑气，顺着他的脚步往下滑了一寸。",
+      "next": "ch6-well-final-3",
+      "set": {
+        "ch6BlackfogFollowed": true
+      }
+    },
+    {
+      "id": "ch6-well-final-3",
+      "scene": "ch6-well-end",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他眨了下眼，那里只剩青苔。……有什么东西跟上来了。",
+      "next": "ch6-well-final-4"
+    },
+    {
+      "id": "ch6-well-final-4",
+      "scene": "ch6-well-end",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "石阶往山腹里去。上面是观，下面是城。晚姝在井下来的城里。她到底在守什么？"
+    },
+    {
+      "id": "ch6-cloud-wanning-1",
+      "scene": "ch6-cloudroad",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "路还在往上走，可回头已经看不见夜市了。",
+      "next": "ch6-cloud-wanning-2"
+    },
+    {
+      "id": "ch6-cloud-wanning-2",
+      "scene": "ch6-cloudroad",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你不记得风往哪吹，就别硬猜。看石阶上的扫痕，常走人的路才干净。"
+    },
+    {
+      "id": "ch6-cloud-qingwu-1",
+      "scene": "ch6-cloudroad",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "这些石头上的旧纹，比观里的牌子年纪还大。",
+      "next": "ch6-cloud-qingwu-2"
+    },
+    {
+      "id": "ch6-cloud-qingwu-2",
+      "scene": "ch6-cloudroad",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "断碑那边玉片又热了一下……它很喜欢这座山，我有点怕它太喜欢。"
+    },
+    {
+      "id": "ch6-outer-wanning-1",
+      "scene": "ch6-outer",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "外院这样干净，像每天都有人拿着笤帚扫过每一块砖。",
+      "next": "ch6-outer-wanning-2"
+    },
+    {
+      "id": "ch6-outer-wanning-2",
+      "scene": "ch6-outer",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "可你看那些木牌，只有年份，没有名字。干净得一点人气也不留。"
+    },
+    {
+      "id": "ch6-outer-qingwu-1",
+      "scene": "ch6-outer",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "观星台在西边高台上，风最大。祭器库在西厢，清和说只准看，不准碰。",
+      "next": "ch6-outer-qingwu-2"
+    },
+    {
+      "id": "ch6-outer-qingwu-2",
+      "scene": "ch6-outer",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "小道童人很好。他要是请你帮忙点灯，顺手帮帮他吧。"
+    },
+    {
+      "id": "ch6-inner-wanning-1",
+      "scene": "ch6-inner",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "“名册既定，不可追问。”他们越是不许问，越说明这上面有事。",
+      "next": "ch6-inner-wanning-2"
+    },
+    {
+      "id": "ch6-inner-wanning-2",
+      "scene": "ch6-inner",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "茶寮那边坐着的人就是陆沉。我去听他把话说完。"
+    },
+    {
+      "id": "ch6-inner-qingwu-1",
+      "scene": "ch6-inner",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "戒律廊墙上有些字是新凿过的……旧痕压着新痕，像一层层不许翻的旧账。",
+      "next": "ch6-inner-qingwu-2"
+    },
+    {
+      "id": "ch6-inner-qingwu-2",
+      "scene": "ch6-inner",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "茶寮灶边有灯油。清和拜托的那盏灯，别忘了添。"
+    },
+    {
+      "id": "ch6-well-wanning-1",
+      "scene": "ch6-well",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "井底那个调子，我小时候睡不着，姐姐就这样哼给我听。",
+      "next": "ch6-well-wanning-2"
+    },
+    {
+      "id": "ch6-well-wanning-2",
+      "scene": "ch6-well",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "我不是来把她抢回去的。我是来当面问她，愿不愿意让我替她站一会儿。"
+    },
+    {
+      "id": "ch6-well-qingwu-1",
+      "scene": "ch6-well",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "井壁西侧那道缺纹，形状和玉片一模一样。你过去按一按试试。",
+      "next": "ch6-well-qingwu-2"
+    },
+    {
+      "id": "ch6-well-qingwu-2",
+      "scene": "ch6-well",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "门开以后，你们去哪，我就去哪。"
+    }
+  ]
+}

@@ -117,9 +117,17 @@ function fadeTo(actor, name, { once = false, restart = false } = {}) {
   actor.clip = name;
 }
 
+const ANIM_ONCE_CLIPS = new Set(['Attack', 'Combo2', 'Slam', 'TideLash', 'TideSpray', 'Charge', 'Roar', 'Defeat']);
+
 export function tickRigActor(actor, m, dt) {
   if (!actor) return;
-  if (m.dead) {
+  if (m.animClip && actor.actions[m.animClip]) {
+    // 多招式 Boss 等外部 AI 指定动作名：m.swingId 递增触发重播，循环动作持续播；支持 m.animSpeed 调速
+    fadeTo(actor, m.animClip, { once: ANIM_ONCE_CLIPS.has(m.animClip), restart: m.swingId !== actor.swingId });
+    actor.swingId = m.swingId;
+    const act = actor.actions[m.animClip];
+    if (act) act.timeScale = m.animSpeed || 1;
+  } else if (m.dead) {
     fadeTo(actor, 'Idle');
   } else if (m.swing > 0) {
     fadeTo(actor, 'Attack', { once: true, restart: actor.swingId !== m.swingId });
@@ -129,6 +137,7 @@ export function tickRigActor(actor, m, dt) {
   } else {
     fadeTo(actor, 'Idle');
   }
+  if (!m.animClip && actor.actions[actor.clip]) actor.actions[actor.clip].timeScale = 1;
   actor.mixer.update(dt);
   const dead = Boolean(m.dead);
   const fade = dead ? Math.max(0.15, (m.fade || 0) / 3) : 1;

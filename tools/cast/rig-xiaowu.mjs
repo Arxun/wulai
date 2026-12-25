@@ -240,7 +240,176 @@ function plantLeg(pose, { i, upper, lower, a, b }, goal, footYaw = 0, reachOverr
 
 const walking = { duration: 1.2, stance: .63, span: .18, lift: .044, lower: .004, bob: .004, lean: .042, yaw: .046, roll: .014, narrow: .25 };
 const jogging = { duration: .78, stance: .46, span: .198, lift: .086, lower: .006, bob: .010, lean: .072, yaw: .047, roll: .020, narrow: .31 };
-const running = { duration: .66, stance: .36, span: .19, lift: .124, lower: .004, bob: .003, lean: .150, yaw: .066, roll: .021, narrow: .31 };
+// Athletic run on clean local skeleton axes (Walk/Jog keep gait() below untouched):
+// wide forward stride with open scissor timing, moderate rear heel kick with sole flipping upward, level Walk-like head.
+const running = {
+  duration: .64, stance: 0.3586, span: 0.2013, narrow: 0.2814, lower: 0.0053, bob: 0.0067, drop: 0.0881, band: 0.0385,
+  lean: 0.1359, yaw: 0.0111, roll: 0.001, spineYaw: 0.0223,
+  k1: 0.0845, k2: 0.2024, k3: 0.6552, zKick1: -0.3331, zKick2: -0.2351, zApproach: 0.2725,
+  lift1: 0.1958, lift2: 0.1939, lift3: 0.1195,
+  aOff: 0.0121, aKick1: 0.4938, aKick2: 0.7534, aRec: -0.2552, aPre: -0.0795,
+  swBack: 0.9607, swFwd: -0.4972, elBack: 1.4485, elFwd: 1.0997, apart: 0.05,
+};
+
+// Smooth cosine-interpolated piecewise curve on knots [[u, value], ...] -> C1 continuous, bounded between knot values.
+function cosineKnots(knots, u) {
+  if (u <= knots[0][0]) return knots[0][1];
+  for (let i = 0; i < knots.length - 1; i++) {
+    const [u0, v0] = knots[i], [u1, v1] = knots[i + 1];
+    if (u <= u1) {
+      const t = (u - u0) / Math.max(1e-6, u1 - u0);
+      return v0 + (v1 - v0) * (.5 - .5 * Math.cos(Math.PI * t));
+    }
+  }
+  return knots[knots.length - 1][1];
+}
+
+// Piecewise cubic Hermite on knots [[s, value, tangent|null], ...] with s in [0, 1]; non-overshooting secant interior tangents.
+function hermiteKnots(knots, sRaw) {
+  const s = clamp(sRaw);
+  for (let i = 0; i < knots.length - 1; i++) {
+    const [s0, v0, m0raw] = knots[i], [s1, v1, m1raw] = knots[i + 1];
+    if (s <= s1 || i === knots.length - 2) {
+      const h = Math.max(1e-6, s1 - s0);
+      const sec = (v1 - v0) / h;
+      let m0 = m0raw != null ? m0raw : sec;
+      let m1 = m1raw != null ? m1raw : sec;
+      if (m0raw == null) m0 = Math.abs(m0) > Math.abs(sec) * 2.5 ? sec * 2.5 : m0;
+      if (m1raw == null) m1 = Math.abs(m1) > Math.abs(sec) * 2.5 ? sec * 2.5 : m1;
+      const t = clamp((s - s0) / h), t2 = t * t, t3 = t2 * t;
+      return (2 * t3 - 3 * t2 + 1) * v0 + (t3 - 2 * t2 + t) * h * m0 + (-2 * t3 + 3 * t2) * v1 + (t3 - t2) * h * m1;
+    }
+  }
+  return knots[knots.length - 1][1];
+}
+
+function runFootGoal(i, cycle, cfg) {
+  const goal = ankleGoal(i, 0, 0);
+  goal.x += (positions[HIPS].x - goal.x) * cfg.narrow;
+  const D = cfg.stance;
+  if (cycle <= D) {
+    goal.z += cfg.span * (1 - 2 * cycle / D);
+    return goal;
+  }
+  const s = (cycle - D) / (1 - D);
+  const stanceSlopeS = -2 * cfg.span * (1 - D) / D;
+  const { k1, k2, k3 } = cfg;
+  const zKnots = [
+    [0, -cfg.span, stanceSlopeS], [k1, cfg.zKick1, null], [k2, cfg.zKick2, null],
+    [k3, cfg.zApproach, null], [1, cfg.span, stanceSlopeS],
+  ];
+  const yKnots = [
+    [0, 0, null], [k1, cfg.lift1, null], [k2, cfg.lift2, 0], [k3, cfg.lift3, null], [1, 0, null],
+  ];
+  goal.z += hermiteKnots(zKnots, s);
+  goal.y += Math.max(0, hermiteKnots(yKnots, s));
+  return goal;
+}
+
+function computeRunMotionYRaw(phase, cfg) {
+  const p = newPose();
+  p.rotations[HIPS].copy(turn(Y, cfg.yaw * Math.cos(TAU * phase))).multiply(turn(Z, cfg.roll * Math.sin(TAU * phase)));
+  const bob = -cfg.lower - cfg.bob * (1 + Math.cos(TAU * phase * 2)) * .5;
+  let target = bob;
+  for (const [j, { i, a, b }] of chains.entries()) {
+    const goal = runFootGoal(i, (phase + .5 * j) % 1, cfg);
+    const hip = hipCenter(p, i);
+    const dx = goal.x - hip.x, dz = goal.z - hip.z;
+    const reachY = Math.sqrt(Math.max(0, (a + b - .001) ** 2 - dx * dx - dz * dz));
+    target = softMin(target, goal.y + reachY - hip.y);
+  }
+  return Math.max(target, bob - cfg.drop);
+}
+
+// Walk's exact mean Neck & Head world quaternions: pure yaw calibration with near-zero roll, so a forward-leaning
+// torso never tilts the head sideways through Ry(yaw) x Rx(lean) coupling. Computed once on demand.
+let walkHeadRefs = null;
+function getWalkHeadRefs() {
+  if (walkHeadRefs) return walkHeadRefs;
+  const cfg = walking;
+  const sumN = new Quaternion(0, 0, 0, 1), sumH = new Quaternion(0, 0, 0, 1);
+  const M = 64;
+  for (let i = 0; i < M; i++) {
+    const phase = i / M, wave = Math.sin(TAU * phase), lead = Math.cos(TAU * phase);
+    const qHips = turn(Y, cfg.yaw * lead).multiply(turn(Z, cfg.roll * wave));
+    const qSpine = qHips.clone().multiply(turn(X, cfg.lean).multiply(turn(Y, -.076 * lead)));
+    const qNeck = qSpine.clone().multiply(turn(Y, NECK_YAW).multiply(turn(X, -cfg.lean * .45)));
+    const qHead = qNeck.clone().multiply(turn(Y, HEAD_YAW).multiply(turn(Y, .026 * lead)));
+    if (i === 0) { sumN.copy(qNeck); sumH.copy(qHead); } else {
+      if (qNeck.dot(sumN) < 0) qNeck.set(-qNeck.x, -qNeck.y, -qNeck.z, -qNeck.w);
+      if (qHead.dot(sumH) < 0) qHead.set(-qHead.x, -qHead.y, -qHead.z, -qHead.w);
+      sumN.slerp(qNeck, 1 / (i + 1));
+      sumH.slerp(qHead, 1 / (i + 1));
+    }
+  }
+  walkHeadRefs = { neck: sumN.normalize(), head: sumH.normalize() };
+  return walkHeadRefs;
+}
+
+// Circularly smoothed pelvis height ring; applied BEFORE leg IK so planted ankles stay locked to their ground targets.
+let runMotionYRing = null;
+function runGait(phase) {
+  const cfg = running;
+  if (!runMotionYRing) {
+    const N = 128;
+    let a = Array.from({ length: N }, (_, i) => computeRunMotionYRaw(i / N, cfg));
+    for (let pass = 0; pass < 2; pass++) a = a.map((_, i) => (a[(i - 1 + N) % N] + 2 * a[i] + a[(i + 1) % N]) / 4);
+    // Anchor the pelvis peak (mid-stance extension) and compress only downward dips into the bob budget.
+    const lo = Math.min(...a), hi = Math.max(...a), band = cfg.band;
+    if (hi - lo > band) { const k = band / (hi - lo); a = a.map((v) => hi - (hi - v) * k); }
+    runMotionYRing = a;
+  }
+  const uRing = ((phase % 1) + 1) % 1, N = runMotionYRing.length;
+  const posR = uRing * N, i0 = Math.floor(posR) % N, i1 = (i0 + 1) % N, f = posR - Math.floor(posR);
+  const motionY = runMotionYRing[i0] * (1 - f) + runMotionYRing[i1] * f;
+
+  const p = newPose();
+  const wave = Math.sin(TAU * phase), lead = Math.cos(TAU * phase);
+  p.motion.y = motionY;
+  p.rotations[HIPS].copy(turn(Y, cfg.yaw * lead)).multiply(turn(Z, cfg.roll * wave));
+  p.rotations[SPINE].copy(turn(X, cfg.lean)).multiply(turn(Y, -cfg.spineYaw * lead));
+  // World-space head/neck targets from Walk -> zero lateral head tilt regardless of spine lean.
+  const refs = getWalkHeadRefs();
+  const qSpineWorld = p.rotations[HIPS].clone().multiply(p.rotations[SPINE]);
+  p.rotations[NECK].copy(qSpineWorld).invert().multiply(refs.neck).normalize();
+  const qNeckWorld = qSpineWorld.clone().multiply(p.rotations[NECK]);
+  p.rotations[HEAD].copy(qNeckWorld).invert().multiply(refs.head).normalize();
+
+  const D = cfg.stance;
+  const cycles = chains.map((_, j) => (phase + .5 * j) % 1);
+  const goals = chains.map(({ i }, j) => runFootGoal(i, cycles[j], cfg));
+  chains.forEach((chain, j) => {
+    plantLeg(p, chain, goals[j]);
+    const i = chain.i, cycle = cycles[j];
+    const qShinWorld = p.rotations[HIPS].clone().multiply(p.rotations[i]).multiply(p.rotations[i + 1]).normalize();
+    // Flat sole throughout stance; pure local sagittal flex in swing (no sideways ankle roll or twist).
+    const wFull = D + (1 - D) * .18, wOut0 = .86, wOut1 = .97;
+    const swingBlend = cycle <= D ? 0 : cycle < wFull ? clamp((cycle - D) / (wFull - D)) : cycle < wOut0 ? 1 : clamp((wOut1 - cycle) / (wOut1 - wOut0));
+    const smoothW = swingBlend * swingBlend * (3 - 2 * swingBlend);
+    const uSw = clamp((cycle - D) / (1 - D));
+    const localFlex = hermiteKnots([
+      [0, cfg.aOff, 0], [cfg.k1, cfg.aKick1, null], [cfg.k2, cfg.aKick2, 0], [cfg.k3, cfg.aRec, null], [1, cfg.aPre, 0],
+    ], uSw);
+    const qFootFlat = turn(Y, footYawCorrection[j]);
+    const qFootSwingWorld = qShinWorld.clone().multiply(turn(Y, footYawCorrection[j] * .5)).multiply(turn(X, localFlex));
+    const qFootWorld = qFootFlat.clone().slerp(qFootSwingWorld, smoothW).normalize();
+    p.rotations[i + 2].copy(qShinWorld).invert().multiply(qFootWorld).normalize();
+  });
+
+  // Counter-swing arms: u = same-side leg phase (leg forward at u=0 -> same-side arm back with swing > 0).
+  for (const arm of arms) {
+    const u = ((phase + (arm.sign < 0 ? 0 : .5)) % 1 + 1) % 1;
+    const swing = cosineKnots([[0, cfg.swBack], [.5, cfg.swFwd], [1, cfg.swBack]], u);
+    const elbow = cosineKnots([[0, cfg.elBack], [.5, cfg.elFwd], [1, cfg.elBack]], u);
+    poseArm(p, arm, { swing, elbow, apart: cfg.apart, wrist: .05, curl: .6 });
+  }
+  return p;
+}
+
+function armedRunGait(phase) {
+  return carryArm(runGait(phase), phase, 1, true);
+}
+
 // In the source mesh the shoes already point ~12° and ~10° outward;
 // compensate most of that baked-in angle while walking/running.
 const footYawCorrection = [.165, -.139];
@@ -259,7 +428,7 @@ function gaitFootGoal(i, cycle, cfg) {
     + tangent * (2 * step ** 3 - 3 * step * step + step);
   // Running lifts the heel quickly after toe-off and comes down gently near
   // landing. A walk keeps the symmetric, softer swing arc.
-  const liftPhase = cfg === running ? step ** .8 : step;
+  const liftPhase = step ** (cfg.liftExp ?? 1);
   goal.y += cfg.lift * Math.sin(Math.PI * liftPhase) ** 1.4;
   goal.z += arc;
   return goal;
@@ -349,7 +518,10 @@ function carryArm(p, phase, stride = 1, run = false) {
   // The left arm keeps the gait's counter-swing. The right hand keeps one
   // grip outside the hip, close to the armed run, instead of a two-hand guard.
   if (run) {
-    poseArm(p, right, { swing: .22 + .16 * beat, elbow: .68 - .08 * beat, apart: .175 });
+    // Keep the right shoulder settled against the torso (no outward abduction shelf); clear the hip with a slight
+    // outward forearm bend at the elbow instead of flaring the upper arm from the shoulder socket.
+    poseArm(p, right, { swing: .15 + .15 * beat, elbow: .58 - .05 * beat, apart: .035 });
+    p.rotations[right.fore].multiply(turn(Z, right.sign * .24));
     p.rotations[right.handBone].copy(turn(X, .04 + .02 * beat));
   } else {
     poseArm(p, right, { swing: .16 + .10 * beat, elbow: .58 - .08 * beat, apart: .19 });
@@ -1158,14 +1330,14 @@ function rig(input) {
   doc.animations = [
     ['Idle', 3.2, idle], ['IdleArmed', 3.2, armedIdle], ['Walk', walking.duration, (t) => gait(t, walking)],
     ['Jog', jogging.duration, (t) => gait(t, jogging)],
-    ['Run', running.duration, (t) => gait(t, running)], ['Jump', 1.05, jump],
+    ['Run', running.duration, runGait, 60], ['Jump', 1.05, jump],
     ['Look', 3.8, look], ['Hands', 3.4, hands],
     ...combatClips.map(([name, duration, frames, fists]) => [name, duration, (t) => combatPose(t, frames, fists)]),
     ['SwordHold', 2.6, (t) => poseSword(t, swordHold)], ['SwordSlash', 2.48, (t) => poseSword(t, swordSlash)],
     ...moveClips.map(([name, duration, frames, rate, strike]) => [name, duration, (t) => poseSword(t, frames), rate, strike]),
     ['WalkArmed', walking.duration, (t) => armedGait(t, walking)],
     ['JogArmed', jogging.duration, (t) => armedGait(t, jogging)],
-    ['RunArmed', running.duration, (t) => armedGait(t, running)],
+    ['RunArmed', running.duration, armedRunGait, 60],
   ].map(([name, duration, getPose, rate = FPS, [from, to, split] = [0, 0, 1]]) => {
     const steps = Math.ceil(rate * duration);
     const at = [];

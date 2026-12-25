@@ -13,7 +13,7 @@ export const CAST = [
     portrait: publicUrl('/portraits/wanning/wanning.jpg'),
     lines: [
       { text: '雨还没停干净。汤在灶上，别站在被子前面。' },
-      { text: '我姐晚姝替天都观送信，上去三天了，人没下来。' },
+      { text: '我姐晚姝替天都观送信，上去十天了，人没下来。' },
       { text: '信不该由我们家送。我要上山找她。你要是不怕，就跟着。' },
     ],
     again: [{ text: '耳环我取好了。石阶上要是有人送饭，别出声。' }],

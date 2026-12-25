@@ -6,12 +6,13 @@ import { ASK, ASK_RADIUS } from '../maps/ch4-qingshan/layout';
  * 不是击杀战：共鸣到 100 才算把话说完。
  */
 
+// 快节奏祈请：纯站台约 12.5 秒充满，正常躲机关 15~19 秒内完成（20 秒内搞定）。
+// 涨得快、掉得慢、单次挨打惩罚温和，机关间隔紧凑但预警清晰、符圈不常驻铺满。
 const PHASE = [
   null,
-  // 涨得快、掉得慢：台心 3.0%/秒，离台只回 1.5%/秒
-  { rise: 3.0, drain: 1.5, hit: 8, sealEvery: 12, sealCount: 2, quakeEvery: 9, quakeWarn: 1.2, floor: 0, cap: 35 },
-  { rise: 2.7, drain: 1.8, hit: 9, sealEvery: 10, sealCount: 3, quakeEvery: 8, quakeWarn: 1.0, floor: 35, cap: 70 },
-  { rise: 2.4, drain: 2.4, hit: 12, sealEvery: 8, sealCount: 3, quakeEvery: 7, quakeWarn: 0.8, floor: 70, cap: 100 },
+  { rise: 8.5, drain: 1.5, hit: 4, sealEvery: 5.5, sealCount: 2, quakeEvery: 5.0, quakeWarn: 1.05, floor: 0, cap: 35 },
+  { rise: 8.0, drain: 1.6, hit: 5, sealEvery: 4.8, sealCount: 3, quakeEvery: 4.4, quakeWarn: 0.95, floor: 35, cap: 70 },
+  { rise: 7.5, drain: 1.8, hit: 6, sealEvery: 4.0, sealCount: 3, quakeEvery: 3.8, quakeWarn: 0.85, floor: 70, cap: 100 },
 ];
 
 export const rite = {
@@ -21,6 +22,7 @@ export const rite = {
   seals: [],
   quake: null,
   said78: false,
+  callout: null,
   epoch: 0,
 };
 
@@ -52,8 +54,9 @@ export function startRite(onFinish, onPhase) {
   rite.seals = [];
   rite.quake = null;
   rite.said78 = false;
-  sealWait = 3.5;
-  quakeWait = 5.5;
+  rite.callout = null;
+  sealWait = 2.2;
+  quakeWait = 3.0;
   lastHurt = combat.hurt;
   finish = onFinish;
   phaseHook = onPhase;
@@ -65,6 +68,7 @@ export function stopRite() {
   rite.on = false;
   rite.seals = [];
   rite.quake = null;
+  rite.callout = null;
   finish = null;
   phaseHook = null;
   bump();
@@ -75,8 +79,8 @@ export function resetRiteToPhase() {
   rite.value = spec.floor;
   rite.seals = [];
   rite.quake = null;
-  sealWait = 2.4;
-  quakeWait = 4;
+  sealWait = 1.6;
+  quakeWait = 2.2;
 }
 
 function inSeal(x, z) {
@@ -90,8 +94,8 @@ function spawnSeals(count) {
     seals.push({
       x: ASK.x + Math.cos(a) * 5.1,
       z: ASK.z + Math.sin(a) * 5.1,
-      r: 3,
-      life: 12,
+      r: 2.8,
+      life: 5.5,
     });
   }
   rite.seals = seals;
@@ -99,6 +103,10 @@ function spawnSeals(count) {
 
 export function tickRite(dt) {
   if (!rite.on || world.paused || combat.dead) return;
+  if (rite.callout) {
+    rite.callout.age += dt;
+    if (rite.callout.age >= 3.2) rite.callout = null;
+  }
   const spec = PHASE[rite.phase];
   const dist = Math.hypot(world.x - ASK.x, world.z - ASK.z);
   const inside = dist <= ASK_RADIUS;

@@ -9,6 +9,9 @@ import MobileRightPanel from './mobile/MobileRightPanel';
 import SystemMenu from './SystemMenu';
 import { WulaiTitle } from './skills/fx';
 import Dialogue from './story/Dialogue';
+import Cutscene from './story/Cutscene';
+import { cutsceneJustEnded } from './story/cutsceneStore';
+import BloodseaHud from './story/BloodseaHud';
 import { rite } from './story/askRite';
 import { hasSu7 } from './story/ride';
 import { closeTalk, story } from './story/storyStore';
@@ -51,6 +54,10 @@ export default function GameHud({ mobileActive = false }) {
     if (mobileActive) return undefined;
     const onKey = (e) => {
       if (e.code !== 'Escape' || e.repeat) return;
+      if (cutsceneJustEnded()) {
+        e.preventDefault();
+        return;
+      }
       if (story.talkId) {
         e.preventDefault();
         closeTalk();
@@ -86,6 +93,9 @@ export default function GameHud({ mobileActive = false }) {
           toast: combat.toastAge > 0 ? combat.toast : '',
           riteOn: rite.on,
           riteValue: rite.value,
+          riteCallout: rite.callout
+            ? { name: rite.callout.name, text: rite.callout.text, alpha: rite.callout.age > 2.3 ? Math.max(0, 1 - (rite.callout.age - 2.3) / 0.9) : 1 }
+            : null,
           fadeKind: storyFade.kind,
           fadeText: storyFade.text,
           fadeAmt: storyFadeAmount(),
@@ -115,6 +125,8 @@ export default function GameHud({ mobileActive = false }) {
     <>
       {/* 屏幕四周两层放射疾风线，错开转速，叠在一起更密 */}
       <Dialogue mobile={mobileActive} />
+      <Cutscene mobile={mobileActive} />
+      <BloodseaHud mobile={mobileActive} />
       <div className={`hurtflash${v.hurt > 0 ? ' on' : ''}${v.hitGuard ? ' guard' : ''}`}>
         {v.hurt > 0 ? (
           <div
@@ -137,6 +149,12 @@ export default function GameHud({ mobileActive = false }) {
       <DeathQuote />
       {v.toast && <div className={`game-toast${mobileActive ? ' game-toast--mobile' : ''}`}>{v.toast}</div>}
       {v.riteOn ? <div className={`game-toast${mobileActive ? ' game-toast--mobile' : ''}`}>祈请共鸣 {Math.round(v.riteValue)}%</div> : null}
+      {v.riteOn && v.riteCallout ? (
+        <div className={`rite-callout${mobileActive ? ' rite-callout--mobile' : ''}`} style={{ opacity: v.riteCallout.alpha }}>
+          {v.riteCallout.name ? <span className="rite-callout__name">{v.riteCallout.name}：</span> : null}
+          <span>{v.riteCallout.text}</span>
+        </div>
+      ) : null}
       {!mobileActive && v.inCar && <div className="hud-flash interact">按 F 下车</div>}
       {!mobileActive && v.hasCar && !v.inCar && v.nearCar && <div className="hud-flash interact">按 F 上车</div>}
       <div className={`hud-left${mobileActive ? ' hud-left--mobile' : ''}`}>

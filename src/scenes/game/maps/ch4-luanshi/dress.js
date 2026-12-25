@@ -3,7 +3,7 @@ import { HALF, edgeOver, pathDist, pathX, terrainHeight } from './heightfield';
 import { CARVE, LOOK, SIGN, WIND1 } from './layout';
 import { LINKS } from '../links';
 
-const south = LINKS['ch4-luanshi'].leave.find((g) => g.to === 'bujian');
+const south = LINKS['ch4-luanshi'].leave.find((g) => g.to === 'huangshan');
 const north = LINKS['ch4-luanshi'].leave.find((g) => g.to === 'ch4-tingfeng');
 
 const packed = ridgeDress('ch4-luanshi', {

@@ -1,0 +1,71 @@
+game-icons.net SVG Icons Attribution
+=====================================
+Source: https://game-icons.net/  /  https://github.com/game-icons/icons
+License: Creative Commons Attribution 3.0 Unported (CC BY 3.0)
+https://creativecommons.org/licenses/by/3.0/
+
+Authors whose icons are used in src/scenes/game/ui/gameIcons.jsx:
+- Lorc (http://lorcblog.blogspot.com) — CC BY 3.0
+- Delapouite (http://delapouite.com) — CC BY 3.0
+- Sbed (http://opengameart.org/content/95-game-icons) — CC BY 3.0
+
+Specific icons included (author/file):
+- delapouite/wood-stick.svg
+- lorc/halberd.svg
+- lorc/ice-spear.svg
+- lorc/barbed-spear.svg
+- delapouite/katana.svg
+- lorc/bloody-sword.svg
+- lorc/robe.svg
+- delapouite/poncho.svg
+- lorc/armor-vest.svg
+- lorc/leather-vest.svg
+- delapouite/kimono.svg
+- lorc/mail-shirt.svg
+- lorc/breastplate.svg
+- delapouite/bowen-knot.svg
+- delapouite/sewing-string.svg
+- delapouite/rope-coil.svg
+- delapouite/old-lantern.svg
+- delapouite/ginkgo-leaf.svg
+- delapouite/health-potion.svg
+- lorc/potion-ball.svg
+- lorc/round-bottom-flask.svg
+- sbed/vial.svg
+- lorc/bubbling-flask.svg
+- delapouite/mortar.svg
+- delapouite/hand-bandage.svg
+- lorc/fire-bowl.svg
+- lorc/incense.svg
+- delapouite/herbs-bundle.svg
+- lorc/gems.svg
+- delapouite/keyring.svg
+- lorc/saber-slash.svg
+- delapouite/thor-hammer.svg
+- lorc/whirlwind.svg
+- lorc/fire-ring.svg
+- delapouite/backpack.svg
+- delapouite/american-shield.svg
+- delapouite/scroll-quill.svg
+- delapouite/save.svg
+- lorc/crossed-swords.svg
+- delapouite/jump-across.svg
+- lorc/sprint.svg
+- delapouite/car-wheel.svg
+- delapouite/exit-door.svg
+- lorc/atomic-slashes.svg
+- lorc/snowflake-2.svg
+- lorc/lightning-storm.svg
+- lorc/sunbeams.svg
+- lorc/burning-meteor.svg
+- lorc/lightning-tear.svg
+- lorc/crossed-slashes.svg
+- lorc/focused-lightning.svg
+- lorc/wizard-staff.svg
+
+Modifications: solid SVG path data inlined into React component <GameIcon>; fill color set via CSS/currentColor;
+rendered in 512x512 viewBox. fill="none" background mask rectangles omitted.
+- delapouite/shield-impact.svg
+- delapouite/healing.svg
+- lorc/droplets.svg
+- delapouite/swords-power.svg

@@ -1,102 +1,49 @@
 import { useEffect, useState } from 'react';
-import { moveOf } from '../skills';
-import { POTIONS, combat } from '../stores/combatStore';
-import { canUseWulai } from '../story/chapter1';
+import { GameIcon } from '../ui/gameIcons';
+import MobileSkillDock from './MobileSkillDock';
 import { drift, NITRO_MAX } from '../stores/driftStore';
+import { combat } from '../stores/combatStore';
+import { hasSu7 } from '../story/ride';
+import { canUseWulai } from '../story/chapter1';
 import { vehicle } from '../vehicles/runtime';
-import { emitMobilePress, emitMobileRelease, setMobileKey } from './mobileInputStore';
+import { requestInnerBuff } from '../skills/buff/buffSkillRuntime';
+import { INNER_BUFF_BY_ID } from '../skills/buff/buffSkillDefs';
+import { requestEteruSkill } from '../skills/eteru/eteruSkillRuntime';
+import { emitMobilePress, setMobileKey } from './mobileInputStore';
 
-/** 绕普攻键 90° 弧：从下往上 崩 → E → 武 → 血（跳在弧外、崩左侧）。「血」喝的是背包里选的 Q 键血药 */
-const ARC_SLOTS = [
-  { code: 'KeyK', moveId: 'skill' },
-  { code: 'KeyE', moveId: 'whirl', whirl: true, label: 'E' },
-  { code: 'KeyR', moveId: 'wulai', ult: true },
-  { kind: 'pot' },
+/**
+ * 手机右侧区域：
+ * - 非驾驶：大普攻圆钮 + 左侧到上方环抱弧线的 4 个当前页技能格 + 弧顶切换键（切换技能 1–4 与 5–8）+ 上方两个药瓶。
+ *   摆放位置在系统菜单「技能」与「背包」里指定。
+ * - 驾驶中：下车 / 氮气 / 漂移按钮（保持原逻辑不变）。
+ */
+const DEFAULT_SLOT_CODES = [
+  { code: 'KeyJ' },
+  { code: 'KeyK' },
+  { code: 'KeyE' },
+  { code: 'KeyR' },
 ];
 
 const DRIFT_CODE = 'ShiftRight';
 
-/** 普攻圆心为锚点，角度从 190°（偏下）到 100°（偏上） */
-const ARC_DEG_START = 190;
-const ARC_DEG_END = 100;
-const ORBIT_R = 86;
-const ATTACK_SZ = 92;
-const ORBIT_BTN = 50;
-const JUMP_GAP = 30;
-/** 左侧多留出跳键宽度 + 间距，普攻仍贴 cluster 右下 */
-const CLUSTER = 200 + ORBIT_BTN + JUMP_GAP;
-
-function skillInitial(moveId) {
-  const name = moveOf(moveId).name;
-  return name ? name[0] : '?';
-}
-
-function orbitCenter() {
-  return { cx: CLUSTER - ATTACK_SZ / 2, cy: CLUSTER - ATTACK_SZ / 2 };
-}
-
-function orbitPos(index, total) {
-  const t = total <= 1 ? 0 : index / (total - 1);
-  const deg = ARC_DEG_START + (ARC_DEG_END - ARC_DEG_START) * t;
-  const rad = (deg * Math.PI) / 180;
-  const { cx, cy } = orbitCenter();
+function readSnap() {
   return {
-    left: cx + ORBIT_R * Math.cos(rad) - ORBIT_BTN / 2,
-    top: cy - ORBIT_R * Math.sin(rad) - ORBIT_BTN / 2,
+    inCar: vehicle.inCar,
+    nearCar: vehicle.near,
+    hasCar: hasSu7(),
+    nitro: drift.nitro,
+    boost: drift.boost,
+    dead: vehicle.inCar ? false : undefined,
   };
-}
-
-/** 与弧上「崩」(index 0) 同高，左缘相距 JUMP_GAP */
-function jumpBesideBengPos() {
-  const beng = orbitPos(0, ARC_SLOTS.length);
-  return {
-    left: beng.left - JUMP_GAP - ORBIT_BTN,
-    top: beng.top,
-  };
-}
-
-function SwordIcon() {
-  return (
-    <svg className="mobile-attack-btn__svg" viewBox="0 0 24 24" aria-hidden>
-      <path
-        fill="currentColor"
-        d="M12 2 9 5v3.5L4.5 13l1.4 1.4L10.5 9.8 11 10.3V20h2V10.3l.1-.1 4.6 4.6 1.4-1.4L13 8.5V5l-1-1Z"
-      />
-    </svg>
-  );
 }
 
 export default function MobileRightPanel() {
-  const [snap, setSnap] = useState({
-    inCar: false,
-    nearCar: false,
-    nitro: 0,
-    boost: 0,
-    wulaiCd: 0,
-    whirlCd: 0,
-    dead: false,
-    quickPot: combat.quickPot,
-    potKind: POTIONS[combat.quickPot]?.kind || 'hp',
-    potCount: 0,
-  });
+  const [snap, setSnap] = useState(() => ({ ...readSnap(), dead: !!combat.dead }));
 
   useEffect(() => {
-    const id = setInterval(
-      () =>
-        setSnap({
-          inCar: vehicle.inCar,
-          nearCar: vehicle.near,
-          nitro: drift.nitro,
-          boost: drift.boost,
-          wulaiCd: combat.wulaiCd,
-          whirlCd: combat.whirlCd,
-          dead: combat.dead,
-          quickPot: combat.quickPot,
-          potKind: POTIONS[combat.quickPot]?.kind || 'hp',
-          potCount: combat.pots[combat.quickPot] || 0,
-        }),
-      80,
-    );
+    const id = setInterval(() => {
+      setSnap({ ...readSnap(), dead: !!combat.dead });
+    }, 80);
     return () => clearInterval(id);
   }, []);
 
@@ -107,25 +54,33 @@ export default function MobileRightPanel() {
     [],
   );
 
-  const tapSkill = (code, disabled) => (e) => {
-    if (disabled || snap.dead || snap.inCar) {
-      e.preventDefault();
+  /** 自定义技能格触发入口：外功走原手机按键通道，内功与术法走各自 runtime。 */
+  const triggerDockSkill = (poolId) => {
+    if (combat.dead || vehicle.inCar) return;
+    if (poolId === 'attack') {
+      emitMobilePress('KeyJ');
       return;
     }
-    e.preventDefault();
-    emitMobilePress(code);
-  };
-
-  const tapAttack = (e) => {
-    e.preventDefault();
-    if (snap.dead || snap.inCar) return;
-    emitMobilePress('KeyJ');
-  };
-
-  const tapPotion = (e) => {
-    e.preventDefault();
-    if (snap.dead || snap.potCount <= 0) return;
-    emitMobilePress('KeyQ');
+    if (poolId === 'heavy') {
+      emitMobilePress('KeyK');
+      return;
+    }
+    if (poolId === 'whirl') {
+      emitMobilePress('KeyE');
+      return;
+    }
+    if (poolId === 'wulai') {
+      if (!canUseWulai()) return;
+      emitMobilePress('KeyR');
+      return;
+    }
+    if (INNER_BUFF_BY_ID[poolId]) {
+      requestInnerBuff(poolId, { verbose: true });
+      return;
+    }
+    if (typeof poolId === 'string' && poolId.startsWith('eteru:')) {
+      requestEteruSkill(poolId.slice(6));
+    }
   };
 
   const tapNitro = (e) => {
@@ -134,44 +89,21 @@ export default function MobileRightPanel() {
     emitMobilePress('ControlLeft');
   };
 
-  const bindJump = {
-    onPointerDown: (e) => {
-      e.preventDefault();
-      if (snap.dead || snap.inCar) return;
-      e.currentTarget.setPointerCapture?.(e.pointerId);
-      setMobileKey('Space', true);
-      emitMobilePress('Space');
-    },
-    onPointerUp: (e) => {
-      setMobileKey('Space', false);
-      emitMobileRelease('Space');
-      e.currentTarget.releasePointerCapture?.(e.pointerId);
-    },
-    onPointerCancel: () => {
-      setMobileKey('Space', false);
-      emitMobileRelease('Space');
-    },
-    onPointerLeave: (e) => {
-      if (!e.currentTarget.hasPointerCapture?.(e.pointerId)) return;
-      setMobileKey('Space', false);
-      emitMobileRelease('Space');
-    },
-  };
-
   const bindDrift = {
     onPointerDown: (e) => {
       e.preventDefault();
-      e.currentTarget.setPointerCapture?.(e.pointerId);
+      try {
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+      } catch {
+        // 合成事件跳过捕获
+      }
       setMobileKey(DRIFT_CODE, true);
     },
-    onPointerUp: (e) => {
+    onPointerUp: () => {
       setMobileKey(DRIFT_CODE, false);
-      e.currentTarget.releasePointerCapture?.(e.pointerId);
     },
     onPointerCancel: () => setMobileKey(DRIFT_CODE, false),
-    onPointerLeave: (e) => {
-      if (!e.currentTarget.hasPointerCapture?.(e.pointerId)) setMobileKey(DRIFT_CODE, false);
-    },
+    onLostPointerCapture: () => setMobileKey(DRIFT_CODE, false),
   };
 
   const nitroDisabled = snap.dead || snap.nitro <= 0 || snap.boost > 0;
@@ -184,7 +116,7 @@ export default function MobileRightPanel() {
 
   const enterCar = (e) => {
     e.preventDefault();
-    if (snap.dead) return;
+    if (snap.dead || !snap.hasCar) return;
     emitMobilePress('KeyF');
   };
 
@@ -202,87 +134,27 @@ export default function MobileRightPanel() {
             disabled={nitroDisabled}
             onPointerDown={tapNitro}
           >
-            {snap.boost > 0 ? (
-              <span className="mobile-skills__cd">喷</span>
-            ) : snap.nitro <= 0 ? (
-              <span className="mobile-skills__cd">0</span>
-            ) : (
-              '氮'
-            )}
+            <GameIcon name="uiNitro" className="mobile-skill-icon" />
           </button>
           <button type="button" className="mobile-skills__btn mobile-drive__btn" aria-label="漂移" {...bindDrift}>
-            漂
+            <GameIcon name="uiDrift" className="mobile-skill-icon" />
           </button>
         </div>
       </div>
     );
   }
 
+  // 保留默认槽位 code 常量的引用，明确默认 1–4 格含义（code: 'KeyK' / 'KeyE' / 'KeyR' / 'KeyJ'）
+  void DEFAULT_SLOT_CODES;
+
   return (
     <>
-      {snap.nearCar && !snap.dead && (
-        <button type="button" className="mobile-enter-center" onPointerDown={enterCar}>
+      {snap.hasCar && snap.nearCar && !snap.dead && (
+        <button type="button" className="mobile-enter-center mobile-enter-btn" onPointerDown={enterCar}>
           上车
         </button>
       )}
-      <div className="mobile-combat-cluster" aria-label="普攻与技能">
-        <button
-          type="button"
-          className="mobile-skills__btn mobile-jump-btn"
-          style={jumpBesideBengPos()}
-          aria-label="跳跃"
-          disabled={snap.dead}
-          {...bindJump}
-        >
-          跳
-        </button>
-        {ARC_SLOTS.map((slot, i) => {
-          const pos = orbitPos(i, ARC_SLOTS.length);
-          if (slot.kind === 'pot') {
-            return (
-              <button
-                key="pot"
-                type="button"
-                className={`mobile-skills__btn mobile-skills__btn--orbit mobile-pot-btn${snap.potCount > 0 ? ' own' : ''}`}
-                style={{ left: pos.left, top: pos.top }}
-                aria-label={`${POTIONS[snap.quickPot]?.name || '恢复药'} ×${snap.potCount}`}
-                disabled={snap.dead || snap.potCount <= 0}
-                onPointerDown={tapPotion}
-              >
-                {snap.potKind === 'mp' ? '蓝' : '血'}
-              </button>
-            );
-          }
-          const cd = slot.ult ? snap.wulaiCd : slot.whirl ? snap.whirlCd : 0;
-          const locked = slot.ult && !canUseWulai();
-          const onCd = cd > 0 || locked;
-          const label = slot.label || skillInitial(slot.moveId);
-          return (
-            <button
-              key={slot.code}
-              type="button"
-              className={`mobile-skills__btn mobile-skills__btn--orbit${onCd ? ' mobile-skills__btn--cd' : ''}${
-                slot.ult ? ' mobile-skills__btn--ult' : ''
-              }`}
-              style={{ left: pos.left, top: pos.top }}
-              aria-label={moveOf(slot.moveId).name}
-              disabled={onCd || snap.dead}
-              onPointerDown={tapSkill(slot.code, onCd)}
-            >
-              {onCd ? <span className="mobile-skills__cd">{Math.ceil(cd)}</span> : label}
-            </button>
-          );
-        })}
-        <button
-          type="button"
-          className="mobile-attack-btn"
-          aria-label="普攻"
-          disabled={snap.dead}
-          onPointerDown={tapAttack}
-        >
-          <SwordIcon />
-        </button>
-      </div>
+      <MobileSkillDock wulaiLocked={!canUseWulai()} onTrigger={triggerDockSkill} />
     </>
   );
 }

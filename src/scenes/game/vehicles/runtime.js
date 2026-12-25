@@ -182,10 +182,21 @@ export function summonVehicleBeside(px, pz, yaw) {
   const limit = playLimit();
   let pick = null;
   for (const [x, z] of spots) {
-    if (Math.abs(x) <= limit && Math.abs(z) <= limit) {
-      pick = [x, z];
-      break;
+    if (Math.abs(x) > limit || Math.abs(z) > limit) continue;
+    if (getMapId() === 'ch8-steps') {
+      // 血海退路窄桥上：只把车召在湿石路面内（不悬空到潮水上方）
+      const chk = resolvePlayerObstacles(x, z);
+      if (Math.hypot(chk.x - x, chk.z - z) > 0.45) continue;
     }
+    pick = [x, z];
+    break;
+  }
+  if (!pick && getMapId() === 'ch8-steps') {
+    // 玩家脚下即安全路点（窄路上后退半个车长也贴路）
+    const bx = Math.max(-limit, Math.min(limit, px - fx * 2.2));
+    const bz = Math.max(-limit, Math.min(limit, pz - fz * 2.2));
+    const chk = resolvePlayerObstacles(bx, bz);
+    pick = [chk.x, chk.z];
   }
   if (!pick) {
     pick = [
@@ -197,6 +208,7 @@ export function summonVehicleBeside(px, pz, yaw) {
   vehicle.carZ = pick[1];
   vehicle.carYaw = yaw;
   vehicle.driveSpeed = 0;
+  vehicle.fitStable = false;
   updateCarProximity(px, pz);
   return true;
 }
@@ -209,7 +221,7 @@ export function summonVehicleForPlayer(px, pz, yaw) {
     combat.toastAge = 1.4;
     return false;
   }
-  if (getMapId() !== 'huangshan') {
+  if (getMapId() !== 'huangshan' && getMapId() !== 'ch8-steps') {
     combat.toast = '这地方停不了车';
     combat.toastAge = 1.4;
     return false;
@@ -231,7 +243,8 @@ export function toggleSu7Entry(px, pz, playerState) {
     exitSu7(playerState);
     return true;
   }
-  if (!vehicle.near) return false;
+  // 未拥有 SU7 时即使路过停车位坐标（near=true）也不能上幽灵车。
+  if (!hasSu7() || !vehicle.near) return false;
   enterSu7(playerState);
   return true;
 }

@@ -13,6 +13,7 @@ import { ritePackKey, subscribeRite } from '../story/askRite';
 import { bindMonsterPack, unbindMonsterPack } from './pack';
 import { guardFrame, reportGameError } from '../debug/reportError';
 import { DEATH_FADE, tickMonster } from './sim';
+import { balanceMonsterPack, createWildRespawnState, guardWildRespawns } from './wildBalance';
 
 /**
  * 地图怪物：单 useFrame 驱动全部 AI + 血条，避免 100+ 订阅卡进游戏。
@@ -228,9 +229,18 @@ export default function Monsters({ mapId }) {
   const pack = useMemo(() => {
     const map = loadedMap();
     // 怪表由地图自己声明。别的图没准备好时宁可空着，也不能把青石蟹、雾狸拉进来。
-    if (typeof map?.buildMonsters === 'function') return map.buildMonsters();
-    return [];
+    if (typeof map?.buildMonsters !== 'function') return [];
+    let raw;
+    try {
+      raw = map.buildMonsters();
+    } catch (err) {
+      reportGameError(`monsters/build/${mapId}`, err);
+      return [];
+    }
+    // 野外均衡：普通小怪加密+补空隙均匀分布并开启自动刷新；Boss 与剧情怪不刷新、不克隆。
+    return balanceMonsterPack(raw, mapId, map);
   }, [mapId, riteKey]);
+  const wildRespawnState = useMemo(() => createWildRespawnState(), [pack]);
 
   useEffect(() => {
     bindMonsterPack(pack);
@@ -340,6 +350,7 @@ export default function Monsters({ mapId }) {
           reportGameError(`monsters/tick/${m.kind}:${m.id}`, err);
         }
       }
+      guardWildRespawns(pack, dtRaw, wildRespawnState, { map: loadedMap() });
       writeInstances(pack, refs.current, byKind, counts);
     }),
   );

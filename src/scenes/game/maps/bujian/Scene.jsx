@@ -1,14 +1,15 @@
 import { useGLTF } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
-import { Suspense, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { mulberry32 } from '../../../../lib/math/random';
 import { publicUrl } from '../../../../lib/publicUrl';
 import Stand from '../../story/Stand';
 import { Vendor } from '../kit/MarketKit';
 import { MistDrift, MistCurtain, FallingLeaves } from '../kit/SceneryFx';
-import { chapter, chapterView, enterEdge, leaveVillage, returnSong } from '../../story/chapter1';
+import { canEnterEdge, canLeaveVillage, chapter, chapterView, enterEdge, leaveVillage, noteEnvoyReturnWatch, returnSong } from '../../story/chapter1';
 import { bang, combat, world } from '../../stores/combatStore';
+import { peekPlayerState } from '../../stores/gameSession';
 import GridGround from '../kit/GridGround';
 import Meadow from '../kit/Meadow';
 import StoneBridge from '../kit/StoneBridge';
@@ -22,10 +23,12 @@ import {
 } from './layout';
 import EnvoySeals from './EnvoySeals';
 import CliffRim from './CliffRim';
+import { BACKSTOP_BOX, EDGE_DOOR_BOX, PERMA_FENCE_BOXES, TRAIL_DOOR_BOX } from './gatePlan';
+import { textTexture } from '../kit/inscriptionTexture';
 
-/** 回松间石阶的石门、上乱石坡和去村界外的石碑。位置跟剧情热点共用一份坐标。 */
+/** 回松间石阶的石门、北口两个独立出口（左去村界外仙符、右直通黄山步道）的石碑。坐标与 links 同源。 */
 const GATE_SONG = gateOf('bujian', 'songjie');
-const GATE_TRAIL = gateOf('bujian', 'ch4-luanshi');
+const GATE_TRAIL = gateOf('bujian', 'huangshan');
 const GATE_EDGE = gateOf('bujian', 'bujian-edge');
 
 const EARTH = '#8d6b45';
@@ -61,7 +64,11 @@ function XieKnock({ pose }) {
     const g = group.current;
     if (!g) return;
     if (seen.current !== pose.key) {
-      if (seen.current === 'block' && pose.key === 'hurt') {
+      if (seen.current === 'ready' && pose.key === 'block') {
+        from.current = [g.position.x, g.position.z];
+        phase.current = 'dash';
+        fly.current = 0;
+      } else if (seen.current === 'block' && pose.key === 'hurt') {
         from.current = [g.position.x, g.position.z];
         phase.current = 'wait';
         wait.current = 0;
@@ -72,6 +79,16 @@ function XieKnock({ pose }) {
     if (phase.current === 'wait') {
       wait.current += dt;
       if (wait.current >= 0.42) phase.current = 'fly';
+      return;
+    }
+    if (phase.current === 'dash') {
+      fly.current = Math.min(1, fly.current + dt / 0.34);
+      const k = fly.current;
+      const ease = k * (2 - k);
+      const x = from.current[0] + (pose.x - from.current[0]) * ease;
+      const z = from.current[1] + (pose.z - from.current[1]) * ease;
+      g.position.set(x, terrainHeight(x, z), z);
+      if (k >= 1) phase.current = 'place';
       return;
     }
     if (phase.current === 'fly') {
@@ -305,35 +322,122 @@ function BlankStele() {
   );
 }
 
-/** 北口出山口的竹栏，横满整条豁口，两头插进两边的土坎。仙使那场过了才撤。 */
-function NorthFence() {
-  const northClear = () => chapter.beat === 'rite' || chapter.beat === 'envoy';
-  const [open, setOpen] = useState(northClear);
-  useFrame(() => {
-    const next = northClear();
-    setOpen((prev) => (prev === next ? prev : next));
-  });
-  if (open) return null;
-  const z = -29.2;
-  const y = terrainHeight(0, z);
+/** 一段固定竹栏：尺寸与 gatePlan 的碰撞盒完全一致（柱子在盒内、横杆宽等于盒宽）。 */
+function FenceSpan({ box }) {
   const posts = [];
-  for (let x = -5.2; x <= 5.2; x += 1.3) posts.push(x);
+  const span = box.hw * 2;
+  const n = Math.max(1, Math.round(span / 0.85));
+  for (let i = 0; i <= n; i++) posts.push(box.x - box.hw + (span * i) / n);
+  const yc = terrainHeight(box.x, box.z);
   return (
-    <group position={[0, y, z]}>
+    <group>
       {posts.map((x) => (
-        <mesh key={x} position={[x, terrainHeight(x, z) - y + 0.55, 0]} castShadow>
-          <boxGeometry args={[0.1, 1.15, 0.1]} />
+        <mesh key={x} position={[x, terrainHeight(x, box.z) + 0.6, box.z]} castShadow receiveShadow>
+          <boxGeometry args={[0.11, 1.2, 0.11]} />
           <meshStandardMaterial color="#5c4630" roughness={0.9} />
         </mesh>
       ))}
-      <mesh position={[0, 0.42, 0]} castShadow>
-        <boxGeometry args={[10.6, 0.1, 0.1]} />
-        <meshStandardMaterial color="#6a5338" roughness={0.9} />
+      {[0.42, 0.85].map((h) => (
+        <mesh key={h} position={[box.x, yc + h, box.z]} castShadow>
+          <boxGeometry args={[span, 0.09, 0.09]} />
+          <meshStandardMaterial color="#6a5338" roughness={0.9} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+/** 门楣木匾：固定在门框上方正对村子（+Z 朝南），吊闸升降不影响它，老远看清左右口各叫什么。 */
+function GateNameBoard({ text }) {
+  const w = 1.62;
+  const h = 0.38;
+  const mat = useMemo(() => {
+    const map = textTexture({ lines: [text], vertical: false, stone: false, bg: '#261a12', fg: '#f0cf85', hi: '#fff2c9', border: 5, aspect: w / h });
+    map.needsUpdate = true;
+    return new THREE.MeshBasicMaterial({ map, toneMapped: false });
+  }, [text]);
+  useEffect(() => () => mat.dispose(), [mat]);
+  return (
+    <mesh position={[0, 2.18, 0.11]} material={mat}>
+      <planeGeometry args={[w, h]} />
+    </mesh>
+  );
+}
+
+/** 车道吊闸：锁着时落在碰撞盒内封路（可见实体），放行后整扇升到 y>2.3 高空不挡人。 */
+function LiftGrate({ box, openFn, lampColor, title }) {
+  const barRef = useRef();
+  const lampRef = useRef();
+  const lift = useRef(openFn() ? 2.4 : 0);
+  useFrame((_, dt) => {
+    const target = openFn() ? 2.4 : 0;
+    lift.current += (target - lift.current) * Math.min(1, dt * 6);
+    if (barRef.current) barRef.current.position.y = lift.current;
+    if (lampRef.current) lampRef.current.material.color.set(openFn() ? '#ffd27a' : lampColor);
+  });
+  const w = box.hw * 2;
+  const y0 = terrainHeight(box.x, box.z);
+  const bars = [];
+  const count = Math.floor(w / 0.2);
+  for (let i = 1; i < count; i++) bars.push(-box.hw + (w * i) / count);
+  const postOffset = box.hw + 0.07; // 两根立柱都落在两侧常驻栏盒厚度内，支撑门楣且不侵占车道
+  return (
+    <group position={[box.x, y0, box.z]}>
+      {[-postOffset, postOffset].map((px) => (
+        <mesh key={px} position={[px, 1.24, 0]} castShadow receiveShadow>
+          <boxGeometry args={[0.12, 2.48, 0.12]} />
+          <meshStandardMaterial color="#4b3726" roughness={0.88} />
+        </mesh>
+      ))}
+      <mesh position={[0, 2.44, 0]} castShadow>
+        <boxGeometry args={[w + 0.12, 0.12, 0.14]} />
+        <meshStandardMaterial color="#4b3726" roughness={0.88} />
       </mesh>
-      <mesh position={[0, 0.82, 0]} castShadow>
-        <boxGeometry args={[10.6, 0.08, 0.08]} />
-        <meshStandardMaterial color="#6a5338" roughness={0.9} />
+      {title ? <GateNameBoard text={title} /> : null}
+      <group ref={barRef}>
+        {[0.32, 0.68, 1.02].map((h) => (
+          <mesh key={h} position={[0, h, 0]} castShadow>
+            <boxGeometry args={[w, 0.075, 0.075]} />
+            <meshStandardMaterial color="#7a5f40" roughness={0.88} />
+          </mesh>
+        ))}
+        {bars.map((x) => (
+          <mesh key={x} position={[x, 0.67, 0]} castShadow>
+            <boxGeometry args={[0.055, 1.12, 0.055]} />
+            <meshStandardMaterial color="#5e4932" roughness={0.9} />
+          </mesh>
+        ))}
+      </group>
+      <mesh ref={lampRef} position={[0, 2.28, 0]}>
+        <boxGeometry args={[0.16, 0.2, 0.16]} />
+        <meshBasicMaterial color={lampColor} toneMapped={false} />
       </mesh>
+    </group>
+  );
+}
+
+/** 不见村北口双出口：左去村界外（仙符）、右直通黄山步道，中间分流栏常驻，门后乱石封住深处裂隙。 */
+function NorthTwinGates() {
+  return (
+    <group>
+      {PERMA_FENCE_BOXES.map((b, i) => (
+        <FenceSpan key={i} box={b} />
+      ))}
+      <LiftGrate box={EDGE_DOOR_BOX} openFn={canEnterEdge} lampColor="#b85038" title="村外仙符" />
+      <LiftGrate box={TRAIL_DOOR_BOX} openFn={canLeaveVillage} lampColor="#b85038" title="黄山步道" />
+      {/* 门后乱石与倒木封路（视觉与 BACKSTOP_BOX 对齐），未切图也走不进深山 */}
+      <group position={[BACKSTOP_BOX.x, 0, BACKSTOP_BOX.z]}>
+        {[-4.6, -3.2, -1.8, -0.4, 1.0, 2.4, 3.8].map((x, i) => (
+          <mesh key={i} position={[x, terrainHeight(x, BACKSTOP_BOX.z) + 0.42, (i % 2) * 0.12]} rotation={[0.1 * i, i * 0.7, 0]} castShadow receiveShadow>
+            <dodecahedronGeometry args={[0.62 + (i % 3) * 0.14, 0]} />
+            <meshStandardMaterial color={i % 2 ? '#5d5a52' : '#6b675e'} roughness={0.95} flatShading />
+          </mesh>
+        ))}
+        <mesh position={[0, terrainHeight(0, BACKSTOP_BOX.z) + 0.55, 0.12]} rotation={[0, 0, Math.PI / 2]} castShadow>
+          <cylinderGeometry args={[0.14, 0.17, 9.6, 7]} />
+          <meshStandardMaterial color="#4b3828" roughness={0.92} />
+        </mesh>
+      </group>
     </group>
   );
 }
@@ -377,24 +481,6 @@ function StoneFeet() {
         />
       ))}
     </group>
-  );
-}
-
-function UpTrail() {
-  const trailOpen = () => chapter.beat === 'rite' || chapter.beat === 'envoy';
-  const [open, setOpen] = useState(trailOpen);
-  useFrame(() => {
-    const next = trailOpen();
-    setOpen((prev) => (prev === next ? prev : next));
-  });
-  if (!open) return null;
-  const toRidge = chapter.beat === 'envoy' && chapter.seals >= 3;
-  return (
-    <MapGate
-      {...(toRidge ? GATE_TRAIL : GATE_EDGE)}
-      label={toRidge ? '乱石坡' : '村界外'}
-      onEnter={() => (toRidge ? leaveVillage() : enterEdge())}
-    />
   );
 }
 
@@ -614,6 +700,16 @@ function StoneSteps() {
 
 const DUSK_GREEN = ['#5a6844', '#6d7a50', '#7c8660'];
 
+/** 玩家从村外走回不见村后，走近仙使/谢孤鸿一定距离自动触发冲突（远看就能看清两人动画）。 */
+function EnvoyReturnWatcher() {
+  useFrame(() => {
+    const s = peekPlayerState();
+    if (s?.pos) noteEnvoyReturnWatch(s.pos.x, s.pos.z);
+    else noteEnvoyReturnWatch(world.x, world.z);
+  });
+  return null;
+}
+
 export default function BujianScene() {
   const [west, east] = bridgeEnds();
   return (
@@ -623,7 +719,8 @@ export default function BujianScene() {
       <Meadow points={getMeadow()} palette={DUSK_GREEN} />
       <Stream points={CREEK} heightAt={groundHeight} step={1.3} color="#6d8580" shallow="#b7c4b4" />
       <StoneBridge deck={BRIDGE} y0={west} y1={east} />
-      <NorthFence />
+      <NorthTwinGates />
+      <EnvoyReturnWatcher />
       {HOUSES.map((house) => (
         <House key={house.id} house={house} />
       ))}
@@ -651,7 +748,8 @@ export default function BujianScene() {
       <LaneFolk />
       <StoneFeet />
       <MapGate {...GATE_SONG} onEnter={returnSong} />
-      <UpTrail />
+      <MapGate {...GATE_EDGE} onEnter={enterEdge} />
+      <MapGate {...GATE_TRAIL} onEnter={leaveVillage} />
     </group>
   );
 }

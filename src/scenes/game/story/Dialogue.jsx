@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { advanceTalk, choose, closeTalk, currentLine, story } from './storyStore';
 import { interact } from './chapter1';
 
-function splitMarks(text, marks) {
+export function splitMarks(text, marks) {
   if (!marks?.length) return [{ text }];
   const ranges = [];
   for (const mark of marks) {

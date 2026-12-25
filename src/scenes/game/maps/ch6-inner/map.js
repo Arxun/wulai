@@ -1,7 +1,6 @@
 import { defineMap } from '../kit/describe';
 import { MAP_ENV } from './env';
 import { resolveDriveBlockers, resolvePlayerObstacles } from './obstacles';
-import Scatter from './Scatter';
 import Scene from './Scene';
 import { BORDER_OUT, HALF, SPAWN, SPAWN_DIST, SPAWN_PITCH, SPAWN_YAW, terrainHeight, terrainNormal } from './heightfield';
 import { innerMonsters } from './spawns';
@@ -20,6 +19,5 @@ export default defineMap({
   resolvePlayerObstacles,
   resolveDriveBlockers,
   GameTerrain: Scene,
-  Scatter,
   buildMonsters: innerMonsters,
 });

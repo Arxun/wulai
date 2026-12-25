@@ -167,7 +167,19 @@ export const BOARD_PLANS = [
   { route: 'main', z: -8, side: -1, inset: 0.6, lines: ['食街'], w: 0.95, bg: '#34251b', fg: '#ead4a9', seed: 5 },
   { route: 'west', t: 0.5, side: -1, inset: 0.42, lines: ['云海边'], w: 1.1, bg: '#30251c', fg: '#e6d3ae', seed: 6 },
 ];
-/** 出口石阶旁半埋的旧石碑，只作远景；真去天都峰等第六程。 */
+/** 出口石阶两侧收口石栏（与碰撞盒同源），防止绕开石阶触发区上台阶。 */
+export const EXIT_STAIR_RAILS = [
+  { x: -4.5, z: -108.8, w: 4.6, h: 1.05, d: 0.42 }, // x ∈ [-6.8, -2.2]
+  { x: 4.5, z: -108.8, w: 4.6, h: 1.05, d: 0.42 },  // x ∈ [2.2, 6.8]
+];
+export const EXIT_STAIR_RAIL_BOXES = EXIT_STAIR_RAILS.map((r) => ({ x: r.x, z: r.z, yaw: 0, hw: r.w / 2, hd: r.d / 2, tag: 'exitRail' }));
+// 石阶两侧黑色旧石柱墩连续碰撞（ExitStairs 中 4 段 1.5m 深石柱连成的整体）
+export const EXIT_STAIR_PIER_BOXES = [
+  { x: -2.55, z: -112.25, yaw: 0, hw: 0.3, hd: 3.0, tag: 'exitPier' },
+  { x: 2.55, z: -112.25, yaw: 0, hw: 0.3, hd: 3.0, tag: 'exitPier' },
+];
+
+/** 出口石阶旁「天都峰」旧石碑：已接第六程，石阶与石碑即去天都峰长路的入口标志。 */
 export const EXIT_STELE = { x: 3.25, z: -110.8, yaw: -0.3, lines: ['天都峰'], w: 0.3, h: 1.4, posts: false, vertical: true, sink: 0.2, bg: '#54544f', fg: '#e8e1ce', seed: 7 };
 export function boardPlace(b) {
   return placeOnRoute(ROUTES[b.route ?? 'main'], b);
