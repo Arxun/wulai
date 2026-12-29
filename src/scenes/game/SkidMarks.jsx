@@ -128,12 +128,14 @@ const SkidMarks = forwardRef(function SkidMarks(_, ref) {
     }
     if (dirty) s.alpha.needsUpdate = true;
     else s.hasActive = false;
+    m.visible = s.hasActive;
   });
 
   return (
     <instancedMesh
       ref={mesh}
       args={[geometry, material, COUNT]}
+      visible={false}
       frustumCulled={false}
       castShadow={false}
       receiveShadow={false}

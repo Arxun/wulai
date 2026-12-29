@@ -194,8 +194,8 @@ export const LINKS = {
       {
         to: 'ch4-luanshi',
         kind: 'stele',
-        x: -7.2,
-        z: -42,
+        x: 4,
+        z: -118,
         yaw: 0,
         halfW: 1.8,
         halfD: 1.2,
@@ -205,7 +205,7 @@ export const LINKS = {
     ],
     land: {
       south: { x: 6.25, z: 106, yaw: 0 },
-      north: { x: -2, z: -36, yaw: 0 },
+      north: { x: 4, z: -114, yaw: 0 },
     },
   },
   'ch4-luanshi': {
@@ -254,11 +254,25 @@ export const LINKS = {
         label: '请山台',
         hotspot: { id: 'toQingshan', label: '往请山台' },
       },
+      {
+        // 山应后往天都峰方向去：自听风台侧台穿云/栈道往第五程夜路（askDown 后放行）
+        to: 'ch5-nightroad',
+        kind: 'sign',
+        x: -18.2,
+        z: -40.5,
+        yaw: Math.PI / 2,
+        label: '云海栈道',
+        halfW: 1.6,
+        halfD: 1.2,
+        hotspot: { id: 'toNightroadDown', label: '往云海栈道（去天都峰）' },
+      },
     ],
     land: {
       south: { x: 0, z: 88, yaw: 0 },
       north: { x: 0, z: -88, yaw: Math.PI },
       deck: { x: -11.2, z: -37.2, yaw: 0.6 },
+      seed: { x: -2, z: -23, yaw: 0.568 }, // 剧情试玩上山档落点：距种子戏触发圈外沿 1.8m，镜头朝听风台观景台
+      nightroad: { x: -14.8, z: -43.0, yaw: 2.2 }, // 从第五程夜路回听风台的安全落点（不压触发盒）
     },
   },
   'ch4-qingshan': {
@@ -286,8 +300,22 @@ export const LINKS = {
         label: '云海夜市',
         hotspot: { id: 'toMarketA', label: '进云海夜市' },
       },
+      {
+        to: 'ch4-tingfeng',
+        kind: 'stele',
+        x: 11.54,
+        z: 106.8,
+        yaw: 1.735,
+        label: '听风台',
+        halfW: 1.1,
+        halfD: 1.0,
+        hotspot: { id: 'backTingfengFromRoad', label: '回听风台（第四程）' },
+      },
     ],
-    land: { north: { x: -2, z: -78, yaw: Math.PI } },
+    land: {
+      north: { x: -2, z: -78, yaw: Math.PI },
+      south: { x: 13.0, z: 99.0, yaw: 0 },
+    },
   },
   'ch5-market-a': {
     leave: [
@@ -532,7 +560,7 @@ export const LINKS = {
   'ch8-bloodsea': {
     leave: [
       { to: 'ch8-fall', kind: 'stele', x: -6.5, z: 42.2, yaw: Math.PI * 0.9, label: '门隙裂口', hotspot: { id: 'backFall', label: '回门隙裂口' } },
-      { to: 'ch8-stele-maze', kind: 'gate', x: -48.5, z: -41.5, yaw: Math.PI * 0.25, label: '残碑骨道·支线', hotspot: { id: 'toSteleMaze', label: '往残碑骨道（支线）' } },
+      { to: 'ch8-stele-maze', kind: 'gate', x: -48.5, z: -41.5, yaw: Math.PI * 0.25, label: '残石窄缝', hotspot: { id: 'toSteleMaze', label: '残石堆里一道窄石缝' } },
       { to: 'ch8-steps', kind: 'gate', x: 47.6, z: -42.2, yaw: -Math.PI * 0.28, label: '旧门阶退路', hotspot: { id: 'toEscapeSteps', label: '往旧门阶退路' } },
     ],
     land: {
@@ -550,6 +578,25 @@ export const LINKS = {
     },
   },
   // 第九程《抉择》三张专属夜图：两两双向成环互连（契约 leave 全部成对；land 距各门牌 ≥5m 且 |x|,|z|<35 防落地弹回）
+  // 第十程两张终章舞台图：只与彼此互通，不回第九程（想回第九章重选请 Esc 读手动档）
+  'ch10-gate': {
+    leave: [
+      { to: 'ch10-well', kind: 'gate', x: -20.0, z: 16.0, yaw: Math.PI * 0.5, halfW: 1.3, halfD: 1.1, label: '观后祖井旧阵', hotspot: { id: 'ch10ToWellFromGate', label: '往观后祖井·旧碑阵（切镜）' } },
+    ],
+    land: {
+      opening: { x: 0.0, z: 12.0, yaw: 0 },                      // camYaw=0 镜头在南朝北：小武面北 -Z 望向引魂桥与地府魔门
+      fromWell: { x: -15.0, z: 14.0, yaw: -0.64 },               // 镜头在西南，小武面东北望向场心与魔门
+    },
+  },
+  'ch10-well': {
+    leave: [
+      { to: 'ch10-gate', kind: 'gate', x: 16.0, z: 15.0, yaw: Math.PI, halfW: 1.3, halfD: 1.1, label: '来城门隙前', hotspot: { id: 'ch10ToGateFromWell', label: '往门隙前（切镜）' } },
+    ],
+    land: {
+      fromGate: { x: 11.0, z: 13.0, yaw: 0.58 },                 // 镜头在东南偏南，小武面西北看祖井与旧碑阵
+      well: { x: 0.0, z: 5.5, yaw: 0 },                          // camYaw=0 镜头在南朝北，面北看祖井与古碑山门
+    },
+  },
   'ch9-well': {
     leave: [
       { to: 'ch9-night', kind: 'gate', x: 19.0, z: 12.0, yaw: -Math.PI * 0.5, halfW: 1.2, halfD: 1.6, label: '半山冷茶台', hotspot: { id: 'ch9ToNightFromWell', label: '穿月门往半山冷茶台' } },

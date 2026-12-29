@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="zh-CN" translate="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>御剑过场对比 · 动态蒙太奇 vs 视频文件</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: #0b1018; color: #dce6f0; font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+    .topbar { padding: 16px 22px 12px; border-bottom: 1px solid rgba(160,190,220,0.18); background: linear-gradient(180deg, rgba(20,30,44,0.96), rgba(11,16,24,0.92)); }
+    .topbar h1 { margin: 0 0 8px; font-size: 20px; font-weight: 600; letter-spacing: 1px; color: #eef6ff; }
+    .notice { font-size: 13px; line-height: 1.65; color: #aebfd0; margin-bottom: 12px; max-width: 1500px; }
+    .notice b { color: #ffd48a; font-weight: 600; }
+    .btns { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    button { cursor: pointer; border: 1px solid rgba(140,195,235,0.38); background: rgba(34,58,78,0.85); color: #e6f3ff; border-radius: 6px; padding: 9px 16px; font-size: 14px; transition: all .15s; }
+    button:hover { background: rgba(56,94,124,0.95); border-color: rgba(170,225,255,0.75); }
+    button.active { background: rgba(56,128,160,0.9); border-color: #9be4ff; box-shadow: 0 0 0 1px rgba(155,228,255,0.35) inset; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 16px 22px 24px; }
+    .card { background: rgba(18,26,38,0.85); border: 1px solid rgba(130,170,205,0.22); border-radius: 10px; overflow: hidden; }
+    .card-h { padding: 10px 14px; font-size: 14px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; background: rgba(28,40,56,0.9); border-bottom: 1px solid rgba(130,170,205,0.16); }
+    .tag { font-size: 12px; font-weight: 400; color: #9bd8ff; background: rgba(70,140,180,0.18); padding: 3px 8px; border-radius: 4px; }
+    .stage { position: relative; aspect-ratio: 16 / 9; background: #05080d; overflow: hidden; }
+    .stage canvas, .stage video, .stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+    .meta { padding: 9px 14px 12px; font-size: 12px; color: #9fb0c2; line-height: 1.6; min-height: 58px; }
+    /* 全屏单看模式下的落地卡片预览层 */
+    .fs-mask { position: fixed; inset: 0; z-index: 200; background: #05080d; display: none; }
+    .fs-mask.show { display: block; }
+    .fs-close { position: fixed; top: 16px; left: 18px; z-index: 130; }
+    .fs-flight-hud { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 120; color: rgba(220,236,250,0.78); font-size: 13px; letter-spacing: 1px; background: rgba(8,14,22,0.45); padding: 6px 14px; border-radius: 16px; pointer-events: none; }
+    .record-mode .topbar, .record-mode .grid { display: none !important; }
+    .record-mode body, body.record-mode { overflow: hidden; background: #000; }
+    #recordStage { display: none; position: fixed; inset: 0; width: 100vw; height: 100vh; background: #000; }
+    body.record-mode #recordStage { display: block; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <h1>第四章末 → 云海夜市 · 道人御剑过场方案对比</h1>
+    <div class="notice" id="statusNotice">
+      <b>对比说明（已定方案：两者都保留，正式默认 MP4）：</b><br/>
+      <b>A 左栏</b>＝动态蒙太奇备选（1080p 原图实时渲染，性能不好时切换）；<b>B 右栏</b>＝正式默认 MP4 视频文件（<code>public/video/cg/ch5/daozhi-rescue/escort-flight.mp4</code>，当前为 1080p 高清片源）。以后你把更满意的高清 MP4 同名覆盖这个文件，B 和正式游戏默认就自动换片。
+    </div>
+    <div class="btns">
+      <button id="btnSide" class="active">并排同步对比（左蒙太奇 / 右默认 MP4）</button>
+      <button id="btnFullA">全屏单看 A · 动态蒙太奇完整流程</button>
+      <button id="btnFullB">全屏单看 B · 默认 MP4 完整流程</button>
+      <button id="btnFullAi">全屏看 480p AI 试片（仅回看参考）</button>
+      <button id="btnReplaySide">同步重播并排</button>
+    </div>
+  </div>
+
+  <div class="grid" id="sideGrid">
+    <div class="card">
+      <div class="card-h"><span>A · 实时动态蒙太奇（Canvas）</span><span class="tag">曲线运镜 + 视差夜雾 + 剑气流光</span></div>
+      <div class="stage"><canvas id="canvasA" width="1920" height="1080"></canvas></div>
+      <div class="meta" id="metaA">加载中…</div>
+    </div>
+    <div class="card">
+      <div class="card-h"><span>B · 视频文件播放（&lt;video muted&gt;）</span><span class="tag" id="tagB">检测视频源…</span></div>
+      <div class="stage"><video id="videoB" muted playsinline preload="auto"></video></div>
+      <div class="meta" id="metaB">检测视频源…</div>
+    </div>
+  </div>
+
+  <div class="fs-mask" id="fsMask">
+    <button class="fs-close" id="fsClose">‹ 返回对比台</button>
+    <div id="fsContent" style="position:absolute;inset:0"></div>
+  </div>
+  <canvas id="recordStage" width="1920" height="1080"></canvas>
+
+  <script type="module">
+    import '/src/App.css';
+    import {
+      EscortMontageRenderer, ESCORT_FLIGHT_TOTAL, buildLandingSlideData,
+    } from '/src/scenes/game/story/escortMontageCore.js';
+
+    const qs = new URLSearchParams(location.search);
+
+    function probeVideo(src) {
+      return new Promise((resolve) => {
+        const v = document.createElement('video');
+        v.muted = true;
+        v.playsInline = true;
+        v.preload = 'metadata';
+        let settled = false;
+        const timer = setTimeout(() => { if (!settled) { settled = true; try { v.src = ''; } catch {} resolve(null); } }, 4000);
+        v.onloadedmetadata = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve({ src, duration: v.duration, w: v.videoWidth, h: v.videoHeight });
+        };
+        v.onerror = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve(null);
+        };
+        v.src = src;
+      });
+    }
+
+    async function resolveVideoSource() {
+      const base = import.meta.env.BASE_URL || '/wulai/';
+      const candidates = [
+        { label: '正式默认 MP4（escort-flight.mp4）', kind: 'file', urls: [`${base}video/cg/ch5/daozhi-rescue/escort-flight.mp4`] },
+      ];
+      for (const c of candidates) {
+        if (c.kind === 'ai2') {
+          const [a, b] = await Promise.all(c.urls.map(probeVideo));
+          if (a && b) return { ...c, infos: [a, b] };
+        } else {
+          const a = await probeVideo(c.urls[0]);
+          if (a) return { ...c, infos: [a] };
+        }
+      }
+      return null;
+    }
+
+    // ---------------- 全屏播放（A 蒙太奇或 B 视频 + 落地 K01/K02 字幕卡） ----------------
+    let fsStop = null;
+
+    function makeLandingCardsHtml() {
+      return `<div class="cg-cutscene" role="dialog" aria-label="道人赠固魂丹过场">
+        <div class="cg-cutscene__stage">
+          <img class="cg-card__img-under" id="lcUnder" alt="" style="display:none" />
+          <img class="cg-card__img" id="lcImg" alt="" />
+        </div>
+        <div class="cg-cutscene__top">
+          <span class="cg-cutscene__title" id="lcTitle">道人赠固魂丹 · CG 字幕</span>
+          <button type="button" class="cg-cutscene__skip" id="lcSkip">跳过过场 ›</button>
+        </div>
+        <div class="cg-cutscene__caption">
+          <img class="cg-cutscene__face" id="lcFace" alt="" style="display:none" />
+          <div class="cg-cutscene__body">
+            <div class="cg-cutscene__name" id="lcName" style="display:none"></div>
+            <div class="cg-cutscene__text" id="lcText"></div>
+            <div class="cg-cutscene__meta">
+              <span id="lcTip">点击、空格或回车继续</span>
+              <span id="lcCount"></span>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function playLandingCards(container, { onDone, motionLabel }) {
+      container.innerHTML = makeLandingCardsHtml();
+      const { k01, k02 } = buildLandingSlideData();
+      const slides = [k01, k02];
+      const motionCss = { zoomIn: 'cgZoomIn', zoomOut: 'cgZoomOut', panLeft: 'cgPanLeft', panRight: 'cgPanRight' };
+      let sIdx = 0, lIdx = 0, prevSrc = '';
+      const img = document.getElementById('lcImg');
+      const under = document.getElementById('lcUnder');
+      const face = document.getElementById('lcFace');
+      const nameEl = document.getElementById('lcName');
+      const textEl = document.getElementById('lcText');
+      const countEl = document.getElementById('lcCount');
+      document.getElementById('lcTitle').textContent = `${motionLabel} · 落地赠固魂丹 CG`;
+
+      function render() {
+        const s = slides[sIdx];
+        const line = s.lines[lIdx];
+        if (prevSrc && prevSrc !== s.src) {
+          under.src = prevSrc;
+          under.style.display = 'block';
+          under.style.animation = 'cgFade 0.65s ease-out both';
+        } else {
+          under.style.display = 'none';
+        }
+        prevSrc = s.src;
+        img.src = s.src;
+        const dur = Math.max(10, s.lines.length * 5.5).toFixed(1) + 's';
+        img.style.animation = 'none';
+        void img.offsetWidth;
+        img.style.animation = `${prevSrc && under.style.display === 'block' ? 'cgFade, ' : ''}${motionCss[s.motion] || 'cgZoomIn'} ${prevSrc && under.style.display === 'block' ? '0.65s, ' : ''}${dur} ease-out both`;
+        if (line.portrait) { face.src = line.portrait; face.style.display = 'block'; } else { face.style.display = 'none'; }
+        if (line.name) { nameEl.textContent = line.name; nameEl.style.display = 'block'; } else { nameEl.style.display = 'none'; }
+        textEl.textContent = line.text;
+        countEl.textContent = `图 ${sIdx + 1}/${slides.length} · 句 ${lIdx + 1}/${s.lines.length}`;
+      }
+
+      let closed = false;
+      const finish = () => { if (closed) return; closed = true; cleanup(); onDone?.(); };
+      const next = () => {
+        if (closed) return;
+        if (lIdx + 1 < slides[sIdx].lines.length) { lIdx += 1; render(); return; }
+        if (sIdx + 1 < slides.length) { sIdx += 1; lIdx = 0; render(); return; }
+        finish();
+      };
+      const onKey = (e) => {
+        if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); e.stopPropagation(); next(); }
+        else if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(); }
+      };
+      const onClick = (e) => { if (e.target.closest('#lcSkip') || e.target.closest('#fsClose')) return; next(); };
+      function cleanup() {
+        container.removeEventListener('click', onClick);
+        window.removeEventListener('keydown', onKey, true);
+        document.getElementById('lcSkip')?.removeEventListener('click', finish);
+      }
+      container.addEventListener('click', onClick);
+      window.addEventListener('keydown', onKey, true);
+      document.getElementById('lcSkip').addEventListener('click', (e) => { e.stopPropagation(); finish(); });
+      render();
+      return () => { closed = true; cleanup(); };
+    }
+
+    function startFullScreen(kind) {
+      if (fsStop) fsStop();
+      const mask = document.getElementById('fsMask');
+      const content = document.getElementById('fsContent');
+      mask.classList.add('show');
+      let cleanupCurrent = null;
+      let doneCleanup = false;
+
+      const playCards = () => {
+        if (doneCleanup) return;
+        cleanupCurrent?.();
+        cleanupCurrent = playLandingCards(content, {
+          motionLabel: kind === 'montage' ? 'A · 动态蒙太奇' : 'B · 视频文件',
+          onDone: () => { content.innerHTML = `<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at center,#162436,#080d15);gap:18px"><div style="font-size:24px;color:#e8f4ff">过场结束 · 玩家回到夜路 3D 场景（道人立牌继续交底后 12 句）</div><div style="font-size:14px;color:#9fb4c8">上方左上角「返回对比台」可切换另一方案对比</div></div>`; },
+        });
+      };
+
+      if (kind === 'montage') {
+        content.innerHTML = `<canvas id="fsCanvasA" width="1920" height="1080" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000"></canvas><div class="fs-flight-hud" id="fsHud">A · 动态蒙太奇版 · 点击或空格快进下一镜头 · Esc 跳过整段</div>`;
+        const canvas = document.getElementById('fsCanvasA');
+        const r = new EscortMontageRenderer(canvas);
+        r.load().then(() => {
+          let t = 0, last = performance.now(), ended = false;
+          const skipAll = () => { if (!ended) { ended = true; playCards(); } };
+          const onClick = () => { t = t < 3.6 ? 3.6 : ESCORT_FLIGHT_TOTAL; };
+          const onKey = (e) => {
+            if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); e.stopPropagation(); onClick(); }
+            else if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); skipAll(); }
+          };
+          canvas.addEventListener('click', onClick);
+          window.addEventListener('keydown', onKey, true);
+          const loop = (now) => {
+            if (ended) return;
+            const dt = Math.min(0.1, (now - last) / 1000); last = now;
+            t += dt;
+            r.renderAt(t);
+            const hud = document.getElementById('fsHud');
+            if (hud) hud.textContent = `A · 动态蒙太奇版 · 飞行镜头 ${t < 3.6 ? '1/2' : '2/2'} · 点击快进 · Esc 跳过整段`;
+            if (t >= ESCORT_FLIGHT_TOTAL) { ended = true; cleanupR(); playCards(); return; }
+            raf = requestAnimationFrame(loop);
+          };
+          let raf = 0;
+          const cleanupR = () => {
+            cancelAnimationFrame(raf);
+            canvas.removeEventListener('click', onClick);
+            window.removeEventListener('keydown', onKey, true);
+          };
+          raf = requestAnimationFrame(loop);
+          cleanupCurrent = cleanupR;
+        });
+      } else {
+        const base = import.meta.env.BASE_URL || '/wulai/';
+        content.innerHTML = `<video id="fsVideoB" muted playsinline preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000"></video><div class="fs-flight-hud" id="fsHudB">B · 视频文件播放版 · 加载视频中…</div>`;
+        const video = document.getElementById('fsVideoB');
+        let ended = false;
+        let aiSecondPlayed = false;
+        let cleanupV = () => {};
+        const skipAll = () => { if (ended) return; ended = true; cleanupV(); playCards(); };
+        const onKey = (e) => { if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); skipAll(); } };
+        window.addEventListener('keydown', onKey, true);
+
+        const startLocalFile = (src, label) => {
+          video.src = src;
+          video.onended = () => { if (!ended) { ended = true; cleanupV(); playCards(); } };
+          video.onerror = () => { if (!ended) { ended = true; cleanupV(); startFullScreen('montage'); } };
+          video.play().catch(() => {});
+          const hud = document.getElementById('fsHudB');
+          if (hud) hud.textContent = `B · 视频文件播放版（${label}）· 静音播放 · Esc 跳过整段`;
+        };
+
+        (async () => {
+          const targetSrc = kind === 'video-ai'
+            ? `${base}video/cg/ch5/daozhi-rescue/ai-flight-main.mp4`
+            : `${base}video/cg/ch5/daozhi-rescue/escort-flight.mp4`;
+          const localMp4 = await probeVideo(targetSrc);
+          if (localMp4) {
+            startLocalFile(localMp4.src, kind === 'video-ai' ? '480p AI 试片（有灰雾）' : '正式默认 MP4 escort-flight.mp4');
+          } else {
+            const hud = document.getElementById('fsHudB');
+            if (hud) hud.textContent = '未找到 MP4 视频文件（public/video/cg/ch5/daozhi-rescue/escort-flight.mp4）';
+          }
+          cleanupV = () => { video.pause(); video.removeAttribute('src'); window.removeEventListener('keydown', onKey, true); };
+        })();
+        cleanupCurrent = () => { doneCleanup = true; cleanupV(); };
+      }
+
+      fsStop = () => {
+        doneCleanup = true;
+        cleanupCurrent?.();
+        window.removeEventListener('keydown', onKeyClose, true);
+        mask.classList.remove('show');
+        content.innerHTML = '';
+        fsStop = null;
+      };
+      const onKeyClose = (e) => {
+        if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); fsStop(); }
+      };
+      // 外层仅在回到对比台阶段捕获 Esc，避免和卡片内跳过重复
+      setTimeout(() => { if (fsStop) window.addEventListener('keydown', onKeyClose, true); }, 500);
+    }
+
+    document.getElementById('fsClose').addEventListener('click', () => { fsStop?.(); });
+    document.getElementById('btnFullA').addEventListener('click', () => startFullScreen('montage'));
+    document.getElementById('btnFullB').addEventListener('click', () => startFullScreen('video'));
+    document.getElementById('btnFullAi').addEventListener('click', () => startFullScreen('video-ai'));
+
+    // ---------------- 并排循环对比 ----------------
+    let sideState = null;
+
+    async function initSideBySide(loop = true) {
+      const canvasA = document.getElementById('canvasA');
+      const videoB = document.getElementById('videoB');
+      const renderer = new EscortMontageRenderer(canvasA);
+      await renderer.load();
+      const vinfo = await resolveVideoSource();
+
+      if (sideState) cancelAnimationFrame(sideState.raf);
+      let startAt = performance.now();
+      let segIdx = 0;
+
+      if (vinfo) {
+        document.getElementById('tagB').textContent = vinfo.label;
+        const setSeg = (idx) => {
+          segIdx = idx;
+          videoB.src = vinfo.infos[idx].src;
+          videoB.currentTime = 0;
+          videoB.play().catch(() => {});
+        };
+        setSeg(0);
+        videoB.onended = () => {
+          if (vinfo.kind === 'ai2' && segIdx === 0) setSeg(1);
+          else if (loop) { startAt = performance.now(); setSeg(0); }
+        };
+        const fsizeKb = vinfo.infos.reduce((a, x) => a + 0, 0);
+        document.getElementById('metaB').textContent = `来源：${vinfo.label} · 分辨率 ${vinfo.infos.map(i => `${i.w}×${i.h}`).join(' / ')} · 时长 ${vinfo.infos.map(i => i.duration.toFixed(2)).join(' + ')}s · <video muted> 静音播放`;
+        if (!vinfo.label.includes('AI')) {
+          const base = import.meta.env.BASE_URL || '/wulai/';
+          fetch(`${base}video/cg/ch5/daozhi-rescue/escort-flight.mp4`, { method: 'HEAD' }).then(r => {
+            const len = Number(r.headers.get('content-length') || 0);
+            if (len) document.getElementById('metaB').textContent += ` · 文件大小 ${(len / 1024 / 1024).toFixed(2)} MB`;
+          }).catch(() => {});
+        }
+      } else {
+        document.getElementById('tagB').textContent = '视频文件尚未生成';
+        document.getElementById('metaB').textContent = '还没录到本地视频文件：点上方「录制/更新本地视频文件」按钮，约 9 秒后即可在这里播放 <video> 对比。';
+      }
+
+      document.getElementById('metaA').textContent = `引擎：实时 Canvas 逐帧渲染 · 2 镜头交叉淡化（总时长 ${ESCORT_FLIGHT_TOTAL.toFixed(1)}s）+ 3 层视差夜雾 + 剑气流光 · 无预渲染文件体积`;
+
+      let frames = 0, fpsT = performance.now(), fps = 0;
+      const tick = (now) => {
+        const t = (now - startAt) / 1000;
+        const wrapped = t % (ESCORT_FLIGHT_TOTAL + 0.4);
+        renderer.renderAt(Math.min(wrapped, ESCORT_FLIGHT_TOTAL - 0.001));
+        if (loop && t >= ESCORT_FLIGHT_TOTAL + 0.4) startAt = now;
+        frames++;
+        if (now - fpsT >= 1000) {
+          fps = Math.round(frames * 1000 / (now - fpsT));
+          frames = 0; fpsT = now;
+          document.getElementById('metaA').dataset.fps = String(fps);
+        }
+        sideState.raf = requestAnimationFrame(tick);
+      };
+      sideState = { raf: requestAnimationFrame(tick), renderer, restart: () => {
+        startAt = performance.now();
+        if (videoB.src) { videoB.currentTime = 0; videoB.play().catch(() => {}); }
+      } };
+    }
+
+    document.getElementById('btnSide').addEventListener('click', () => initSideBySide(true));
+    document.getElementById('btnReplaySide').addEventListener('click', () => sideState?.restart());
+
+    initSideBySide(true);
+  </script>
+</body>
+</html>

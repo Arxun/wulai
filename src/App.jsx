@@ -19,6 +19,7 @@ import { usePageBox } from './lib/hooks/usePageBox';
 import { computeMobileViewLayout, isPortraitViewport, mobileCanvasKey } from './scenes/game/mobile/mobileViewLayout';
 import './App.css';
 import './scenes/game/ui/gameUi.css';
+import './scenes/game/ui/heroHud.css';
 
 const GameCanvasInner = lazy(() => import('./scenes/game/GameCanvasInner'));
 const GameModeUi = lazy(() => import('./scenes/game/GameModeUi'));
@@ -307,10 +308,14 @@ export default function App() {
         */}
         {!isGame && <span className="tag">{cfg.tag}</span>}
 
-        <ControlPanel items={panelItems} keyboardFocus={!isGame} className={rigPreview ? 'panel rig-panel' : 'panel'} />
-        <div className="hint">
-          {rigPreview && rigAction === 'control' ? 'WASD / 方向键移动 · Shift 小跑 · 空格跳跃' : cfg.hint}
-        </div>
+        {!isGame && (
+          <>
+            <ControlPanel items={panelItems} keyboardFocus={!isGame} className={rigPreview ? 'panel rig-panel' : 'panel'} />
+            <div className="hint">
+              {rigPreview && rigAction === 'control' ? 'WASD / 方向键移动 · Shift 小跑 · 空格跳跃' : cfg.hint}
+            </div>
+          </>
+        )}
       </div>
     </>
   );
@@ -342,12 +347,10 @@ export default function App() {
     <div ref={pageRef} className={`page${urlParam.string('ui') === '0' ? ' noui' : ''}${mobileGame ? ' mobile-game' : ''}`}>
       {mobileGame ? (
         <Suspense fallback={null}>
-          <>
+          <MobileViewRotator enabled layout={mobileViewLayout}>
             <MobileRotateFab onRotate={() => setViewRotation((d) => (d + 90) % 360)} />
-            <MobileViewRotator enabled layout={mobileViewLayout}>
-              {body}
-            </MobileViewRotator>
-          </>
+            {body}
+          </MobileViewRotator>
         </Suspense>
       ) : (
         body

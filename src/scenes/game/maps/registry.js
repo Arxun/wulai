@@ -35,6 +35,8 @@ export const MAPS = {
   'ch9-well': { id: 'ch9-well', label: '观后古井·夜井台', load: () => import('./ch9-well') },
   'ch9-night': { id: 'ch9-night', label: '观外冷茶·抉择庭院', load: () => import('./ch9-night') },
   'ch9-pine': { id: 'ch9-pine', label: '山门外·老松石阶', load: () => import('./ch9-pine') },
+  'ch10-gate': { id: 'ch10-gate', label: '来城门楼·门隙前', load: () => import('./ch10-gate') },
+  'ch10-well': { id: 'ch10-well', label: '观后祖井·旧碑阵（晨）', load: () => import('./ch10-well') },
 };
 
 export const DEFAULT_MAP_ID = 'banshan';

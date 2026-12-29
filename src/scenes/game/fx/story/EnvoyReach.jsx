@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { FxLight } from '../FxLight';
 import { endStoryFx } from '../storyFxStore';
 import { makeFxBatch } from '../../skills/fx/fxBatch';
+import { additiveMaterial as addMat } from '../../skills/fx/additiveMaterial';
 
 /**
  * 金光探喉：从仙使胸口伸向青芜，到她面前被斜里的风切断。
@@ -15,17 +16,6 @@ import { makeFxBatch } from '../../skills/fx/fxBatch';
 const { clamp } = THREE.MathUtils;
 const Y_AXIS = new THREE.Vector3(0, 1, 0);
 const MOTES = 14;
-
-function addMat(color, opacity = 0) {
-  return new THREE.MeshBasicMaterial({
-    color,
-    transparent: true,
-    opacity,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-  });
-}
 
 export default function EnvoyReach({ inst }) {
   const beam = useRef();
@@ -65,6 +55,7 @@ export default function EnvoyReach({ inst }) {
       for (const m of Object.values(mat)) m.dispose();
       batch.motes.mesh.geometry.dispose();
       batch.motes.mesh.material.dispose();
+      batch.motes.mesh.dispose?.();
     },
     [geo, mat, batch],
   );

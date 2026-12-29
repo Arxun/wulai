@@ -12,6 +12,7 @@ import {
   tryWhirl as rawWhirl,
   tryWulai as rawWulai,
 } from '../../../lib/animation/combatMoves';
+import { physicalUnlockStatus } from './skillUnlocks';
 
 export {
   MOVES,
@@ -46,11 +47,13 @@ export function tryLightAttack(world, opts) {
 
 export function trySkill(world) {
   if (attackRestraintHook && attackRestraintHook('skill', [world])) return false;
+  if (!physicalUnlockStatus('heavy').ok) return false;
   return rawSkill(world);
 }
 
 export function tryWhirl(world) {
   if (attackRestraintHook && attackRestraintHook('whirl', [world])) return false;
+  if (!physicalUnlockStatus('whirl').ok) return false;
   return rawWhirl(world);
 }
 

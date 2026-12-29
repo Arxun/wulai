@@ -4,6 +4,8 @@ import { combat } from '../stores/combatStore';
 import { vehicle } from '../vehicles/runtime';
 import { ETERU_SKILL_DEFS } from '../skills/eteru/eteruSkillDefs';
 import { getEteruCd, requestEteruSkill } from '../skills/eteru/eteruSkillRuntime';
+import { eteruUnlockStatus } from '../skills/skillUnlocks';
+import { matCount } from '../story/relics';
 
 /** 读取手机术法盘的轻量快照（100ms 刷新，只在面板打开时高频刷新冷却）。 */
 export default function MobileSpellWheel() {
@@ -43,17 +45,18 @@ export default function MobileSpellWheel() {
             <div className="spell-wheel-grid">
               {ETERU_SKILL_DEFS.map((d) => {
                 const cd = snap.cds[d.key] || 0;
+                const us = eteruUnlockStatus(d);
                 const cdFrac = cd > 0 ? Math.min(1, cd / Math.max(1, d.cd)) : 0;
-                const lowMp = snap.mp < d.mp;
-                const disabled = snap.dead || cd > 0.05;
+                const lowMp = us.ok && snap.mp < d.mp;
+                const disabled = snap.dead || (us.ok && cd > 0.05);
                 return (
                   <button
                     key={d.key}
                     type="button"
-                    className={`spell-wheel-item${lowMp ? ' is-lowmp' : ''}${disabled ? ' is-cd' : ''}`}
+                    className={`spell-wheel-item${lowMp ? ' is-lowmp' : ''}${disabled ? ' is-cd' : ''}${!us.ok ? ' is-locked' : ''}`}
                     style={{ '--sp-c': d.color }}
-                    aria-label={`${d.name}${cd > 0.05 ? ` 冷却${Math.ceil(cd)}秒` : ''}`}
-                    title={`${d.name} · 耗蓝 ${d.mp}`}
+                    aria-label={`${d.name}${!us.ok ? ' 未解锁' : cd > 0.05 ? ` 冷却${Math.ceil(cd)}秒` : ''}`}
+                    title={!us.ok ? `${d.name} · ${us.how || us.hint}` : `${d.name} · 耗蓝 ${d.mp}${d.costMat ? ` · 每次耗 1 陨星令（余 ${matCount(d.costMat)}）` : ''}`}
                     disabled={disabled}
                     onPointerDown={(e) => {
                       e.preventDefault();
@@ -63,11 +66,11 @@ export default function MobileSpellWheel() {
                   >
                     <span className="spell-wheel-ico">
                       <GameIcon name={d.icon} color={d.color} className="spell-wheel-icon" />
-                      {cdFrac > 0 && <span className="mobile-cd-sweep" style={{ '--cd-frac': cdFrac }} />}
-                      {cd > 0.05 && <span className="spell-wheel-cd">{Math.ceil(cd)}</span>}
-                      <em className="spell-wheel-mp">{d.mp}</em>
+                      {cdFrac > 0 && us.ok && <span className="mobile-cd-sweep" style={{ '--cd-frac': cdFrac }} />}
+                      {cd > 0.05 && us.ok && <span className="spell-wheel-cd">{Math.ceil(cd)}</span>}
+                      <em className="spell-wheel-mp">{us.ok ? d.mp : us.shortTag}</em>
                     </span>
-                    <span className="spell-wheel-name">{d.name}</span>
+                    <span className="spell-wheel-name">{d.name}{d.costMat && us.ok ? `(${matCount(d.costMat)})` : ''}</span>
                   </button>
                 );
               })}

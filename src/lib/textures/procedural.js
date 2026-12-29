@@ -45,7 +45,8 @@ function paint(pixel, { colorSpace = THREE.SRGBColorSpace, size = SIZE } = {}) {
 }
 
 /** 可平铺的噪声（对坐标取模，让贴图首尾相接） */
-const tileNoise = (x, y, freq, seed, size = SIZE) => {
+const _tileGridCache = new Map();
+function tileNoiseRaw(x, y, freq, seed, size) {
   const f = freq;
   const u = (x / size) * f;
   const v = (y / size) * f;
@@ -57,6 +58,23 @@ const tileNoise = (x, y, freq, seed, size = SIZE) => {
   const sx = x / size;
   const sy = y / size;
   return a * (1 - sx) * (1 - sy) + b * sx * (1 - sy) + c * (1 - sx) * sy + d * sx * sy;
+}
+
+// 整数像素坐标的可平铺噪声预存为网格：map 与 bump 以及多层噪声叠加时不再重复算 4 点 valueNoise2（像素值与逐次重算完全一致）
+const tileNoise = (x, y, freq, seed, size = SIZE) => {
+  if (Number.isInteger(x) && Number.isInteger(y) && x >= 0 && x < size && y >= 0 && y < size) {
+    const key = freq * 100000 + seed * 100 + size / 16;
+    let grid = _tileGridCache.get(key);
+    if (!grid) {
+      grid = new Float32Array(size * size);
+      for (let gy = 0; gy < size; gy++) {
+        for (let gx = 0; gx < size; gx++) grid[gy * size + gx] = tileNoiseRaw(gx, gy, freq, seed, size);
+      }
+      _tileGridCache.set(key, grid);
+    }
+    return grid[y * size + x];
+  }
+  return tileNoiseRaw(x, y, freq, seed, size);
 };
 
 const grey = (v) => [v, v, v];
@@ -116,9 +134,14 @@ export function fabricTextures(kind) {
   if (cache.has(kind)) return cache.get(kind);
   const fn = SHADERS[kind];
   if (!fn) throw new Error(`未知材质：${kind}`);
+  // 亮度函数每像素只算一次，map 与 bump 共用（原先 paint 两次各算一遍 fn，白做一倍噪声采样）
+  const shades = new Float32Array(SIZE * SIZE);
+  for (let y = 0; y < SIZE; y++) {
+    for (let x = 0; x < SIZE; x++) shades[y * SIZE + x] = fn(x, y);
+  }
   const result = {
-    map: paint((x, y) => grey(fn(x, y))),
-    bump: paint((x, y) => grey(fn(x, y)), { colorSpace: THREE.NoColorSpace }),
+    map: paint((x, y) => grey(shades[y * SIZE + x])),
+    bump: paint((x, y) => grey(shades[y * SIZE + x]), { colorSpace: THREE.NoColorSpace }),
   };
   cache.set(kind, result);
   return result;
@@ -135,19 +158,21 @@ export function skinTextures({ ruddy = 0.1 } = {}) {
   const rnd = mulberry32(99);
   // 少量毛孔 / 小痣的位置
   const pores = Array.from({ length: 900 }, () => [Math.floor(rnd() * SIZE), Math.floor(rnd() * SIZE), rnd()]);
-  const poreMap = new Map(pores.map(([x, y, s]) => [`${x},${y}`, s]));
+  // 用平铺下标的 TypedArray 代替字符串 key Map：65k 像素 × 2 次采样不再分配 13 万个临时字符串（数值与原式逐一相等）
+  const poreBuf = new Float32Array(SIZE * SIZE).fill(-1);
+  for (const [px, py, ps] of pores) poreBuf[py * SIZE + px] = ps;
   const pixel = (x, y) => {
     const blotch = fbm2(x / 64, y / 64, { seed: 4, octaves: 3 });
     const red = Math.max(0, blotch - 0.45) * 2 * ruddy;
     const yellow = (tileNoise(x, y, 6, 21) - 0.5) * 0.06;
-    const pore = poreMap.get(`${x},${y}`);
-    const dark = pore !== undefined ? (pore > 0.97 ? 0.16 : 0.05) : 0;
+    const pore = poreBuf[y * SIZE + x];
+    const dark = pore >= 0 ? (pore > 0.97 ? 0.16 : 0.05) : 0;
     const fine = (tileNoise(x, y, 90, 17) - 0.5) * 0.04;
     return [1 - dark + fine, 1 - red * 0.9 - dark + yellow + fine, 1 - red * 1.3 - dark - yellow * 0.6 + fine];
   };
   const bumpPixel = (x, y) => {
-    const pore = poreMap.get(`${x},${y}`);
-    return grey(0.7 + (tileNoise(x, y, 80, 18) - 0.5) * 0.25 - (pore !== undefined ? 0.25 : 0));
+    const pore = poreBuf[y * SIZE + x];
+    return grey(0.7 + (tileNoise(x, y, 80, 18) - 0.5) * 0.25 - (pore >= 0 ? 0.25 : 0));
   };
   const result = {
     map: paint(pixel),

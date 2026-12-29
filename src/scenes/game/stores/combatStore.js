@@ -1,6 +1,7 @@
 import { MOVES, resetMoves } from '../../../lib/animation/combatMoves';
 import { innerBuffModifiers } from '../skills/buff/buffSkillDefs';
 import { getMapId } from '../maps/registry';
+import { isPlayerInvulnerable, resetBackstep } from './dodgeStore';
 import {
   ACCESSORIES,
   ACCESSORY_ORDER,
@@ -68,6 +69,7 @@ export const WEAPONS = {
   ember: { id: 'ember', name: '赤焰矛', atk: 76, color: '#ff7a2a', plate: '/props/ui/gear-ember.png', hint: '矛尖一直在烧', desc: '矛尖常年烧着。靠近时能感到热气，刺中会多带一层灼痛。' },
   storm: { id: 'storm', name: '雷纹刀', atk: 118, color: '#9ecbff', plate: '/props/ui/gear-storm.png', hint: '刃上走着细雷', desc: '刀身刻着雷纹，挥起来有细碎的电光顺着刃走。' },
   blood: { id: 'blood', name: '血棘魔剑', atk: 156, color: '#ff2040', plate: '/props/ui/gear-blood.png', hint: '刃上长着会动的血刺', desc: '剑脊上生着会动的血刺。拿着它的时候，手心总是热的。' },
+  zangmen: { id: 'zangmen', name: '血狱·葬门', atk: 228, color: '#e52648', plate: '/props/ui/gear-zangmen.png', hint: '血棘之上，暗金骨锁缠刃的无铭魔剑', desc: '沉在残碑迷宫碑后暗室里的终极魔剑，比血棘魔剑更暴戾。被动「血煞狂潮」：连续挥砍叠狂潮层数增伤（4 秒内续上，最高 5 层每层 +6% 伤害），暴击爆出暗红血刺波及近身敌人，挥砍伤害 3% 吸血。' },
 };
 
 export const WEAPON_ORDER = ['wood', 'iron', 'frost', 'ember', 'storm', 'blood'];
@@ -210,7 +212,70 @@ export const loot = [];
 /** 头顶飘字。FloatTexts.jsx 每帧读这份。 */
 export const floats = [];
 
-/** 打击感：镜头震动 / 顿帧 / 人物击退 */
+/** 局部顿帧四档（秒）：参考动作游戏常用 22/32/44/50ms 窗口，顿的是交手的双方而不是全场景 */
+export const HITSTOP = Object.freeze({
+  guard: 0.022,
+  hit: 0.032,
+  finisher: 0.044,
+  knockdown: 0.05,
+});
+/** 主角单次顿帧上限：任何调用方都不许把主角完全冻结超过 50ms */
+export const MAX_PLAYER_HITSTOP = 0.05;
+
+/** 玩家命中怪物时主角自身的顿帧档位（格挡目标 / 多段旋斩 / 大招扫场不卡自己节奏） */
+export function playerHitstopForMove({ moveId = '', mult = 1, crit = false, guarded = false, kill = false } = {}) {
+  if (guarded) return HITSTOP.guard;
+  if (moveId === 'wulai') return 0;
+  if (kill) return HITSTOP.knockdown;
+  if (moveId === 'whirl') return HITSTOP.guard;
+  if (crit || mult >= 1.5) return HITSTOP.finisher;
+  return HITSTOP.hit;
+}
+
+/** 玩家命中时目标怪物自身的顿帧档位（击杀目标不挂顿帧，尸体按正常时钟消散） */
+export function monsterHitstopForHit({ mult = 1, crit = false, guarded = false } = {}) {
+  if (guarded) return HITSTOP.guard;
+  if (crit || mult >= 1.5) return HITSTOP.finisher;
+  return HITSTOP.hit;
+}
+
+/**
+ * 精确消耗一段冻结时间：从本帧可用时间里扣掉 pause，剩余时间交还给本帧继续跑，绝不多扣也不少扣。
+ * @returns {{ left: number, dt: number, frozen: boolean }} left 剩余顿帧秒数；dt 本帧实际可用秒数；frozen 本帧是否完全冻结
+ */
+export function consumeFreeze(remaining, stepSeconds) {
+  const hs = Math.max(0, Number(remaining) || 0);
+  const step = Math.min(0.05, Math.max(0, Number(stepSeconds) || 0));
+  if (hs <= 0 || step <= 0) return { left: hs, dt: step, frozen: false };
+  const used = Math.min(hs, step);
+  const left = hs - used <= 1e-9 ? 0 : hs - used;
+  const dt = Math.max(0, step - used);
+  return { left, dt, frozen: dt <= 1e-7 };
+}
+
+/** 消耗主角自身顿帧（存于 fx.stop）；bypass（大招霸体/开车）时清空顿帧并不打断动作 */
+export function consumePlayerHitstop(dtRaw, { bypass = false } = {}) {
+  if (bypass) {
+    fx.stop = 0;
+    return { dt: Math.min(0.05, Math.max(0, Number(dtRaw) || 0)), frozen: false };
+  }
+  const r = consumeFreeze(fx.stop, dtRaw);
+  fx.stop = r.left;
+  return r;
+}
+
+/** 消耗单只怪物的局部顿帧（存于 m.hitstop）；死亡怪清掉顿帧不冻结尸体消散 */
+export function consumeMonsterHitstop(m, dtRaw) {
+  if (!m || m.dead) {
+    if (m) m.hitstop = 0;
+    return { dt: Math.min(0.05, Math.max(0, Number(dtRaw) || 0)), frozen: false };
+  }
+  const r = consumeFreeze(m.hitstop, dtRaw);
+  m.hitstop = r.left;
+  return r;
+}
+
+/** 打击感：镜头震动 / 主角局部顿帧 / 人物击退（stop 只影响主角自己，不再假装全局慢动作） */
 export const fx = {
   shake: 0,
   stop: 0,
@@ -226,6 +291,7 @@ let lootUid = 1;
 let floatUid = 1;
 
 export function resetCombat() {
+  resetBackstep();
   combat.level = 1;
   combat.xp = 0;
   combat.hp = BASE.hp;
@@ -313,8 +379,29 @@ function computeLiveStatsWithGear(equip) {
   };
 }
 
+// 面板数值只取决于离散装备/等级/永久药与「增益是否 >0」（剩余秒数不进公式），标量签名缓存后零分配直接复用。
+// 维护约束：以后若在 computeLiveStatsWithGear 中新增影响面板数值的变量（如新加攻 buff 键），必须把它的生效状态同步加进下方签名比较，否则缓存不刷新。
+let _lsCache = null;
 export function liveStats() {
-  return computeLiveStatsWithGear({ weapon: combat.weapon, armor: combat.armor, accessory: combat.accessory });
+  const p = combat.permanent || {};
+  const b = combat.buffs || {};
+  const ib = combat.innerBuffs || {};
+  const bA = (b.atk || 0) > 0, bD = (b.def || 0) > 0, bH = (b.maxHp || 0) > 0;
+  const iI = (ib.ironBody || 0) > 0, iS = (ib.sharpEdge || 0) > 0, iR = (ib.springRenew || 0) > 0, iQ = (ib.qiFlow || 0) > 0;
+  if (_lsCache
+    && _lsCache.level === combat.level && _lsCache.weapon === combat.weapon && _lsCache.armor === combat.armor && _lsCache.accessory === combat.accessory
+    && _lsCache.pHp === (p.maxHp || 0) && _lsCache.pMp === (p.maxMp || 0) && _lsCache.pAtk === (p.atk || 0) && _lsCache.pDef === (p.def || 0)
+    && _lsCache.bA === bA && _lsCache.bD === bD && _lsCache.bH === bH && _lsCache.iI === iI && _lsCache.iS === iS && _lsCache.iR === iR && _lsCache.iQ === iQ) {
+    return _lsCache.result;
+  }
+  const result = Object.freeze(computeLiveStatsWithGear({ weapon: combat.weapon, armor: combat.armor, accessory: combat.accessory }));
+  _lsCache = {
+    result,
+    level: combat.level, weapon: combat.weapon, armor: combat.armor, accessory: combat.accessory,
+    pHp: p.maxHp || 0, pMp: p.maxMp || 0, pAtk: p.atk || 0, pDef: p.def || 0,
+    bA, bD, bH, iI, iS, iR, iQ,
+  };
+  return result;
 }
 
 /** 预览把某件装备穿上后的面板数值（不改 combat 状态；换装对比用，公式与 liveStats 完全一致）。 */
@@ -342,11 +429,13 @@ export function mpRegenRate() {
 }
 
 /** 每帧扣临时增益药的剩余时间；药效结束时把临时上限收回并 clamp 当前血蓝。 */
+const BUFF_TICK_KEYS = Object.freeze(['atk', 'def', 'maxHp', 'mpRegen', 'speed', 'cleanse']);
+
 export function tickBuffs(dt) {
   const buffs = combat.buffs;
   if (!buffs || !(dt > 0)) return;
   let ended = false;
-  for (const key of ['atk', 'def', 'maxHp', 'mpRegen', 'speed', 'cleanse']) {
+  for (const key of BUFF_TICK_KEYS) {
     if ((buffs[key] || 0) > 0) {
       buffs[key] = Math.max(0, buffs[key] - dt);
       if (buffs[key] === 0) ended = true;
@@ -455,10 +544,20 @@ export function rollDamage(atk, def) {
 /** 玩家出手的暴击：直接命中的普攻、技能、大招才吃，持续灼烧不吃暴击。 */
 export const PLAYER_CRIT_RATE = 0.16;
 export const PLAYER_CRIT_MULT = 1.65;
+/** 金刚护体与锐金诀同时生效时的共鸣暴击率加成（+10%）。 */
+export const DUAL_INNER_CRIT_BONUS = 0.1;
+
+export function dualInnerResonanceActive(buffs = combat.innerBuffs) {
+  return (buffs?.ironBody || 0) > 0 && (buffs?.sharpEdge || 0) > 0;
+}
+
+export function playerCritRateBonus() {
+  return dualInnerResonanceActive() ? DUAL_INNER_CRIT_BONUS : 0;
+}
 
 export function rollPlayerHit(atk, def, critBonus = 0) {
   const base = rollDamage(atk, def);
-  const crit = Math.random() < Math.min(0.55, PLAYER_CRIT_RATE + critBonus);
+  const crit = Math.random() < Math.min(0.55, PLAYER_CRIT_RATE + critBonus + playerCritRateBonus());
   return {
     dmg: crit ? Math.max(base + 1, Math.round(base * PLAYER_CRIT_MULT)) : base,
     crit,
@@ -485,6 +584,7 @@ export function gainXp(amount) {
 
 export function takeHit(dmg, from) {
   if (combat.dead) return;
+  if (isPlayerInvulnerable()) return; // 后撤步无敌帧：不掉血、不弹受击飘字、不震屏红屏
   const guarded = Boolean(world.lock || world.move === 'wulai');
   const dealt = guarded ? Math.max(1, Math.round(dmg * 0.5)) : dmg;
   combat.hp = Math.max(0, combat.hp - dealt);
@@ -510,7 +610,7 @@ export function takeHit(dmg, from) {
   if (world.lock) {
     bang({ shake: 0.1, stop: 0 });
   } else {
-    bang({ shake: 0.24, stop: 0.05 });
+    bang({ shake: 0.24, stop: HITSTOP.hit });
   }
   if (combat.hp <= 0) {
     combat.dead = true;
@@ -526,7 +626,7 @@ export function takeHit(dmg, from) {
     world.move = '';
     world.swing = 0;
     world.heavy = 0;
-    bang({ shake: 0.32, stop: 0.08 });
+    bang({ shake: 0.32, stop: HITSTOP.knockdown });
   }
 }
 
@@ -736,19 +836,42 @@ export function tryPickup(x, z) {
 }
 
 const FLOAT_LIFE = { enemy: 0.84, skill: 1.0, crit: 1.16, dot: 0.74, taken: 0.96 };
+/** 飘字池上限：与 FloatTexts 的 sprite 数量一致。永远只保留最新 N 条，杜绝新伤害飘字排在池外不显示。 */
+export const FLOAT_MAX_ACTIVE = 36;
+
+/** 返回当前应当渲染的最新一批飘字（兜底防止外部塞入超过上限时把新数字挤到池外）。 */
+export function newestFloats(list, max = FLOAT_MAX_ACTIVE) {
+  if (!Array.isArray(list) || !list.length) return [];
+  return list.slice(Math.max(0, list.length - max));
+}
 
 /**
  * 头顶飘字。opts:
  *   style  enemy 普攻 / skill 技能 / crit 暴击 / dot 灼烧 / taken 玩家挨打
  *   label  小字标签（如技能名、「暴击」）
+ *   life   可选自定义存活秒数（多段技能用它错开寿命让各段数字同屏可读）
  *   crit   是否暴击（额外的星芒与镜头反馈）
- * 同一点短时间内连续出字时，自动绕开一点，避免糊成一团。
+ * 同一点还在亮着的飘字会横向扇形错开，避免后一段直接盖在前一段数字上。
  */
 export function spawnFloat(x, y, z, text, color, scale = 1, opts = {}) {
   const style = opts.style || 'enemy';
-  const stack = floats.filter((f) => f.age < 0.5 && Math.hypot(f.x - x, f.z - z) < 0.9).length;
-  const ang = stack * 2.39996;
-  const rad = stack ? 0.15 + Math.min(0.34, stack * 0.065) : 0;
+  // 仍在可见期内的同点飘字都计入堆叠，避免 0.5~1.3 秒后接上的下一段雷直接叠在前一段脸上
+  const stack = floats.filter((f) => f.age < Math.min(1.5, (f.life || 1) * 0.85) && Math.hypot(f.x - x, f.z - z) < 1.1).length;
+  let ox, oy, oz;
+  if (stack === 0) {
+    ox = (Math.random() - 0.5) * 0.12;
+    oy = 0;
+    oz = (Math.random() - 0.5) * 0.08;
+  } else {
+    // 1 左、2 右、3 更左、4 更右……横向拉开足够间距让大数字与小标签互不遮挡
+    const dir = stack % 2 === 1 ? -1 : 1;
+    const lane = Math.floor(stack / 2);
+    ox = dir * (0.78 + lane * 0.72) + (Math.random() - 0.5) * 0.04;
+    oy = 0;
+    oz = 0;
+  }
+  // 先淘汰最老的，再入队：保证 floats 数组长度恒 <= FLOAT_MAX_ACTIVE，末尾永远是最新伤害
+  while (floats.length >= FLOAT_MAX_ACTIVE) floats.shift();
   floats.push({
     uid: floatUid++,
     x,
@@ -762,11 +885,10 @@ export function spawnFloat(x, y, z, text, color, scale = 1, opts = {}) {
     style,
     label: opts.label || '',
     crit: Boolean(opts.crit),
-    ox: opts.ox ?? Math.cos(ang) * rad + (Math.random() - 0.5) * 0.14,
-    oy: opts.oy ?? (stack ? 0.08 + (stack % 3) * 0.1 : 0),
-    oz: opts.oz ?? Math.sin(ang) * rad + (Math.random() - 0.5) * 0.1,
+    ox: opts.ox ?? ox,
+    oy: opts.oy ?? oy,
+    oz: opts.oz ?? oz,
   });
-  if (floats.length > 40) floats.shift();
 }
 
 export function noteHit(x, y, z, dx, dz, crit = false) {
@@ -776,9 +898,10 @@ export function noteHit(x, y, z, dx, dz, crit = false) {
   if (fx.sparks.length > 10) fx.sparks.shift();
 }
 
-export function bang({ shake = 0.16, stop = 0.04, knockX = 0, knockZ = 0 } = {}) {
+export function bang({ shake = 0.16, stop = 0, knockX = 0, knockZ = 0 } = {}) {
   fx.shake = Math.max(fx.shake, shake);
-  fx.stop = Math.max(fx.stop, stop);
+  // 纯击退调用不传 stop 时不应误触发顿帧；显式传入的顿帧也夹紧到上限保护主角手感
+  if (stop > 0) fx.stop = Math.min(MAX_PLAYER_HITSTOP, Math.max(fx.stop, stop));
   fx.knockX += knockX;
   fx.knockZ += knockZ;
 }

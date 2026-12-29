@@ -4,7 +4,10 @@ import { craterHit, hitTest, moveOf, MOVES } from '../../../lib/animation/combat
 import {
   bang,
   combat,
+  HITSTOP,
+  monsterHitstopForHit,
   noteHit,
+  playerHitstopForMove,
   fx,
   gainXp,
   liveStats,
@@ -16,10 +19,15 @@ import {
   world,
 } from '../stores/combatStore';
 import { mapHalf, pickMonsterSpot, terrainHeight } from '../maps/ground';
+import { getMapId } from '../maps/registry';
+import { isPlayerInvulnerable } from '../stores/dodgeStore';
+import { getMonsterPack } from './pack';
+import { zangmenPassive } from '../equipment/zangmenPassive';
 /** 只引 runtime，避免经 vehicles/index 拉起 Su7Car 与 DriverBust 的循环依赖 */
 import { vehicle } from '../vehicles/runtime';
 import { MONSTER_KINDS } from './kinds';
 import { rollStoryMats } from '../story/relics';
+import { rollMeteorIronDrop } from './meteorDrop';
 
 export const DEATH_FADE = 3;
 const HP_BAR_DIST = 42;
@@ -28,19 +36,25 @@ const FAR_SIM = 78;
 export const RIG_ATTACK = { dur: 28 / 30, hit: 16 / 30 };
 
 function strikePlayer(m, spec, dist, tx, tz, resetCd = true) {
+  if (isPlayerInvulnerable()) return; // 后撤步无敌帧直接穿过怪物近战，不掉血不减速
   const dmg = rollDamage(spec.atk, liveStats().def);
   const nx = tx / Math.max(dist, 0.2);
   const nz = tz / Math.max(dist, 0.2);
+  const playerArmored = Boolean(world.lock || world.move === 'wulai');
   takeHit(dmg, { x: m.x, z: m.z });
   if (m.kind === 'moss' || m.kind === 'mistVine') {
     const resist = liveStats().slowResist || 0;
     combat.slow = Math.max(combat.slow, 3.2 * (1 - resist));
   }
   if (!world.lock) bang({ knockX: nx * 6.4, knockZ: nz * 6.4 });
+  // 交手的另一方也轻微顿一下：怪砍中霸体玩家自己吃 22ms 反震顿帧，砍实则双方同顿 32ms；外部 AI 驱动的 Boss 不改其节奏
+  if (!isScriptedDrive(m)) m.hitstop = Math.max(m.hitstop || 0, playerArmored ? HITSTOP.guard : HITSTOP.hit);
   if (resetCd) m.cd = spec.cd;
 }
 
 function tickRigAttack(m, spec, dist, tx, tz, dt) {
+  // 顿帧冻结帧（dt=0）不推进前摇、不触发命中，也不在冻结帧里新开招
+  if (dt <= 0) return;
   m.swing = Math.max(0, (m.swing || 0) - dt);
   if (m.swing <= 0 && dist < spec.range && m.cd <= 0) {
     m.swing = RIG_ATTACK.dur;
@@ -73,7 +87,7 @@ export function damageFloatLook(mv, crit) {
 
 /** 怪物血条：受击时留下一条浅色的延迟扣血，过一小会儿再收掉。 */
 export function advanceBarState(m, spec, dt) {
-  const hp = Math.max(0, Math.min(1, m.hp / spec.hp));
+  const hp = Math.max(0, Math.min(1, m.hp / (m.hpMax || spec.hp)));
   if (m.barPrev == null) {
     m.barPrev = hp;
     m.barLag = hp;
@@ -102,12 +116,12 @@ export function advanceBarState(m, spec, dt) {
  * 死亡变灰 / 淡出不在这里改材质：Monsters 合批时按 m.dead、m.fade 决定走哪一批。
  * @param refs {{ group, body, bar, fill }} 可能尚未 mount
  */
-const MANAGED_HIDDEN_AIS = new Set(['ch8Lord', 'ch9Boss', 'ch9Pin', 'ch9Add']);
-const SCRIPTED_DRIVEN_AIS = new Set(['ch8Lord', 'ch9Boss', 'ch9Pin']);
+const MANAGED_HIDDEN_AIS = new Set(['ch8Lord', 'ch9Boss', 'ch9Pin', 'ch9Add', 'ch7Boss']);
+const SCRIPTED_DRIVEN_AIS = new Set(['ch8Lord', 'ch9Boss', 'ch9Pin', 'ch7Boss']);
 function isManagedHide(m) { return MANAGED_HIDDEN_AIS.has(m.bossAi); }
 function isScriptedDrive(m) { return SCRIPTED_DRIVEN_AIS.has(m.bossAi); }
 
-export function tickMonster(m, refs, { dt, dtRaw, camera, frame }) {
+export function tickMonster(m, refs, { dt, dtRaw, camera, frame, frozen = false }) {
   const group = refs.group?.current;
   const body = refs.body?.current;
   const bar = refs.bar?.current;
@@ -156,7 +170,12 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame }) {
     if (bar) bar.visible = false;
     if (m.respawn <= 0 && !m.noRespawn) {
       const anchor = spec.boss && spec.zone?.anchor;
-      if (anchor) {
+      if (m.respawnAtHome) {
+        // 地图指定「回驻守点定时刷新」（如第5/6章精摆小怪）：严格在原 homeX/homeZ 满血复活，不去全图随机挑点掉下栈道
+        m.x = m.homeX;
+        m.z = m.homeZ;
+        m.y = terrainHeight(m.x, m.z);
+      } else if (anchor) {
         m.x = anchor[0];
         m.z = anchor[1];
         m.y = terrainHeight(m.x, m.z);
@@ -176,8 +195,9 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame }) {
           m.y = terrainHeight(m.x, m.z);
         }
       }
-      m.hp = spec.hp;
+      m.hp = m.hpMax || spec.hp;
       m.dead = false;
+      m.hitstop = 0;
       m.fade = 0;
       m.cd = 1;
       m.hurt = 0;
@@ -204,9 +224,10 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame }) {
     if (frame % 4 !== m.id % 4) return;
   }
 
+  // cd / hurt / stun 都走局部缩放后的 dt：顿帧期间冷却与硬直不被白白消耗，受击形变也定在原帧
   m.cd = Math.max(0, m.cd - dt);
-  m.hurt = Math.max(0, m.hurt - dtRaw * 2.4);
-  m.stun = Math.max(0, (m.stun || 0) - dtRaw);
+  m.hurt = Math.max(0, m.hurt - dt * 2.4);
+  m.stun = Math.max(0, (m.stun || 0) - dt);
 
   const playerTarget = !vehicle.inCar;
 
@@ -218,34 +239,88 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame }) {
       const hit = rollPlayerHit(me.atk * mv.mult, spec.def);
       let dmg = hit.dmg;
       let crit = hit.crit;
-      if ((m.kind === 'guest' || m.bossAi === 'ch9Boss') && m.guarded) {
+      const blocked = Boolean((m.kind === 'guest' || m.bossAi === 'ch9Boss') && m.guarded);
+      if (blocked) {
         dmg = Math.max(1, Math.round(dmg * 0.22));
         crit = false;
       }
+      let zangmenActiveSwing = false;
+      if (combat.weapon === 'zangmen') {
+        // 终极魔剑「血狱·葬门」被动「血煞狂潮」：连击叠层增伤（4 秒断档清零，横扫同一刀只叠 1 层）
+        dmg = zangmenPassive.boostMainDamage(dmg, performance.now() / 1000).dmg;
+        zangmenActiveSwing = true;
+      }
+      // 机制战阶段锁血下限（仅对显式挂了 m.hpLock 的剧情怪生效）：锁血未解时重击也不会提前斩死或刷经验
+      if (m.hpLock != null && m.hp - dmg < m.hpLock) dmg = Math.max(0, m.hp - m.hpLock);
+      m.hitLock = mv.hitLock;
+      if (dmg <= 0) {
+        m.hurt = 0.18;
+      } else {
       m.hp -= dmg;
+      if (zangmenActiveSwing) {
+        const zr = zangmenPassive.settleHit({
+          target: m,
+          candidates: getMonsterPack() || [],
+          dealtDmg: dmg,
+          crit,
+          nowSec: performance.now() / 1000,
+          currentHp: combat.hp,
+          maxHp: me.maxHp,
+        });
+        if (zr.heal > 0) combat.hp = Math.min(me.maxHp, combat.hp + zr.heal);
+        for (const sp of zr.splashes) {
+          const t = sp.target;
+          if (!t || t.dead || t.hp <= 0) continue;
+          t.hp -= sp.dmg;
+          t.hurt = Math.max(t.hurt || 0, 0.35);
+          spawnFloat(t.x, (t.y || 0) + 1.35, t.z, `${sp.dmg}`, '#e02444', 1, { style: 'enemy', label: '', crit: false });
+          if (t.hp <= 0 && !t.dead) {
+            const tSpec = MONSTER_KINDS[t.kind] || spec;
+            t.dead = true;
+            t.hitstop = 0;
+            t.fade = DEATH_FADE;
+            t.respawn = bossRespawnDelay(tSpec);
+            gainXp(tSpec.xp || 0);
+            if (tSpec.drop) rollDrops(tSpec.drop, t.x, t.z);
+            if (t.extraDrop) rollDrops(t.extraDrop, t.x, t.z);
+            if (tSpec.storyDrop) rollStoryMats(tSpec.storyDrop);
+            rollMeteorIronDrop(t, tSpec);
+          }
+        }
+      }
+      const killed = m.hp <= 0;
       m.hurt = crit ? 0.58 : world.move === 'whirl' ? 0.34 : mv.mult >= 1.5 ? 0.5 : 0.36;
       m.stun = mv.mult >= 1.5 ? 0.12 : 0.07;
       m.hitLock = mv.hitLock;
       const face = world.yaw || 0;
       noteHit(m.x, m.y + 1.05, m.z, Math.sin(face), Math.cos(face), crit);
       spawnFloat(m.x, m.y + 1.55 * spec.scale, m.z, `${dmg}`, mv.color, 1, damageFloatLook(mv, crit));
-      bang(
-        crit
-          ? { shake: 0.33 + Math.min(0.08, mv.mult * 0.025), stop: 0.1 }
-          : {
-            shake: world.move === 'whirl' ? 0.18 : 0.2 + mv.mult * 0.1,
-            stop: world.move === 'wulai' ? 0 : world.move === 'whirl' ? 0.022 : 0.05 + mv.mult * 0.025,
-          },
-      );
+      // 局部顿帧：主角吃 pStop（wulai 扫场为 0、whirl 轻顿、击杀 50ms），活着的目标怪吃 mStop，其他怪不受影响
+      const pStop = playerHitstopForMove({ moveId: world.move, mult: mv.mult, crit, guarded: blocked, kill: killed });
+      const mStop = killed ? 0 : monsterHitstopForHit({ mult: mv.mult, crit, guarded: blocked });
+      if (mStop > 0) m.hitstop = Math.max(m.hitstop || 0, mStop);
+      else m.hitstop = 0;
+      bang({
+        shake: blocked
+          ? 0.12
+          : crit
+            ? 0.33 + Math.min(0.08, mv.mult * 0.025)
+            : world.move === 'whirl' ? 0.18 : 0.2 + mv.mult * 0.1,
+        stop: pStop,
+      });
       if (world.move === 'whirl') fx.skill = Math.max(fx.skill, 0.1);
       if (m.hp <= 0) {
         m.dead = true;
+        m.hitstop = 0;
         m.fade = DEATH_FADE;
         m.respawn = bossRespawnDelay(spec);
         gainXp(spec.xp);
         rollDrops(spec.drop, m.x, m.z);
+        if (m.extraDrop) rollDrops(m.extraDrop, m.x, m.z);
         rollStoryMats(spec.storyDrop);
+        rollMeteorIronDrop(m, spec);
         return;
+      }
       }
     }
     m.hitLock = Math.max(0, m.hitLock - dt);
@@ -255,18 +330,26 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame }) {
       const me = liveStats();
       let dmg = rollDamage(me.atk * (pit.craterMult || 0.5), spec.def);
       if ((m.kind === 'guest' || m.bossAi === 'ch9Boss') && m.guarded) dmg = Math.max(1, Math.round(dmg * 0.22));
+      if (m.hpLock != null && m.hp - dmg < m.hpLock) dmg = Math.max(0, m.hp - m.hpLock);
+      if (dmg > 0) {
       m.hp -= dmg;
       m.hurt = 0.28;
       m.burnLock = pit.craterTick || 0.5;
       spawnFloat(m.x, m.y + 1.45 * spec.scale, m.z, `${dmg}`, '#ff8a3a', 1, { style: 'dot' });
       if (m.hp <= 0) {
         m.dead = true;
+        m.hitstop = 0;
         m.fade = DEATH_FADE;
         m.respawn = bossRespawnDelay(spec);
         gainXp(spec.xp);
         rollDrops(spec.drop, m.x, m.z);
+        if (m.extraDrop) rollDrops(m.extraDrop, m.x, m.z);
         rollStoryMats(spec.storyDrop);
+        rollMeteorIronDrop(m, spec);
         return;
+      }
+      } else {
+        m.burnLock = pit.craterTick || 0.5;
       }
     }
   }
@@ -287,10 +370,12 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame }) {
     return;
   }
 
-  m.moving = false;
+  if (!frozen) m.moving = false;
   let tx = 0;
   let tz = 0;
-  if (m.hold) {
+  if (frozen) {
+    // 顿帧中：不重新决策移动/游荡目标，保持当前位置与动作
+  } else if (m.hold) {
     tx = 0;
     tz = 0;
   } else if (playerTarget && dist < spec.aggro && !combat.dead) {
@@ -337,21 +422,34 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame }) {
     }
   }
   const len = Math.hypot(tx, tz);
-  m.moving = Boolean(!m.stun && len > 0.15 && dist > spec.range * 0.85);
-  if (m.moving) {
+  if (!frozen) m.moving = Boolean(!m.stun && len > 0.15 && dist > spec.range * 0.85);
+  // 顿帧(frozen)时保持当前位置不移动：原先 frozen 下 tx/tz=0 而 m.moving 残留 true，(0/0)*0=NaN 会把活怪坐标变成 NaN 直接蒸发
+  if (!frozen && m.moving && Number.isFinite(len) && len > 0.15) {
     const step = spec.speed * dt;
     m.x += (tx / len) * step;
     m.z += (tz / len) * step;
     m.yaw = Math.atan2(tx, tz);
   }
-  // 停下出手时也要面向玩家，不然攻击动作看着像打空气。
-  if (!m.hold && playerTarget && !combat.dead && dist < spec.aggro && dist > 0.05) {
+  // 停下出手时也要面向玩家，不然攻击动作看着像打空气（顿帧冻结时朝向一并锁住）。
+  if (!frozen && !m.hold && playerTarget && !combat.dead && dist < spec.aggro && dist > 0.05) {
     m.yaw = Math.atan2(px - m.x, pz - m.z);
+  }
+  // 兜底自愈：若旧会话/外部驱动遗留了非有限坐标(NaN)，拉回驻守点 homeX/homeZ 恢复可见，避免永远隐形不刷新
+  if (!Number.isFinite(m.x) || !Number.isFinite(m.z)) {
+    m.x = Number.isFinite(m.homeX) ? m.homeX : 0;
+    m.z = Number.isFinite(m.homeZ) ? m.homeZ : 0;
+    m.moving = false;
+    m._gx = undefined;
   }
   const limit = mapHalf() - 6;
   m.x = THREE.MathUtils.clamp(m.x, -limit, limit);
   m.z = THREE.MathUtils.clamp(m.z, -limit, limit);
-  m.y = terrainHeight(m.x, m.z);
+  const mId = getMapId();
+  // 维护约束：站桩怪按 x/z 去重采样高度；若未来做升降台等直接抬 m.y 不改 x/z 的外部机制，外部改完 m.y 后需把 m._gx 置为 undefined。
+  if (m._gx !== m.x || m._gz !== m.z || m._gm !== mId || !Number.isFinite(m.y)) {
+    m.y = terrainHeight(m.x, m.z);
+    m._gx = m.x; m._gz = m.z; m._gm = mId;
+  }
 
   if (group) {
     group.position.set(m.x, m.y, m.z);
@@ -364,7 +462,7 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame }) {
     body.rotation.z = Math.sin(m.hurt * 22) * 0.28;
   }
 
-  const showBar = dist < HP_BAR_DIST && (dist < 30 || m.hp < spec.hp || (m.barFlash || 0) > 0);
+  const showBar = dist < HP_BAR_DIST && (dist < 30 || m.hp < (m.hpMax || spec.hp) || (m.barFlash || 0) > 0);
   if (bar) {
     bar.visible = showBar;
     if (showBar && camera) bar.lookAt(camera.position);

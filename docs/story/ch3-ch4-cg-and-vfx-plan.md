@@ -9,7 +9,7 @@
 | 场次 id | 标题 | 触发位置与方式 | 文件（均在 `public/cg/` 下） |
 | --- | --- | --- | --- |
 | `ch3-xie-flashback` | 五十年前 · 天门与符阵 | 仙使退去后，在不见村找受伤的谢孤鸿对话：前 11 句先在 3D 对话框聊（人站在那里），聊完进入回忆段 `xie-after-12` 自动接 **4 张插图 CG**（字幕自动用原剧本 `xie-after-12` 至 `xie-after-18` 全部 8 句，一句不丢） | `ch3/xie-flashback/01-fifty-years.jpg`<br>`ch3/xie-flashback/02-gate-hell-tide.jpg`<br>`ch3/xie-flashback/03-seal-array-fall.jpg`<br>`ch3/xie-flashback/04-return-to-vow.jpg` |
-| `ch4-memory-taken` | 第一次抵押 · 归途 | 祈请 100% 完成、群山回应「允」（3D 天光特效）放完后，紧接 **3 张插图 CG**（字幕取 `ch4-cost` 链全部 7 句） | `ch4/memory-taken/01-lost-sense.jpg`<br>`ch4/memory-taken/02-mist-taking.jpg`<br>`ch4/memory-taken/03-lost-way-home.jpg` |
+| `ch4-memory-taken` | 第一次抵押 · 半魂 | 祈请 100% 完成、群山回应「允」（3D 天光特效）放完后，紧接 **3 张插图 CG**（字幕取 `ch4-cost` 链全部 7 句） | `ch4/memory-taken/01-lost-sense.jpg`<br>`ch4/memory-taken/02-mist-taking.jpg`<br>`ch4/memory-taken/03-lost-way-home.jpg` |
 | `ch4-first-outside` | 山应传回 · 第一次迈出门槛 | **紧接上一场 CG 无缝连播**（不插回 3D），**2 张插图 CG**（字幕取 `ch4-village` 两句），随后回到请山台 3D 继续播青芜「那我呢？」与后续下山剧情 | `ch4/first-outside/01-elder-steps-out.jpg`<br>`ch4/first-outside/02-elder-looking-out.jpg` |
 
 ### PPT 播放器效果（`src/scenes/game/story/Cutscene.jsx`）
@@ -65,3 +65,26 @@
 - 共鸣速度由 `3.0 / 2.7 / 2.4 %/s`（纯站立约 37 秒）提速至 **`8.5 / 8.0 / 7.5 %/s`**：理想站台 **约 12.5 秒充满**，正常容错走位（被震退、符圈减速）稳定 **≤ 20 秒**（有单测锁死上限）。
 - 原 35% / 70% / 78% 三段弹剧情对话暂停法阵改为**顶部非阻塞喊话浮条**（3.2 秒自动消失，保留原金句），同时当场播 `mountain-pulse` / `heavenly-stamp` 技能特效，共鸣不中断。
 - 震圈预警 0.85~1.05 秒、间隔 3.8~5 秒，符圈 5.5 秒消散不铺满屏，挨打扣共鸣减半、离圈掉速放缓。
+
+## 第四章听风台：上山埋种 → 请山走回同处呼应（不自动传送）
+
+- **上山埋种 `ch4-tingfeng-seed`**：首次从乱石坡方向来到听风台，进入距观景台 `DECK (-11.6,-38)` `16m` 内（主路刚过沟桥必经段，南北落点离得远不会落地误触）自动播放一次（`chapter.askTingfengSeed` 记录，存档持久化）。内容：云海老松景色 → 小武「伸手试风」（袖口指尖试南风辨半山居方位）→「太阳会被云挡住，风不会」→ 晚宁借断碑「山不救人、山只记人」预示山会记走一样随身东西抵账 → 晚宁约定「以后你记风，我记路……风不跟你说话了，你就听我的，跟着我」。
+- **请山结束留在请山台**：`finishAsk` 演完 `ch4-hear`（晚宁「先下山。听风台还在来路上」）后**不再 `enterMap` 传送**。晚宁、青芜立绘移到请山台南口引路位 `(2.4,96.5)`/`(4.1,95.2)`（不压南门 `z>101.95` 触发盒），`DescendGuideLights` 从台心铺 22 颗金光点到南口前，玩家自己走南口 `backTingfeng`（`returnTingfeng`）回听风台北口 `(0,-88)`。
+- **走回听风台触发呼应 `ch4-down`**：`AskDownGuideLights` 从北口铺 12 颗金光点进触发圆心 `(-9.5,-34)`；`noteTingfengStoryWatch`（`ch4-tingfeng/Scene.jsx` 的 `TingfengStoryWatcher` 每帧调用，幂等）在玩家进入圆心 `2m` 半径内自动触发 `startAskDown()`（点 `windDeck` 热点也可触发）。圆盘内每个点朝晚宁/青芜的视线均经碰撞场验证无树干遮挡（晚宁/青芜立绘在听风台站位为 `(-12,-36.5)`/`(-13,-35.5)`）。`ch4-down` 移除原前两句 `when: sideWind` 限制（`sideWind` 改为额外彩蛋句），保留「没有再伸手」「以前能听见风」「你不认路吗」「跟着我」，新增重演伸手试风失灵、「太阳会被云挡住，风不会」自我呼应与晚宁「你记风，我记路……风不说了，还有我」约定回收。演完 `askDown=true, beat='ask'`，停在第四章结尾自由行动（第五章门未接）。
+- **听风台地形断崖环修复**：`ch4-tingfeng/heightfield.js` 原 `ridgeBody` 调用 `dropOffPad`（`r>=16.9` 恒为 `-14` 不归零）后被 `onDeck < DECK.r+10` 硬截断，形成 `r=18.4m` 一圈 14m 垂直断崖环（南北只能靠 `Player` 贴地吸附瞬移连通）。现保留 `r<=8.4` 台面与 `r>=21.2` 外圈地形逐值不变（两桥端点高度不变），中间坳谷外坡在 `14.2~21.2m` 以 smoothstep 平滑收回 0。剧情期间定住附近怪并在收尾给 8 秒攻击冷却。
+- **听风台直达试玩档位**（无 HMR 专属服务端口 5188，`http://localhost:5188/wulai/?mode=game&story=<档位>`）：
+  - `story=tingfeng-seed`：落在上山触发圈外沿 `(-2,-23)`（`place: 'seed'`），往前走两步自动播 `ch4-tingfeng-seed`；
+  - `story=tingfeng-return`：请山已应、`askHeard=true, askDown=false`，落在听风台北口 `(0,-88)`，顺着 12 颗金光点走约 50m 自动播呼应版 `ch4-down`；
+  - 另有 `story=bujian`（第三章完整开场）、`story=bujian-seal`（仙使放符起点）、`story=bujian-return`（三符已拆走回村触发挡印）、`story=ch4-front`（请山台前青芜新「我不想选」）。
+
+## 剧情人物在场保证与同行跟随（castStage）
+
+用户硬规则：不得出现「对话框有角色头像但周边没有人」；需要跟随的剧情人物正常跟随玩家。
+
+- **逻辑层 `src/scenes/game/story/castStage.js` + 渲染层 `CastStands.jsx`**：
+  - `chapter1.js` 中 `baseChapterView()` 保留原显隐/key 状态机（谢孤鸿 `XieKnock`、不见村仙使坐标不动），导出 `chapterView()` 统一返回 `applyCastStageToView(baseChapterView())`，所有立绘坐标以它为准。
+  - `CastStageDriver` 只挂在 `Hotspots.jsx` 里（全图唯一）每帧调一次 `tickCastStage(dt)`；`DynamicCastStand` 用 ref 每帧写 `position/visible`，不要改回 `useState` 快照（会漏 z 或跟随移动不更新）。
+- **同行跟随地图**：`huangshan`、`ch4-luanshi`、`ch4-tingfeng`、`ch4-qingshan` 上晚宁、青芜全程跟随玩家（离远 >3.5m 收拢正后过桥防卡栏杆，近处左右侧翼站位；切图落地随玩家初始化）；`yudao` 同行分支晚宁跟随。
+- **对话临场排布**：以 `story.queue` 引用为对话段令牌（翻句 shift 不变、连播/选项分支换引用），取当前句+queue 里所有带 portrait 的说话人；原位说话人（仙使/谢孤鸿/近处村民）作锚点，镜头采用侧向过肩机位（避免与小武背影重叠），其余说话人排进前景左右两翼槽位（depth 4~5.5m 保证全身在对话框上方、经 `resolvePlayerObstacles` 校正站硬地）。
+- **对话结束**：同行角色回 `follow`；不见村被请来的角色尝试平滑走回原位，若被村内房屋/竹栅挡路或超时则在当前无碰撞安全点安稳站住（不瞬移消失，`spots()` 的 `wanning`/`qingwu` 热点跟随立绘实时坐标）。
+- 回归测试：`src/scenes/game/__tests__/castPresence.test.js` 逐句播放检查所有露头像角色立绘距离 + 跟随位移断言。

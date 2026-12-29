@@ -84,6 +84,7 @@ const PALETTE = {
   ember: ['#ff6418', '#ffe9a0'],
   storm: ['#6d7cff', '#eaf2ff'],
   blood: ['#ff1846', '#ffd3df'],
+  zangmen: ['#ff180c', '#ffd25a'], // 血狱·葬门：正猩红主体 + 熔金亮芯（覆盖普攻剑气、重击与打击火星）
 };
 const palettes = new Map();
 

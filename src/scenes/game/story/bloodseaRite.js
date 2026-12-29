@@ -11,11 +11,13 @@
  *   不触发全局 `combat.dead`、不显示 Game Over；阶段起点阈值保留，`p2EventDone` 不重演。
  */
 
+import { isPlayerInvulnerable } from '../stores/dodgeStore';
+
 export const BLOODSEA_CONFIG = {
   total: 4400,
   thresholds: { p1: 1452, mid: 2200, p3: 2904 },
-  // 用户 2026-12-24 拍板：回返确认推进速度 ×3（阈值仍 4400；基础速率 78/81/96 点每秒 + 3 倍闪避奖励）
-  confirmSpeed: 3,
+  // 用户 2026-12-28 拍板：回返确认再加快（原 2026-12-24 ×3，现提升到 ×5；阈值仍 4400，自然速率 130/135/160 点每秒 + 5 倍闪避奖励）
+  confirmSpeed: 5,
   risePerSec: { 1: 26, 2: 27, 3: 32 },
   evadeBonus: { 1: 26, 2: 30, 3: 20 },
   // 攻击尝试后多少秒内视为「还没收住势」，暂停确认推进
@@ -28,7 +30,7 @@ export const BLOODSEA_CONFIG = {
   hesitateDuration: 1.8,
   qingConfirmSeconds: 2.4,
   qingRetreatMeters: 0.85,
-  qingFallbackSeconds: 22,
+  qingFallbackSeconds: 12, // 无契 50% 玩家没主动退半步时的兜底等待由 22s 缩短到 12s，防提速后卡在 2200 干等
   failCoverSeconds: 0.8,
   yieldSeconds: 2.2,
   protectLead: 1.6,
@@ -587,7 +589,7 @@ export function tickBloodsea(dt, ctx) {
       rite.hitResolved = true;
       const hit = inMoveRange(rite.moveKind, player.x, player.z);
       emit('strike', { kind: rite.moveKind, hit, x: rite.x, z: rite.z, yaw: rite.moveYaw });
-      if (hit && ctx.applyPlayerDamage) {
+      if (hit && ctx.applyPlayerDamage && !isPlayerInvulnerable()) {
         const res = ctx.applyPlayerDamage(spec.damage, { x: rite.x, z: rite.z }) || {};
         if (res.lethal) {
           rite.failTimer = C.failCoverSeconds;

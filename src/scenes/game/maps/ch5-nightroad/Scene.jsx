@@ -1,4 +1,3 @@
-import { Suspense } from 'react';
 import GridGround from '../kit/GridGround';
 import CloudSea from '../kit/CloudSea';
 import FarPeaks from '../kit/FarPeaks';
@@ -6,8 +5,9 @@ import { NightSky, SkyLanterns } from '../kit/NightSky';
 import { MistDrift, CloudGlow, WarmPools, FloatingIsles, BirdFlock, SpringPool } from '../kit/SceneryFx';
 import MapGate from '../MapGate';
 import { gateOf } from '../links';
-import { enterMap } from '../registry';
+import { leaveNightroad, leaveNightroadToTingfeng } from '../../story/chapter1';
 import {
+  VendorBatch,
   Deck,
   LanternStrings,
   LineSupports,
@@ -15,9 +15,11 @@ import {
   Platform,
   RimRail,
   SignBoard,
-  Vendor,
   WarmLights,
 } from '../kit/MarketKit';
+import { NightroadDressing } from '../kit/Ch5Dressing';
+import * as L from './layout';
+import * as H from './heightfield';
 import { groundPaint } from './dress';
 import {
   BASE, GRID_X, GRID_Z, ROUTES, edgeOver, terrainHeight,
@@ -39,6 +41,13 @@ import {
 } from './layout';
 
 const GATE = gateOf('ch5-nightroad', 'ch5-market-a');
+const GATE_TO_TINGFENG = gateOf('ch5-nightroad', 'ch4-tingfeng');
+
+const VENDOR_ITEMS = [
+  ...BUILDINGS.map((b) => ({ id: b.id, x: b.x, z: b.z, y: BASE, yaw: b.yaw, scale: b.scale })),
+  ...PROPS.map((p) => ({ id: p.id, x: p.x, z: p.z, y: terrainHeight(p.x, p.z), yaw: p.yaw, scale: p.scale })),
+  ...SCENERY.map((s) => ({ id: s.id, x: s.x, z: s.z, y: s.y, yaw: s.yaw, scale: s.scale, noShadow: Boolean(s.noShadow) })),
+];
 
 const RAIL_OPEN = (x, z) => edgeOver(x, z) < -0.06;
 
@@ -51,6 +60,7 @@ export default function NightroadScene() {
       <NightSky seed={29} />
       <SkyLanterns count={22} seed={31} center={[0, 10]} rx={74} rz={82} y0={6.5} y1={15} />
       <MistDrift center={[0, 12]} rx={64} rz={74} yMin={1.9} yMax={3.4} count={13} seed={29} color="#aebdc8" opacity={0.2} />
+      <MistDrift center={[0, 8]} rx={104} rz={108} yMin={1.2} yMax={7.5} count={18} seed={91} color="#aebdc8" opacity={0.26} />
       <CloudGlow y={2.68} patches={[
         { x: -30, z: -48, rx: 22, rz: 30, color: '#aebdce', opacity: 0.16, phase: 0.4, speed: 0.3 },
         { x: -2, z: 108, rx: 14, rz: 7, color: '#ffab5e', opacity: 0.18, phase: 1.2 },
@@ -108,27 +118,12 @@ export default function NightroadScene() {
       <LanternStrings lines={LANTERN_LINES} yAt={terrainHeight} seed={41} />
       <WarmLights points={WARM_LIGHTS} />
 
-      <Suspense fallback={null}>
-        {BUILDINGS.map((b, i) => (
-          <Vendor key={`b-${i}`} id={b.id} x={b.x} z={b.z} y={BASE} yaw={b.yaw} scale={b.scale} />
-        ))}
-        {PROPS.map((p, i) => (
-          <Vendor
-            key={`p-${i}`}
-            id={p.id}
-            x={p.x}
-            z={p.z}
-            y={terrainHeight(p.x, p.z)}
-            yaw={p.yaw}
-            scale={p.scale}
-          />
-        ))}
-        {SCENERY.map((s, i) => (
-          <Vendor key={`s-${i}`} id={s.id} x={s.x} z={s.z} y={s.y} yaw={s.yaw} scale={s.scale} noShadow={s.noShadow} />
-        ))}
-      </Suspense>
+      <VendorBatch items={VENDOR_ITEMS} yAt={terrainHeight} />
 
-      {GATE ? <MapGate {...GATE} marker={false} onEnter={() => enterMap('ch5-market-a', { place: 'south' })} /> : null}
+      <NightroadDressing L={L} H={H} />
+
+      {GATE_TO_TINGFENG ? <MapGate {...GATE_TO_TINGFENG} onEnter={leaveNightroadToTingfeng} /> : null}
+      {GATE ? <MapGate {...GATE} marker={false} onEnter={leaveNightroad} /> : null}
     </group>
   );
 }

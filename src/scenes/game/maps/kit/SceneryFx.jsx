@@ -1,5 +1,5 @@
 import { useFrame } from '@react-three/fiber';
-import { Suspense, useEffect, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { Vendor } from './MarketKit';
 
@@ -66,6 +66,11 @@ export function MistDrift({
   }, [center[0], center[1], rx, rz, yMin, yMax, count, seed]);
   const texture = useMemo(() => radialTexture('mist'), []);
   const geo = useMemo(() => new THREE.PlaneGeometry(1, 1), []);
+  const mat = useMemo(() => new THREE.MeshBasicMaterial({
+    map: texture, color, transparent: true, opacity,
+    depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false,
+  }), [texture, color, opacity]);
+  useEffect(() => () => { mat.dispose(); geo.dispose(); }, [mat, geo]);
   const dummy = useMemo(() => new THREE.Object3D(), []);
   useFrame(({ clock }) => {
     if (!ref.current) return;
@@ -86,10 +91,7 @@ export function MistDrift({
   });
   return (
     <instancedMesh ref={ref} args={[geo, null, count]} frustumCulled={false}>
-      <primitive object={new THREE.MeshBasicMaterial({
-        map: texture, color, transparent: true, opacity,
-        depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false,
-      })} attach="material" />
+      <primitive object={mat} attach="material" />
     </instancedMesh>
   );
 }
@@ -208,13 +210,24 @@ export function WarmPools({ lines, y, depth = 5.4, color = '#ff9a4d', opacity = 
       w: Math.max(5.5, Math.min(18, Math.hypot(dx, dz) * 1.0)),
     };
   }), [lines]);
-  return (
-    <group>
-      {pools.map((p, i) => (
-        <mesh key={i} geometry={geo} material={mat} position={[p.x, y, p.z]} rotation={[-Math.PI / 2, 0, 0]} scale={[p.w, depth, 1]} />
-      ))}
-    </group>
-  );
+  // 同 geo 同 mat 的光池用单个 InstancedMesh 画完（40 draw -> 1 draw）；AdditiveBlending 顺序无关画面不变
+  const ref = useRef(null);
+  const dummy = useMemo(() => new THREE.Object3D(), []);
+  useLayoutEffect(() => {
+    const m = ref.current;
+    if (!m) return;
+    for (let i = 0; i < pools.length; i++) {
+      const p = pools[i];
+      dummy.position.set(p.x, y, p.z);
+      dummy.rotation.set(-Math.PI / 2, 0, 0);
+      dummy.scale.set(p.w, depth, 1);
+      dummy.updateMatrix();
+      m.setMatrixAt(i, dummy.matrix);
+    }
+    m.instanceMatrix.needsUpdate = true;
+    m.computeBoundingSphere?.();
+  }, [pools, y, depth, dummy]);
+  return <instancedMesh ref={ref} args={[geo, mat, pools.length]} />;
 }
 
 /* ---------------- 浮空岛 ---------------- */

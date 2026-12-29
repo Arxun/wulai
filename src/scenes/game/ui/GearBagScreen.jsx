@@ -8,6 +8,11 @@ import {
   matSnapshot,
   relicCount,
   takeMat,
+  canCraftMeteorToken,
+  craftMeteorToken,
+  METEOR_TOKEN_CAP,
+  METEOR_TOKEN_BAG_CAP,
+  METEOR_IRON_COST,
 } from '../story/relics';
 import { canSprinkle, drinkCraft, sprinkle } from '../story/mist';
 import { syncStoryRewards } from '../story/script';
@@ -93,7 +98,7 @@ function kindLabel(kind) {
 
 function bagSignature() {
   let sig = `${combat.weapon}|${combat.armor}|${combat.accessory}|${combat.quickPot}|${combat.level}|${Math.ceil(combat.hp)}|${Math.ceil(combat.mp)}|${combat.dead ? 1 : 0}|`;
-  for (const id of WEAPON_ORDER) sig += combat.owned[id] ? '1' : '0';
+  for (const id of Object.keys(WEAPONS)) sig += combat.owned[id] ? '1' : '0';
   for (const id of ARMOR_ORDER) sig += combat.ownedArmor?.[id] ? '1' : '0';
   for (const id of ACCESSORY_ORDER) sig += combat.ownedAccessory?.[id] ? '1' : '0';
   for (const id of POTION_ORDER) sig += `|${combat.pots[id] || 0}`;
@@ -108,7 +113,7 @@ function bagSignature() {
 
 function ownedItems() {
   const list = [];
-  for (const id of WEAPON_ORDER) if (combat.owned[id]) list.push({ kind: 'weapon', id });
+  for (const id of Object.keys(WEAPONS)) if (combat.owned[id]) list.push({ kind: 'weapon', id });
   for (const id of ARMOR_ORDER) if (combat.ownedArmor?.[id]) list.push({ kind: 'armor', id });
   for (const id of ACCESSORY_ORDER) if (combat.ownedAccessory?.[id]) list.push({ kind: 'accessory', id });
   for (const id of POTION_ORDER) if ((combat.pots[id] || 0) > 0) list.push({ kind: 'potion', id, count: combat.pots[id] });
@@ -412,6 +417,26 @@ export default function GearBagScreen({ pc = false }) {
           </button>
         </div>
       );
+    }
+    if (kind === 'mat' && (id === 'meteorToken' || id === 'meteorIron')) {
+      const check = canCraftMeteorToken();
+      return (
+        <div className="paper-actions" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 8 }}>
+          <div className="paper-cap">陨星令现有 {matCount('meteorToken')} 枚（背包合成上限 {METEOR_TOKEN_BAG_CAP} · 全局最大 {METEOR_TOKEN_CAP}）· 残铁 {matCount('meteorIron')} 枚</div>
+          <button
+            type="button"
+            className="paper-btn paper-btn--gold"
+            disabled={!check.ok}
+            onClick={() => { if (craftMeteorToken()) refresh(); }}
+          >
+            {check.ok ? `合成陨星令 ×1（耗陨星残铁 ×${METEOR_IRON_COST}）` : check.reason}
+          </button>
+          <p className="paper-note" style={{ margin: 0 }}>施展术法「陨石天降」（6）每次消耗 1 枚。日常合成最多随身带 10 枚；特殊赠礼可到全局最大 15 枚。残铁由各地小怪掉落，黄山较多。</p>
+        </div>
+      );
+    }
+    if (kind === 'relic' && typeof id === 'string' && id.startsWith('skill')) {
+      return <p className="paper-note">武功秘籍 · 已参悟收入行囊，对应招式自动习得，无需装备或服用。</p>;
     }
     return <p className="paper-note">剧情信物，不可装备。</p>;
   };

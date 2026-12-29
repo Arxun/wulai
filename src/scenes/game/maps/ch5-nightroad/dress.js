@@ -39,7 +39,7 @@ export function groundPaint(x, z, y, slope, out, offset) {
     mixInto(out, offset, ROCK, yard * clamp01((valueNoise(x, z) - 0.5) * 2) * 0.25);
   }
   mixInto(out, offset, CLOUDED, clamp01((BASE - y) / 5.5) * 0.7);
-  const shade = 0.86 + hash3(Math.floor(x * 2), Math.floor(z * 2), 5, 7) * 0.2;
+  const shade = 0.88 + valueNoise(x, z) * 0.16;
   out[offset] *= shade;
   out[offset + 1] *= shade;
   out[offset + 2] *= shade;

@@ -1,4 +1,4 @@
-import { Suspense, useMemo } from 'react';
+import { useMemo } from 'react';
 import FacetMesh from '../../../../lib/components/FacetMesh';
 import { propMesh } from '../kit/props';
 import GridGround from '../kit/GridGround';
@@ -8,18 +8,21 @@ import { NightSky, SkyLanterns } from '../kit/NightSky';
 import { MistDrift, CloudGlow, WarmPools, FloatingIsles, BirdFlock } from '../kit/SceneryFx';
 import MapGate from '../MapGate';
 import { gateOf } from '../links';
-import { enterMap } from '../registry';
+import { leaveMarketAToRoad, leaveMarketAToB } from '../../story/chapter1';
 import {
+  StallBatch,
+  VendorBatch,
   Deck,
   LanternStrings,
   LineSupports,
   PaifangGate,
   STALL_CLOTHS,
   SignBoard,
-  Stall,
-  Vendor,
   WarmLights,
 } from '../kit/MarketKit';
+import { MarketADressing } from '../kit/Ch5Dressing';
+import * as L from './layout';
+import * as H from './heightfield';
 import { groundPaint } from './dress';
 import { BASE, GRID_X, GRID_Z, ROUTES, edgeOver, terrainHeight } from './heightfield';
 import {
@@ -40,6 +43,23 @@ const GATE_BACK = gateOf('ch5-market-a', 'ch5-nightroad');
 
 const RAIL_OPEN = (x, z) => edgeOver(x, z) < -0.06;
 const GATE_NEXT = gateOf('ch5-market-a', 'ch5-market-b');
+
+const STALLS_BATCH = STALL_PLANS.map((p) => {
+  const pos = stallPlace(p);
+  return {
+    kind: p.kind, x: pos.x, y: BASE, z: pos.z, yaw: pos.yaw,
+    cloth: STALL_CLOTHS[p.cloth % STALL_CLOTHS.length],
+    seed: p.seed,
+    label: p.label ?? (p.kind === 'basic' ? '杂' : undefined),
+    scale: 1,
+  };
+});
+
+const VENDOR_ITEMS = [
+  ...BUILDINGS.map((b) => ({ id: b.id, x: b.x, z: b.z, y: BASE, yaw: b.yaw, scale: b.scale })),
+  ...PROPS.map((p) => ({ id: p.id, x: p.x, z: p.z, y: terrainHeight(p.x, p.z), yaw: p.yaw, scale: p.scale })),
+  ...SCENERY.map((s) => ({ id: s.id, x: s.x, z: s.z, y: s.y, yaw: s.yaw, scale: s.scale, noShadow: Boolean(s.noShadow) })),
+];
 
 function ScatterProp({ kind, x, z, yaw = 0, scale = 1 }) {
   const geometry = useMemo(() => propMesh(kind, 1), [kind]);
@@ -72,6 +92,7 @@ export default function MarketAScene() {
       <NightSky seed={37} />
       <SkyLanterns count={28} seed={41} center={[0, 22]} rx={88} rz={92} y0={7.5} y1={17} />
       <MistDrift center={[0, 24]} rx={76} rz={86} yMin={2.4} yMax={4.0} count={15} seed={37} />
+      <MistDrift center={[0, 8]} rx={116} rz={120} yMin={0.6} yMax={8.5} count={20} seed={73} opacity={0.24} />
       <CloudGlow y={3.12} patches={[
         { x: -34, z: -72, rx: 26, rz: 36, color: '#b9c8d8', opacity: 0.17, phase: 0.3, speed: 0.28 },
         { x: 4, z: 120, rx: 20, rz: 9, color: '#ffab5e', opacity: 0.24, phase: 1.1 },
@@ -143,22 +164,7 @@ export default function MarketAScene() {
         <PaifangGate key={i} {...a} y={BASE} seed={11 + i * 2} />
       ))}
 
-      {STALL_PLANS.map((p) => {
-        const pos = stallPlace(p);
-        return (
-          <Stall
-            key={p.seed}
-            kind={p.kind}
-            x={pos.x}
-            z={pos.z}
-            y={BASE}
-            yaw={pos.yaw}
-            cloth={STALL_CLOTHS[p.cloth % STALL_CLOTHS.length]}
-            seed={p.seed}
-            label={p.label ?? (p.kind === 'basic' ? '杂' : undefined)}
-          />
-        );
-      })}
+      <StallBatch stalls={STALLS_BATCH} />
 
       {BOARD_PLANS.map((b) => {
         const pos = boardPlace(b);
@@ -187,41 +193,16 @@ export default function MarketAScene() {
       <LanternStrings lines={LANTERN_LINES} yAt={terrainHeight} seed={47} />
       <WarmLights points={WARM_LIGHTS} />
 
-      <Suspense fallback={null}>
-        {BUILDINGS.map((b, i) => (
-          <Vendor key={`b-${i}`} id={b.id} x={b.x} z={b.z} y={BASE} yaw={b.yaw} scale={b.scale} />
-        ))}
-        {PROPS.map((p, i) => (
-          <Vendor
-            key={`p-${i}`}
-            id={p.id}
-            x={p.x}
-            z={p.z}
-            y={terrainHeight(p.x, p.z)}
-            yaw={p.yaw}
-            scale={p.scale}
-          />
-        ))}
-        {SCENERY.map((s, i) => (
-          <Vendor
-            key={`s-${i}`}
-            id={s.id}
-            x={s.x}
-            z={s.z}
-            y={s.y}
-            yaw={s.yaw}
-            scale={s.scale}
-            noShadow={s.noShadow}
-          />
-        ))}
-      </Suspense>
+      <VendorBatch items={VENDOR_ITEMS} yAt={terrainHeight} />
 
-      {GATE_BACK ? <MapGate {...GATE_BACK} onEnter={() => enterMap('ch5-nightroad', { place: 'north' })} /> : null}
+      <MarketADressing L={L} H={H} />
+
+      {GATE_BACK ? <MapGate {...GATE_BACK} onEnter={leaveMarketAToRoad} /> : null}
       {GATE_NEXT ? (
         <MapGate
           {...GATE_NEXT}
           marker={false}
-          onEnter={() => enterMap('ch5-market-b', { place: 'south' })}
+          onEnter={leaveMarketAToB}
         />
       ) : null}
     </group>

@@ -32,13 +32,26 @@ const FIXED_CODES = new Set(REMAPPABLE_SKILLS.map((s) => s.canonical));
 const RESERVED_NAMES = {
   KeyW: '前进（W）', KeyA: '左移（A）', KeyS: '后退（S）', KeyD: '右移（D）',
   ArrowUp: '方向键上', ArrowDown: '方向键下', ArrowLeft: '方向键左', ArrowRight: '方向键右',
-  Space: '跳跃/互动（空格）', Enter: '互动（回车）', Escape: '关闭菜单（Esc）',
+  Space: '跳跃（空格）', Enter: '交互/推进对话（回车）', Escape: '关闭菜单（Esc）',
   ShiftLeft: '奔跑/漂移（Shift）', ShiftRight: '奔跑/漂移（Shift）',
   ControlLeft: '氮气（Ctrl）', ControlRight: '氮气（Ctrl）',
-  KeyF: '上下车（F）', KeyV: '召唤载具（V）', Tab: '切换焦点（Tab）',
+  KeyF: '交互/推进对话（F）', KeyX: '快捷蓝药（X）', KeyL: '闪（瞬移闪避）', KeyV: '召唤载具（V）', Tab: '切换焦点（Tab）',
 };
 
 let memoryExtras = null;
+let extrasSource;
+let eteruSource;
+let innerSource;
+
+function copyExtras(m) {
+  return {
+    attack: [...m.attack],
+    heavy: [...m.heavy],
+    whirl: [...m.whirl],
+    wulai: [...m.wulai],
+    potion: [...m.potion],
+  };
+}
 
 function defaultsCopy() {
   return {
@@ -86,18 +99,29 @@ function sanitize(raw) {
 
 export function getExtraKeys() {
   const st = storage();
-  if (!st) return sanitize(memoryExtras || DEFAULT_EXTRA_KEYS);
-  try {
-    const raw = st.getItem(STORAGE_KEY);
-    return raw ? sanitize(JSON.parse(raw)) : defaultsCopy();
-  } catch {
-    return defaultsCopy();
+  // 内存缓存优先（存储对象引用未变才命中：兼容测试替换 globalThis.localStorage 隔离）；
+  // 返回浅拷贝副本，防 bindExtraKey 等调用方原地 push 改坏缓存。命中时零 localStorage IO 与 JSON.parse
+  if (memoryExtras && extrasSource === st) return copyExtras(memoryExtras);
+  let next;
+  if (st) {
+    try {
+      const raw = st.getItem(STORAGE_KEY);
+      next = raw ? sanitize(JSON.parse(raw)) : defaultsCopy();
+    } catch {
+      next = defaultsCopy();
+    }
+  } else {
+    next = sanitize(memoryExtras || DEFAULT_EXTRA_KEYS);
   }
+  memoryExtras = next;
+  extrasSource = st;
+  return copyExtras(next);
 }
 
 function saveExtras(next) {
   memoryExtras = next;
   const st = storage();
+  extrasSource = st;
   if (st) {
     try {
       st.setItem(STORAGE_KEY, JSON.stringify(next));
@@ -217,18 +241,20 @@ function getEteruStorage() {
 
 export function getEteruKeyCodes() {
   const st = getEteruStorage();
+  if (memoryEteruKeys && eteruSource === st) return [...memoryEteruKeys];
+  let loaded = null;
   if (st) {
     try {
       const raw = JSON.parse(st.getItem(ETERU_KEY_STORAGE) || 'null');
       if (Array.isArray(raw) && (raw.length === 6 || raw.length === 5 || raw.length === 8)) {
         // 兼容旧术法键存档：映射到前 6 个槽位，缺省补默认
-        return [0, 1, 2, 3, 4, 5].map((i) => (typeof raw[i] === 'string' && raw[i] ? raw[i] : ETERU_DEFAULT_CODES[i]));
+        loaded = [0, 1, 2, 3, 4, 5].map((i) => (typeof raw[i] === 'string' && raw[i] ? raw[i] : ETERU_DEFAULT_CODES[i]));
       }
-    } catch {
-      // 走内存缓存
-    }
+    } catch { /* 存储读取异常回默认 */ }
   }
-  return memoryEteruKeys ? [...memoryEteruKeys] : [...ETERU_DEFAULT_CODES];
+  memoryEteruKeys = loaded || [...ETERU_DEFAULT_CODES];
+  eteruSource = st;
+  return [...memoryEteruKeys];
 }
 
 /** 设置第 index（0..5）个术法的释放键；若与其他术法键冲突则交换位置，保证 6 个键互不相同。 */
@@ -253,6 +279,7 @@ export function setEteruKeyCode(index, code) {
   cur[index] = code;
   memoryEteruKeys = cur;
   const st = getEteruStorage();
+  eteruSource = st;
   if (st) {
     try {
       st.setItem(ETERU_KEY_STORAGE, JSON.stringify(cur));
@@ -266,6 +293,7 @@ export function setEteruKeyCode(index, code) {
 export function resetEteruKeyCodes() {
   memoryEteruKeys = [...ETERU_DEFAULT_CODES];
   const st = getEteruStorage();
+  eteruSource = st;
   if (st) {
     try {
       st.removeItem(ETERU_KEY_STORAGE);
@@ -298,9 +326,12 @@ function readInnerFromStorage() {
 }
 
 export function getInnerBuffKeyCodes() {
+  const st = getEteruStorage();
+  if (memoryInnerKeys && innerSource === st) return [...memoryInnerKeys];
   const fromStore = readInnerFromStorage();
-  if (fromStore) return fromStore;
-  return memoryInnerKeys ? [...memoryInnerKeys] : [...INNER_DEFAULT_CODES];
+  memoryInnerKeys = fromStore || [...INNER_DEFAULT_CODES];
+  innerSource = st;
+  return [...memoryInnerKeys];
 }
 
 /** 给第 index（0..3）个内功改释放键：与内功之间冲突自动交换；禁止占用常驻/移动/术法已绑定键。 */
@@ -324,6 +355,7 @@ export function setInnerBuffKeyCode(index, code) {
   cur[index] = code;
   memoryInnerKeys = cur;
   const st = getEteruStorage();
+  innerSource = st;
   if (st) {
     try {
       st.setItem(INNER_KEY_STORAGE, JSON.stringify(cur));
@@ -337,6 +369,7 @@ export function setInnerBuffKeyCode(index, code) {
 export function resetInnerBuffKeyCodes() {
   memoryInnerKeys = [...INNER_DEFAULT_CODES];
   const st = getEteruStorage();
+  innerSource = st;
   if (st) {
     try {
       st.removeItem(INNER_KEY_STORAGE);
@@ -353,4 +386,13 @@ export function resolveBoundSkillCode(code) {
   const eteruIdx = getEteruKeyCodes().indexOf(code);
   if (eteruIdx !== -1) return { kind: 'eteru', index: eteruIdx };
   return null;
+}
+
+// 其它标签页改键或清空 localStorage 时使缓存失效（下次读取自动回源一次）；node 单测环境不注册
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('storage', (e) => {
+    if (!e.key || e.key === STORAGE_KEY) extrasSource = undefined;
+    if (!e.key || e.key === ETERU_KEY_STORAGE) eteruSource = undefined;
+    if (!e.key || e.key === INNER_KEY_STORAGE) innerSource = undefined;
+  });
 }

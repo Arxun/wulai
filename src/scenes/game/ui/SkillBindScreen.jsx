@@ -19,6 +19,24 @@ import MobileSlotPicker from './MobileSlotPicker';
 import { combat, liveStats } from '../stores/combatStore';
 import { GameIcon, SKILL_ICON_NAMES, itemIconName } from './gameIcons';
 import { ETERU_SKILL_DEFS, describeDamageNumbers } from '../skills/eteru/eteruSkillDefs';
+import { physicalUnlockStatus, innerUnlockStatus, eteruUnlockStatus, PHYSICAL_UNLOCKS } from '../skills/skillUnlocks';
+import { canUseWulai } from '../story/chapter1';
+import { matCount, METEOR_TOKEN_CAP, METEOR_TOKEN_BAG_CAP } from '../story/relics';
+
+function physicalRowStatus(keyId) {
+  if (keyId === 'wulai') {
+    const ok = canUseWulai();
+    return { ok, shortTag: ok ? '' : '剧情', how: PHYSICAL_UNLOCKS.wulai.how };
+  }
+  if (keyId === 'attack' || keyId === 'potion') return { ok: true, shortTag: '', how: '开局自带' };
+  return physicalUnlockStatus(keyId === 'skill' ? 'heavy' : keyId);
+}
+
+function unlockNoteText(u, level) {
+  if (!u) return '开局自带';
+  if (u.type === 'level') return `升至 Lv.${u.level} 自动领悟（当前 Lv.${level}）`;
+  return u.how || '';
+}
 import { eteruCastTime } from '../skills/eteru/eteruSkillRuntime';
 
 const ROWS = [
@@ -156,6 +174,7 @@ export default function SkillBindScreen({ pc }) {
   };
 
   const cur = ROWS.find((r) => r.keyId === idOrIdx) || ROWS[0];
+  const curUnlock = physicalRowStatus(cur.keyId);
   const coreBound = bindingsForSkill(cur.bindId);
   const skillMeta = REMAPPABLE_SKILLS.find((s) => s.id === cur.bindId);
 
@@ -204,7 +223,15 @@ export default function SkillBindScreen({ pc }) {
           <div className="paper-param-card">
             <h4>生效方式与节奏</h4>
             <p className="paper-param-line">{selectedInner.rangeText}</p>
-            <p className="paper-param-note">瞬发运功，不打断正在进行的攻击或走位；冷却较长（40–48s），未结束前无法重复开启。</p>
+            <p className="paper-param-note">瞬发运功，不打断正在进行的攻击或走位；冷却较长（40–48s），未结束前无法重复开启。下方可自由改绑按键（含数字 1–8）。</p>
+          </div>
+
+          <div className="paper-param-card">
+            <h4>习得方式{innerUnlockStatus(selectedInner).ok ? '（已习得）' : '（尚未习得）'}</h4>
+            <p className="paper-param-line">{unlockNoteText(selectedInner.unlock, combat.level)}</p>
+            {(selectedInner.id === 'ironBody' || selectedInner.id === 'sharpEdge') && (
+              <p className="paper-param-note">搭配共鸣：金刚护体与锐金诀同时生效期间，所有攻击与术法的暴击率额外 +10%。</p>
+            )}
           </div>
 
           <p className="paper-desc">{selectedInner.desc}</p>
@@ -256,6 +283,7 @@ export default function SkillBindScreen({ pc }) {
         </p>
         {ROWS.map((r) => {
           const on = !selectedInner && r.keyId === idOrIdx;
+          const us = physicalRowStatus(r.keyId);
           return (
             <button
               key={r.keyId}
@@ -266,28 +294,37 @@ export default function SkillBindScreen({ pc }) {
               <span className="paper-skill-row__icon"><GameIcon name={r.icon} /></span>
               <span className="paper-skill-row__main">
                 <b>{r.name}</b>
-                <small>{r.mp > 0 ? `蓝耗 ${r.mp}` : '不耗蓝'}{r.cd > 0 ? ` · 冷却 ${r.cd}s` : ''}</small>
+                <small>
+                  {r.mp > 0 ? `蓝耗 ${r.mp}` : '不耗蓝'}{r.cd > 0 ? ` · 冷却 ${r.cd}s` : ''}
+                  {!us.ok && <em style={{ color: '#f0b860', fontStyle: 'normal' }}> · 未习得（{us.shortTag}）</em>}
+                </small>
               </span>
               {pc && <span className="paper-skill-row__keys">{bindSummaryFor(r)}</span>}
             </button>
           );
         })}
         <div className="paper-list-group-label">内功增益（持续 {INNER_BUFF_SKILLS.map((d) => d.duration).join('/')}s）</div>
-        {INNER_BUFF_SKILLS.map((d, i) => (
-          <button
-            key={d.id}
-            type="button"
-            className={`paper-skill-row${selectedInnerId === d.id ? ' is-sel' : ''}`}
-            onClick={() => { setSelectedInnerId(d.id); setListening(false); setInnerListening(false); setNote(''); }}
-          >
-            <span className="paper-skill-row__icon" style={{ color: d.color }}><GameIcon name={d.icon} /></span>
-            <span className="paper-skill-row__main">
-              <b>{d.name}</b>
-              <small>蓝耗 {d.mp} · 冷却 {d.cd}s · 持续 {d.duration}s</small>
-            </span>
-            {pc && <span className="paper-skill-row__keys">{formatKeyLabel(innerCodes[i])}</span>}
-          </button>
-        ))}
+        {INNER_BUFF_SKILLS.map((d, i) => {
+          const iu = innerUnlockStatus(d);
+          return (
+            <button
+              key={d.id}
+              type="button"
+              className={`paper-skill-row${selectedInnerId === d.id ? ' is-sel' : ''}`}
+              onClick={() => { setSelectedInnerId(d.id); setListening(false); setInnerListening(false); setNote(''); }}
+            >
+              <span className="paper-skill-row__icon" style={{ color: d.color }}><GameIcon name={d.icon} /></span>
+              <span className="paper-skill-row__main">
+                <b>{d.name}</b>
+                <small>
+                  蓝耗 {d.mp} · 冷却 {d.cd}s · 持续 {d.duration}s
+                  {!iu.ok && <em style={{ color: '#f0b860', fontStyle: 'normal' }}> · 未习得（{iu.shortTag}）</em>}
+                </small>
+              </span>
+              {pc && <span className="paper-skill-row__keys">{formatKeyLabel(innerCodes[i])}</span>}
+            </button>
+          );
+        })}
       </div>
     );
   }
@@ -308,21 +345,27 @@ export default function SkillBindScreen({ pc }) {
               ? '术法按键默认 1–6（下方可改键）。落点类术法会自动锁定施法范围内最近怪物的脚下，并对其周围一圈造成范围伤害。'
               : '手机点击屏幕下方摇杆与技能键之间的「术」小圆钮，展开术法盘点选释放；释放成功后术法盘会自动收起。'}
           </p>
-          {ETERU_SKILL_DEFS.map((d, i) => (
-            <button
-              key={d.key}
-              type="button"
-              className={`paper-skill-row${eteruIdx === i ? ' is-sel' : ''}`}
-              onClick={() => { setEteruIdx(i); setNote(''); setEteruListening(false); }}
-            >
-              <span className="paper-skill-row__icon" style={{ color: d.color }}><GameIcon name={d.icon} /></span>
-              <span className="paper-skill-row__main">
-                <b>{d.key} · {d.name}</b>
-                <small>耗蓝 {d.mp} · 冷却 {d.cd}s</small>
-              </span>
-              {pc && <span className="paper-skill-row__keys">{formatKeyLabel(codes[i])}</span>}
-            </button>
-          ))}
+          {ETERU_SKILL_DEFS.map((d, i) => {
+            const eu = eteruUnlockStatus(d);
+            return (
+              <button
+                key={d.key}
+                type="button"
+                className={`paper-skill-row${eteruIdx === i ? ' is-sel' : ''}`}
+                onClick={() => { setEteruIdx(i); setNote(''); setEteruListening(false); }}
+              >
+                <span className="paper-skill-row__icon" style={{ color: d.color }}><GameIcon name={d.icon} /></span>
+                <span className="paper-skill-row__main">
+                  <b>{d.key} · {d.name}</b>
+                  <small>
+                    耗蓝 {d.mp} · 冷却 {d.cd}s
+                    {!eu.ok && <em style={{ color: '#f0b860', fontStyle: 'normal' }}> · 未习得（{eu.shortTag}）</em>}
+                  </small>
+                </span>
+                {pc && <span className="paper-skill-row__keys">{formatKeyLabel(codes[i])}</span>}
+              </button>
+            );
+          })}
         </div>
 
         <aside className="paper-skill-detail" aria-label="术法参数介绍">
@@ -337,8 +380,19 @@ export default function SkillBindScreen({ pc }) {
             <span className="paper-bonus__tag">耗蓝 {def.mp}</span>
             <span className="paper-bonus__tag">冷却 {def.cd} 秒</span>
             <span className="paper-bonus__tag">收势 {eteruCastTime(def.visualEnd).toFixed(2)} 秒</span>
+            {def.costMat && <span className="paper-bonus__tag">每次耗 1 陨星令（现有 {matCount(def.costMat)} 枚）</span>}
           </div>
           {!pc && <MobileSlotPicker kind="skill" poolId={`eteru:${def.key}`} />}
+
+          <div className="paper-param-card">
+            <h4>习得方式{eteruUnlockStatus(def).ok ? '（已习得）' : '（尚未习得）'}</h4>
+            <p className="paper-param-line">{unlockNoteText(def.unlock, combat.level)}</p>
+            {def.costMat && (
+              <p className="paper-param-note">
+                释放媒介：每次释放消耗 1 枚陨星令（首悟剧情附赠 3 枚）。日常合成最多随身携带 {METEOR_TOKEN_BAG_CAP} 枚；特殊赠礼可突破背包线，全局游戏最大上限 {METEOR_TOKEN_CAP} 枚。在「背包 → 材料」页用陨星残铁 ×2 合成陨星令 ×1；残铁由各地小怪掉落（黄山 15%，其余 8%）。
+              </p>
+            )}
+          </div>
 
           <div className="paper-param-card">
             <h4>伤害参数介绍</h4>
@@ -410,6 +464,9 @@ export default function SkillBindScreen({ pc }) {
         </div>
         {!pc && cur.keyId !== 'potion' && <MobileSlotPicker kind="skill" poolId={cur.bindId} />}
         <p className="paper-desc">{cur.desc}</p>
+        {cur.keyId !== 'potion' && (
+          <p className="paper-tip">习得方式：{curUnlock.how}{cur.keyId === 'attack' ? '' : curUnlock.ok ? '（当前已习得）' : '（当前尚未习得）'}</p>
+        )}
 
         {!pc && cur.keyId === 'potion' && <p className="paper-tip">药品快捷键位置请在「背包」里选中对应药水后，设置到手机药瓶 1 / 药瓶 2。</p>}
 

@@ -26,7 +26,7 @@ import {
   ch9Rt, XIE_POS, LU_PLAN_POS, LU_PINE_POS, QINGWU_BY_MAP, GOURD_FLOOR_POS, MOJIE_POS, GOLD_FROM, GOLD_TO, NIGHT_SPOT,
 } from './chapter9RuntimeData';
 import { combat, world, gainXp, liveStats } from '../stores/combatStore';
-import { startCh9BossBattle, resetCh9BossBridge } from './ch9BossBridge';
+import { startCh9BossBattle, resetCh9BossBridge, isCh9BossFightActiveFlag } from './ch9BossBridge';
 
 const FACES = {
   narr: { id: 'narr', name: '', portrait: '' },
@@ -37,8 +37,9 @@ const FACES = {
   xie: { id: 'xie', name: '谢孤鸿', portrait: publicUrl('/portraits/xie/xie.jpg') },
   // 魔界使者：黑雾凝成瘦长人影、纯黑雾涡脸无五官（用户提供成品立绘）
   mojie: { id: 'mojie', name: '魔界使者', portrait: publicUrl('/portraits/mojie/mojie.jpg') },
-  sovereign: { id: 'sovereign', name: '幽都魔尊', portrait: publicUrl('/portraits/mojie/mojie.jpg') },
-  avatar: { id: 'avatar', name: '执律雷尊', portrait: publicUrl('/portraits/envoy/envoy.jpg') }, // 专属雷尊立绘待用户生成后替换
+  sovereign: { id: 'sovereign', name: '幽都之主', portrait: publicUrl('/portraits/boss/zhudu-mz.jpg') },
+  avatar: { id: 'avatar', name: '执律雷尊', portrait: publicUrl('/portraits/boss/zhilv-leizun.jpg') },
+  baien: { id: 'baien', name: '仙使 · 白岑', portrait: publicUrl('/portraits/envoy/envoy.jpg') }, // 仙使白岑沿用项目现成仙使立绘
 };
 export { FACES as CH9_FACES };
 
@@ -114,85 +115,86 @@ export function ch9StageNow() {
 const TALK_TOPICS = {
   luchen: [
     { id: 'lu_t1', label: '你真的相信旧约换来了安宁？', lines: [
-      L('luchen', '五十年前，我眼睁睁看着门开，阴潮漫上来。后来旧约立了，山下的灯才重新亮起来。'),
-      L('luchen', '我不信它天经地义。可我知道没有它，很多人活不到今天。'),
+      L('luchen', '五十年前我亲眼看着门开，潮水漫上来。后来立了旧约，山下的灯才重新亮起来。'),
+      L('luchen', '我不信它天经地义。可没有它，许多人活不到今天。'),
       L('xiaowu', '所以就能每五十年吃一个人？'),
-      L('luchen', '不能。', { aside: '停了一下' }),
-      L('luchen', '所以我才说，我没有别的办法。'),
+      L('luchen', '不能。'),
+      L('luchen', '所以我才坐在这儿，不敢说自己手里拿的是个好法子。'),
     ] },
     { id: 'lu_t2', label: '青芜若不肯，你会逼她吗？', lines: [
-      L('luchen', '不会。她不肯，这条路就断。我绑不了她，山也不认被绑去的人。'),
+      L('luchen', '不会。她不肯，这条路就断。我绑不了她，山也不收被人绑去的人。'),
       L('xiaowu', '那你还来问？'),
-      L('luchen', '得先有人把路摆出来。不然连选都没得选。'),
+      L('luchen', '路总得先摆出来。不然连选的余地都没有。'),
     ] },
     { id: 'lu_t3', label: '你写完名字，山会认你吗？', lines: [
-      L('luchen', '不知道。名册只是提名。真要绑，得我自己站到门前，山听见我愿意。'),
+      L('luchen', '不知道。名册只是提名。真要绑，得我自己站到门前，让山听见我愿意。'),
       L('xiaowu', '它要是不认呢？'),
-      L('luchen', '那就守不成。所以别把我说的话当成已经成了的事。', { aside: '看向观外的井/门方向' }),
+      L('luchen', '那就守不成。所以别把我说的话，当成已经办成的事。'),
     ] },
     { id: 'lu_t4', label: '五十年后你会怎样？', lines: [
       L('luchen', '若没人自愿接替，我会被耗尽。像第一任一样。'),
-      L('luchen', '我从看见他消散那天起，就知道这个位置是什么。', { aside: '顿了顿' }),
+      L('luchen', '从亲眼看着他散掉那天起，我就晓得这个位置是什么了。'),
     ] },
     { id: 'lu_t5', label: '如果我不选你的路，你会拦我吗？', lines: [
-      L('luchen', '不拦。拦你，我就成了用仙界的手逼人。那不叫守约，那叫绑人。'),
+      L('luchen', '不拦。拦你，我就成了借仙界的手逼人。那不成守约，成绑人了。'),
       L('xiaowu', '仙界会放过我们？'),
       L('luchen', '不会。他们不会因为我放你们走，就装作没看见。'),
     ] },
     { id: 'lu_t6', label: '你怕死吗？', lines: [
       L('luchen', '怕。'),
-      L('luchen', '可怕也得有人先站进去。我不打算拿这个来让你欠我。', { aside: '端起冷茶，没有喝' }),
+      L('luchen', '可怕归怕，总得有人先站进去。这话我只说给你听，不是叫你记我的情。'),
     ] },
   ],
   xie: [
-    { id: 'x_t1', label: '你为什么把葫芦给我？（需交葫芦后）', needGourd: true, lines: [
-      L('xie', '不是给你。是放在这儿。你拿不拿，自己定。'),
-      L('xiaowu', '没有它，你怎么办？'),
-      L('xie', '熬着。少喝几口，死不了。'),
+    { id: 'x_t1', label: '你为什么把葫芦给我？', needGourd: true, lines: [
+      L('xie', '不是送你，是放你那儿存两天。怎么，怕我老头子拿不动酒壶？'),
+      L('xiaowu', '万一你晚上想喝一口呢？'),
+      L('xie', '在老松根下踏踏实实睡到天亮，比什么都养人。谁规定人半夜非得抱着酒壶不撒手？'),
     ] },
-    { id: 'x_t2', label: '魂饥是什么感觉？', lines: [
-      L('xie', '饿。不是肚子饿。是里面空了一块，风一吹，能听见响。'),
-      L('xiaowu', '葫芦能压住？'),
-      L('xie', '能压住一点。压不住一辈子。'),
+    { id: 'x_t2', label: '魂饥到底是怎么回事？', lines: [
+      L('xie', '魂饥啊……就是心里空了一块，拿酒填不上，拿话也填不上。填不好，人就把自己熬空了。'),
+      L('xiaowu', '那你喝酒能治它？'),
+      L('xie', '治不好，我也不拿它当药喝。酒是好东西，喝着痛快，能垫一垫心里的空。至于拿酒当药灌自己的人，多半只是怕醒着。'),
     ] },
     { id: 'x_t3', label: '五十年前你也这样选过？', lines: [
-      L('xie', '选过。那时候我也觉得，总得有人做决定。', { aside: '低头看着酒葫芦' }),
-      L('xie', '后来才知道，我决定的那些人，也有自己的名字。'),
+      L('xie', '选过。那时候我也觉着，总得有人站出来拿个主意。'),
+      L('xie', '后来才知道，我替人家拿了主意的人，心里也有自己的名字，自己的打算。'),
       L('xiaowu', '你后悔吗？'),
-      L('xie', '后悔。可后悔没把谁带回来。'),
+      L('xie', '后悔啊，怎么不后悔。可蹲在这儿喝闷酒，后悔也翻不回五十年前。起身，眼前还能护住一个是一个。'),
     ] },
     { id: 'x_t4', label: '你为什么一直坐在这儿？', lines: [
-      L('xie', '这座山我认识。路我熟。你们进去，我不一定帮得上。'),
-      L('xie', '坐在外面，至少有人能看见你们回来。'),
+      L('xie', '这座山我熟，闭着眼也摸得着道。你们在里面拼命，我进去了反倒碍事，就在外头坐着。'),
+      L('xie', '好歹你们出来有个认得的所在，不至于回头找不着人。'),
       L('qingwu', '今晚风大。'),
-      L('xie', '嗯。坐一坐，风就过去了。'),
+      L('xie', '风大凉快。坐一会儿，天就快亮了。'),
     ] },
   ],
   qingwu: [
     { id: 'q_t1', label: '你怕吗？', lines: [
-      L('qingwu', '怕。怕死，也怕村里的人因为我出事。更怕别人替我说“她愿意”。', { aside: '抱着膝盖，看着井口' }),
+      L('qingwu', '怕。我怕死，也怕因为我，村里人再遭一回殃。'),
+      L('qingwu', '可要我亲口应下「山妃」两个字，我做不到。'),
       L('xiaowu', '没人能替你说。'),
       L('qingwu', '你也不能。可你至少会问。'),
     ] },
     { id: 'q_t2', label: '你想回不见村吗？', lines: [
-      L('qingwu', '想。想阿桑姨的针线筐，想周伯把灶边最暖的位子留给我，想小满追着我叫姐姐。'),
-      L('qingwu', '可我不想以“山妃”回去。'),
+      L('qingwu', '想。阿桑姨的针线筐，周伯灶边那个最暖的座儿，还有小满追在后头喊我姐姐，我都记得。'),
+      L('qingwu', '可我不想顶着山妃的名头回去。'),
     ] },
     { id: 'q_t3', label: '如果村里人知道会怎么想？', lines: [
-      L('qingwu', '他们大概会说，别管我们，你自己活。可他们也会怕。'),
-      L('qingwu', '我也怕。所以我才不知道该怎么选。'),
+      L('qingwu', '他们嘴上大概会说，别管我们，你自己活。可心里哪能不怕呢。'),
+      L('qingwu', '我也怕。所以才拿不定主意。'),
     ] },
     { id: 'q_t4', label: '你相信陆沉吗？', lines: [
-      L('qingwu', '他说话很难听。可他没骗过我。'),
-      L('qingwu', '他告诉我回本源就回不来，也告诉我他不逼我。'),
+      L('qingwu', '他说话难听。可他没骗过我。'),
+      L('qingwu', '他明告诉我回本源就回不来，也明说了他不逼我。'),
     ] },
     { id: 'q_t5', label: '你相信魔界使者吗？', lines: [
       L('qingwu', '他说的一半是真的。另一半，他不说。'),
-      L('qingwu', '不说的那一半，通常才要命。', { aside: '看向井口' }),
+      L('qingwu', '不说的那一半，往往才要命。', { aside: '看向井口' }),
     ] },
     { id: 'q_t6', label: '如果没人问你想怎样，你会自己说吗？', lines: [
       L('qingwu', '会。我又不是石头。只是以前没人问我。'),
-      L('qingwu', '你问的时候，我也怕我自己答不好。'),
+      L('qingwu', '你真问了，我又怕我自己答不好。'),
     ] },
   ],
 };
@@ -253,17 +255,17 @@ function runIntro() {
   chapter.CH09_returned_to_guan = true;
   setHudBanner('第九程 · 抉择｜先去山门外的老松根看看守夜的人', 7);
   say([
-    L('narr', '从井里上来的时候，风比下面更冷。'),
-    L('narr', '石阶上留下一串湿脚印，很快被夜风吹干。井口没有声音。暗红色的潮水留在下面，没有跟上来。'),
-    L('qingwu', '刚才那条旧石阶，在门隙下头绕了半圈，半路并进了这口井的井壁暗阶……没经过来城街面，就把我们带上来了。'),
-    L('xiaowu', '下去时走的是通往山腹来城的主石阶，上来倒是从另一条旧井道，直接爬回了白天这口祖井。'),
+    L('narr', '从井里爬上来，上面的风比底下还冷。'),
+    L('narr', '石阶上留了一串湿脚印，一会儿就让夜风吹干了。井口没有声息，暗红的潮水留在底下，没有跟上来。'),
+    L('qingwu', '方才那条旧石阶没走来城街面。它在门隙下头绕了半圈，半路并进了这口井的井壁暗阶，一路就把我们送上来了。'),
+    L('xiaowu', '下去走的是通往山腹来城的主石阶，上来倒走了另一条旧井道，直接爬回了白天这口祖井。'),
     L('qingwu', '……她还在下面。'),
     L('xiaowu', '嗯。'),
-    L('narr', '他看着自己的手。手心里还有一点暗红水痕，擦掉之后，什么都没有。'),
-    L('qingwu', '她刚才还护了你。我看见了。'),
+    L('narr', '小武摊开手。掌心还沾着一点暗红的水痕，在裤缝上擦了擦，就什么都没有了。'),
+    L('qingwu', '刚才在底下，她护了你一把。我看见了。'),
     L('xiaowu', '我看见了。'),
-    L('xiaowu', '她没认出我。'),
-    L('narr', '青芜没有接话。风从山门方向吹来，把井沿的冷气吹散了一点。'),
+    L('xiaowu', '可她没认出我。'),
+    L('narr', '青芜没再接话。风从山门那边吹过来，井沿的寒气淡了些。'),
   ]);
 }
 
@@ -281,18 +283,20 @@ function runGuard() {
   chapter.CH09_xie_guard_seen = true;
   setHudBanner('接下来去东侧石桌冷茶旁找陆沉', 6);
   say([
-    L('narr', '山门外的老松根下坐着一个人。旧袍，酒葫芦挂在腰侧。像已经坐了很久。'),
-    L('narr', '山门外侧有一缕金线探进来，到了石阶边，停了停，又退回去。坐着的人没有动。'),
+    L('narr', '山门外的老松根下坐着个人。一身旧袍，腰侧挂着酒葫芦，像是已经坐了很久。'),
+    L('narr', '山门外一缕金线悄悄探进来，到石阶边停了停，又缩了回去。坐着的人连眼皮都没抬。'),
     L('xie', '青芜呢？'),
-    L('xiaowu', '在下面。还活着。没认出我们。'),
-    L('narr', '谢孤鸿沉默了一会儿。他拔开酒葫芦的塞子，又塞回去。没有喝。'),
-    L('xie', '活着就好。认不认得……先放一放。'),
+    L('xiaowu', '在下面。还活着，只是没认出我们。'),
+    L('narr', '谢孤鸿抬眼看了小武一会儿，哈哈笑了一声。笑完他拔开葫芦塞喝了一口，用袖子抹了把嘴。'),
+    L('xie', '人活着就好。认不认得，先放一放，以后有的是日子慢慢认。'),
     L('qingwu', '谢前辈，你的伤……'),
-    L('xie', '死不了。', { aside: '摆了摆手' }),
-    L('xie', '陆沉在里头等你们。茶都凉了。'),
-    L('xiaowu', '你一直在这儿？'),
-    L('xie', '今夜风大。我替你们坐一会儿。'),
-    L('narr', '他没解释挡了什么。只把身体往石阶外侧挪了一点，正好堵住那道金线刚才探进来的方向。'),
+    L('narr', '他摆了摆手，往老松根上一靠。'),
+    L('xie', '皮外伤！这点风还吹不倒我。'),
+    L('xie', '陆沉在里头等你们呢，茶都放凉了。'),
+    L('xiaowu', '你一直都在这儿守着？'),
+    L('xie', '躺这儿凉快。刚才有只不长眼的虫子想往观里飞，我伸腿给挡回去了。', { aside: '朝山门外努了努嘴' }),
+    L('xie', '你们去忙。我再在这儿坐会儿。'),
+    L('narr', '他没再提那只「虫子」，只把身子往石阶外沿挪了挪，正坐在那道金线先前探进来的地方。'),
   ]);
 }
 
@@ -300,50 +304,54 @@ function runLuchenPlan() {
   if (chapter.CH09_lu_chen_plan_heard) return;
   chapter.CH09_lu_chen_plan_heard = true;
   const lines = [
-    L('narr', '石桌上的茶已经凉了。陆沉倒了一杯，推到靠近小武的一边。没有热气。'),
-    L('luchen', '坐吧。'),
-    L('xiaowu', '你等到现在，不是为了请我们喝凉茶。'),
+    L('narr', '石桌上的茶早凉透了。陆沉倒了一杯推到小武手边，杯口没有半点热气。'),
+    L('luchen', '坐。'),
+    L('xiaowu', '你等到这会儿，不是请我们喝凉茶的。'),
     L('luchen', '不是。'),
-    L('luchen', '晚宁掉进血海了。她还在边上，没散。门隙撑不了太久。'),
-    L('xiaowu', '你有办法。'),
-    L('luchen', '有一条。代价不小。'),
-    L('luchen', '我说清楚，不哄你们。'),
+    L('luchen', '晚宁掉进了血海。她还挂在岸边没散，可门隙撑不了多久了。'),
+    L('xiaowu', '你有法子。'),
+    L('luchen', '有一条。代价很大。'),
+    L('luchen', '我原原本本说给你们听，不哄人。'),
   ];
   const tone = ch6LuchenToneLine();
   if (tone) lines.push(tone);
   lines.push(
-    L('luchen', '第一，青芜的补山本源要归位，修补山体旧伤。'),
-    L('luchen', '仙界会来接。她回补山本源，山体能修好；可“青芜”这个人，回不来。'),
+    L('luchen', '第一，青芜的补山本源要归位，拿去修补山体的旧伤。'),
+    L('luchen', '仙界会来引。本源还回去，山能补好；可青芜这个人，回不来了。'),
     L('qingwu', '……回不来。'),
-    L('luchen', '我没见过它能成。古时补山器与人身相合，有“器归山、人归人”的旧话，要本人自愿，山不能强分；可那是旧话，没有人试成过。仙界来引，是连人带器一起拉回本源。'),
+    L('luchen', '古书里倒有一句「器归山、人归人」，说本人自愿，山不强分。可那是旧话，五十年没人试成过。仙界来引，多半连人带本源一起收走。'),
     L('xiaowu', '第二呢？'),
-    L('luchen', '第二，我把自己的名字写进守门名册，亲自到门前承担，请山确认，接替晚姝。'),
-    L('luchen', '我守山这么多年，山认得我。可山认不认，要等我站到门前才算。'),
-    L('xiaowu', '晚姝能出来？'),
-    L('luchen', '有人接替、山确认，她能解绑，沿井壁旧路回地面。'),
+    L('luchen', '第二，我把自己的名字写进守门名册，亲自到门前去，请山认我替下晚姝。'),
+    L('luchen', '名册上写名字只是提名，不是生来就锁死的。当年晚姝能把晚宁的名换成她的，就因为她是自己走到门前、心甘情愿站进去的。'),
+    L('luchen', '我也照这条路走：自己写名，自己到门前受这一职。山认不认，得等我真站进去了才见分晓。'),
+    L('luchen', '至于仙界，他们只要门隙里有个活人撑着。站进去的叫晚姝还是叫陆沉，他们不在乎。'),
+    L('xiaowu', '晚姝就能出来？'),
+    L('luchen', '有人接替、山认了，她就能解绑，沿井壁旧路回到地面。'),
   );
   if (chapter.ch7SistersTalked) {
-    lines.push(L('narr', '你想起晚姝在门楼里守着的灯，喉咙动了一下，没有插话。'));
+    lines.push(L('narr', '小武想起门楼里那盏守了多年的灯，喉咙动了动，没插话。'));
   }
   if (chapter.CH05_pact) {
-    lines.push(L('narr', '你指腹下意识摩挲了一下袖口——夜市里那笔没白没黑的旧账，忽然在心里沉了一下。'));
+    lines.push(L('narr', '他手指捻了捻袖口。夜市里押岁那张旧契，这会儿像还在手心里发沉。'));
   }
   lines.push(
-    L('luchen', '第三，青芜修补山体、我压住门隙之后，才能借观后祖井和观星台旧碑阵那条引魂旧径。'),
-    L('luchen', '那条路不能从黄泉抢人，只能接已经靠自己走到门隙边、还没散尽的魂。晚宁现在就在边上。'),
-    L('xiaowu', '之后呢？'),
-    L('luchen', '旧约继续。五十年后，还要新的守门者。'),
-    L('luchen', '五十年后若没人自愿接替，我会像第一任一样耗尽。这是旧约的账。'),
-    L('xiaowu', '没有别的办法吗？'),
+    L('luchen', '第三，等青芜补了山、我压住门隙，才能走祖井通旧碑阵的引魂旧径。'),
+    L('luchen', '那条路不能闯黄泉抢人，只能接已经自己走到门隙边、还没散尽的魂。晚宁眼下就在边上。'),
+    L('xiaowu', '再往后呢？'),
+    L('luchen', '立约总纲里还留着一句古话：「山不自持，借人相持；山伤既合，凡约自息。」'),
+    L('luchen', '意思是山的伤若养好了，不再借人相持，这约自己就散了。可五十年没人见它应过一回。我不敢拿山下几百口人的命，去赌一句古话。'),
+    L('luchen', '所以眼下能走的路，只有照旧。五十年后再寻下一任守门人。'),
+    L('luchen', '若到时候没人肯接，我就会像第一任那样耗尽。'),
+    L('xiaowu', '再没有别的法子？'),
     L('luchen', '我没有。', { aside: '把茶杯放回桌上，杯底轻响了一声' }),
-    L('luchen', '我不是来劝你选一条不疼的路。我拿出来的路，也要死人。'),
-    L('xiaowu', '你把自己放进去，就觉得这办法干净了？'),
+    L('luchen', '我不是来劝你挑一条不疼的路。我手里这条，也要死人。'),
+    L('xiaowu', '你把自己填进去，就觉着这法子干净了？'),
     L('luchen', '不觉得。'),
-    L('luchen', '我也不能替她答应。她若不肯，这条路就断。'),
-    L('qingwu', '你问过山吗？'),
-    L('luchen', '还没。要等我站到门前。'),
-    L('qingwu', '那你怎么知道它认你？'),
-    L('luchen', '不知道。', { aside: '他答得很平' }),
+    L('luchen', '我也不替她应。她不肯，这条路就断在这儿。'),
+    L('qingwu', '你问过山了么？'),
+    L('luchen', '还没。得等我站到门前。'),
+    L('qingwu', '那你怎知它肯认你？'),
+    L('luchen', '不知。'),
     L('luchen', '总得有人先站进去。'),
   );
   say(lines, () => runXianBell());
@@ -356,20 +364,20 @@ function runXianBell() {
   ch9Rt.bellFlash = 1;
   setHudBanner('井口那边有黑雾渗出来了——去南侧古井看看', 7);
   say([
-    L('narr', '远处响了一声钟。很轻，从云上面落下来。'),
-    L('narr', '山门外风铃停了一瞬。'),
-    L('xiaowu', '那是什么？'),
-    L('luchen', '仙界在等。'),
-    L('xiaowu', '等你？'),
-    L('luchen', '等一个答复。雷罚不会等太久。'),
-    L('qingwu', '他们知道你拿不出别的办法？'),
+    L('narr', '远处响了一声钟。很轻，像从云上落下来。'),
+    L('narr', '山门外的风铃齐齐停了一瞬。'),
+    L('xiaowu', '什么钟？'),
+    L('luchen', '仙界的冷钟。白岑已经在山门外候着了——这钟一响，仙部今夜不打算只派个传话的。'),
+    L('xiaowu', '等你回话？'),
+    L('luchen', '等我一个答复。再拖下去，雷罚就要下来了。'),
+    L('qingwu', '他们明知道你拿不出第二条路？'),
     L('luchen', '知道。'),
-    L('luchen', '仙界只要补山本源归位、旧约继续。我的死活，他们不在意。'),
-    L('xiaowu', '那青芜的死活呢？'),
-    L('luchen', '也不在意。'),
-    L('narr', '风把石桌上的冷茶吹出一圈细纹。'),
-    L('luchen', '我不替他们说好话。'),
-    L('luchen', '你们想。天亮前告诉我。', { aside: '转身往山门/石桌另一侧走去，背影停在石阶阴影里，没有走远' }),
+    L('luchen', '仙界只要本源归位、旧约照旧。我的死活，他们不在乎。'),
+    L('xiaowu', '那青芜呢？'),
+    L('luchen', '一样不在乎。'),
+    L('narr', '夜风掠过石桌，冷茶上起了一圈细纹。'),
+    L('narr', '陆沉说完站起身，走到石阶背阴的地方。'),
+    L('luchen', '你们想想。天亮前，给我个准话。'),
   ]);
 }
 
@@ -378,37 +386,36 @@ function runMojieOffer() {
   chapter.CH09_mojie_offer_heard = true;
   setHudBanner('回西北山门老松根下找谢孤鸿', 7);
   say([
-    L('narr', '井口的水面暗了一下。一缕黑雾从石缝里渗出来，贴着井沿，慢慢立成一道人影。看不清脸。风到了井口，像被什么吞掉。'),
+    L('narr', '井口的水面暗了下来。一缕黑雾从石缝里渗出，贴着井沿慢慢立成人形。风到了井边，像被什么吞了。'),
     L('mojie', '久等了。'),
     L('xiaowu', '你是谁？', { aside: '往前半步，挡在青芜前面' }),
-    L('mojie', '你听陆沉说完了？那我就不重复了。简单说：一个女孩永远消失，一个老人走进去替五十年。旧约保住，下一轮再找一个人。这就是他的办法。'),
-    L('xiaowu', '你有别的办法？'),
-    L('mojie', '有。比他的干净。'),
-    L('mojie', '门不是墙。门是被旧约钉住的。钉拔了，门自己会开一道缝。晚宁就在门边，她自己会顺着缝走回来。', { aside: '微微偏了一下头，像在笑' }),
+    L('mojie', '陆沉的话你都听过了，我省些口舌。他的法子说穿了，就是搭进青芜一条命，再搭陆沉五十年，好让旧约接着转。'),
+    L('xiaowu', '你有别的法子？'),
+    L('mojie', '有。不用把人送进去。'),
+    L('mojie', '山底下那道通黄泉的门隙，是旧约的锁钉着的。锁一松，门隙就裂开一道水路。晚宁就在水那头，水一引，她自己就顺着水回来了。', { aside: '语气轻缓' }),
     L('xiaowu', '那旧约呢？'),
-    L('mojie', '一起垮。山下不必再每五十年垫一个活人。你也不用送谁进去。'),
+    L('mojie', '锁断了，约也就垮了。往后不用五十年再垫一个活人，你们谁也不用送。'),
     L('qingwu', '开了门，会怎样？'),
     L('mojie', '会乱一阵。'),
     L('qingwu', '会死多少人？'),
     L('mojie', '……会有人死。'),
     L('xiaowu', '多少？'),
-    L('mojie', '我说不清。可每五十年死一个、还不知道下一个是谁，账就比这干净？'),
-    L('mojie', '你和晚宁，也不必欠天都观和仙界什么。'),
+    L('mojie', '我算不准。可五十年杀一个、下一回还不知道轮到谁，难道这就算得清了？'),
+    L('mojie', '你和晚宁，也用不着再欠天都观和仙界的。'),
     L('xiaowu', '你要我做什么？'),
-    L('mojie', '天亮前，到门隙前。用你的“武来”开一次口。你喊她，门会听见。剩下的，我来。'),
-    L('xiaowu', '你怎么知道门会听？'),
-    L('mojie', '你开口的时候，仙界魔界都听得见。门也一样。你只要喊一声。不用给山什么，也不用再让谁替你死。'),
+    L('mojie', '天亮前到门隙来。用你那招武来，朝门上的仙锁砸出一道劲。你身上有山应印记，砸得动那把锁——锁一松，剩下的我来推。'),
+    L('xiaowu', '为什么非我来砸？'),
+    L('mojie', '锁上缠着仙界和山里的封条，旁人的蛮力撞不动。你身上带着山应印记，又练成了那一身拳劲，这一下你来最灵。不用你拿命去押。'),
     L('qingwu', '你没说的是什么？'),
-    L('narr', '暗影里安静了一会儿。'),
-    L('mojie', '有些话，说了你们就不听了。'),
-    L('mojie', '我只保证她能从血海出来。别的不归我管。'),
-    L('narr', '黑雾慢慢退回井口。最后一点声音从井里传上来：'),
-    L('mojie', '天亮前。我等你。'),
-    L('narr', '井面平静下来。小武站在井边，没有动。'),
-    L('qingwu', '他说的一半是真的。'),
-    L('xiaowu', '嗯。'),
-    L('qingwu', '另一半不是。'),
-    L('xiaowu', '嗯。'),
+    L('narr', '黑影里静了片刻。'),
+    L('mojie', '说透了，今晚这话就谈不下去了。'),
+    L('mojie', '放心，不是你想的那般吓人。只是借你的劲开一道缝让你接她，门开多大没人逼你。'),
+    L('mojie', '我只保她能从血海里出来。旁的事，不归我管。'),
+    L('narr', '黑雾慢慢退回井口。最后一点声音从井底飘上来。'),
+    L('mojie', '天亮前。我在门边等你。'),
+    L('narr', '井面重新静下来。青芜看了小武一眼，声音压得很低。'),
+    L('qingwu', '他的话，别全信。'),
+    L('xiaowu', '我知道。'),
   ]);
 }
 
@@ -418,23 +425,19 @@ function runGourd() {
   // 葫芦放到石阶上（gourdMode 由 ch9Rt 同步切为 floor，无任何「获得道具」弹窗）
   setHudBanner('夜还很长：可自由夜话，也可在庭院井边（中心）做今夜的选择', 8);
   say([
-    L('narr', '山门外又安静下来。谢孤鸿坐在老松根旁，低头解腰上的酒葫芦。绳子磨得发白，解的却很慢。'),
-    L('xie', '听完了？'),
-    L('xiaowu', '听完了。'),
-    L('xie', '那就坐一会儿。别急着把别人的主意，当成自己的。'),
-    L('narr', '他把酒葫芦解下来，放到小武手边/石阶上。葫芦壳磕在石面，轻轻响了一声。'),
-    L('xie', '这次我不劝你。'),
-    L('xiaowu', '你呢？'),
-    L('xie', '少喝几口，死不了。', { aside: '说得轻，手却在膝盖上按了按，指节发白' }),
-    L('xie', '我欠的命，比这口饿重。'),
-    L('qingwu', '谢前辈，你没了它……'),
-    L('xie', '死不了。夜里难熬一点。', { aside: '摆手' }),
-    L('xie', '葫芦放这儿。你拿不拿，天亮前自己定。'),
-    L('xie', '不是法宝，也不是酒。你别把它当救命的东西。'),
-    L('xiaowu', '那你呢？'),
-    L('xie', '我坐这儿。风大，替你们看着点。'),
+    L('narr', '山门外又静了下来。谢孤鸿坐在老松根旁解腰上的酒葫芦。绳子磨得发白，他低着头，解得很慢。'),
+    L('xie', '都听过了？'),
+    L('xiaowu', '听过了。'),
+    L('xie', '那就坐一会儿。别人替你算好的账，先别急着往自己身上揽。'),
+    L('narr', '他三两下解开绳扣，把酒葫芦递到小武面前，像递一坛寻常好酒。葫芦壳磕在石沿上，轻响了一声。'),
+    L('xie', '拿着。五十年的陈酿，我一直舍不得开，本想着等哪天心里真痛快透了再启封。今儿便宜你了。'),
+    L('xiaowu', '那你喝什么？'),
+    L('xie', '前头村里镇上，哪儿还打不着一口酒？', { aside: '拍了拍膝盖，笑道' }),
+    L('xie', '这次我不劝你。路怎么走是你的事，我就在这儿坐着，天亮前一步也不挪。'),
+    L('qingwu', '谢前辈，你今夜……'),
+    L('xie', '我落得个清净，省得有人跟我抢酒喝！', { aside: '哈哈一笑' }),
+    L('xie', '葫芦拿不拿，你自己定。只记住：这不是药，就是一口好酒。哪天真熬不住想喝，别舍不得。'),
   ], () => {
-    // 留白 2.5 秒安静环境感（字幕给慢提示，不自动弹选择）
     setTimeout(() => {
       if (!story.talkId && !chapter.CH09_dawn && ch9StageNow() === 'night') {
         setHudBanner('夜还很长。想清楚后，到庭院中井边空地（青芜身旁）选择；也可以先与他们夜话。', 10);
@@ -455,15 +458,18 @@ function startStanceOneMenu() {
   activeMenu = 'decision_stance1';
   chapter.CH09_choice_menu_open = true;
   say([
-    L('narr', '酒葫芦放在脚边，小武刚要在石阶上坐下来，四周的风忽然停了。'),
-    L('narr', '老松针一动不动。井口方向的黑雾没有散，反倒贴着山道石缝倒卷上山，在石坪前方凝成一尊玄红魔躯、头生双角的巍峨魔影，背后铁刺如冕。'),
-    L('mojie', '……主上？您怎么亲自过来了。', { aside: '黑雾里的声音第一次有了惧意' }),
-    L('sovereign', '一帮小辈商量到天亮也商量不出个所以然。小娃娃，本座乃幽都之主、魔界此局的主事人——开门，今夜你就能带她回家。'),
-    L('luchen', '幽都魔尊……黑雾使者背后的正主，居然是魔界这一局的尊主本人。'),
-    L('narr', '门环轻轻震了一下。那声音贴得很近，近得像贴着你的耳骨。', {
+    L('narr', '酒葫芦搁在石阶边。小武刚要坐下，风忽然停了。'),
+    L('narr', '老松的针叶一动不动。井口的黑雾贴着石缝倒卷上来，在石坪前凝成一尊玄红魔影——头生双角，背后铁刺如冕。'),
+    L('mojie', '……主上？您怎么亲自过来了。'),
+    L('sovereign', '你们几个商量到天亮，也没商量出个所以然。'),
+    L('sovereign', '本座乃幽都之主，魔界这一局由本座主事。'),
+    L('sovereign', '小娃娃，开门吧。今夜你就能接她回家，何必在这儿空耗。'),
+    L('narr', '陆沉横剑半步，挡在小武侧前。'),
+    L('luchen', '幽都之主……魔界这一局派来主事的，原来是他。小武，他的话不能尽信。'),
+    L('narr', '门环轻轻震了一声。门后有人屈指，不紧不慢地叩了两下。', {
       choices: [
-        { id: 'ch9AcceptMojie', label: '“不用打了。开门吧，我要她回来。”' },
-        { id: 'ch9FightSovereign', label: '“她我自己会找。这门，不能由你开。”' },
+        { id: 'ch9AcceptMojie', label: '……不打了。开门吧。' },
+        { id: 'ch9FightSovereign', label: '少拿她做买卖。这门我不开！' },
       ],
     }),
   ]);
@@ -473,14 +479,18 @@ function startStanceTwoMenu() {
   activeMenu = 'decision_stance2';
   chapter.CH09_choice_menu_open = true;
   say([
-    L('narr', '门扉巨影轰然退回井底黑雾，你刚直起身——天上极远的地方，仙界冷钟忽然连着敲了三下。'),
-    L('narr', '白金色的冷光压过云海。六枚玉笏落在石坪四角，雷鼓环鸣，一尊五米多高的白玉鎏金人形神相披着霜雪披风，执矛自冷光中一步步走下虚空。'),
-    L('avatar', '吾乃仙界雷部执律雷尊。仙界冷钟为本座所鸣，雷律由本座执掌。旧约不可废——器物归位，凡人不许阻。'),
-    L('luchen', '……连雷部的执律正神都亲自下来了。仙界今夜是铁了心要强收青芜。小武，你要挡，就小心他手里的雷。'),
-    L('narr', '雷矛轻轻抬起。你只有一次表态的机会。', {
+    L('narr', '魔影退回井底黑雾，小武刚直起身——天上极远的地方，仙界冷钟连着敲了三下。'),
+    L('narr', '白金色的冷光压过云海。六枚玉笏落在石坪四角，雷鼓齐鸣，一尊白玉鎏金的人形神相披霜雪披风、执长矛，从冷光里一步步走下虚空。'),
+    L('avatar', '吾乃仙界雷部执律雷尊。旧约不可废——器物归位，凡人退避。'),
+    L('luchen', '……雷部正神都亲自到了。仙界今夜是非带走青芜不可。'),
+    L('narr', '雷光最盛的时候，山门外落下一道细细的金线，在石栏外三步停住。金光里站着白岑，衣冠齐整，手托一柄尺长的令尺。他没往雷场里迈，只立在那儿。'),
+    L('baien', '小武。村界外让你走脱了一次，请山台上也没拦住你。'),
+    L('baien', '今夜雷尊在此执刑，我奉仙部法旨监刑，不进雷场，也不越权。'),
+    L('baien', '你若低头，今夜还能留个转圜；若不低头，待正神问完话，仙部自会再来跟你算。'),
+    L('narr', '雷矛缓缓抬起，矛尖凝起冷白的电光。', {
       choices: [
-        { id: 'ch9AcceptLuchen', label: '“……罢手吧。按陆沉说的办。”' },
-        { id: 'ch9FightAvatar', label: '“你们谁也别想替她点头。”' },
+        { id: 'ch9AcceptLuchen', label: '……罢了，按陆沉说的办。' },
+        { id: 'ch9FightAvatar', label: '要拿人，先问我手里的剑。' },
       ],
     }),
   ]);
@@ -490,12 +500,11 @@ function startFinalChoiceMenu() {
   activeMenu = 'decision_final';
   chapter.CH09_choice_menu_open = true;
   say([
-    L('narr', '白玉法相碎成的光尘落进松针里，冷钟的余音终于散了。石坪上只剩风、你们三个人，和脚边那只酒葫芦。'),
-    L('narr', '仙魔两方都退了。今夜再没有人能替你拿主意。'),
-    L('narr', '青芜抬起头看着你，眼眶微红。谢孤鸿靠在老松根旁，手搁在膝上，安静地等你开口。', {
+    L('narr', '白玉法相碎成的光尘落进松针里，冷钟的余音也散了。石坪上只剩风、你们几个人，和脚边那只酒葫芦。'),
+    L('narr', '仙魔两方都退了。青芜抬头看着小武，眼圈微红。谢孤鸿靠在老松根旁，手搭在膝上，安安静静等小武开口。', {
       choices: [
-        { id: 'ch9FinalHold', label: '“青芜，别再一个人撑了——躲到我身后，这一次换我来护着你。”' },
-        { id: 'ch9FinalLetHer', label: '“青芜，天快亮了——往后你想要什么样的日子，亲口说给我听，我想听。”' },
+        { id: 'ch9FinalHold', label: '青芜，不许去，我替你选一次——躲到我身后，这一次换我来护着你。' },
+        { id: 'ch9FinalLetHer', label: '青芜，天快亮了——跟我往山跟前去，你想要什么样的日子，亲口说给我听，我想听。' },
       ],
     }),
   ]);
@@ -520,7 +529,7 @@ function startBossBattleFromMenu(index) {
   const token = ++bossBattleToken;
   setHudBanner(
     index === 1
-      ? '第一局 · 幽都魔尊（HP 36000）｜崩击/武来贴身可破招；战败可选「认命」或「再战」'
+      ? '第一局 · 幽都之主（HP 36000）｜崩击/武来贴身可破招；战败可选「认命」或「再战」'
       : '第二局 · 执律雷尊（HP 48000 + 四雷钉）｜砍四雷钉破金甲；战败可「认命」或「再战」',
     9,
   );
@@ -556,19 +565,23 @@ function handleBossBattleResult(index, outcome) {
     if (index === 1) {
       chapter.CH09_sovereign_repelled = true;
       say([
-        L('narr', '幽都魔尊的魔相在你剑下裂开一道长缝，背后黑铁魔冕当啷一声碎在湿石阶上。魔尊后退半步，撑住身形，那双赤目死死盯着你，却第一次没有往前走。'),
-        L('sovereign', '……好。好一个不肯低头的小辈。今夜这门——本座不推了。'),
+        L('narr', '幽都之主的魔相在小武剑下裂开一道长缝，背后黑铁魔冕当啷一声碎在湿石阶上。他退了半步，抬手按住肩甲，盯着小武的剑看了片刻。'),
+        L('sovereign', '……剑使得不坏。今夜这门，本座不推了。'),
         L('mojie', '主上！'),
-        L('sovereign', '魔界立局认筹码。本尊今夜败在你剑下，便不再强逼你选魔界的路。走。'),
-        L('narr', '漫天魔雾与黑铁碎屑退回古井方向，转瞬散尽。你还没来得及喘匀一口气，头顶的夜空忽然冷了十倍。'),
+        L('sovereign', '本座既输在你剑下，这一局今夜便不再逼你。'),
+        L('sovereign', '小娃娃，哪天你在山下撞了南墙，再来幽都寻我。'),
+        L('narr', '漫天魔雾裹着黑铁碎屑退回古井，转眼散尽。小武刚喘匀一口气，头顶的夜色忽然冷了十倍。'),
       ], () => startStanceTwoMenu());
     } else {
       chapter.CH09_avatar_repelled = true;
       say([
-        L('narr', '雷矛脱手插进石缝，五米多高的白玉神相胸前金纹寸寸断开，霜白披风在雷光里碎成漫天光尘。执律雷尊退后半空，握住空荡荡的右手，久久没有聚起第二柄矛。'),
-        L('avatar', '……剑是你的。规矩还是规矩——今夜，仙界不执第二次。'),
-        L('luchen', '执律雷尊退了。今夜仙界不会再以仙律强收青芜，魔界也不会再逼你开门。'),
-        L('narr', '冷钟不再响了。风重新吹过老松针。仙魔两方的人都退了，石阶上只剩你们自己。'),
+        L('narr', '雷矛脱手插进石缝，白玉神相胸前的金纹寸寸断开，霜白披风碎成漫天光尘。执律雷尊退后半空，握着空了的右手，久久没有聚起第二柄矛。'),
+        L('avatar', '……正神的雷矛，折在了凡人剑下。今夜，仙界不执第二次。'),
+        L('narr', '山门外，白岑托着的令尺猛地一颤。他沉默了很久，慢慢把令尺收回袖中。'),
+        L('baien', '正神已言今夜不执，仙使不敢越刑。'),
+        L('baien', '今夜所见，我会一字不漏报回仙部。小武，你好自为之。'),
+        L('narr', '金光一敛，白岑化作一道细线退回云海深处。冷钟不再响了，风重新吹过老松针。'),
+        L('luchen', '仙魔两边，今夜都退了。'),
       ], () => startFinalChoiceMenu());
     }
     return;
@@ -577,9 +590,9 @@ function handleBossBattleResult(index, outcome) {
     if (index === 1) {
       chapter.CH09_choice_via = 'lost1';
       say([
-        L('narr', '你的剑脱手滑在湿石阶上。幽都魔尊的阴影沉沉罩下来，冷硬的魔爪按上你的肩，逼着你朝井口的方向低下头。'),
+        L('narr', '剑脱手滑在湿石阶上。幽都之主的魔影沉沉罩下来，一只冷硬的魔爪按上你的肩，逼得你朝井口方向低下头。'),
         L('qingwu', '小武——！'),
-        L('narr', '你挣过一次，没挣开。井口黑雾重新立起，像早就料到了这一步。很久，小武才找回自己的声音，那一声轻得几乎听不见。'),
+        L('narr', '你挣了一下，没挣开。井口的黑雾一点点合拢过来。过了好一会儿，你才听见自己开口。'),
       ], () => runBranchMojie());
     } else {
       chapter.CH09_choice_via = 'lost2';
@@ -604,14 +617,14 @@ function runBranchLuchen() {
   chapter.CH09_night_choice = 'luchen';
   normalizeCh9Flags(chapter);
   say([
-    L('xiaowu', '按你说的做。', { aside: '声音很低' }),
+    L('xiaowu', '按你说的做。'),
     L('luchen', '好。'),
-    L('narr', '他没有露出得意或松了口气，只点了一下头。'),
-    L('luchen', '天亮前，把青芜带到祖井前。仙界会来引。'),
+    L('narr', '陆沉只点了点头，脸上没有半点松快的神色。'),
+    L('luchen', '天亮前，把青芜带到祖井前，仙界自会来人接。'),
     L('qingwu', '……你没问我。'),
-    L('narr', '小武没有回头。他的手垂在身侧，握了一下，又松开。'),
-    L('luchen', '这是他的选择。我会把我该做的做完。'),
-    L('narr', '青芜没有再说话。她低头看着自己的手，手指慢慢蜷起。'),
+    L('narr', '小武没回头。他的手垂在身侧，攥了一下，又松开。'),
+    L('luchen', '这一步算我领的。往后祖师爷要问罪，先问我。'),
+    L('narr', '青芜没再说话。她低着头看自己的手，手指慢慢蜷了起来。'),
   ], runGourdOutcome);
 }
 
@@ -621,15 +634,15 @@ function runBranchMojie() {
   mojieBriefT = 11; // 井口黑雾随回应短暂浮起
   say([
     L('xiaowu', '我答应你。'),
-    L('narr', '黑雾里传来魔界使者的声音，平静、很轻。'),
-    L('mojie', '好。天亮前，到门隙前。用你的“武来”开一次口。你喊她，门会听见。'),
-    L('narr', '小武没有立刻回答。'),
-    L('luchen', '你知道自己在做什么吗？', { aside: '远远地' }),
+    L('narr', '井口的黑雾低低翻涌了一下，是使者的声音。'),
+    L('mojie', '好。天亮前到门隙来，用你那门心法，朝锁眼喊她的名字。'),
+    L('mojie', '放心——只是借你的劲开一道缝让你接她，门开多大没人逼你。'),
+    L('narr', '小武垂眼看着井面，没有立刻作声。'),
+    L('luchen', '小武。你知道你在应什么吗？', { aside: '门楼方向' }),
     L('xiaowu', '不知道。'),
-    L('xiaowu', '可我不想再有人替我死。'),
-    L('narr', '黑雾退回井里。最后一点声音像从水底传上来。'),
-    L('mojie', '别让天都观的人先到门前。'),
-    L('narr', '井面恢复平静。青芜看着小武，嘴唇动了动，最后什么也没说。'),
+    L('xiaowu', '可我不想再看着别人替我死。'),
+    L('mojie', '那就别惊动天都观。悄悄来，悄悄开门。'),
+    L('narr', '黑雾退进井里，水面很快静了。青芜站在几步外看着小武，嘴唇动了动，到底什么也没问。'),
   ], runGourdOutcome);
 }
 
@@ -640,34 +653,33 @@ function runAskQingwu(fixedAnswer = '', preLines = null) {
   const lead = preLines || [
     L('xiaowu', '青芜。'),
     L('qingwu', '嗯。'),
-    L('xiaowu', '我想问你。'),
-    L('xiaowu', '你真正想要什么？'),
+    L('xiaowu', '我想问你一句。'),
+    L('xiaowu', '你自己到底想要什么？'),
   ];
   say([
     ...lead,
-    L('narr', '青芜没有立刻回答。她看着井沿/井口的黑水，过了很久，才开口。'),
-    L('qingwu', '如果我不归位，村里的人会怎样？'),
-    L('xiaowu', '不知道。可能更差。'),
-    L('narr', '青芜点了点头，像早就知道会听见这个答案。'),
-    L('qingwu', '陆沉说，我回本源，晚宁能回来；魔界说，门开了，晚宁也能回来。他们说的都是别人会怎样。'),
-    L('qingwu', '没人问我。'),
-    L('xiaowu', '我现在问。'),
-    L('narr', '青芜看着他，眼圈有一点红，却没有掉泪。'),
-    L('qingwu', '我不想被当成器物抹掉。不是山妃，不是补山本源。我想作为青芜活着。'),
-    L('qingwu', '可我也不想因为我，他们连那点安稳都没了。'),
-    L('qingwu', '我要是说想活着，是不是就是不管他们？'),
-    L('xiaowu', '我不知道。我没法替你算这笔账。'),
-    L('qingwu', '我没让你算。'),
-    L('qingwu', '到那一天，你会拦我吗？', { aside: '她抬起头，看着他' }),
+    L('narr', '青芜没有马上回答。她看着井里的黑水，看了很久。'),
+    L('qingwu', '我要是不归位，村里的人会怎样？'),
+    L('xiaowu', '不知道。可能会更坏。'),
+    L('narr', '青芜轻轻点了点头，像是早料到他会这么答。'),
+    L('qingwu', '陆沉说，我回本源，晚宁就能回来；魔界说，开了门，晚宁也能回来。他们说的，都是别人会怎样。'),
+    L('qingwu', '没人问过我。'),
+    L('xiaowu', '那我现在问。'),
+    L('narr', '青芜抬起头看他，眼圈红了一圈。'),
+    L('qingwu', '我不想被人当一件器物抹掉。我想作为青芜活着。'),
+    L('qingwu', '可我也不想因为我，连他们那点安稳都保不住。我要是说自己想活，是不是就成了只顾自己？'),
+    L('xiaowu', '我不知道。这笔账我算不来。'),
+    L('qingwu', '我没让你替我算。'),
+    L('qingwu', '我只问你一句。到了那一天，你会拦我吗？'),
   ], () => {
     if (fixedAnswer === 'hold') { runAnswerHold(); return; }
     if (fixedAnswer === 'let_her_ask') { runAnswerLetHerAsk(); return; }
     activeMenu = 'qingwu_answer';
     say([
-      L('narr', '到那一天，你会拦我吗？', {
+      L('narr', '她没有移开目光。', {
         choices: [
-          { id: 'hold', label: '“我会拦。你不用拿自己去换任何人。”' },
-          { id: 'let_her_ask', label: '“我不拦。但到时候，得是你自己走进去的，不是被谁推的。”' },
+          { id: 'hold', label: '我会拦。你不用拿自己去换任何人。' },
+          { id: 'let_her_ask', label: '我不拦。但到时候，得是你自己走进去的。不是被谁推的。' },
         ],
       }),
     ]);
@@ -679,13 +691,13 @@ function runAnswerHold() {
   normalizeCh9Flags(chapter);
   say([
     L('xiaowu', '我会拦。你不用拿自己去换任何人。'),
-    L('narr', '青芜看着他，没有立刻说话。她慢慢把放在膝盖上的手收回去，握紧。'),
+    L('narr', '青芜看着他没说话，搭在膝上的手慢慢收了回来。'),
     L('qingwu', '你拦不住我。'),
-    L('narr', '可她声音很轻，没有生气。'),
-    L('qingwu', '可这句话我记下了。——不是你们送我回去，是我自己不肯回去。'),
-    L('narr', '她转过头，看向山门/井口的方向，眼睛红着，没有掉泪。'),
+    L('narr', '她声音很轻。'),
+    L('qingwu', '可这句话我记下了。不是谁送我回去，是我自己不回去。'),
+    L('narr', '她转过头望向井口，眼眶红着。'),
     L('xiaowu', '青芜……'),
-    L('qingwu', '别说了。天还没亮。'),
+    L('qingwu', '别说了，天还没亮。'),
   ], runGourdOutcome);
 }
 
@@ -694,12 +706,13 @@ function runAnswerLetHerAsk() {
   normalizeCh9Flags(chapter);
   say([
     L('xiaowu', '我不拦。但到时候，得是你自己走进去的。不是被谁推的。'),
-    L('narr', '青芜望着山腹/门隙方向，看了很久。'),
-    L('qingwu', '那到时候，我去问山。不是你去，也不是你们替我说。'),
+    L('narr', '青芜望向山腹深处，看了很久。'),
+    L('qingwu', '那到时候我自己去问山。不用谁替我说。'),
     L('xiaowu', '嗯。'),
-    L('qingwu', '我还没想好怎么问。', { aside: '收回目光，声音很轻' }),
-    L('xiaowu', '到时候再想。'),
-    L('narr', '她没有再说话。但她的手松开了，不再攥着衣角。'),
+    L('qingwu', '我想把本源还给山，可我还想作为青芜活着。这一次，是我自己要这么选的。'),
+    L('qingwu', '我还没想好该怎么问。'),
+    L('xiaowu', '那就到跟前再想。'),
+    L('narr', '她没再言语，捏着衣角的手慢慢松开了。'),
   ], runGourdOutcome);
 }
 
@@ -708,30 +721,28 @@ let gourdOutcomeRan = false;
 function runGourdOutcome() {
   normalizeCh9Flags(chapter);
   if (gourdOutcomeRan && !chapter.CH09_dawn) {
-    // 读档在已结算葫芦、未天亮状态：给热点手动迎来天亮，不重复播
     return;
   }
   gourdOutcomeRan = true;
   if (chapter.CH09_route_key === 'ending4') {
     say([
-      L('narr', '小武拿起葫芦，走到谢孤鸿面前/手边，把葫芦放回他手边；谢孤鸿抬眼。'),
-      L('xiaowu', '这次你留着。'),
-      L('xie', '你确定？'),
-      L('xiaowu', '不是替你决定。你留着，才有力气在古松下接着喝酒。'),
-      L('narr', '谢孤鸿愣了愣。他低头看着那只酒葫芦，像看一个很久没见的老朋友。然后笑了一下。他拔开塞子，喝了一口。把葫芦重新挂回腰上。'),
-      L('xie', '……行。'),
-      L('narr', '酒葫芦磕在他腰侧，轻轻响了一声。谢孤鸿靠回老松根，肩膀松下来一点。他没有再说教，也没有问小武“想好了没有”。'),
+      L('narr', '小武弯腰拿起葫芦，走到谢孤鸿面前，双手递还给他。'),
+      L('xiaowu', '谢前辈，这壶酒还是留着你自己开。我选我的路，用不着借你的老酒壮胆。'),
+      L('xie', '想定了？'),
+      L('xiaowu', '嗯。你留着。下回路过古松下，我还想蹭你一口陈酿。'),
+      L('narr', '谢孤鸿愣了半拍，仰头大笑一声，接过葫芦当场拔开塞子灌了一大口。'),
+      L('xie', '哈哈——好！这话中听！好酒就该配痛快日子喝！'),
+      L('narr', '他把葫芦往腰上一挂，自在地靠回老松根，抬腿冲小武晃了晃下巴。'),
     ], runDawn);
     return;
   }
   say([
-    L('narr', '小武弯下腰，把酒葫芦拿起来。葫芦比看着沉，里面还有半壶冷酒。他没有喝。'),
-    L('narr', '谢孤鸿看着他拿稳，点了点头。'),
-    L('xie', '收下吧。别当酒喝。'),
-    L('xiaowu', '你不留着？'),
-    L('xie', '给出去的东西，不拿回来。'),
-    L('narr', '他靠回老松根，把空着的手放到膝盖上。手有一点点抖。谢孤鸿没有去压它。'),
-    L('narr', '他没有当场倒下。也没有再要回去。夜还长。后半夜，老松根下的人会一直坐着。风一阵一阵，把他的袖子吹得贴到空下来的腰侧。'),
+    L('narr', '小武弯下腰把酒葫芦拿起来。葫芦拿在手里比看着沉。他没有拔塞子。'),
+    L('narr', '谢孤鸿看他拿稳了，笑着点点头。'),
+    L('xie', '收好喽。真熬不住的时候喝一口，别学我存上五十年，存到最后连喝它的兴致都没了。'),
+    L('xiaowu', '你真舍得？'),
+    L('xie', '给出去的东西哪有往回要的。今晚我睡我的觉，明早起来再给自己打一壶新的。'),
+    L('narr', '他说完往老松根上一靠，抱起胳膊闭了眼。后半夜他真就这么靠着睡过去了，呼吸很匀，手搭在膝上，再没碰过酒。'),
   ], runDawn);
 }
 
@@ -740,12 +751,12 @@ function runDawn() {
   duskDawnAnim = true; // 天色在数秒内渐变为冷灰白
   setHudBanner('天边正在发白……', 6);
   say([
-    L('narr', '天边慢慢发白。没有太阳。只是一条很冷的灰线，从云海上面渗出来。观里的钟响了一声。石桌上的茶，还是凉的。'),
-    L('luchen', '天亮了。', { aside: '在石门口/石桌旁' }),
-    L('narr', '小武没有说话。他看向山腹/门隙的方向。很远的地方，像有潮声。'),
-    L('qingwu', '到时间了。'),
+    L('narr', '天边慢慢泛白，看不见日头，只透出一线冷灰。观里的钟响了一声，石桌上的茶还是凉的。'),
+    L('luchen', '天亮了。', { aside: '石桌旁' }),
+    L('narr', '小武没说话，只朝山腹深处望了一眼。很远的地方，像有潮声。'),
+    L('qingwu', '到时辰了。'),
     L('xiaowu', '嗯。'),
-    L('narr', '他收回目光。地上石阶被夜风吹得发白。这一夜过去了。接下来，得带着自己选的那条路，去门隙前。'),
+    L('narr', '他收回目光。夜风吹了一宿的石阶泛着冷白。这一夜熬过去了，门隙前头还在等他们。'),
   ], () => {
     duskDawnAnim = false;
     ch9Rt.dawnK = 1; // 黎明天光定格为冷灰白（不刺眼）
@@ -782,7 +793,7 @@ function openTalkMenu(who) {
       ? '谢孤鸿靠在老松根旁看着你。'
       : '青芜坐在井沿边，抬头看你。';
   const choices = visible.map((t) => ({ id: t.id, label: t.label }));
-  choices.push({ id: 'talk_close', label: '先聊到这儿。' });
+  choices.push({ id: 'talk_close', label: '先聊到这儿吧。' });
   say([
     who === 'xie' ? L(speaker, introText, { choices }) : who === 'luchen' ? L(speaker, introText, { choices }) : L(speaker, introText, { choices }),
   ]);
@@ -836,24 +847,27 @@ function handleCh9Choice(id) {
       chapter.CH09_qingwu_answer = 'hold';
       normalizeCh9Flags(chapter);
       say([
-        L('narr', '小武走到青芜身前，把她护在自己身后。他的手很稳，掌心还是烫的。'),
-        L('xiaowu', '青芜，别再一个人撑了——躲到我身后，这一次换我来护着你。'),
+        L('narr', '小武一步跨上前，把青芜挡在自己身后，回头冲她咧嘴一笑，说出来的话却没留半点商量。'),
+        L('xiaowu', '青芜，什么本源、什么旧约，我不跟你算账。今天我把话撂在这儿——不许去。'),
+        L('xiaowu', '我替你选一次。你只管好好活着，剩下的骂名和雷，全算我的。'),
+        L('xiaowu', '青芜，躲到我身后，这一次换我来护着你。'),
         L('xiaowu', '我会拦。你不用拿自己去换任何人。'),
-        L('narr', '青芜看着他宽阔了一点的背影，没有立刻说话。她慢慢把攥紧的手松开一点，握紧。'),
+        L('narr', '青芜看着他的背影，慢慢把攥紧的手松开一点。'),
         L('qingwu', '你拦不住我。'),
-        L('narr', '可她声音很轻，没有生气。'),
-        L('qingwu', '可这句话我记下了。——不是你们送我回去，是我自己不肯回去。'),
-        L('narr', '她转过头，看向山门/井口的方向，眼睛红着，没有掉泪。'),
+        L('narr', '她的声音轻下来，不像在犟。'),
+        L('qingwu', '可这句话我记下了。不是谁送我回去，是我自己不肯回去。'),
+        L('narr', '她转过头望向井口，眼圈红着，没让眼泪掉下来。'),
         L('xiaowu', '青芜……'),
         L('qingwu', '别说了。天还没亮。'),
       ], runGourdOutcome);
     } else {
-      // 更美好·天亮与她的日子：先亲口说出选项原句，自然引出青芜说出「没人问我」与两层愿望，自动落原 let_her_ask 回应
+      // 更美好·天亮与她的日子：先亲口说出选项原句，自然引出青芜说出「没人问我」与两层愿望
       runAskQingwu('let_her_ask', [
-        L('narr', '小武松开攥了一夜的手，走到青芜面前蹲下身，跟她平视。身后魔雾与雷尘都散了，只剩将亮未亮的天光。'),
+        L('narr', '小武没有把她往身后拽，而是站到她身侧，牵起她发凉的手，陪她一起望向井口深处。魔雾和雷尘都散了，只剩天边一线将亮未亮的灰白。'),
+        L('xiaowu', '青芜，把腰挺直了，跟我往山跟前去。他们有他们的规矩，你有你的嘴——今天你想说什么就说什么，说错了也不怕。'),
         L('xiaowu', '青芜，天快亮了——往后你想要什么样的日子，亲口说给我听，我想听。'),
-        L('qingwu', '……你现在问，不怕我说出来的话，让你更难选吗？'),
-        L('xiaowu', '我已经不做别人替我写好的选择题了。你真正想要什么？'),
+        L('qingwu', '万一我说的话，连你也护不住呢？'),
+        L('xiaowu', '护不住，我就替你接着。你要把话亲口说出去，剩下的天塌地陷——我站你前头。'),
       ]);
     }
     return true;
@@ -904,7 +918,7 @@ const CH9_GATE_TELEPORTS = {
 
 export function ch9Spots() {
   const mid = getMapId();
-  if (!CH9_MAP_SET.has(mid) || story.talkId) return [];
+  if (!CH9_MAP_SET.has(mid) || story.talkId || isCh9BossFightActiveFlag()) return [];
   const st = ch9StageNow();
   const list = [];
 
@@ -966,12 +980,16 @@ export function ch9Spots() {
     }
   }
 
+  if (chapter.CH09_dawn && CH9_MAP_SET.has(mid)) {
+    list.push({ id: 'ch9EnterCh10', label: '天亮了 · 前往门隙前（进入第十程 · 终章）', x: world.x, z: world.z + 1.5, reach: 12, priority: 8 });
+  }
+
   // drill 专用快捷项
   if (drill && st !== 'night' && st !== 'dawn' && st !== 'branchDone') {
     list.push({ id: 'ch9DrillSkipNight', label: '【试玩】快进听完三方方案，直接到夜坐抉择', x: world.x + 1.0, z: world.z, reach: 9.0, priority: 4 });
   }
   if (drill && st === 'night') {
-    list.push({ id: 'ch9DrillOpenStance1', label: '【试玩】直接测表态①（选魔界或开打幽都魔尊）', x: world.x - 1.5, z: world.z + 1.0, reach: 14, priority: 4 });
+    list.push({ id: 'ch9DrillOpenStance1', label: '【试玩】直接测表态①（选魔界或开打幽都之主）', x: world.x - 1.5, z: world.z + 1.0, reach: 14, priority: 4 });
     list.push({ id: 'ch9DrillOpenStance2', label: '【试玩】直接测表态②（选陆沉或开打执律雷尊）', x: world.x - 1.5, z: world.z - 1.0, reach: 14, priority: 4 });
     list.push({ id: 'ch9DrillOpenFinal', label: '【试玩】直接测最后二选一（结局二/四新台词）', x: world.x + 1.5, z: world.z - 1.0, reach: 14, priority: 4 });
   }
@@ -1122,6 +1140,14 @@ export function interactCh9(id) {
     case 'ch9NightChoice':
       if (mid === 'ch9-pine' && chapter.CH09_xie_gave_gourd && !chapter.CH09_night_choice) startNightChoiceFlow();
       return true;
+    case 'ch9EnterCh10':
+      if (chapter.CH09_dawn) {
+        closeTalkForce();
+        activeMenu = '';
+        chapter.where = 'ch10-gate';
+        enterMap('ch10-gate', { place: 'opening' });
+      }
+      return true;
     case 'ch9DawnContinue':
       if (chapter.CH09_route_key && !chapter.CH09_dawn) runDawn();
       return true;
@@ -1152,14 +1178,14 @@ export function interactCh9(id) {
       ]);
       return true;
     case 'ch9TeaLook':
-      say([L('narr', '粗陶茶壶摆在石桌上，茶倒进杯里，没有热气。茶面平静得像一面暗镜。')]);
+      say([L('narr', '粗陶茶壶摆在石桌上，茶倒进杯里，没有热气，水面平得连一圈细纹都没有。')]);
       return true;
     case 'ch9DawnLuchen':
-      say([L('luchen', chapter.CH09_route_key === 'ending1' ? '天亮后，祖井前见。路是你点的头，我不催你。' : '天亮了。你选的那条路，自己走到门前去把它做完。')]);
+      say([L('luchen', chapter.CH09_route_key === 'ending1' ? '天亮后，祖井前见。路是你点的头，我不催你。' : '天亮了。你自己选的路，就走到门前去走完它。')]);
       return true;
     case 'ch9DawnXie':
       if (chapter.CH09_gourd_branch === 'returned') say([L('xie', '葫芦我还挂着呢。风小点的时候，该去古松下喝一口了。')]);
-      else say([L('xie', '（他靠在老松根旁，手微微发着抖，朝你轻轻摆了一下，让你先去。）')]);
+      else say([L('narr', '谢孤鸿靠在老松根旁，朝你轻轻摆了摆手，示意你先去。')]);
       return true;
     case 'ch9DawnQingwu':
       say([L('qingwu', chapter.CH09_route_key === 'ending4' ? '到了门前，我自己把那句话问出来。' : '走吧。到门隙前，还有最后一段路。')]);
@@ -1199,6 +1225,7 @@ export function enterCh9Scene(opts = {}) {
 let introDelay = 0;
 
 export function resetCh9Session() {
+  ch9UrlMenuState = 0;
   // 切换/卸载第九程图时清理自定义选择与临时菜单，但保留持久化 chapter 旗标
   setCustomChoose(null);
   gourdOutcomeRan = false;
@@ -1213,8 +1240,23 @@ export function resetCh9Session() {
   closeTalkForce();
 }
 
+let ch9UrlMenuState = 0;
+
 export function tickCh9(dt, opts = {}) {
   if (typeof opts.drill === 'boolean') drill = opts.drill;
+  if (ch9UrlMenuState !== 2 && drill && typeof location !== 'undefined' && new URLSearchParams(location.search).get('ch9menu') === 'stance1') {
+    introDelay = 0;
+    if (ch9UrlMenuState === 0) {
+      ch9UrlMenuState = 1;
+      if (ch9StageNow() !== 'night') runDrillSkipToNight();
+    }
+    if (ch9UrlMenuState === 1 && ch9StageNow() === 'night' && getMapId() === 'ch9-pine' && !story.talkId) {
+      ch9UrlMenuState = 2;
+      chapter.CH09_sovereign_repelled = false;
+      chapter.CH09_avatar_repelled = false;
+      startStanceOneMenu();
+    }
+  }
   const step = Math.max(0, Math.min(dt, 0.1));
   const mid = getMapId();
   ch9Rt.activeMap = CH9_MAP_SET.has(mid) ? mid : ch9Rt.activeMap;
@@ -1237,7 +1279,7 @@ export function tickCh9(dt, opts = {}) {
     }
 
     // 按所在图触发走近自动主线（顺序严格）
-    if (!story.talkId && !chapter.CH09_dawn && ch9StageNow() !== 'xian') {
+    if (!story.talkId && !chapter.CH09_dawn && ch9StageNow() !== 'xian' && !isCh9BossFightActiveFlag()) {
       const st = ch9StageNow();
       if (st === 'guard' && mid === 'ch9-pine' && nearPlayer(XIE_POS.x, XIE_POS.z, 5.0)) runGuard();
       else if (st === 'luchen' && mid === 'ch9-night' && nearPlayer(LU_PLAN_POS.x, LU_PLAN_POS.z, 5.5)) runLuchenPlan();

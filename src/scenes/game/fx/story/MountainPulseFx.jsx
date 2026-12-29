@@ -42,6 +42,7 @@ export default function MountainPulseFx({ inst }) {
     batch.chips.mesh.material.dispose();
     // dodecahedron geometry 在 batch 内创建，安全释放
     batch.chips.mesh.geometry.dispose();
+    batch.chips.mesh.dispose?.();
   }, [geo, ringMats, batch]);
 
   useFrame((_, dt) => {

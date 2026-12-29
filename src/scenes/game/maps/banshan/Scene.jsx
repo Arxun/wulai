@@ -11,6 +11,7 @@ import { Piece } from '../kit/Furnish';
 import RelicPiece from '../kit/relicPiece';
 import { InscriptionBatch } from '../kit/Ch6Scenery';
 import { gateOf } from '../links';
+import { chapterViewForFrame } from '../../story/castViewFrame';
 import {
   GATE_HINGE,
   INN_PLAQUES,
@@ -57,8 +58,8 @@ function InnWander() {
 
 function WanNing() {
   const [pose, setPose] = useState(() => chapterView().wanPose);
-  useFrame(() => {
-    const next = chapterView().wanPose;
+  useFrame(({ clock }) => {
+    const next = chapterViewForFrame(clock.elapsedTime).wanPose;
     setPose((prev) => {
       if (!next && !prev) return prev;
       if (prev && next && prev.key === next.key) return prev;

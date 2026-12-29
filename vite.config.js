@@ -14,6 +14,9 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/*.test.js'],
+    // 多张地图冷启动动态 import 首次加载较重；并行测试/构建时放宽超时，避免 5s 冷加载超时引发后续用例连锁失败
+    testTimeout: 20000,
+    hookTimeout: 20000,
   },
   build: {
     rollupOptions: {

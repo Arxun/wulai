@@ -36,6 +36,7 @@ export default function GuestMist({ inst }) {
   useEffect(() => () => {
     batch.mesh.geometry.dispose();
     batch.mesh.material.dispose();
+    batch.mesh.dispose?.();
   }, [batch]);
 
   useFrame((_, dt) => {

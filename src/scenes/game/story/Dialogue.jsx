@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { advanceTalk, choose, closeTalk, currentLine, story } from './storyStore';
 import { interact } from './chapter1';
+import { avatarThumb } from './thumbAssetUrls';
 
 export function splitMarks(text, marks) {
   if (!marks?.length) return [{ text }];
@@ -33,8 +34,8 @@ function viewOf() {
   };
 }
 
-/** 章节对白。有选项时点选项。没有选项时，点窗口、回车或空格往下。 */
-export default function Dialogue({ mobile = false }) {
+/** 章节对白。有选项时鼠标点选项；没有选项时鼠标点窗口或按 F 往下（回车可备选），空格不翻页回归跳跃。 */
+function Dialogue({ mobile = false }) {
   const [view, setView] = useState(viewOf);
 
   useEffect(() => {
@@ -52,7 +53,7 @@ export default function Dialogue({ mobile = false }) {
         className={`talk${mobile ? ' talk--mobile' : ''}`}
         onClick={choices ? undefined : () => advanceTalk()}
       >
-        {view.talk.portrait ? <img className="talk__face" src={view.talk.portrait} alt="" /> : null}
+        {view.talk.portrait ? <img className="talk__face" src={avatarThumb(view.talk.portrait)} alt="" /> : null}
         <span className="talk__body">
           {view.talk.name ? <span className="talk__name">{view.talk.name}</span> : null}
           <span className="talk__text">
@@ -64,7 +65,7 @@ export default function Dialogue({ mobile = false }) {
           </span>
           {view.talk.aside ? <span className="talk__aside">{view.talk.aside}</span> : null}
           {choices ? (
-            <span className="talk__choices">
+            <span className="talk__choices" style={choices.length === 1 ? { gridTemplateColumns: '1fr' } : undefined}>
               {choices.map((c) => (
                 <button key={c.id} type="button" className="talk__choice" onClick={() => choose(c.id)}>
                   {c.label}
@@ -72,7 +73,7 @@ export default function Dialogue({ mobile = false }) {
               ))}
             </span>
           ) : (
-            <span className="talk__hint">{mobile ? '点击继续' : '点击、回车或空格继续'}</span>
+            <span className="talk__hint">{mobile ? '轻点继续 ›' : '点击或按 F 继续 ›'}</span>
           )}
         </span>
       </div>
@@ -88,7 +89,7 @@ export default function Dialogue({ mobile = false }) {
       onClick={() => interact(view.promptId)}
     >
       {view.promptLabel}
-      <span>{mobile ? '点击查看' : '点击、空格或回车'}</span>
+      <span>{mobile ? '点击交互' : '点击或按 F'}</span>
     </button>
   );
 }
@@ -96,3 +97,5 @@ export default function Dialogue({ mobile = false }) {
 export function dismissTalk() {
   closeTalk();
 }
+
+export default memo(Dialogue);

@@ -4,7 +4,9 @@ import { urlParam } from '../../../../lib/hooks/useUrlParams';
 import { gainXp, grantArmor, grantBuffItem, grantPermanentItem, grantWeapon } from '../../stores/combatStore';
 import { getMonsterPack } from '../../monsters/pack';
 import { loadCh8Module } from '../../story/ch8Bridge';
+import { giveRelic, hasRelic } from '../../story/relics';
 import { CHESTS, RUBBINGS, MONOLITH, POINTS, walkSdf } from './layout';
+import { addBloodCores } from './bloodGates';
 import { terrainHeight } from './heightfield';
 import { pushMonsterOutOfWalls } from './obstacles';
 import { edgeOver } from './heightfield';
@@ -30,6 +32,12 @@ export default function MazeDirector() {
         const st = mod.getCh8();
         const opened = st.mazeChests || {};
         if (opened[chestId]) {
+          // 旧档兼容：若这只石函早已开过但还没拿到《霜岚双诀》，补翻夹层补上秘籍
+          if (chestId === 'mazeChestB' && !hasRelic('skillShuang')) {
+            giveRelic('skillShuang');
+            mod.ch8Toast('在石函夹层里摸到一卷《霜岚双诀》 · 已习得术法「霜岚·双刃」（5）', 4.5);
+            return true;
+          }
           mod.ch8Subtitle('', '石函已经空了，只剩内衬上一道暗红的旧痕。', 3.2);
           return true;
         }
@@ -73,9 +81,14 @@ export default function MazeDirector() {
           grantPermanentItem('edgeSand', 1);
           grantBuffItem('giantSoup', 1);
           gainXp(1500);
+          const gotBook = giveRelic('skillShuang');
           lines = [
-            mod.ch8Line('narr', '一匣磨剑的砺锋旧砂，一包烈骨补气的热汤料。砂粒在暗红光里泛着冷铁色。'),
-            mod.ch8Line('narr', '（获得 砺锋砂 ×1：服用后永久增加 2 点攻击；另获壮骨汤补给与经验）'),
+            mod.ch8Line('narr', gotBook
+              ? '一匣磨剑的砺锋旧砂，一包烈骨补气的热汤料。匣子最底下还压着一卷薄绢，展开是两套交错的运剑路子。'
+              : '一匣磨剑的砺锋旧砂，一包烈骨补气的热汤料。砂粒在暗红光里泛着冷铁色。'),
+            mod.ch8Line('narr', gotBook
+              ? '（获得 砺锋砂 ×1、壮骨汤补给，并参悟武功秘籍《霜岚双诀》：已习得术法「霜岚·双刃」，按 5 施展）'
+              : '（获得 砺锋砂 ×1：服用后永久增加 2 点攻击；另获壮骨汤补给与经验）'),
           ];
         } else if (chestId === 'mazeChestC') {
           grantPermanentItem('guardPowder', 1);
@@ -197,6 +210,12 @@ export default function MazeDirector() {
           for (const m of pack) {
             if (m.kind === 'steleBloodFiend' && m.dead && !mod.getCh8().mazeBossDefeated) {
               mod.patchCh8({ mazeBossDefeated: true });
+            }
+            if (m.dead && !m._bloodCoreGiven) {
+              m._bloodCoreGiven = true;
+              const nCore = m.kind === 'steleBloodFiend' ? 3 : 1; // 鬼怪凝 1 枚潮核，残碑血魔凝 3 枚
+              const totalCores = addBloodCores(nCore);
+              mod.ch8Toast(`猎杀邪祟凝出【血纹潮核】×${nCore}（现有 ${totalCores} 枚，可嵌入血纹碑门开暗室）`, 3.4);
             }
             if (m.dead) continue;
             const r = pushMonsterOutOfWalls(m.x, m.z, m.kind === 'steleBloodFiend' ? 1.0 : 0.58);

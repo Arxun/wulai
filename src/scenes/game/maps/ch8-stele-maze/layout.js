@@ -106,6 +106,9 @@ function smoothstepLocal(e0, e1, v) {
   return t * t * (3 - 2 * t);
 }
 
+/** 碑墙 OBB 只读别名导出（供相机防穿墙与碰撞同源读取，不改原对象） */
+export const mazeWallBoxes = maze.wallBoxes;
+
 export const OBSTACLES = {
   boxes: [
     ...maze.wallBoxes,

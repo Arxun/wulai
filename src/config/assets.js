@@ -18,10 +18,10 @@ export const REFERENCE_PHOTO = {
   aspect: 1024 / 576,
 };
 
-/** 武来 · SU7 glTF */
+/** 武来 · SU7（单文件 Draco GLB + WebP AO 派生副本；原 public/models/su7/ 原资产只读不动，派生脚本 tools/derive_su7_model.cjs） */
 export const SU7_CAR = {
-  gltf: publicUrl('/models/su7/sm_car.gltf'),
-  bodyAo: publicUrl('/models/su7/t_car_body_AO.raw.jpg'),
+  gltf: publicUrl('/models/su7-derived/sm_car.glb'),
+  bodyAo: publicUrl('/models/su7-derived/car_ao.webp'),
 };
 
 /** 低多边形模式取景：竖构图 9:16 */

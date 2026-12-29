@@ -13,6 +13,7 @@ import { INNER_BUFF_SKILLS, INNER_BUFF_BY_ID } from '../skills/buff/buffSkillDef
 import { ETERU_SKILL_DEFS } from '../skills/eteru/eteruSkillDefs';
 import { getEteruCd } from '../skills/eteru/eteruSkillRuntime';
 import { getInnerBuffCd, getInnerBuffActive } from '../skills/buff/buffSkillRuntime';
+import { physicalUnlockStatus, innerUnlockStatus, eteruUnlockStatus } from '../skills/skillUnlocks';
 
 /**
  * 手机右下自定义操控坞配置：上方 2 个药品快捷键 + 下方 4 个可指定/拖拽技能格（1–4）。
@@ -46,6 +47,8 @@ const POT_STORAGE = 'wulai.mobile-potion-slots.v1';
 
 let memorySlots = null;
 let memoryPots = null;
+let slotsSource;
+let potsSource;
 
 function safeStorage() {
   try {
@@ -61,21 +64,26 @@ export function isValidPoolId(id) {
 
 export function getMobileSkillSlots() {
   const st = safeStorage();
+  if (memorySlots && slotsSource === st) return [...memorySlots];
+  let loaded = null;
   if (st) {
     try {
       const raw = JSON.parse(st.getItem(SLOT_STORAGE) || 'null');
       if (Array.isArray(raw) && (raw.length === 4 || raw.length === 8)) {
         // 兼容旧 4 格配置：前 4 格保留合法值，后 4 格补默认
-        return [0, 1, 2, 3, 4, 5, 6, 7].map((i) => (i < raw.length && isValidPoolId(raw[i]) ? raw[i] : DEFAULT_MOBILE_SLOTS[i]));
+        loaded = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => (i < raw.length && isValidPoolId(raw[i]) ? raw[i] : DEFAULT_MOBILE_SLOTS[i]));
       }
-    } catch { /* 走内存 */ }
+    } catch { /* 存储异常回默认 */ }
   }
-  return memorySlots ? [...memorySlots] : [...DEFAULT_MOBILE_SLOTS];
+  memorySlots = loaded || [...DEFAULT_MOBILE_SLOTS];
+  slotsSource = st;
+  return [...memorySlots];
 }
 
 function saveMobileSkillSlots(next) {
   memorySlots = [...next];
   const st = safeStorage();
+  slotsSource = st;
   if (st) {
     try { st.setItem(SLOT_STORAGE, JSON.stringify(next)); } catch { /* 内存生效 */ }
   }
@@ -102,6 +110,7 @@ export function swapMobileSkillSlots(a, b) {
 export function resetMobileSkillSlots() {
   memorySlots = [...DEFAULT_MOBILE_SLOTS];
   const st = safeStorage();
+  slotsSource = st;
   if (st) {
     try { st.removeItem(SLOT_STORAGE); } catch { /* 忽略 */ }
   }
@@ -137,6 +146,7 @@ export function assignPotionToSlot(index, potId) {
   }
   memoryPots = cur;
   const st = safeStorage();
+  potsSource = st;
   if (st) {
     try { st.setItem(POT_STORAGE, JSON.stringify(cur)); } catch { /* 忽略 */ }
   }
@@ -147,15 +157,19 @@ export function assignPotionToSlot(index, potId) {
 
 export function getMobilePotionSlots() {
   const st = safeStorage();
+  if (memoryPots && potsSource === st) return [...memoryPots];
+  let loaded = null;
   if (st) {
     try {
       const raw = JSON.parse(st.getItem(POT_STORAGE) || 'null');
       if (Array.isArray(raw) && raw.length === 2) {
-        return raw.map((id, i) => (POTIONS[id] ? id : DEFAULT_MOBILE_POTS[i]));
+        loaded = raw.map((id, i) => (POTIONS[id] ? id : DEFAULT_MOBILE_POTS[i]));
       }
-    } catch { /* 走内存 */ }
+    } catch { /* 存储异常回默认 */ }
   }
-  return memoryPots ? [...memoryPots] : [...DEFAULT_MOBILE_POTS];
+  memoryPots = loaded || [...DEFAULT_MOBILE_POTS];
+  potsSource = st;
+  return [...memoryPots];
 }
 
 export function setMobilePotionSlot(index, potId) {
@@ -164,6 +178,7 @@ export function setMobilePotionSlot(index, potId) {
   cur[index] = potId;
   memoryPots = cur;
   const st = safeStorage();
+  potsSource = st;
   if (st) {
     try { st.setItem(POT_STORAGE, JSON.stringify(cur)); } catch { /* 忽略 */ }
   }
@@ -173,6 +188,7 @@ export function setMobilePotionSlot(index, potId) {
 export function resetMobilePotionSlots() {
   memoryPots = [...DEFAULT_MOBILE_POTS];
   const st = safeStorage();
+  potsSource = st;
   if (st) {
     try { st.removeItem(POT_STORAGE); } catch { /* 忽略 */ }
   }
@@ -185,14 +201,17 @@ export function getSkillEntryRuntime(poolId, mpNow = combat.mp, extra = {}) {
   const meta = MOBILE_SKILL_BY_POOL_ID[poolId] || MOBILE_SKILL_BY_POOL_ID.attack;
   let cd = 0, maxCd = meta.maxCd || 0, active = 0, locked = false;
   if (meta.group === 'move') {
-    if (meta.id === 'whirl') cd = combat.whirlCd || 0;
+    if (meta.id === 'whirl') { cd = combat.whirlCd || 0; locked = !physicalUnlockStatus('whirl').ok; }
+    if (meta.id === 'heavy') { locked = !physicalUnlockStatus('heavy').ok; }
     if (meta.id === 'wulai') { cd = combat.wulaiCd || 0; locked = !!extra.wulaiLocked; }
   } else if (meta.group === 'inner') {
     cd = getInnerBuffCd(meta.id);
     maxCd = meta.maxCd || 1;
     active = getInnerBuffActive(meta.id);
+    locked = !innerUnlockStatus(meta.id).ok;
   } else if (meta.group === 'eteru') {
     cd = getEteruCd(meta.eteruKey);
+    locked = !eteruUnlockStatus(meta.eteruKey).ok;
   }
   const lowMp = meta.mp > 0 && mpNow < meta.mp;
   const cdFrac = cd > 0 && maxCd > 0 ? Math.min(1, cd / maxCd) : 0;
@@ -272,3 +291,10 @@ export function computeMobileDockLayout(compact = false) {
 }
 
 export { POTION_ORDER };
+
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('storage', (e) => {
+    if (!e.key || e.key === SLOT_STORAGE) slotsSource = undefined;
+    if (!e.key || e.key === POT_STORAGE) potsSource = undefined;
+  });
+}

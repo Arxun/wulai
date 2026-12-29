@@ -4,6 +4,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { FxLight } from '../../fx/FxLight';
 import { makeFxBatch } from './fxBatch';
+import { additiveMaterial as addMat } from './additiveMaterial';
 import { MOVES } from '../../../../lib/animation/combatMoves';
 import { world } from '../../stores/combatStore';
 import { surfaceHeight as groundMeshHeight } from '../../maps/ground';
@@ -19,17 +20,6 @@ const ROCKS = 22;
 const CRACKS = 16;
 const FORKS = 14;
 const { clamp } = THREE.MathUtils;
-
-function addMat(color, opacity = 0) {
-  return new THREE.MeshBasicMaterial({
-    color,
-    transparent: true,
-    opacity,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-  });
-}
 
 function hash(i) {
   const x = Math.sin(i * 127.1) * 43758.5453;

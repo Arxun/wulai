@@ -10,10 +10,9 @@ import { NightSky } from '../kit/NightSky';
 import { MistDrift, CloudGlow, MistCurtain, SpringPool, FallingLeaves } from '../kit/SceneryFx';
 import MapGate from '../MapGate';
 import { gateOf } from '../links';
-import { enterMap } from '../registry';
 import { publicUrl } from '../../../../lib/publicUrl';
 import {
-  Ch7Plaque, GlowGeo, GhostCrowd, InstancedPack, StaticGeo, StoryStand, WarmLamps,
+  Ch7Plaque, GlowGeo, InstancedPack, StaticGeo, StoryStand, WarmLamps,
 } from '../kit/Ch7Scenery';
 import { buildGreatStoneLamp, buildPaving, mergeParts } from '../kit/ch7Geometry';
 import { CH6_MODELS } from '../kit/ch6Assets';
@@ -21,7 +20,8 @@ import {
   buildEngravedStep, buildMountainPaving, buildRockCluster, buildSeatedDrinker, buildStele, buildWhiteStoneGate,
 } from '../kit/ch6Detail';
 import { InscriptionBatch, useChapterFlags } from '../kit/Ch6Scenery';
-import { enterCloudroadGate, pollCh6GateEnter } from '../../story/chapter1';
+import { enterCloudroadGate, pollCh6GateEnter, returnMarketBFromCloudroad } from '../../story/chapter1';
+import Stand from '../../story/Stand';
 import { groundPaint } from './dress';
 import { CLOUD_Y, GRID_X, GRID_Z, terrainHeight } from './heightfield';
 import {
@@ -34,14 +34,24 @@ const TO_OUTER = gateOf('ch6-cloudroad', 'ch6-outer');
 
 const WANNING_URL = publicUrl('/portraits/wanning/wanning-stand.png');
 const QINGWU_URL = publicUrl('/portraits/qingwu/qingwu-stand.png');
-const GATE_GHOSTS = [{ x: GATE_SPIRIT.x, z: GATE_SPIRIT.z, yaw: GATE_SPIRIT.yaw, pose: 0 }];
+const DAOTONG_STAND = publicUrl('/portraits/daotong/daotong-stand.png');
 
 /** 道童影在三问前站在山门前阶旁；三问后像薄灰一样散去。轮询放行标记自动进山。 */
 function GateSpirit() {
   const [passed] = useChapterFlags(['ch6PassedGate']);
   useFrame(() => pollCh6GateEnter());
   if (passed) return null;
-  return <GhostCrowd ghosts={GATE_GHOSTS} yAt={terrainHeight} />;
+  return (
+    <Stand
+      url={DAOTONG_STAND}
+      position={[GATE_SPIRIT.x, terrainHeight(GATE_SPIRIT.x, GATE_SPIRIT.z), GATE_SPIRIT.z]}
+      height={1.52}
+      groundShadow={false}
+      opacity={0.86}
+      charHfrac={0.9568}
+      botPad={0.0216}
+    />
+  );
 }
 
 export default function CloudroadScene() {
@@ -230,7 +240,7 @@ export default function CloudroadScene() {
       <WarmLamps lamps={spiritLights} />
 
       {BACK_MARKET ? (
-        <MapGate {...BACK_MARKET} marker={false} onEnter={() => enterMap('ch5-market-b', { place: 'north' })} />
+        <MapGate {...BACK_MARKET} marker={false} onEnter={returnMarketBFromCloudroad} />
       ) : null}
       {TO_OUTER ? (
         <MapGate {...TO_OUTER} marker={false} onEnter={enterCloudroadGate} />

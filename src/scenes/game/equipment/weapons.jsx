@@ -8,6 +8,7 @@ import { makeLoftGeometry } from '../../../lib/geometry/loft';
 import { fabricTextures } from '../../../lib/textures/procedural';
 import { C } from '../../lowpoly/person/palette';
 import { WEAPON_ORDER, combat, world } from '../stores/combatStore';
+import ZangmenSwordFX from './ZangmenSwordFX';
 
 /**
  * 武器网格。槽约定：原点 = 右手握点，+Y = 刃 / 杖尖。
@@ -459,20 +460,23 @@ const VIEW = {
   ember: EmberSpear,
   storm: StormBlade,
   blood: BloodSword,
+  zangmen: ZangmenSwordFX,
 };
+
+const HELD_WEAPON_IDS = [...WEAPON_ORDER, 'zangmen'];
 
 /** 右手插槽里的当前武器。加新刀：VIEW 加模型，weaponDefs.js 加握点，combatStore 登记属性。 */
 export default function HeldWeapon() {
   const bag = useRef({});
   useFrame(() => {
-    for (const id of WEAPON_ORDER) {
+    for (const id of HELD_WEAPON_IDS) {
       const g = bag.current[id];
       if (g) g.visible = combat.weapon === id;
     }
   });
   return (
     <group>
-      {WEAPON_ORDER.map((id) => {
+      {HELD_WEAPON_IDS.map((id) => {
         const Comp = VIEW[id] || Stick;
         return (
           <group

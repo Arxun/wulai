@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { standTextureUrl } from '../../story/thumbAssetUrls';
 import { useFrame } from '@react-three/fiber';
 import { useTexture } from '@react-three/drei';
 import * as THREE from 'three';
@@ -30,7 +31,7 @@ function WanningFigure() {
   const lastRippleEpoch = useRef(0);
   const idleDrip = useRef(0);
 
-  const map = useTexture(WANNING_PORTRAIT);
+  const map = useTexture(standTextureUrl(WANNING_PORTRAIT));
   useLayoutEffect(() => {
     map.colorSpace = THREE.SRGBColorSpace;
     map.needsUpdate = true;
@@ -163,7 +164,7 @@ function WanningFigure() {
 /** 青芜：原有立绘，站在后方入口高台西北角，身旁按石立石由环境静态几何摆好。 */
 function QingwuFigure() {
   const card = useRef(null);
-  const map = useTexture(QINGWU_PORTRAIT);
+  const map = useTexture(standTextureUrl(QINGWU_PORTRAIT));
   useLayoutEffect(() => {
     map.colorSpace = THREE.SRGBColorSpace;
     map.needsUpdate = true;

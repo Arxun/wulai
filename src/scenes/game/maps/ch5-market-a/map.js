@@ -1,6 +1,6 @@
 import { defineMap } from '../kit/describe';
 import { MAP_ENV } from './env';
-import { resolveDriveBlockers, resolvePlayerObstacles } from './obstacles';
+import { cameraObstacles, resolveDriveBlockers, resolvePlayerObstacles } from './obstacles';
 import Scene from './Scene';
 import { BORDER_OUT, HALF, SPAWN, SPAWN_DIST, SPAWN_PITCH, SPAWN_YAW, terrainHeight, terrainNormal } from './heightfield';
 import { marketAMonsters } from './spawns';
@@ -18,6 +18,7 @@ export default defineMap({
   terrainNormal,
   resolvePlayerObstacles,
   resolveDriveBlockers,
+  cameraObstacles,
   GameTerrain: Scene,
   buildMonsters: marketAMonsters,
 });

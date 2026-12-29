@@ -16,6 +16,9 @@ const ELEMENTS = {
     count: 21, radius: .095, speed: 1.8, linger: .19, power: 2.4 },
   blood: { base: .19, tip: 1.06, x: -.028, tint: '#d00044', hot: '#ffd0ea', light: '#ff2868', mote: '#ff3372',
     count: 36, radius: .14, speed: 1.13, linger: .44, power: 3.4 },
+  // 血狱·葬门（比 blood 更高一档：5 条赤红金心刀光丝带、更宽更亮的斩击拖尾、更大的双层冲击环、金红混色火星流、4.8m 强猩红光源）
+  zangmen: { base: .17, tip: 1.14, x: -.005, tint: '#ff1208', hot: '#ffd25a', light: '#ff1a0a', mote: '#ff2210',
+    count: 46, radius: .16, speed: 1.35, linger: .58, power: 5.6 },
 };
 
 // 木杖和短戟没有元素，出招时仍要有刃光、火星和一道照在刃上的光。
@@ -30,9 +33,9 @@ const SWEEP_START = .06;
 const BURST = .42;
 const SWEEP_END = .94;
 const HISTORY = 32;
-const MAX_MOTES = 64;
-// Full blood slash: 32 blade quads + 62 history quads + up to 48 shock quads.
-const TRIANGLES = 288;
+const MAX_MOTES = 128;
+// 非索引三角面容量按「顶点数」计（quad 每次写 6 顶点）：扩容到 1800 顶点（300 个 quad），满配血刃 5 丝带+拖尾+双层冲击环全部装下不截断
+const TRIANGLES = 1800;
 const TAU = Math.PI * 2;
 const clamp = (x) => Math.min(1, Math.max(0, x));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -124,6 +127,21 @@ function makeFilaments() {
   return { mesh, quad, sync, reset: () => { count = 0; } };
 }
 
+
+/** Catmull-Rom 标量插值：穿过 p1->p2，按邻点 p0/p3 平滑切线，消除高速挥砍少量采样点连成的硬折角 */
+export function catmullRomScalar(p0, p1, p2, p3, t) {
+  const t2 = t * t, t3 = t2 * t;
+  return 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3);
+}
+function crInto(out, p0, p1, p2, p3, t) {
+  out.set(
+    catmullRomScalar(p0.x, p1.x, p2.x, p3.x, t),
+    catmullRomScalar(p0.y, p1.y, p2.y, p3.y, t),
+    catmullRomScalar(p0.z, p1.z, p2.z, p3.z, t),
+  );
+  return out;
+}
+
 export function makeWeaponPreviewFx(lightKey) {
   const texture = moteTexture();
   const particles = makeFxBatch(new PlaneGeometry(), new MeshBasicMaterial({
@@ -138,10 +156,11 @@ export function makeWeaponPreviewFx(lightKey) {
   root.add(particles.mesh, lines.mesh);
   root.visible = false;
 
-  const palette = new Color(), mote = new Color(), light = new Color(), dark = new Color('#750022');
+  const palette = new Color(), mote = new Color(), light = new Color(), dark = new Color('#750022'), goldTrim = new Color('#ffc84d');
   const cam = new Vector3(), head = new Vector3(), heel = new Vector3(), lastHead = new Vector3();
   const side = new Vector3(), direction = new Vector3(), towards = new Vector3();
-  const p = new Vector3(), q = new Vector3(), a = new Vector3(), b = new Vector3(), c = new Vector3(), d = new Vector3();
+  const p = new Vector3(), q = new Vector3(), a = new Vector3(), b = new Vector3(), c = new Vector3(), d = new Vector3(), qa1 = new Vector3(), qa2 = new Vector3();
+  const sH0 = new Vector3(), sT0 = new Vector3(), sH1 = new Vector3(), sT1 = new Vector3(), sB0 = new Vector3(), sB1 = new Vector3(), sA0 = new Vector3(), sA1 = new Vector3(), sQ0 = new Vector3(), sQ1 = new Vector3();
   const burstAt = new Vector3(), burstX = new Vector3(), burstY = new Vector3();
   const history = Array.from({ length: HISTORY }, () => ({ a: new Vector3(), b: new Vector3(), time: 0 }));
   const seeds = Array.from({ length: MAX_MOTES }, (_, i) => [noise(i * 3), noise(i * 3 + 1), noise(i * 3 + 2)]);
@@ -173,7 +192,8 @@ export function makeWeaponPreviewFx(lightKey) {
     light.set(cfg.light);
     lines.mesh.material.uniforms.uHot.value.set(cfg.hot);
     for (let i = 0; i < MAX_MOTES; i++) {
-      particles.mesh.setColorAt(i, i % 4 === 0 ? lines.mesh.material.uniforms.uHot.value : mote);
+      const goldFirst = id === 'zangmen' ? i % 3 === 0 : i % 4 === 0;
+      particles.mesh.setColorAt(i, goldFirst ? (id === 'zangmen' ? goldTrim : lines.mesh.material.uniforms.uHot.value) : mote);
     }
     particles.mesh.instanceColor.needsUpdate = true;
   }
@@ -194,26 +214,26 @@ export function makeWeaponPreviewFx(lightKey) {
   }
 
   function bladeLines(charge, compact) {
-    const storm = id === 'storm', blood = id === 'blood', fire = id === 'ember';
-    const count = storm ? 3 : blood ? 4 : 3;
+    const storm = id === 'storm', blood = id === 'blood', fire = id === 'ember', zang = id === 'zangmen';
+    const count = zang ? 5 : storm ? 3 : blood ? 4 : 3; // zangmen 5 条丝带（blood 为 4 条）
     const pieces = compact ? 6 : 8;
     for (let j = 0; j < count; j++) {
       const seed = j * 57 + (storm ? Math.floor(age * 19) * 123 : 0);
-      const orbit = age * (fire ? 7 : blood ? -4 : 2.6) + TAU * j / count;
+      const orbit = age * (zang ? -5.4 : fire ? 7 : blood ? -4 : 2.6) + TAU * j / count;
       for (let i = 0; i <= pieces; i++) {
         const f = i / pieces;
         const y = lerp(cfg.base, cfg.tip, f);
-        const theta = orbit + f * (fire ? 5 : 4.2);
+        const theta = orbit + f * (zang ? 5.2 : fire ? 5 : 4.2);
         const center = cfg.x * (storm ? f ** 1.6 : f);
         const taper = Math.sin(Math.PI * (.12 + .85 * f));
-        const r = (storm ? .049 : blood ? .079 : fire ? .060 : .076) * taper;
+        const r = (zang ? .078 : storm ? .049 : blood ? .079 : fire ? .060 : .076) * taper;
         const offset = storm ? (noise(seed + i) - .5) * .10 : 0;
         local(q, center + Math.cos(theta) * r + offset, y, Math.sin(theta) * r + offset * .4);
         if (i) {
           const pulse = .68 + .32 * Math.sin(age * 5 + f * 13 + j * 2);
-          const alpha = clamp((storm ? .79 : .56) * taper * pulse + charge * .38);
-          const w = (blood ? .025 : storm ? .018 : .019) * (1 + charge * .5);
-          segment(p, q, i === 1 ? 0 : w, i === pieces ? 0 : w, alpha, alpha * (i === pieces ? .2 : 1));
+          const alpha = clamp((zang ? .92 : storm ? .79 : .56) * taper * pulse + charge * .38);
+          const w = (zang ? .022 : blood ? .025 : storm ? .018 : .019) * (1 + charge * .5);
+          segment(p, q, i === 1 ? 0 : w, i === pieces ? 0 : w, alpha, alpha * (i === pieces ? .2 : 1), zang && j % 2 === 1 ? goldTrim : undefined);
         }
         p.copy(q);
       }
@@ -224,7 +244,10 @@ export function makeWeaponPreviewFx(lightKey) {
     if (phase < previousPhase) {
       stored = 0; lastSample = -1; burstAge = Infinity;
     }
-    if (phase >= SWEEP_START && phase <= SWEEP_END && age - lastSample >= 1 / 90) {
+    // zangmen 只录出手前后刀路段（phase>=0.2，剔除向后蓄力回拉折钩），再做 Catmull-Rom 曲线细分
+    const sweepStart = id === 'zangmen' ? .2 : SWEEP_START;
+    const sampleStep = id === 'zangmen' ? 1 / 150 : 1 / 90;
+    if (phase >= sweepStart && phase <= SWEEP_END && age - lastSample >= sampleStep) {
       const entry = history[(start + stored) % HISTORY];
       entry.a.copy(heel); entry.b.copy(head); entry.time = age;
       if (stored === HISTORY) start = (start + 1) % HISTORY;
@@ -248,6 +271,32 @@ export function makeWeaponPreviewFx(lightKey) {
       start = (start + 1) % HISTORY;
       stored--;
     }
+    if (id === 'zangmen') {
+      // 相邻两历史采样点之间用 Catmull-Rom 细分成 4 段平滑曲线（对称羽化 skew=0，柔红雾晕+金心红身月牙）
+      const SUB = 4;
+      for (let i = 1; i < stored; i++) {
+        const P0 = history[(start + Math.max(0, i - 2)) % HISTORY];
+        const P1 = history[(start + i - 1) % HISTORY];
+        const P2 = history[(start + i) % HISTORY];
+        const P3 = history[(start + Math.min(stored - 1, i + 1)) % HISTORY];
+        const fadeOf = (h) => Math.max(0, 1 - (age - h.time) / cfg.linger) ** 1.7 * .96;
+        for (let k = 0; k < SUB; k++) {
+          const t0 = k / SUB, t1 = (k + 1) / SUB;
+          crInto(sH0, P0.a, P1.a, P2.a, P3.a, t0);
+          crInto(sT0, P0.b, P1.b, P2.b, P3.b, t0);
+          crInto(sH1, P0.a, P1.a, P2.a, P3.a, t1);
+          crInto(sT1, P0.b, P1.b, P2.b, P3.b, t1);
+          sB0.lerpVectors(sH0, sT0, 1.05); sB1.lerpVectors(sH1, sT1, 1.05);
+          sA0.lerpVectors(sB0, sH0, .56); sA1.lerpVectors(sB1, sH1, .56);
+          const al0 = fadeOf(P1) * (1 - t0) + fadeOf(P2) * t0;
+          const al1 = fadeOf(P1) * (1 - t1) + fadeOf(P2) * t1;
+          lines.quad(sA0, sB0, sA1, sB1, al0, al1, palette, 0);
+          sQ0.lerpVectors(sB0, sH0, .8); sQ1.lerpVectors(sB1, sH1, .8);
+          lines.quad(sQ0, sB0, sQ1, sB1, al0 * .32, al1 * .32, palette, 0);
+        }
+      }
+      return;
+    }
     for (let i = 1; i < stored; i++) {
       const old = history[(start + i - 1) % HISTORY], next = history[(start + i) % HISTORY];
       a.lerpVectors(old.b, old.a, id === 'blood' ? .85 : .49);
@@ -263,10 +312,12 @@ export function makeWeaponPreviewFx(lightKey) {
   }
 
   function shockRing(compact) {
-    if (burstAge >= .49) return;
-    const f = burstAge / .49;
-    const radius = .14 + 1.03 * (1 - (1 - f) ** 2);
-    const steps = compact ? 16 : 24;
+    const zang = id === 'zangmen';
+    const life = zang ? .62 : .49;
+    if (burstAge >= life) return;
+    const f = burstAge / life;
+    const radius = (zang ? .18 : .14) + (zang ? 1.35 : 1.03) * (1 - (1 - f) ** 2);
+    const steps = zang ? (compact ? 20 : 30) : (compact ? 16 : 24);
     for (let j = 0; j < 2; j++) {
       for (let i = 0; i <= steps; i++) {
         const angle = TAU * i / steps + j * .24;
@@ -275,8 +326,8 @@ export function makeWeaponPreviewFx(lightKey) {
           .addScaledVector(burstY, Math.sin(angle) * jagged * .68);
         if (i && (j === 0 || i % 5 !== 0)) {
           const alpha = (1 - f) ** 1.55 * (j ? .67 : .92);
-          const w = (j ? .079 : .061) * (1 - .52 * f);
-          segment(p, q, w, w * (i % 3 ? 1 : .44), alpha, alpha * .9, j ? dark : palette);
+          const w = (zang ? (j ? .052 : .086) : (j ? .079 : .061)) * (1 - .52 * f);
+          segment(p, q, w, w * (i % 3 ? 1 : .44), alpha, alpha * .9, zang ? (j ? goldTrim : palette) : (j ? dark : palette));
         }
         p.copy(q);
       }
@@ -289,8 +340,9 @@ export function makeWeaponPreviewFx(lightKey) {
       return;
     }
     const ambient = compact ? Math.ceil(cfg.count * .62) : cfg.count;
-    const burst = burstAge < (id === 'blood' ? .63 : .32) ? (id === 'blood' ? (compact ? 17 : 28) : (compact ? 8 : 14)) : 0;
-    const moteCount = ambient + burst;
+    const zang = id === 'zangmen';
+    const burst = burstAge < (zang ? .75 : id === 'blood' ? .63 : .32) ? (zang ? (compact ? 24 : 38) : id === 'blood' ? (compact ? 17 : 28) : (compact ? 8 : 14)) : 0;
+    const moteCount = Math.min(MAX_MOTES, ambient + burst);
     particles.mesh.count = moteCount;
     for (let i = 0; i < moteCount; i++) {
       const [r, s, u] = seeds[i];
@@ -316,7 +368,7 @@ export function makeWeaponPreviewFx(lightKey) {
         // Motes around the flame rise in world space even when the spear is held flat.
         item.position.y += t * (fire ? .25 : frost ? -.11 : .04);
         item.rotateZ(theta);
-        const scale = i < 3 ? .31 + .12 * s : (frost ? .068 : .075) * (.58 + u);
+        const scale = (i < 3 ? .31 + .12 * s : (frost ? .068 : .075) * (.58 + u)) * (zang ? 1.24 : 1);
         item.scale.set(scale * (fire || storm ? .60 : 1), scale * (fire || storm ? 1.9 : 1.22), 1);
         item.opacity = Math.sin(Math.PI * t) * (i < 3 ? .33 : .86 + charge * .14);
       }
@@ -352,8 +404,8 @@ export function makeWeaponPreviewFx(lightKey) {
     motes(camera, charge, compact);
     p.lerpVectors(heel, head, .70);
     requestFxLight(lightKey, p.x, p.y, p.z, light,
-      cfg.power * (.86 + .14 * Math.sin(age * 9)) + charge * 1.4 + (burstAge < .49 ? 4 * (1 - burstAge / .49) : 0),
-      id === 'blood' ? 2.7 : 1.7, 2);
+      cfg.power * (.86 + .14 * Math.sin(age * 9)) + charge * (id === 'zangmen' ? 2.2 : 1.4) + (burstAge < (id === 'zangmen' ? .62 : .49) ? (id === 'zangmen' ? 5.5 * (1 - burstAge / .62) : 4 * (1 - burstAge / .49)) : 0),
+      id === 'zangmen' ? 4.8 : id === 'blood' ? 2.7 : 1.7, 2);
   }
 
   function warm(renderer, camera) {

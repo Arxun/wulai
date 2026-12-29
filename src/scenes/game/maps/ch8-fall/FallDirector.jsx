@@ -78,15 +78,27 @@ export default function FallDirector() {
             });
             if (!isDrill) {
               playStoryFade('bloodsea', '', 1.4);
-              mod.playCh8Dialog([
-                mod.ch8Line('narr', '风停了。没有别的声音，只有门缝里突然涌出来的潮声。'),
-                mod.ch8Line('wanning', '青芜——！'),
-                mod.ch8Line('narr', '晚宁推开青芜，自己脚下的湿石板裂开了。你扑过去，指尖只抓到一片湿冷的衣角——她坠进了门隙。'),
-                mod.ch8Line('qingwu', '别下去！你下去也一样！'),
-                mod.ch8Line('wanshu', '它不立刻杀人。它吃记性。', null, '门楼上方，晚姝扒着石栏，脚像被钉在原地'),
-                mod.ch8Line('qingwu', '……我把裂口的石头按住，旧门阶露出来了。你顺石阶下到血海边缘去找她，我在下面石台撑住你脚下。'),
-              ], () => {
-                mod.ch8Toast('沿旧石阶下山，北口石门通往「血海浅滩」', 5.0);
+              import('../../story/chapter1').then(({ chapter }) => {
+                const fromLive = !!chapter.picked?.ch7FallLiveDone;
+                const lines = fromLive
+                  ? [
+                      mod.ch8Line('narr', '顺着晚姝以血压开的旧门阶一路冲下来，脚下的石板还在发颤。前面裂口里的暗红潮光比在上面看时更沉，冷风里裹着一股泡烂纸页的腥气。'),
+                      mod.ch8Line('narr', '裂口深处的暗潮里，隐约传来晚宁一声极轻的呛咳，像人还没有醒过来。'),
+                      mod.ch8Line('qingwu', '石头我按住了，不会再往下掉——可她的手我只差一点点就够到了……你下石阶的时候踩稳，千万别碰下面的红水！'),
+                      mod.ch8Line('wanshu', '小武……它不立刻杀人，它吃记性。先忘名字，再忘脸……我在上面按不住门了，你们快把她带回来！', null, '很高的门楼上方，晚姝扒着石栏，脚像被钉在原地，声音隔着石壁飘下来'),
+                      mod.ch8Line('qingwu', '我按住这块裂口撑开外侧石台，从另一侧绕到下面石脊的高台上去接你！'),
+                    ]
+                  : [
+                      mod.ch8Line('narr', '风停了。没有别的声音，只有门缝里突然涌出来的潮声。'),
+                      mod.ch8Line('wanning', '青芜——！'),
+                      mod.ch8Line('narr', '晚宁推开青芜，自己脚下的湿石板裂开了。你扑过去，指尖只抓到一片湿冷的衣角——她坠进了门隙。'),
+                      mod.ch8Line('qingwu', '别下去！你下去也一样！'),
+                      mod.ch8Line('wanshu', '它不立刻杀人。它吃记性。', null, '门楼上方，晚姝扒着石栏，脚像被钉在原地'),
+                      mod.ch8Line('qingwu', '……我把裂口的石头按住，旧门阶露出来了。你顺石阶下到血海边缘去找她，我在下面石台撑住你脚下。'),
+                    ];
+                mod.playCh8Dialog(lines, () => {
+                  mod.ch8Toast('沿旧石阶下山，北口石门通往「血海浅滩」', 5.0);
+                });
               });
             }
           } else if (isDrill && !mod.getCh8().fallDrillToastShown) {

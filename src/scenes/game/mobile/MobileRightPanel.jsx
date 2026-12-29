@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { GameIcon } from '../ui/gameIcons';
 import MobileSkillDock from './MobileSkillDock';
 import { drift, NITRO_MAX } from '../stores/driftStore';
@@ -9,7 +9,7 @@ import { vehicle } from '../vehicles/runtime';
 import { requestInnerBuff } from '../skills/buff/buffSkillRuntime';
 import { INNER_BUFF_BY_ID } from '../skills/buff/buffSkillDefs';
 import { requestEteruSkill } from '../skills/eteru/eteruSkillRuntime';
-import { emitMobilePress, setMobileKey } from './mobileInputStore';
+import { beginMobileHold, endMobileHold, isPrimaryPointer, emitMobilePress } from './mobileInputStore';
 
 /**
  * 手机右侧区域：
@@ -47,9 +47,12 @@ export default function MobileRightPanel() {
     return () => clearInterval(id);
   }, []);
 
+  const driftPointers = useRef(new Set());
+
   useEffect(
     () => () => {
-      setMobileKey(DRIFT_CODE, false);
+      for (const id of driftPointers.current) endMobileHold(DRIFT_CODE, id);
+      driftPointers.current.clear();
     },
     [],
   );
@@ -85,38 +88,45 @@ export default function MobileRightPanel() {
 
   const tapNitro = (e) => {
     e.preventDefault();
-    if (snap.dead || snap.nitro <= 0 || snap.boost > 0) return;
+    if (!isPrimaryPointer(e) || snap.dead || snap.nitro <= 0 || snap.boost > 0) return;
     emitMobilePress('ControlLeft');
+  };
+
+  const releaseDrift = (e) => {
+    if (!driftPointers.current.has(e.pointerId)) return;
+    driftPointers.current.delete(e.pointerId);
+    endMobileHold(DRIFT_CODE, e.pointerId);
   };
 
   const bindDrift = {
     onPointerDown: (e) => {
       e.preventDefault();
+      if (!isPrimaryPointer(e)) return;
       try {
         e.currentTarget.setPointerCapture?.(e.pointerId);
       } catch {
         // 合成事件跳过捕获
       }
-      setMobileKey(DRIFT_CODE, true);
+      if (driftPointers.current.has(e.pointerId)) return;
+      driftPointers.current.add(e.pointerId);
+      beginMobileHold(DRIFT_CODE, e.pointerId, { emit: false });
     },
-    onPointerUp: () => {
-      setMobileKey(DRIFT_CODE, false);
-    },
-    onPointerCancel: () => setMobileKey(DRIFT_CODE, false),
-    onLostPointerCapture: () => setMobileKey(DRIFT_CODE, false),
+    onPointerUp: releaseDrift,
+    onPointerCancel: releaseDrift,
+    onLostPointerCapture: releaseDrift,
   };
 
   const nitroDisabled = snap.dead || snap.nitro <= 0 || snap.boost > 0;
 
   const exitCar = (e) => {
     e.preventDefault();
-    if (snap.dead) return;
+    if (snap.dead || !isPrimaryPointer(e)) return;
     emitMobilePress('KeyF');
   };
 
   const enterCar = (e) => {
     e.preventDefault();
-    if (snap.dead || !snap.hasCar) return;
+    if (snap.dead || !snap.hasCar || !isPrimaryPointer(e)) return;
     emitMobilePress('KeyF');
   };
 

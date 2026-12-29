@@ -1,0 +1,949 @@
+/* 左上角人物令牒新 UI（玄墨令牒 · 鎏金赤印）
+ * 在 App.jsx 中于 App.css、gameUi.css 之后引入，统一左侧「地名匾额 + 人物胸像令牒 + 快捷药位」的视觉语言。
+ * 非交互容器一律 pointer-events:none，只有头像、折叠按钮、Q 药按钮、指北针接收点击，不挡点地移动/交互。 */
+
+.hud-left {
+  --hud-ink-0: rgba(12, 14, 18, 0.94);
+  --hud-ink-1: rgba(22, 25, 31, 0.92);
+  --hud-gold: #d2b37a;
+  --hud-gold-bright: #f0d69b;
+  --hud-gold-dim: rgba(210, 179, 122, 0.32);
+  --hud-line: rgba(210, 179, 122, 0.44);
+  --hud-text: #efe7d6;
+  --hud-muted: rgba(239, 231, 214, 0.64);
+  --hud-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  --hud-sans: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  gap: 8px;
+  max-width: min(470px, 94vw);
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.4));
+  font-family: var(--hud-sans);
+}
+
+/* ---------- 地名匾额（指北针 + 地图名 + 坐标） ---------- */
+.hud-left .hud-map {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px 0 3px;
+  border: 1px solid var(--hud-line);
+  border-radius: 3px;
+  background:
+    radial-gradient(ellipse at 0% 0%, rgba(210, 179, 122, 0.12), transparent 65%),
+    linear-gradient(165deg, var(--hud-ink-1), var(--hud-ink-0));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--hud-text);
+  pointer-events: none;
+}
+
+.hud-left .hud-compass {
+  width: 25px;
+  height: 25px;
+  flex-shrink: 0;
+  border: 1px solid rgba(210, 179, 122, 0.62);
+  background: radial-gradient(circle at 50% 45%, #252832, #101218);
+  box-shadow: inset 0 0 0 2px rgba(210, 179, 122, 0.1);
+  pointer-events: auto;
+}
+
+.hud-left .hud-compass:hover {
+  border-color: var(--hud-gold-bright);
+  box-shadow: inset 0 0 0 2px rgba(210, 179, 122, 0.22);
+}
+
+.hud-left .hud-compass__n {
+  fill: #ff6f5e;
+  font-size: 8px;
+}
+
+.hud-left .hud-compass__rose polygon:first-of-type {
+  fill: #ff5244;
+}
+
+.hud-left .hud-compass__rose polygon:last-of-type {
+  fill: rgba(240, 214, 155, 0.88);
+}
+
+.hud-left .hud-map__name {
+  font-family: var(--hud-serif);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--hud-gold-bright);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.hud-left .hud-map__name::before {
+  content: "◆";
+  display: inline-block;
+  margin-right: 6px;
+  font-size: 7px;
+  vertical-align: 2px;
+  color: var(--hud-gold);
+}
+
+.hud-left .hud-map__coord {
+  padding-left: 8px;
+  border-left: 1px solid rgba(210, 179, 122, 0.24);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--hud-muted);
+}
+
+/* ---------- 人物令牒主体：胸像压边令牌照框 + 墨金面板 ---------- */
+.hud-left .chud {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  position: relative;
+  color: var(--hud-text);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* 令牌切角胸像框：外层鎏金斜切金属边、内层宣纸胸像 */
+.hud-left .av {
+  box-sizing: border-box;
+  position: relative;
+  z-index: 2;
+  align-self: stretch;
+  width: 90px;
+  min-height: 110px;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  cursor: pointer;
+  background: linear-gradient(145deg, #f6dfa2 0%, #c99f52 34%, #87632a 68%, #eccd83 100%);
+  box-shadow: none;
+  appearance: none;
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+  transition: background 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+  pointer-events: auto;
+}
+
+.hud-left .av__mat {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #ebe7dc;
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+
+.hud-left .av__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  transition: transform 0.22s ease, filter 0.2s ease;
+}
+
+/* 宣纸装裱暗角，让米白画纸边缘自然融入墨金框 */
+.hud-left .av__mat::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 38%, transparent 56%, rgba(28, 20, 12, 0.3) 100%),
+    linear-gradient(180deg, transparent 78%, rgba(20, 14, 8, 0.18));
+  pointer-events: none;
+}
+
+.hud-left .av:hover {
+  background: linear-gradient(145deg, #fff0c2 0%, #dfb15c 38%, #a77f39 70%, #ffe5a8 100%);
+}
+
+.hud-left .av:hover .av__img {
+  transform: scale(1.05);
+}
+
+.hud-left .av:focus-visible {
+  outline: none;
+  background: linear-gradient(145deg, #fff3c8, #ffd166, #f0d69b);
+}
+
+/* 墨金令牒面板（左缘压入胸像框 12px，两者像一整块打造的铭牌） */
+.hud-left .chud-main {
+  position: relative;
+  width: 242px;
+  margin-left: -12px;
+  padding: 8px 12px 8px 22px;
+  border: 1px solid var(--hud-line);
+  outline: 1px solid rgba(210, 179, 122, 0.11);
+  outline-offset: -4px;
+  border-radius: 4px;
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(210, 179, 122, 0.13), transparent 56%),
+    radial-gradient(ellipse at 100% 100%, rgba(150, 40, 30, 0.09), transparent 48%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.012) 0 1px, transparent 1px 3px),
+    linear-gradient(165deg, rgba(28, 30, 36, 0.94), rgba(14, 16, 20, 0.95));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: none;
+  pointer-events: none; /* 面板空白处不挡点地，按钮单独开 pointer-events */
+}
+
+.hud-left .chud-corner {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border: 0 solid var(--hud-gold);
+  opacity: 0.85;
+  pointer-events: none;
+}
+.hud-left .chud-corner--tl { top: 5px; left: 5px; border-top-width: 2px; border-left-width: 2px; }
+.hud-left .chud-corner--tr { top: 5px; right: 5px; border-top-width: 2px; border-right-width: 2px; }
+.hud-left .chud-corner--bl { bottom: 5px; left: 5px; border-bottom-width: 2px; border-left-width: 2px; }
+.hud-left .chud-corner--br { bottom: 5px; right: 5px; border-bottom-width: 2px; border-right-width: 2px; }
+
+/* 姓名 + 赤印 + 等级徽牌 + 折叠钮 */
+.hud-left .chud .chud-fold-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  margin: 0 0 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  line-height: 20px;
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+.hud-left .chud-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.hud-left .chud .chud-name b {
+  font-family: var(--hud-serif);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--hud-gold-bright);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+.hud-left .chud-seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 4px;
+  border: 1px solid rgba(196, 84, 62, 0.8);
+  border-radius: 2px;
+  background: rgba(154, 44, 32, 0.42);
+  color: #f4d3c4;
+  font-family: var(--hud-serif);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 13px;
+}
+
+.hud-left .chud .chud-lv {
+  padding: 0 6px;
+  border: 1px solid rgba(210, 179, 122, 0.34);
+  border-radius: 2px;
+  background: rgba(210, 179, 122, 0.1);
+  color: var(--hud-gold);
+  font-family: var(--hud-sans);
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 17px;
+  letter-spacing: 0.03em;
+}
+
+.hud-left .chud .chud-fold-toggle__chev {
+  margin-left: auto;
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  color: var(--hud-gold);
+  font-size: 11px;
+  line-height: 1;
+  transition: background 0.15s, color 0.15s;
+}
+
+.hud-left .chud .chud-fold-toggle:hover .chud-fold-toggle__chev {
+  background: rgba(210, 179, 122, 0.14);
+  color: var(--hud-gold-bright);
+}
+
+/* 气血 / 内力 / 经验条：左古篆小标签 + 右数值，不再居中对齐顶到边 */
+.hud-left .chud .chud-main .chud-bars .chud-bar {
+  position: relative;
+  height: 15px;
+  margin-bottom: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(7, 9, 12, 0.78);
+  box-shadow: inset 0 0 0 1px rgba(210, 179, 122, 0.2);
+}
+
+.hud-left .chud .chud-main .chud-bars .chud-bar i {
+  display: block;
+  height: 100%;
+  transition: width 0.12s linear;
+}
+
+.hud-left .chud .chud-main .chud-bars .chud-bar.hp i {
+  background: linear-gradient(180deg, #f05b4e 0%, #cf2a32 52%, #981520 100%);
+}
+
+.hud-left .chud .chud-main .chud-bars .chud-bar.mp i {
+  background: linear-gradient(180deg, #57d5dd 0%, #219ab4 52%, #12637b 100%);
+}
+
+/* 条面顶部一线琉璃高光 + 轻微暗纱保证字在亮红/亮青底上依然清楚 */
+.hud-left .chud .chud-main .chud-bars .chud-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.03) 48%, transparent 52%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.2), transparent 34%, transparent 60%, rgba(0, 0, 0, 0.22));
+  pointer-events: none;
+}
+
+.hud-left .chud .chud-main .chud-bars .chud-bar .chud-bar__tag {
+  position: absolute;
+  left: 7px;
+  top: 0;
+  z-index: 2;
+  font-family: var(--hud-serif);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 15px;
+  letter-spacing: 0.1em;
+  color: rgba(255, 246, 230, 0.92);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+}
+
+.hud-left .chud .chud-main .chud-bars .chud-bar em {
+  position: absolute;
+  right: 7px;
+  top: 0;
+  z-index: 2;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 15px;
+  text-align: right;
+  color: #fff4ec;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.88);
+  pointer-events: none;
+}
+
+/* 经验条：11px 可读高度 + 金色填充与完整 label（保持 gameUi 可读性契约） */
+.hud-left .chud .chud-main .chud-bars .chud-bar.xp {
+  height: 11px;
+  margin-top: 1px;
+  margin-bottom: 0;
+  background: rgba(7, 9, 12, 0.78);
+  box-shadow: inset 0 0 0 1px rgba(210, 179, 122, 0.28);
+}
+
+.hud-left .chud .chud-main .chud-bars .chud-bar.xp i {
+  background: linear-gradient(90deg, #9e7323, #dca941, #f8dc8e);
+}
+
+.hud-left .chud .chud-main .chud-bars .chud-bar.xp em.chud-xp-label {
+  right: 0;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 11px;
+  text-align: center;
+  color: #fff4d2;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.88);
+}
+
+/* 攻 / 防 + 当前兵刃行 */
+.hud-left .chud .chud-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--hud-text);
+}
+
+.hud-left .chud .chud-stat em {
+  margin-right: 3px;
+  font-family: var(--hud-serif);
+  font-style: normal;
+  font-size: 10px;
+  color: var(--hud-gold);
+}
+
+.hud-left .chud .chud-stat {
+  font-weight: 600;
+  color: #f3ead8;
+}
+
+.hud-left .chud .chud-wep {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 128px;
+  font-family: var(--hud-serif);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--hud-gold-bright);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud-left .chud .chud-wep__ico {
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+  color: var(--hud-gold);
+}
+
+.hud-left .chud .chud-wep--zang {
+  color: #ff9d88;
+}
+
+.hud-left .chud .chud-wep--zang .chud-wep__ico {
+  color: #ff3d4e;
+}
+
+.hud-left .chud-cds {
+  display: flex;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.hud-left .chud-cd {
+  padding: 0 5px;
+  border: 1px solid rgba(210, 179, 122, 0.2);
+  border-radius: 2px;
+  background: rgba(210, 179, 122, 0.06);
+  color: var(--hud-muted);
+  font-size: 9px;
+  line-height: 15px;
+}
+
+/* ---------- Q 快捷药位：同族墨金药葫芦槽位（不再孤零零红胶囊） ---------- */
+.hud-left .chud-side {
+  align-self: center;
+  margin-left: 8px;
+  pointer-events: none;
+}
+
+.hud-left .chud-pots {
+  display: flex;
+  pointer-events: none;
+}
+
+.hud-left .chud-pots button.chud-potion-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 5px 10px 5px 7px;
+  border: 1px solid rgba(210, 179, 122, 0.4);
+  border-radius: 4px;
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(210, 179, 122, 0.12), transparent 65%),
+    linear-gradient(165deg, rgba(26, 28, 34, 0.93), rgba(13, 15, 19, 0.95));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: inset 0 0 0 1px rgba(210, 179, 122, 0.08);
+  font-family: var(--hud-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: border-color 0.15s, background 0.15s, transform 0.12s;
+}
+
+.hud-left .chud-pots button.chud-potion-btn:hover {
+  border-color: var(--hud-gold-bright);
+  background: linear-gradient(165deg, rgba(42, 36, 28, 0.95), rgba(20, 17, 16, 0.96));
+  transform: translateY(-1px);
+}
+
+.hud-left .chud-pots button.chud-potion-btn:active {
+  transform: translateY(0);
+}
+
+.hud-left .chud-potion-btn__key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 21px;
+  height: 21px;
+  border: 1px solid rgba(210, 179, 122, 0.55);
+  border-radius: 3px;
+  background: rgba(210, 179, 122, 0.12);
+  color: var(--hud-gold-bright);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.hud-left .chud-potion-btn__icon {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  color: var(--hud-gold);
+}
+
+.hud-left .chud-potion-btn__icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hud-left .chud-potion-btn__txt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  line-height: 1.2;
+}
+
+.hud-left .chud-potion-btn__txt b {
+  font-family: var(--hud-serif);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--hud-text);
+}
+
+.hud-left .chud-potion-btn__txt em {
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+  color: #ffab96;
+}
+
+.hud-left .chud-potion-btn.mp .chud-potion-btn__txt em {
+  color: #7fd9ea;
+}
+
+.hud-left .chud-potion-btn:not(.own) {
+  opacity: 0.68;
+}
+
+/* ---------- 受击 / 低血 / 倒地反馈 ---------- */
+.hud-left .chud.hit .av {
+  background: linear-gradient(145deg, #ff7a5c, #e02d22 50%, #ffb083);
+}
+
+.hud-left .chud.hit .chud-main {
+  border-color: rgba(255, 90, 58, 0.8);
+}
+
+.hud-left .chud.down {
+  opacity: 0.62;
+}
+
+.hud-left .chud.down .av__img {
+  filter: grayscale(0.85);
+}
+
+.hud-left .chud--lowhp .chud-bar.hp {
+  animation: chud-hp-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes chud-hp-pulse {
+  0%, 100% { box-shadow: inset 0 0 0 1px rgba(255, 90, 80, 0.45), 0 0 0 rgba(255, 40, 30, 0); }
+  50% { box-shadow: inset 0 0 0 1px rgba(255, 120, 100, 0.95), 0 0 10px rgba(255, 50, 35, 0.45); }
+}
+
+/* ---------- 折叠态：紧凑铭牌 ---------- */
+.hud-left .chud.chud--folded {
+  align-items: center;
+}
+
+.hud-left .chud.chud--folded .av {
+  align-self: center;
+  width: 56px;
+  height: 70px;
+  min-height: 0;
+  padding: 2px;
+}
+
+.hud-left .chud.chud--folded .av__mat {
+  clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+}
+
+.hud-left .chud.chud--folded .chud-main {
+  width: 190px;
+  margin-left: -8px;
+  padding: 6px 10px 6px 18px;
+}
+
+.hud-left .chud.chud--folded .chud-name b {
+  font-size: 14px;
+}
+
+.hud-left .chud.chud--folded .chud-fold-toggle {
+  margin-bottom: 4px;
+}
+
+.hud-left .chud.chud--folded .chud-bar {
+  height: 10px;
+  margin-bottom: 3px;
+}
+
+.hud-left .chud.chud--folded .chud-bar__tag {
+  display: none;
+}
+
+.hud-left .chud.chud--folded .chud-bar em {
+  font-size: 9px;
+  line-height: 10px;
+}
+
+.hud-left .chud.chud--folded .chud-bar.xp {
+  height: 10px;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.hud-left .chud.chud--folded .chud-bar.xp em.chud-xp-label {
+  font-size: 8px;
+  line-height: 10px;
+}
+
+/* ---------- 移动端紧凑适配（保留触摸区域与不遮挡原则） ---------- */
+.mobile-game .hud-left--mobile {
+  gap: 5px;
+  max-width: min(78vw, 320px);
+}
+
+.mobile-game .hud-left--mobile .hud-map {
+  height: 26px;
+  gap: 5px;
+  padding: 0 9px 0 2px;
+}
+
+.mobile-game .hud-left--mobile .hud-compass {
+  width: 21px;
+  height: 21px;
+}
+
+.mobile-game .hud-left--mobile .hud-map__name {
+  font-size: 12px;
+}
+
+.mobile-game .hud-left--mobile .hud-map__coord {
+  font-size: 9px;
+  padding-left: 5px;
+}
+
+.mobile-game .chud--mobile {
+  gap: 0;
+}
+
+.mobile-game .chud--mobile .av {
+  width: 54px;
+  min-height: 76px;
+  padding: 2px;
+}
+
+.mobile-game .chud--mobile .av__mat {
+  clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+}
+
+.mobile-game .chud--mobile .chud-main {
+  width: min(176px, 48vw);
+  margin-left: -7px;
+  padding: 5px 8px 5px 14px;
+}
+
+.mobile-game .chud--mobile .chud-name b {
+  font-size: 13px;
+}
+
+.mobile-game .chud--mobile .chud-seal {
+  font-size: 8px;
+  line-height: 11px;
+  padding: 0 3px;
+}
+
+.mobile-game .chud--mobile .chud-lv {
+  font-size: 9px;
+  line-height: 14px;
+  padding: 0 4px;
+}
+
+.mobile-game .chud--mobile .chud-fold-toggle {
+  margin-bottom: 4px;
+  line-height: 16px;
+}
+
+.mobile-game .chud--mobile .chud-bar {
+  height: 10px;
+  margin-bottom: 3px;
+}
+
+.mobile-game .chud--mobile .chud-bar em {
+  font-size: 8px;
+  line-height: 10px;
+  right: 5px;
+}
+
+.mobile-game .chud--mobile .chud-bar .chud-bar__tag {
+  font-size: 8px;
+  line-height: 10px;
+  left: 5px;
+  letter-spacing: 0.04em;
+}
+
+.mobile-game .chud--mobile .chud-bar.xp {
+  height: 10px;
+  margin-top: 1px;
+  margin-bottom: 0;
+}
+
+.mobile-game .chud--mobile .chud-bar.xp em.chud-xp-label {
+  font-size: 8px;
+  line-height: 10px;
+}
+
+.mobile-game .chud--mobile .chud-meta {
+  margin-top: 3px;
+  gap: 6px;
+  font-size: 9px;
+  line-height: 13px;
+}
+
+.mobile-game .chud--mobile .chud-stat em {
+  font-size: 8px;
+  margin-right: 1px;
+}
+
+.mobile-game .chud--mobile .chud-wep {
+  font-size: 9px;
+  max-width: 88px;
+}
+
+.mobile-game .chud--mobile .chud-corner {
+  display: none;
+}
+
+.mobile-game .chud--mobile.chud--folded .chud-main {
+  width: min(150px, 44vw);
+}
+
+.mobile-game .chud--mobile.chud--folded .chud-bar.xp {
+  height: 10px;
+}
+
+/* ---------- 收尾微调：收紧外框宽度、避让右上金角扣、重置旧药瓶 <b> 内盒与旧 hp.own 红框 ---------- */
+.hud-left {
+  align-items: flex-start;
+}
+
+.hud-left .chud {
+  align-self: flex-start;
+}
+
+.hud-left .chud-main {
+  box-sizing: border-box;
+}
+
+.hud-left .chud .chud-fold-toggle {
+  padding-right: 8px;
+}
+
+.hud-left .chud-corner {
+  width: 8px;
+  height: 8px;
+}
+
+.hud-left .chud .chud-pots button.chud-potion-btn,
+.hud-left .chud .chud-pots button.chud-potion-btn.hp.own,
+.hud-left .chud .chud-pots button.chud-potion-btn:hover {
+  border-color: rgba(210, 179, 122, 0.44);
+  color: var(--hud-text);
+}
+
+.hud-left .chud .chud-pots button.chud-potion-btn:hover {
+  border-color: var(--hud-gold-bright);
+}
+
+.hud-left .chud .chud-pots .chud-potion-btn__txt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  line-height: 1.15;
+}
+
+.hud-left .chud .chud-pots .chud-potion-btn__txt b {
+  min-width: 0;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-family: var(--hud-serif);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: left;
+  color: var(--hud-text);
+}
+
+.hud-left .chud .chud-pots .chud-potion-btn__txt em {
+  font-size: 11px;
+  line-height: 12px;
+}
+
+/* 四角金扣骑在框线五金包角位置（不占内容行，绝不与折叠箭头同一行相邻） */
+.hud-left .chud-corner--tl { top: -1px; left: -1px; }
+.hud-left .chud-corner--tr { top: -1px; right: -1px; }
+.hud-left .chud-corner--bl { bottom: -1px; left: -1px; }
+.hud-left .chud-corner--br { bottom: -1px; right: -1px; }
+
+.hud-left .chud .chud-main .chud-bars .chud-bar em {
+  left: auto;
+  bottom: auto;
+}
+
+.hud-left .chud .chud-fold-toggle {
+  padding-right: 2px;
+}
+
+/* ---- PC 底部布局拍板（2026-12-29）：术法栏摊开贴最底部、右下角两个药品快捷图标、喊话抬到技能栏上方 ---- */
+.eteru-hotbar {
+  bottom: calc(14px + var(--safe-b, 0px));
+  gap: 8px;
+}
+
+@media (max-height: 460px) {
+  .eteru-hotbar {
+    bottom: calc(14px + var(--safe-b, 0px));
+  }
+}
+
+/* 非手机战斗喊话移至底部术法栏正上方，不与贴底术法栏重叠（手机 .battle-say--mobile 保持原样） */
+.battle-say:not(.battle-say--mobile) {
+  bottom: calc(78px + var(--safe-b, 0px));
+}
+
+/* 原左上角单药瓶在 PC 隐藏（DOM 保留兼容旧契约；手机 .chud--mobile 不受影响），药品快捷入口统一收至右下角 */
+.hud-left .chud:not(.chud--mobile) .chud-pots {
+  display: none;
+}
+
+.pc-quick-potions {
+  position: fixed;
+  right: calc(16px + var(--safe-r, 0px));
+  bottom: calc(14px + var(--safe-b, 0px));
+  z-index: 22;
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  pointer-events: auto;
+  user-select: none;
+}
+
+.pc-quick-potion {
+  position: relative;
+  width: 56px;
+  height: 58px;
+  padding: 13px 2px 3px;
+  border: 1px solid rgba(220, 100, 96, 0.58);
+  border-radius: 7px;
+  background: rgba(14, 18, 25, 0.88);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.38);
+  color: #ffe7dc;
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.1s;
+}
+
+.pc-quick-potion:hover {
+  border-color: rgba(255, 200, 150, 0.95);
+  transform: translateY(-1px);
+}
+
+.pc-quick-potion.mp {
+  border-color: rgba(96, 176, 255, 0.6);
+  color: #e0f2ff;
+}
+
+.pc-quick-potion.mp:hover {
+  border-color: rgba(150, 215, 255, 0.95);
+}
+
+.pc-quick-potion.is-empty {
+  opacity: 0.55;
+  filter: grayscale(0.4);
+}
+
+.pc-quick-potion__key {
+  position: absolute;
+  top: 1px;
+  left: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 12px;
+  color: #ffe3a3;
+  text-shadow: 0 1px 3px #000;
+}
+
+.pc-quick-potion__count {
+  position: absolute;
+  top: 1px;
+  right: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 12px;
+  color: #fff4e2;
+  text-shadow: 0 1px 3px #000;
+}
+
+.pc-quick-potion__icon {
+  width: 26px;
+  height: 26px;
+  display: block;
+}
+
+.pc-quick-potion__name {
+  font-size: 10px;
+  line-height: 12px;
+  max-width: 52px;
+  overflow: hidden;
+  white-space: nowrap;
+  color: rgba(255, 244, 228, 0.92);
+  text-shadow: 0 1px 2px #000;
+}
+
+html.talk-open .pc-quick-potions {
+  display: none !important;
+}

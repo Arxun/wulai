@@ -1,4 +1,5 @@
 import { useTexture } from '@react-three/drei';
+import { standTextureUrl } from '../../story/thumbAssetUrls';
 import { useFrame } from '@react-three/fiber';
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -24,6 +25,18 @@ const MATERIAL = new THREE.MeshStandardMaterial({
 
 const templatePromises = new Map();
 const resolvedTemplates = new Map();
+// 原始 glTF 按文件 URL 只下载解析一次：同一模型换 tint 只重新烘焙顶点色，不再重复 loadAsync 解析整份 GLB
+const rawGltfPromises = new Map();
+const BUCKET_SIZE = 32;
+
+function tplCacheKey(model, tint, models) {
+  return `${(models && models[model]) || model}|${tint ?? 1}`;
+}
+
+function loadRawGltf(url) {
+  if (!rawGltfPromises.has(url)) rawGltfPromises.set(url, new GLTFLoader().loadAsync(url));
+  return rawGltfPromises.get(url);
+}
 
 function bakeTemplate(gltf, tint) {
   gltf.scene.updateMatrixWorld(true);
@@ -110,11 +123,11 @@ function bakeTemplate(gltf, tint) {
 }
 
 function getTemplate(model, tint, models = CH7_MODELS) {
-  const key = `${model}|${tint ?? 1}`;
+  const key = tplCacheKey(model, tint, models);
   if (templatePromises.has(key)) return templatePromises.get(key);
   const rel = models[model];
   if (!rel) return Promise.reject(new Error(`未知第七章模型: ${model}`));
-  const task = new GLTFLoader().loadAsync(publicUrl(rel)).then((gltf) => {
+  const task = loadRawGltf(publicUrl(rel)).then((gltf) => {
     const tpl = bakeTemplate(gltf, tint);
     resolvedTemplates.set(key, tpl);
     return tpl;
@@ -123,9 +136,9 @@ function getTemplate(model, tint, models = CH7_MODELS) {
   return task;
 }
 
-function ModelBatch({ model, tint, items, yAt, models = CH7_MODELS }) {
+function ModelBatch({ model, tint, items, yAt, models = CH7_MODELS, castShadow = true }) {
   const ref = useRef();
-  const key = `${model}|${tint ?? 1}`;
+  const key = tplCacheKey(model, tint, models);
   const [tpl, setTpl] = useState(() => resolvedTemplates.get(key) || null);
 
   useEffect(() => {
@@ -157,6 +170,7 @@ function ModelBatch({ model, tint, items, yAt, models = CH7_MODELS }) {
     if (!ref.current || !tpl) return;
     matrices.forEach((m, i) => ref.current.setMatrixAt(i, m));
     ref.current.instanceMatrix.needsUpdate = true;
+    ref.current.computeBoundingSphere?.(); // 矩阵写入后同步包围球，开启视锥/阴影裁剪也不会误剔
   }, [matrices, tpl]);
 
   const args = useMemo(() => (tpl ? [tpl.geometry, MATERIAL, matrices.length] : null), [tpl, matrices.length]);
@@ -166,20 +180,23 @@ function ModelBatch({ model, tint, items, yAt, models = CH7_MODELS }) {
       key={tpl.geometry.uuid}
       ref={ref}
       args={args}
-      castShadow
+      castShadow={castShadow}
       receiveShadow
-      frustumCulled={false}
+      frustumCulled={true}
     />
   );
 }
 
 export function InstancedPack({ items = [], yAt, models = CH7_MODELS }) {
+  // 按 32m 空间网格分桶并透传 noShadow：静态实例包围球在 28m 阴影视锥外的桶不再每帧进阴影 pass 和主 pass。
+  // 维护约束：InstancedPack/ModelBatch 仅用于静态摆件（挂载时算一次包围球）；运行中会移动位移的物体勿放这里，请用单件 <Vendor>。
   const groups = useMemo(() => {
     const map = new Map();
     for (const it of items) {
       const tint = it.tint ?? 1;
-      const key = `${it.model}|${tint}`;
-      if (!map.has(key)) map.set(key, { model: it.model, tint, list: [] });
+      const noShadow = Boolean(it.noShadow);
+      const key = `${it.model}|${tint}|${noShadow ? 1 : 0}|${Math.floor((it.x || 0) / BUCKET_SIZE)}|${Math.floor((it.z || 0) / BUCKET_SIZE)}`;
+      if (!map.has(key)) map.set(key, { key, model: it.model, tint, castShadow: !noShadow, list: [] });
       map.get(key).list.push(it);
     }
     return Array.from(map.values());
@@ -187,8 +204,8 @@ export function InstancedPack({ items = [], yAt, models = CH7_MODELS }) {
   return (
     <group>
       {groups.map((g) => (
-        <Suspense key={`${g.model}|${g.tint}`} fallback={null}>
-          <ModelBatch model={g.model} tint={g.tint} items={g.list} yAt={yAt} models={models} />
+        <Suspense key={g.key} fallback={null}>
+          <ModelBatch model={g.model} tint={g.tint} items={g.list} yAt={yAt} models={models} castShadow={g.castShadow} />
         </Suspense>
       ))}
     </group>
@@ -362,7 +379,7 @@ export function GhostCrowd({ ghosts = [], yAt }) {
 /* ---------------- 立绘人物（固定朝向，不追镜头） ---------------- */
 
 export function StoryStand({ url, x, y, z, height = 1.72, yaw = 0 }) {
-  const map = useTexture(url);
+  const map = useTexture(standTextureUrl(url));
   const ref = useRef();
   map.colorSpace = THREE.SRGBColorSpace;
   const aspect = map.image?.width && map.image?.height ? map.image.width / map.image.height : 0.36;

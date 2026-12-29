@@ -1,8 +1,9 @@
 import { Environment, Lightformer } from '@react-three/drei';
+import { memo } from 'react';
 import { getGamePerf } from './config/perf';
 
 /** 环境光单独 Suspense，避免阻塞首帧地形/玩家 */
-export default function GameEnvironment() {
+function GameEnvironment() {
   const res = getGamePerf().environmentResolution;
   return (
     <Environment resolution={res} frames={1} environmentIntensity={0.5}>
@@ -13,3 +14,5 @@ export default function GameEnvironment() {
     </Environment>
   );
 }
+
+export default memo(GameEnvironment);

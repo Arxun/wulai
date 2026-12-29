@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
+import { standTextureUrl } from '../story/thumbAssetUrls';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useTexture } from '@react-three/drei';
@@ -102,7 +103,7 @@ function measureStandTrim(img) {
 
 /** 角色立绘卡：纯平面 planeGeometry、SRGB、脚底自动精确贴地、仅角色在本图时显示 */
 export function Ch9Stand({ url, who, mapId, terrainHeight, getX, getZ, getHeight }) {
-  const map = useTexture(publicUrl(url));
+  const map = useTexture(standTextureUrl(publicUrl(url)));
   useEffect(() => {
     map.colorSpace = THREE.SRGBColorSpace;
     map.needsUpdate = true;

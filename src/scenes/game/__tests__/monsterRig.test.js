@@ -98,7 +98,7 @@ describe('前三章怪物骨骼模型', () => {
     expect(RIG_ATTACK.hit).toBeCloseTo(16 / 30, 5);
     expect(RIG_ATTACK.dur).toBeCloseTo(28 / 30, 5);
     expect(MONSTER_KINDS.brink.cd).toBe(1.2);
-    expect(MONSTER_KINDS.brink.atk).toBe(38);
+    expect(MONSTER_KINDS.brink.atk).toBe(44);
     expect(MONSTER_KINDS.guest.cd).toBe(1.6);
     expect(MONSTER_KINDS.moss.atk).toBe(6);
   });

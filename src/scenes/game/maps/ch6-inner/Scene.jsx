@@ -20,6 +20,8 @@ import {
   buildCorridor, buildMoonWall, buildRitualPlatform, buildSealedOldHall, buildStele, buildTeaCourtSet,
 } from '../kit/ch6Detail';
 import { InscriptionBatch } from '../kit/Ch6Scenery';
+import { Ch6NpcStands } from '../kit/Ch6NpcStands';
+import * as INNER_LAYOUT from './layout';
 import { groundPaint } from './dress';
 import { BASE, CLOUD_Y, GRID_X, GRID_Z, ROUTE_LIST, terrainHeight } from './heightfield';
 import {
@@ -131,6 +133,7 @@ export default function InnerScene() {
         <StoryStand url={WANNING_URL} x={LORE_SPOTS.wanning.x} y={terrainHeight(LORE_SPOTS.wanning.x, LORE_SPOTS.wanning.z)} z={LORE_SPOTS.wanning.z} height={1.68} yaw={2.95} />
         <StoryStand url={QINGWU_URL} x={LORE_SPOTS.qingwu.x} y={terrainHeight(LORE_SPOTS.qingwu.x, LORE_SPOTS.qingwu.z)} z={LORE_SPOTS.qingwu.z} height={1.64} yaw={-2.9} />
         <StoryStand url={LUCHEN_URL} x={LORE_SPOTS.luchen.x} y={terrainHeight(LORE_SPOTS.luchen.x, LORE_SPOTS.luchen.z)} z={LORE_SPOTS.luchen.z} height={1.74} yaw={0.5} />
+        <Ch6NpcStands mapId="ch6-inner" L={INNER_LAYOUT} yAt={terrainHeight} />
       </Suspense>
 
       <WarmLamps lamps={warmLamps} />

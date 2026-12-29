@@ -75,8 +75,15 @@ describe('怪物 monsters/', () => {
     }
   });
 
-  it('黄山步道是第四程的山脊步道，路上不刷自由区的怪', () => {
-    expect(buildMonsters()).toEqual([]);
+  it('黄山步道恢复为第四程练级山道：路侧大量普通怪与两只小 Boss（titan/wyrm），怪均不掉血棘魔剑', () => {
+    const list = buildMonsters();
+    const commons = list.filter((m) => m.kind !== 'titan' && m.kind !== 'wyrm');
+    const bosses = list.filter((m) => m.kind === 'titan' || m.kind === 'wyrm');
+    expect(commons.length).toBeGreaterThanOrEqual(18);
+    expect(bosses.map((b) => b.kind).sort()).toEqual(['titan', 'wyrm']);
+    for (const m of list) {
+      expect(MONSTER_KINDS[m.kind].drop?.blood || 0).toBe(0);
+    }
   });
 
   it('怪表跟着当前场景换绑，没绑上时是空的', () => {

@@ -8,6 +8,7 @@ import Stand from '../../story/Stand';
 import { Vendor } from '../kit/MarketKit';
 import { MistDrift, MistCurtain, FallingLeaves } from '../kit/SceneryFx';
 import { canEnterEdge, canLeaveVillage, chapter, chapterView, enterEdge, leaveVillage, noteEnvoyReturnWatch, returnSong } from '../../story/chapter1';
+import { DynamicCastStand } from '../../story/CastStands';
 import { bang, combat, world } from '../../stores/combatStore';
 import { peekPlayerState } from '../../stores/gameSession';
 import GridGround from '../kit/GridGround';
@@ -19,12 +20,13 @@ import { gateOf } from '../links';
 import { getMeadow, groundPaint } from './dress';
 import { BRIDGE, CREEK, GRID_X, GRID_Z, bridgeEnds, groundHeight, terrainHeight } from './heightfield';
 import {
-  BEAN_WOMAN, CENSER, EXTRA_BUILDINGS, EXTRA_PROPS, HOUSES, PINE_TRAYS, SEWING_STALL, SHRINE, STONE_STEPS, VILLAGE,
+  ASANG_STAND, BEAN_WOMAN, CENSER, EXTRA_BUILDINGS, EXTRA_PROPS, HOUSES, PINE_TRAYS, SEWING_STALL, SHRINE, STONE_STEPS, VILLAGE,
 } from './layout';
 import EnvoySeals from './EnvoySeals';
 import CliffRim from './CliffRim';
 import { BACKSTOP_BOX, EDGE_DOOR_BOX, PERMA_FENCE_BOXES, TRAIL_DOOR_BOX } from './gatePlan';
 import { textTexture } from '../kit/inscriptionTexture';
+import { chapterViewForFrame } from '../../story/castViewFrame';
 
 /** 回松间石阶的石门、北口两个独立出口（左去村界外仙符、右直通黄山步道）的石碑。坐标与 links 同源。 */
 const GATE_SONG = gateOf('bujian', 'songjie');
@@ -486,25 +488,20 @@ function StoneFeet() {
 
 function People() {
   const [view, setView] = useState(() => chapterView());
-  useFrame(() => {
-    const next = chapterView();
+  useFrame(({ clock }) => {
+    const next = chapterViewForFrame(clock.elapsedTime);
     setView((prev) => {
-      if (
-        prev.wanPose?.key === next.wanPose?.key
-        && prev.qingPose?.key === next.qingPose?.key
-        && prev.xiePose?.key === next.xiePose?.key
-        && prev.envoy === next.envoy
-      ) return prev;
+      if (prev.xiePose?.key === next.xiePose?.key && prev.envoy === next.envoy) return prev;
       return next;
     });
   });
   return (
     <group>
-      <Stand url={ELDER} position={feet(VILLAGE.elder.x, VILLAGE.elder.z)} />
-      <Stand url={ASANG} position={feet(VILLAGE.yard.x, VILLAGE.yard.z)} />
+      <DynamicCastStand url={ELDER} poseField="elderPose" />
+      <Stand url={ASANG} position={feet(ASANG_STAND.x, ASANG_STAND.z)} />
       <Stand url={XIAOMAN} position={feet(VILLAGE.child.x, VILLAGE.child.z)} height={1.12} />
-      {view.wanPose ? <Stand url={view.wanPose.url} position={feet(view.wanPose.x, view.wanPose.z)} /> : null}
-      {view.qingPose ? <Stand url={view.qingPose.url} position={feet(view.qingPose.x, view.qingPose.z)} /> : null}
+      <DynamicCastStand url={publicUrl('/portraits/wanning/wanning-stand.png')} poseField="wanPose" />
+      <DynamicCastStand url={publicUrl('/portraits/qingwu/qingwu-stand.png')} poseField="qingPose" />
       {view.xiePose ? <XieKnock pose={view.xiePose} /> : null}
       {view.envoy ? <Stand url={ENVOY} position={feet(VILLAGE.envoy.x, VILLAGE.envoy.z)} /> : null}
       {view.envoy ? <EnvoySeals position={feet(VILLAGE.envoy.x, VILLAGE.envoy.z)} /> : null}

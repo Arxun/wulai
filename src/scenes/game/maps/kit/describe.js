@@ -23,6 +23,7 @@ export function defineMap(spec) {
     terrainNormal: spec.terrainNormal,
     resolvePlayerObstacles: spec.resolvePlayerObstacles,
     resolveDriveBlockers: spec.resolveDriveBlockers ?? NO_DRIVE,
+    cameraObstacles: spec.cameraObstacles ?? null,
     GameTerrain: spec.GameTerrain,
     Scatter: spec.Scatter ?? null,
     buildMonsters: spec.buildMonsters ?? (() => []),

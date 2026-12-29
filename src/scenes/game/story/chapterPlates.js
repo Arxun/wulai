@@ -70,7 +70,7 @@ export const CHAPTER_PLATES = [
   {
     id: 'ch10',
     index: '第十程',
-    title: '三个结局',
+    title: '四个结局',
     src: '/props/zhangjie/10zaichang.jpg',
     maps: [],
   },

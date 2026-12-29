@@ -4,6 +4,7 @@ import BloodseaScenery from './BloodseaScenery';
 import BloodseaWanning from './BloodseaWanning';
 import BloodseaDirector from './BloodseaDirector';
 import MapGate from '../MapGate';
+import HiddenMazeEntrance from './HiddenMazeEntrance';
 import { LINKS } from '../links';
 import { interact } from '../../story/chapter1';
 import { InstancedPack } from '../kit/Ch7Scenery';
@@ -51,14 +52,19 @@ export default function Scene() {
       <BloodseaDirector />
       {leaves.map((g) => (
         <group key={g.to}>
-          <MapGate
-            kind={g.kind}
-            x={g.x}
-            z={g.z}
-            yaw={g.yaw}
-            label={g.label}
-            onEnter={() => interact(g.hotspot.id)}
-          />
+          {g.to === 'ch8-stele-maze' ? (
+            // 迷宫入口是彩蛋：去掉石门与自动踩盒切图，改成隐秘残石窄缝，只有靠近点提示/按键才进
+            <HiddenMazeEntrance x={g.x} z={g.z} yaw={g.yaw} />
+          ) : (
+            <MapGate
+              kind={g.kind}
+              x={g.x}
+              z={g.z}
+              yaw={g.yaw}
+              label={g.label}
+              onEnter={() => interact(g.hotspot.id)}
+            />
+          )}
           {g.to === 'ch8-steps' ? <RetreatGateSeal x={g.x} z={g.z} yaw={g.yaw} /> : null}
         </group>
       ))}

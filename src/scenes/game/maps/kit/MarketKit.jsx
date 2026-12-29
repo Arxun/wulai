@@ -1,10 +1,13 @@
 import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import FacetMesh from '../../../../lib/components/FacetMesh';
 import { publicUrl } from '../../../../lib/publicUrl';
 import { FxLight } from '../../fx/FxLight';
+import { InstancedPack } from './Ch7Scenery';
+import { TextAtlasBatch } from './TextAtlasBatch';
 import {
   MARKET_COLORS,
   STALL_CLOTHS,
@@ -99,6 +102,16 @@ export const VENDOR = {
   sculptedPine: publicUrl('/models/ch6/sculpted-pine.glb'),
   windblownLarch: publicUrl('/models/ch6/windblown-larch.glb'),
   woodenTeokeBucket: publicUrl('/models/ch6/wooden-teoke-bucket.glb'),
+
+  /* 第五章建模升级新增（public/models/ch5/CREDITS.md，同批 Polyfork CC BY 4.0） */
+  paperUmbrella: publicUrl('/models/ch5/paper-umbrella.glb'),
+  soupCauldron: publicUrl('/models/ch5/soup-cauldron.glb'),
+  hempSack: publicUrl('/models/ch5/hemp-sack.glb'),
+  marketCrate: publicUrl('/models/ch5/market-crate.glb'),
+  standingBrazier: publicUrl('/models/ch5/standing-brazier.glb'),
+  stoneMoonGate: publicUrl('/models/ch5/stone-moon-gate.glb'),
+  paperScroll: publicUrl('/models/ch5/paper-scroll.glb'),
+  scrollRack: publicUrl('/models/ch5/scroll-rack.glb'),
 };
 
 function disposeGeo(geo) {
@@ -242,22 +255,28 @@ export function SignBoard({
   const hh = h ?? (vertical ? Math.max(1.3, 0.35 + Math.max(...lines.map((l) => [...l].length)) * 0.34) : 0.4 + lines.length * (lines.length > 5 ? 0.2 : 0.25));
   const postH = posts ? hh + lift + 0.16 : 0;
   const boardY = posts ? lift + hh / 2 : hh / 2 + 0.02;
+  // 同材质的 2 柱 + 1 底板合并成 1 份木件几何（主 pass 与阴影 pass 各省 draw，保留原投影）
+  const woodGeo = useMemo(() => {
+    const parts = [];
+    if (posts) {
+      for (const px of [-w * 0.34, w * 0.34]) {
+        const b = new THREE.BoxGeometry(0.12, postH, 0.12).toNonIndexed();
+        b.translate(px, postH / 2, -0.06);
+        parts.push(b);
+      }
+    }
+    const board = new THREE.BoxGeometry(w + 0.1, hh + 0.1, 0.075).toNonIndexed();
+    board.translate(0, boardY, 0);
+    parts.push(board);
+    const merged = mergeGeometries(parts, false);
+    parts.forEach((g) => g.dispose());
+    merged.computeBoundingSphere();
+    return merged;
+  }, [posts, postH, w, hh, boardY]);
+  useEffect(() => () => woodGeo.dispose(), [woodGeo]);
   return (
     <group position={[x, groundY, z]} rotation={[0, yaw, 0]}>
-      {posts ? (
-        <>
-          <mesh position={[-w * 0.34, postH / 2, -0.06]} castShadow receiveShadow>
-            <boxGeometry args={[0.12, postH, 0.12]} />
-            <meshStandardMaterial color={MARKET_COLORS.woodDark} roughness={0.95} />
-          </mesh>
-          <mesh position={[w * 0.34, postH / 2, -0.06]} castShadow receiveShadow>
-            <boxGeometry args={[0.12, postH, 0.12]} />
-            <meshStandardMaterial color={MARKET_COLORS.woodDark} roughness={0.95} />
-          </mesh>
-        </>
-      ) : null}
-      <mesh position={[0, boardY, 0]} castShadow receiveShadow>
-        <boxGeometry args={[w + 0.1, hh + 0.1, 0.075]} />
+      <mesh geometry={woodGeo} castShadow receiveShadow>
         <meshStandardMaterial color={MARKET_COLORS.woodDark} roughness={0.95} />
       </mesh>
       <SignPlane lines={lines} w={w} h={hh} vertical={vertical} bg={bg} fg={fg} sub={sub} seed={seed} position={[0, boardY, 0.044]} />
@@ -434,11 +453,19 @@ export function LanternStrings({ lines, yAt, seed = 1, color, glow }) {
     })),
     [lines, yAt, seed],
   );
+  // 40 条同材质绳合并成 1 份几何（40 draw -> 1 draw）；临时分段几何合并后即不在 GPU 使用
+  const mergedRopes = useMemo(() => {
+    if (!ropes.length) return new THREE.BufferGeometry();
+    const m = mergeGeometries(ropes, false);
+    m.computeBoundingSphere();
+    return m;
+  }, [ropes]);
   useEffect(() => () => ropes.forEach(disposeGeo), [ropes]);
+  useEffect(() => () => mergedRopes.dispose(), [mergedRopes]);
   const points = useMemo(() => lanternPointsForLines(lines, yAt), [lines, yAt]);
   return (
     <>
-      {ropes.map((g, i) => <FacetMesh key={i} geometry={g} roughness={0.95} castShadow={false} />)}
+      <FacetMesh geometry={mergedRopes} roughness={0.95} castShadow={false} />
       <LanternInstances points={points} color={color} glow={glow} />
     </>
   );
@@ -511,6 +538,122 @@ export function Vendor({ id, x, z, y, yaw = 0, scale = 1, noShadow = false }) {
   return (
     <group position={[x, y, z]} rotation={[0, yaw, 0]} scale={scale}>
       <VendorRoot id={id} url={url} noShadow={noShadow} />
+    </group>
+  );
+}
+
+/**
+ * Polyfork 摆件合批（第七程标准）：按 id|tint 分组成 InstancedMesh，
+ * 上百件建筑/杂货/远山摆件只占几十个 draw call，且不修改共享 GLB 材质。
+ * items: [{ id, x, z, y?, yaw?, scale?, tint?, rx?, rz?, yOffset? }]
+ */
+/** 把已被 publicUrl 处理过的绝对路径还原成相对 public 根的路径（供 getTemplate 内部再次 publicUrl）。 */
+export function stripPublicBase(url, base = import.meta.env.BASE_URL || '/') {
+  const clean = String(url).startsWith(base)
+    ? String(url).slice(base.length)
+    : String(url).replace(/^\//, '');
+  return '/' + clean;
+}
+
+const VENDOR_REL = Object.fromEntries(Object.entries(VENDOR).map(([k, url]) => [k, stripPublicBase(url)]));
+
+export function vendorRelativeModels() {
+  return VENDOR_REL;
+}
+
+export function VendorBatch({ items = [], yAt }) {
+  const packed = useMemo(() => {
+    return items
+      .filter((it) => VENDOR[it.id] && (it.scale ?? 1) !== 0)
+      .map((it) => ({
+        model: it.id,
+        tint: it.tint ?? 1,
+        x: it.x,
+        y: it.y,
+        yOffset: it.yOffset || 0,
+        z: it.z,
+        yaw: it.yaw || 0,
+        rx: it.rx || 0,
+        rz: it.rz || 0,
+        scale: it.scale ?? 1,
+        noShadow: Boolean(it.noShadow),
+      }));
+  }, [items]);
+  if (!packed.length) return null;
+  return (
+    <Suspense fallback={null}>
+      <InstancedPack items={packed} yAt={yAt} models={VENDOR_REL} />
+    </Suspense>
+  );
+}
+
+/**
+ * 全街摊位合批：所有摊位棚架/柜台/货品合成 1 个网格，所有摊名小木牌共用 1 张字图集（1 个 mesh）。
+ * 原本每摊 2 次 draw call（50 摊上百次）降到固定 2 次。
+ * stalls: [{ kind, x, y, z, yaw?, cloth?, seed?, scale?, label? }]
+ */
+export function StallBatch({ stalls = [] }) {
+  const merged = useMemo(() => {
+    const parts = [];
+    const m = new THREE.Matrix4();
+    const q = new THREE.Quaternion();
+    const e = new THREE.Euler();
+    const v = new THREE.Vector3();
+    const s = new THREE.Vector3();
+    for (const p of stalls) {
+      const kind = p.kind || 'basic';
+      const c = p.cloth ?? STALL_CLOTHS[((p.seed || 1) + kind.length) % STALL_CLOTHS.length];
+      const base = stallGeo(kind, c, (p.seed || 1) % 5);
+      const g = base.index ? base.toNonIndexed() : base.clone();
+      for (const key of Object.keys(g.attributes)) {
+        if (!['position', 'normal', 'color', 'uv'].includes(key)) g.deleteAttribute(key);
+      }
+      const sc = p.scale ?? 1;
+      q.setFromEuler(e.set(0, p.yaw || 0, 0));
+      s.set(sc, sc, sc);
+      v.set(p.x, p.y, p.z);
+      m.compose(v, q, s);
+      g.applyMatrix4(m);
+      parts.push(g);
+    }
+    const out = parts.length ? mergeGeometries(parts, false) : new THREE.BufferGeometry();
+    parts.forEach((g) => g.dispose());
+    out.computeBoundingSphere();
+    return out;
+  }, [stalls]);
+
+  useEffect(() => () => merged.dispose(), [merged]);
+
+  const labels = useMemo(() => {
+    return stalls
+      .map((p) => {
+        const kind = p.kind || 'basic';
+        const text = p.label ?? (kind === 'basic' ? '杂' : (STALL_LABEL[kind] || ''));
+        if (!text) return null;
+        const sc = p.scale ?? 1;
+        const yaw = p.yaw || 0;
+        const lz = 0.945 * sc;
+        return {
+          text,
+          x: p.x + Math.sin(yaw) * lz,
+          y: (p.y ?? 0) + 1.8 * sc,
+          z: p.z + Math.cos(yaw) * lz,
+          yaw,
+          w: 0.5 * sc,
+          h: 0.22 * sc,
+          bg: '#3a2a1e',
+          fg: '#ecd8ae',
+          edge: '#7d5e3d',
+        };
+      })
+      .filter(Boolean);
+  }, [stalls]);
+
+  if (!stalls.length) return null;
+  return (
+    <group>
+      <FacetMesh geometry={merged} roughness={0.94} castShadow={false} />
+      <TextAtlasBatch items={labels} />
     </group>
   );
 }

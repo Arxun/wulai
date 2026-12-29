@@ -19,6 +19,7 @@ import {
 import { combat, world, resetCombat, liveStats, usePotion } from '../stores/combatStore';
 import { story, resetStory } from '../story/storyStore';
 import { vehicle } from '../vehicles/runtime';
+import { giveRelic, resetRelics } from '../story/relics';
 import {
   getInnerBuffKeyCodes,
   setInnerBuffKeyCode,
@@ -77,6 +78,7 @@ afterEach(() => {
   resetInnerBuffRuntimeForTest();
   resetCombat();
   resetStory();
+  resetRelics();
   resetInnerBuffKeyCodes();
   resetEteruKeyCodes();
   vehicle.inCar = false;
@@ -156,6 +158,10 @@ describe('内功数值生效：加防、加攻、持续回血、持续回蓝', (
 
   it('成功释放扣蓝进长 CD 并立即生效；CD 中/蓝不够/对话/暂停/死亡/在车上/剧情锁全部拦截', () => {
     resetCombat();
+    resetRelics();
+    combat.level = 20; // 满足金刚护体 Lv.10 自动领悟门槛
+    giveRelic('skillJuqi'); // 《聚气归元诀》
+    giveRelic('skillRuijin'); // 《锐金劲要诀》
     world.paused = false; world.lock = false; combat.dead = false; vehicle.inCar = false;
     story.talkId = ''; story.choices = null;
     combat.mp = 100;

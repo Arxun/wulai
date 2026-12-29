@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { MAPS, getMapId, loadedMap, subscribeMap } from './maps/registry';
 import { world } from './stores/combatStore';
 import { peekPlayerState } from './stores/gameSession';
@@ -17,7 +17,7 @@ function faceNorth() {
  * X = x + HALF、Y = HALF - z，全图都是正数，往东 X 变大、往北 Y 变大。只换算显示，世界坐标不动。
  * 指北针和坐标每帧都变，直接写 DOM，不触发 React 重渲染。
  */
-export default function MapHudHeader() {
+function MapHudHeader() {
   const [mapId, setMapId] = useState(getMapId);
   useEffect(() => subscribeMap(setMapId), []);
   const map = MAPS[mapId];
@@ -64,3 +64,5 @@ export default function MapHudHeader() {
     </div>
   );
 }
+
+export default memo(MapHudHeader);

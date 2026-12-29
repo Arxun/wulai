@@ -34,6 +34,7 @@ function Wall({ pathX, heightAt, lip, z0, z1, side = -1, step = 9.2 }) {
     m.instanceMatrix.needsUpdate = true;
   }, [geometry, spots]);
   useEffect(() => () => material.dispose(), [material]);
+  useEffect(() => () => geometry?.dispose(), [geometry]);
   if (!geometry || !spots.length) return null;
   return <instancedMesh ref={mesh} args={[geometry, material, spots.length]} frustumCulled={false} />;
 }

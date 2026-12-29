@@ -62,6 +62,14 @@ function holdPlayerTalk(on) {
  * slides: [{ src, file, motion, lines: [{ name, text, portrait, marks }] }]
  * 返回 true 表示确实进入了 CG；返回 false 表示无可用分镜（调用方应回退普通对白）。
  */
+/** 当前槽位首次进入时触发可选 onEnter 钩子（用于在指定图卡出现时发道具等精确时序动作；回调须自行幂等）。 */
+function fireSlideEnter() {
+  const slide = cutscene.slides[cutscene.slideIndex];
+  if (slide && typeof slide.onEnter === 'function') {
+    try { slide.onEnter(); } catch (err) { console.error('[cutscene] slide onEnter error', err); }
+  }
+}
+
 export function startCutscene({ id = 'cg', title = '', slides = [], onDone = null, force = false } = {}) {
   if (cutscene.active) return false;
   const clean = (slides || []).filter((s) => s && s.lines?.length && (force || s.src));
@@ -80,6 +88,7 @@ export function startCutscene({ id = 'cg', title = '', slides = [], onDone = nul
   setDialogueInputGuard(() => cutscene.active);
   holdPlayerTalk(true);
   emit();
+  fireSlideEnter();
   return true;
 }
 
@@ -119,6 +128,7 @@ export function advanceCutscene() {
     cutscene.lineIndex = 0;
     cutscene.rev += 1;
     emit();
+    fireSlideEnter();
     return true;
   }
   return finishCutscene();
@@ -140,6 +150,22 @@ export function skipCutsceneSlide() {
 /** 跳过整场（或读图失败兜底）：照样释放锁并执行 onDone，剧情绝不会卡住或丢后续。 */
 export function skipCutscene() {
   return finishCutscene();
+}
+
+/** 静默中止当前 CG（绝不执行 onDone）：仅供读档/强制重置清场使用，防止旧档 onDone 闭包写进新档。 */
+export function abortCutscene() {
+  if (!cutscene.active) return false;
+  lastEndedAt = Date.now();
+  cutscene.active = false;
+  cutscene.slides = [];
+  cutscene.slideIndex = 0;
+  cutscene.lineIndex = 0;
+  cutscene.onDone = null;
+  cutscene.rev += 1;
+  setDialogueInputGuard(null);
+  holdPlayerTalk(false);
+  emit();
+  return true;
 }
 
 export function finishCutscene() {

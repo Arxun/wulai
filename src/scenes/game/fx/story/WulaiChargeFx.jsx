@@ -42,6 +42,7 @@ export default function WulaiChargeFx({ inst }) {
     decalMat.dispose();
     batch.motes.mesh.geometry.dispose();
     batch.motes.mesh.material.dispose();
+    batch.motes.mesh.dispose?.();
   }, [decalGeo, decalMat, batch]);
 
   useFrame((state, dt) => {

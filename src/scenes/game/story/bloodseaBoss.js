@@ -1,5 +1,7 @@
+import { canGroundAoeDodge, isPlayerInvulnerable } from '../stores/dodgeStore';
+
 /**
- * 第八程 · 主线镇守 Boss「血海魔主」战斗纯逻辑（不 import three、不碰 React、不碰 store）。
+ * 第八程 · 主线镇守 Boss「血海魔主」战斗纯逻辑（不 import three、不碰 React；闪避/跳跃豁免读取纯规则 dodgeStore）。
  *
  * 故事位置：晚宁「本能剑」三阶段守完 → 小武想拉晚宁离开 → 血海潮浪偷袭小武 → 晚宁本能撞开他、一剑劈散潮浪
  * （她护的就是小武本人）→「你为什么不走 / 因为你在下面」对白 → 血海魔主破海升起拦住去路不让带人走 →
@@ -59,7 +61,7 @@ export const LORD_MOVES = {
     lockTime: 0.22,
     shape: { kind: 'sector', r: 6.6, halfAngle: Math.PI * 0.52 },
     dmg: 165,
-    warn: '大范围横扫：快速后撤出扇形红区！',
+    warn: '大范围横扫：按「闪」或往两侧闪出扇形红区！',
   },
   slam: {
     label: '潮震重砸',
@@ -69,7 +71,7 @@ export const LORD_MOVES = {
     lockTime: 0.4,
     shape: { kind: 'circle', r: 6.5 },
     dmg: 205,
-    warn: '潮震重砸：跑出脚下大圆红区！',
+    warn: '潮震重砸：跑出红圈或跳起躲开！',
     fx: 'shock',
   },
   lash: {
@@ -424,7 +426,8 @@ function resolveMoveHits(ctx, px, pz) {
     if (lord.hitFired[i]) continue;
     if (lord.moveT < spec.hits[i] / spd) continue;
     lord.hitFired[i] = true;
-    const hit = lordShapeHits(spec.shape, targetM.x, targetM.z, lord.moveYaw, px, pz);
+    const hit = lordShapeHits(spec.shape, targetM.x, targetM.z, lord.moveYaw, px, pz)
+      && !(spec.shape.kind === 'circle' && (ctx.canGroundAoeDodge ? ctx.canGroundAoeDodge() : canGroundAoeDodge()));
     // 特效计时（无论玩家躲没躲开都放出来，玩家能看见刀砸地波/潮索闪过/潮息喷出）
     if (spec.fx === 'shock') {
       lord.fx.shockT = 0.75;
@@ -439,7 +442,8 @@ function resolveMoveHits(ctx, px, pz) {
       lord.fx.breathT = Math.max(lord.fx.breathT, 0.24);
     }
     emit('strike', { key: lord.moveKey, index: i, hit, x: targetM.x, z: targetM.z, yaw: lord.moveYaw });
-    if (hit && lord.playerInvuln <= 0 && ctx.applyPlayerDamage) {
+    const playerDodgeInvuln = ctx.isPlayerInvulnerable ? ctx.isPlayerInvulnerable() : isPlayerInvulnerable();
+    if (hit && lord.playerInvuln <= 0 && ctx.applyPlayerDamage && !playerDodgeInvuln) {
       const res = ctx.applyPlayerDamage(spec.dmg, { x: targetM.x, z: targetM.z }) || {};
       lord.playerInvuln = 0.42; // 短暂受击间隔，防止多段判定瞬间连扣
       if (spec.pull && ctx.pullPlayer && !res.lethal) {

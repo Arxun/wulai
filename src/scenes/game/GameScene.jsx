@@ -11,9 +11,11 @@ import BloodStain from './fx/BloodStain';
 import SkidMarks from './SkidMarks';
 import SpeedLines from './SpeedLines';
 import { Player } from './hero';
+import SightCutout from './hero/SightCutoutLayer';
+import BackstepFx from './fx/BackstepFx';
 import { enterMap, getMapId, loadedMap, subscribeMap, takePlaceRequest } from './maps/registry';
 import { resolveLand, yawFacingAway } from './maps/place';
-import { parkVehicleOnMap } from './vehicles/runtime';
+import { isSu7AllowedMap, parkVehicleOnMap, vehicle } from './vehicles/runtime';
 import { WulaiCrater } from './skills/fx';
 import { Monsters } from './monsters';
 import GameDiagnostics from './GameDiagnostics';
@@ -21,9 +23,13 @@ import SkillFxWarmup from './SkillFxWarmup';
 import MoveHold from './debug/MoveHold';
 import PerfProbe from './debug/PerfProbe';
 import { FxLightPool } from './fx/FxLight';
+import HiddenChests from './maps/kit/HiddenChests';
+import ZangmenPassiveFx from './equipment/ZangmenPassiveFx';
+import { combat } from './stores/combatStore';
 import StoryFx from './fx/StoryFx';
 import EteruSkillFx from './skills/eteru/EteruSkillFx';
 import { clearStoryFx } from './fx/storyFxStore';
+import { clearBattleSay } from './stores/battleSayStore';
 import Hotspots from './story/Hotspots';
 import { peekPlayerState } from './stores/gameSession';
 import { bootHoldsInn, releaseInn, takeBootIndex } from './stores/boot';
@@ -87,10 +93,19 @@ function placeIfAsked() {
 const PERF_PARAM = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('perf') : null;
 const HOLD_PARAM = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('hold') : null;
 
+/** 「血狱·葬门」放进背包供查看与手动换装：只补齐 owned，绝不自动装备/替换玩家当前武器（用户拍板 2026-12-29）。 */
+function ZangmenBagDrop() {
+  useEffect(() => {
+    combat.owned.zangmen = true;
+  }, []);
+  return null;
+}
+
 function GameSceneInner() {
   const lightRef = useRef();
   const skidRef = useRef();
   const lineRef = useRef();
+  const sceneryRef = useRef();
   const [mapId, setMapId] = useState('');
   const perf = getGamePerf();
   const sm = perf.shadowMapSize;
@@ -101,7 +116,13 @@ function GameSceneInner() {
       noteLoadedPlace(id);
       placeIfAsked();
       parkVehicleOnMap();
+      if (!isSu7AllowedMap(id) && vehicle.inCar) {
+        vehicle.inCar = false;
+        vehicle.driveSpeed = 0;
+        vehicle.near = false;
+      }
       clearStoryFx();
+      clearBattleSay();
       setMapId(id);
     });
     enterMap(getMapId());
@@ -149,8 +170,10 @@ function GameSceneInner() {
       <FxLightPool />
 
       <group key={mapId}>
-        <Terrain />
-        {Scatter ? <Scatter /> : null}
+        <group ref={sceneryRef}>
+          <Terrain />
+          {Scatter ? <Scatter /> : null}
+        </group>
         <Monsters mapId={mapId} />
         <Hotspots />
       </group>
@@ -158,8 +181,13 @@ function GameSceneInner() {
       <StoryFx />
       <EteruSkillFx />
       <Player lightRef={lightRef} skidRef={skidRef} lineRef={lineRef} />
+      <BackstepFx />
+      <SightCutout groupRef={sceneryRef} mapId={mapId} />
       <ResumeSave />
       <IdleDeferredLoad />
+      <HiddenChests />
+      <ZangmenPassiveFx />
+      <ZangmenBagDrop />
       <Loot />
       <FloatTexts />
       <HitSparks />

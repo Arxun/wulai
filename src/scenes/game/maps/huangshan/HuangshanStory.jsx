@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { publicUrl } from '../../../../lib/publicUrl';
 import Stand from '../../story/Stand';
 import { chapterView, noteAskFight } from '../../story/chapter1';
+import { DynamicCastStand } from '../../story/CastStands';
 import { rite, tickRite } from '../../story/askRite';
 import { story } from '../../story/storyStore';
 import { terrainHeight } from './heightfield';
@@ -73,22 +74,14 @@ function RiteMarks() {
 }
 
 function RidgeCast() {
-  const [view, setView] = useState(() => chapterView());
-  useFrame(() => {
-    const next = chapterView();
-    setView((prev) => (
-      prev.wanPose?.key === next.wanPose?.key
-      && prev.qingPose?.key === next.qingPose?.key
-      && prev.envoy === next.envoy
-        ? prev
-        : next
-    ));
-  });
   return (
     <group>
-      {view.wanPose ? <Stand url={view.wanPose.url} position={feet(view.wanPose.x, view.wanPose.z)} /> : null}
-      {view.qingPose ? <Stand url={view.qingPose.url} position={feet(view.qingPose.x, view.qingPose.z)} /> : null}
-      {view.envoy ? <Stand url={ENVOY} position={feet(view.envoyPose.x, view.envoyPose.z)} /> : null}
+      <DynamicCastStand url={publicUrl('/portraits/wanning/wanning-stand.png')} getPose={() => chapterView().wanPose} />
+      <DynamicCastStand url={publicUrl('/portraits/qingwu/qingwu-stand.png')} getPose={() => chapterView().qingPose} />
+      <DynamicCastStand url={ENVOY} getPose={() => {
+        const v = chapterView();
+        return v.envoy && v.envoyPose ? v.envoyPose : null;
+      }} />
     </group>
   );
 }

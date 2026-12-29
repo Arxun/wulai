@@ -40,6 +40,7 @@ const GAME_KEYS = new Set([
   'KeyJ',
   'KeyK',
   'KeyR',
+  'KeyL',
   'Enter',
 ]);
 
@@ -108,14 +109,17 @@ export function useKeyboard(onPress, onRelease) {
  *   drift   Shift：和左右方向一起按才会漂移
  * 氮气（Ctrl）是一次性操作，走 useKeyboard 的 onPress，不在这里。
  */
+function moveKeyDown(keys, a, b) {
+  return keys.has(a) || keys.has(b) || mobileKeys.has(a) || mobileKeys.has(b);
+}
+
 export function moveAxis(keys) {
-  const k = (...names) => names.some((n) => keys.has(n) || mobileKeys.has(n));
-  let y = (k('KeyW', 'ArrowUp') ? 1 : 0) - (k('KeyS', 'ArrowDown') ? 1 : 0);
-  let x = (k('KeyD', 'ArrowRight') ? 1 : 0) - (k('KeyA', 'ArrowLeft') ? 1 : 0);
+  let y = (moveKeyDown(keys, 'KeyW', 'ArrowUp') ? 1 : 0) - (moveKeyDown(keys, 'KeyS', 'ArrowDown') ? 1 : 0);
+  let x = (moveKeyDown(keys, 'KeyD', 'ArrowRight') ? 1 : 0) - (moveKeyDown(keys, 'KeyA', 'ArrowLeft') ? 1 : 0);
   if (x === 0 && y === 0 && analogMove.active) {
     const mag = Math.hypot(analogMove.x, analogMove.y) || 1;
     x = analogMove.x / mag;
     y = analogMove.y / mag;
   }
-  return { x, y, drift: k('ShiftLeft', 'ShiftRight') };
+  return { x, y, drift: moveKeyDown(keys, 'ShiftLeft', 'ShiftRight') };
 }

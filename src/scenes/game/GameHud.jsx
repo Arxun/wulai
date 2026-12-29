@@ -6,15 +6,28 @@ import { drift, BOOST_TIME, NITRO_COST, NITRO_MAX } from './stores/driftStore';
 import DeathQuote from './DeathQuote';
 import MobileMovePad from './mobile/MobileMovePad';
 import MobileRightPanel from './mobile/MobileRightPanel';
+import { installMobileInputSafety, releaseMobileHolds } from './mobile/mobileInputStore';
 import SystemMenu from './SystemMenu';
+import TutorialModal from './ui/TutorialModal';
+import SkillProgressionWatcher from './ui/SkillProgressionWatcher';
 import { WulaiTitle } from './skills/fx';
 import Dialogue from './story/Dialogue';
+import BattleSay from './BattleSay';
+import BackstepDesktop from './BackstepDesktop';
+import { gameToastClassName, gameToastText } from './ui/hudTextSlots';
+import { isCh5EventActiveFlag } from './story/ch5Events';
+import Ch5EventHud from './story/Ch5EventHud';
 import Cutscene from './story/Cutscene';
+import EscortFlightOverlay from './story/EscortFlightOverlay';
+import Ch7CinemaOverlay from './story/Ch7Cinema';
+import { Ch7HanshuBossHud } from './story/Ch7HanshuBoss';
 import { cutsceneJustEnded } from './story/cutsceneStore';
+import { ch7CinemaJustEnded } from './story/ch7CinemaStore';
 import BloodseaHud from './story/BloodseaHud';
 import { rite } from './story/askRite';
 import { hasSu7 } from './story/ride';
 import { closeTalk, story } from './story/storyStore';
+import { isStoryPresentationBusy } from './story/storyBusy';
 import { storyFade, storyFadeAmount, tickStoryFade } from './story/storyFade';
 import { summonVehicleForPlayer, vehicle } from './vehicles/runtime';
 
@@ -30,6 +43,10 @@ const fmt = (n) => n.toFixed(1);
 const MS_TO_KMH = 3.6;
 const fmtSpeedKmh = (mps) => fmt(mps * MS_TO_KMH);
 
+export function showMobileCombatControls(mobileActive, talkActive) {
+  return Boolean(mobileActive && !talkActive);
+}
+
 export default function GameHud({ mobileActive = false }) {
   const [v, setV] = useState({
     ...drift,
@@ -42,19 +59,24 @@ export default function GameHud({ mobileActive = false }) {
     vehicleReady: false,
     hasCar: false,
     dead: false,
+    talkActive: Boolean(story.talkId),
+    ch5EventOn: false,
   });
   /** null = 跟上车状态：开车展开、步行折叠 */
   const [driveHudManual, setDriveHudManual] = useState(null);
   /** 系统菜单（背包）。PC 点头像或 Esc，移动端点头像。打开时 SystemMenu 把 world.paused 设上 */
   const [menuOpen, setMenuOpen] = useState(false);
-  const openMenu = useCallback(() => setMenuOpen(true), []);
+  const openMenu = useCallback(() => {
+    if (isStoryPresentationBusy()) return;
+    setMenuOpen(true);
+  }, []);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
 
   useEffect(() => {
     if (mobileActive) return undefined;
     const onKey = (e) => {
       if (e.code !== 'Escape' || e.repeat) return;
-      if (cutsceneJustEnded()) {
+      if (cutsceneJustEnded() || ch7CinemaJustEnded()) {
         e.preventDefault();
         return;
       }
@@ -74,6 +96,21 @@ export default function GameHud({ mobileActive = false }) {
     setDriveHudManual(null);
   }, [v.inCar]);
 
+  // 对话打开期间：挂根 class 清理杂件并清空虚拟摇杆/技能触控；摇杆与技能面板不渲染
+  useEffect(() => {
+    document.documentElement.classList.toggle('talk-open', Boolean(v.talkActive));
+    return () => document.documentElement.classList.remove('talk-open');
+  }, [v.talkActive]);
+
+  // 切后台 / 窗口失焦兜底：松手事件丢失时也不卡摇杆或蓄力
+  useEffect(() => installMobileInputSafety(), []);
+
+  useEffect(() => {
+    if (v.talkActive) {
+      releaseMobileHolds();
+    }
+  }, [v.talkActive]);
+
   useEffect(() => {
     const id = setInterval(
       () => {
@@ -89,6 +126,8 @@ export default function GameHud({ mobileActive = false }) {
           vehicleReady: vehicle.ready,
           hasCar: hasSu7(),
           dead: combat.dead,
+          talkActive: Boolean(story.talkId),
+          ch5EventOn: isCh5EventActiveFlag(),
           mist: world.mistLost,
           toast: combat.toastAge > 0 ? combat.toast : '',
           riteOn: rite.on,
@@ -109,6 +148,9 @@ export default function GameHud({ mobileActive = false }) {
   const full = v.nitro >= NITRO_MAX;
   const need = Math.max(0, NITRO_COST - v.dist);
   const driveHudFolded = driveHudManual !== null ? driveHudManual : !v.inCar;
+  // 系统 toast 与祈请共鸣合并为单个提示节点（原来两个 .game-toast 同坐标会重叠）；对话打开时 CSS 隐藏让位
+  const toastText = gameToastText({ toast: v.toast, riteOn: v.riteOn, riteValue: v.riteValue });
+  const toastClass = gameToastClassName({ mobileActive, ch5EventOn: Boolean(v.ch5EventOn && !v.talkActive) });
 
   const summonCar = () => {
     summonVehicleForPlayer(world.x, world.z, world.yaw);
@@ -125,8 +167,14 @@ export default function GameHud({ mobileActive = false }) {
     <>
       {/* 屏幕四周两层放射疾风线，错开转速，叠在一起更密 */}
       <Dialogue mobile={mobileActive} />
+      <BattleSay mobile={mobileActive} />
+      {!mobileActive && <BackstepDesktop />}
       <Cutscene mobile={mobileActive} />
+      <EscortFlightOverlay />
+      <Ch7CinemaOverlay />
+      <Ch7HanshuBossHud />
       <BloodseaHud mobile={mobileActive} />
+      {!v.talkActive && <Ch5EventHud mobile={mobileActive} />}
       <div className={`hurtflash${v.hurt > 0 ? ' on' : ''}${v.hitGuard ? ' guard' : ''}`}>
         {v.hurt > 0 ? (
           <div
@@ -147,8 +195,7 @@ export default function GameHud({ mobileActive = false }) {
       <div className={`skillflash${v.skill > 0 ? ' on' : ''}`} />
       <WulaiTitle />
       <DeathQuote />
-      {v.toast && <div className={`game-toast${mobileActive ? ' game-toast--mobile' : ''}`}>{v.toast}</div>}
-      {v.riteOn ? <div className={`game-toast${mobileActive ? ' game-toast--mobile' : ''}`}>祈请共鸣 {Math.round(v.riteValue)}%</div> : null}
+      {toastText ? <div className={toastClass}>{toastText}</div> : null}
       {v.riteOn && v.riteCallout ? (
         <div className={`rite-callout${mobileActive ? ' rite-callout--mobile' : ''}`} style={{ opacity: v.riteCallout.alpha }}>
           {v.riteCallout.name ? <span className="rite-callout__name">{v.riteCallout.name}：</span> : null}
@@ -162,10 +209,12 @@ export default function GameHud({ mobileActive = false }) {
         <CombatHud mobileCompact={mobileActive} onOpenMenu={openMenu} />
       </div>
       {menuOpen && <SystemMenu pc={!mobileActive} onClose={closeMenu} />}
+      <TutorialModal />
+      <SkillProgressionWatcher />
       <div className={`speedlines${v.boost > 0 ? ' on' : ''}`} />
       <div className={`speedlines fine${v.boost > 0 ? ' on' : ''}`} />
 
-      <div className="hud-dock">
+      <div className="hud-dock" style={v.talkActive ? { display: 'none' } : undefined}>
       {mobileActive && v.hasCar && !v.inCar && (
         <button
           type="button"
@@ -186,6 +235,7 @@ export default function GameHud({ mobileActive = false }) {
       )}
       <div
         className={`hud${driveHudFolded ? ' hud--folded' : ''}${v.boost > 0 ? ' boosting' : ''}${v.inCar ? ' hud--driving' : ''}`}
+        style={{ display: v.inCar ? undefined : 'none' }}
       >
         <button type="button" className="hud-fold-toggle" onClick={toggleDriveHud} aria-expanded={!driveHudFolded}>
           <span className="hud-fold-toggle__title">速度 · 氮气</span>
@@ -243,8 +293,8 @@ export default function GameHud({ mobileActive = false }) {
         </div>
       </div>
       </div>
-      {mobileActive && <MobileMovePad />}
-      {mobileActive && <MobileRightPanel />}
+      {showMobileCombatControls(mobileActive, v.talkActive) && <MobileMovePad />}
+      {showMobileCombatControls(mobileActive, v.talkActive) && <MobileRightPanel />}
     </>
   );
 }

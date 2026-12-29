@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { clearAnalogMove, setAnalogMove } from './mobileInputStore';
+import { clearAnalogMove, isPrimaryPointer, setAnalogMove } from './mobileInputStore';
 import { mobileLayout } from './mobileLayoutStore';
 import { clientToRootLocal } from './viewRotationCoords';
 
@@ -31,7 +31,18 @@ export default function MobileMovePad() {
     clearAnalogMove();
   }, []);
 
-  useEffect(() => () => clearAnalogMove(), []);
+  // 失焦 / 切后台 / 卸载时连本地圆钮视觉和 pointerId 一起复位，避免下次按下被残留 pointerId 挡住
+  useEffect(() => {
+    const onBlur = () => reset();
+    const onVis = () => { if (document.hidden) reset(); };
+    window.addEventListener('blur', onBlur);
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      window.removeEventListener('blur', onBlur);
+      document.removeEventListener('visibilitychange', onVis);
+      clearAnalogMove();
+    };
+  }, [reset]);
 
   const localTouch = (clientX, clientY) => {
     const el = zoneRef.current;
@@ -64,7 +75,7 @@ export default function MobileMovePad() {
       className={`mobile-joy${active ? ' mobile-joy--active' : ''}`}
       aria-label="移动摇杆"
       onPointerDown={(e) => {
-        if (pointerId.current !== null) return;
+        if (pointerId.current !== null || !isPrimaryPointer(e)) return;
         e.preventDefault();
         const el = zoneRef.current;
         pointerId.current = e.pointerId;

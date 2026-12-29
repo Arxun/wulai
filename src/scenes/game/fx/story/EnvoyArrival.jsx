@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { FxLight } from '../FxLight';
 import { endStoryFx } from '../storyFxStore';
 import { makeFxBatch } from '../../skills/fx/fxBatch';
+import { additiveMaterial as addMat } from '../../skills/fx/additiveMaterial';
 
 /**
  * 接引光柱：仙使下来时，村界外劈下一道金色的光。
@@ -20,17 +21,6 @@ import { makeFxBatch } from '../../skills/fx/fxBatch';
 const { clamp } = THREE.MathUtils;
 const MOTES = 30;
 const BEAM_H = 26;
-
-function addMat(color, opacity = 0) {
-  return new THREE.MeshBasicMaterial({
-    color,
-    transparent: true,
-    opacity,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-  });
-}
 
 /** 光柱：顶端淡出、底下最亮。顶点的 alpha 跟着高度走。 */
 function beamGeo(rTop, rBottom, height) {
@@ -107,6 +97,7 @@ export default function EnvoyArrival({ inst }) {
       for (const m of Object.values(mat)) m.dispose();
       batch.motes.mesh.geometry.dispose();
       batch.motes.mesh.material.dispose();
+      batch.motes.mesh.dispose?.();
     },
     [geo, mat, batch],
   );

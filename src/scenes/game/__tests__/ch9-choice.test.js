@@ -362,13 +362,13 @@ describe('第九程三图 · 主线跨院推进、软门禁、四分支与葫芦
 
       const splitIdx = texts.indexOf('__MOJIE_SPLIT__');
       const mojieOnly = texts.slice(splitIdx + 1).join('\n');
-      expect(mojieOnly).toContain('门不是墙。门是被旧约钉住的');
+      expect(mojieOnly).toContain('山底下那道通黄泉的门隙');
       expect(mojieOnly).toContain('你没说的是什么');
       expect(mojieOnly).not.toContain('阴潮先');
       expect(mojieOnly).not.toContain('亡魂失序');
       expect(mojieOnly).not.toContain('不见村先');
       const mainBeforeMojie = texts.slice(0, splitIdx).join('\n');
-      expect(mainBeforeMojie).toContain('我欠的命，比这口饿重');
+      expect(mainBeforeMojie).toContain('五十年的陈酿');
       expect(mainBeforeMojie).toContain('这次我不劝你');
 
       // 夜坐地点在老松石阶（ch9-pine）
@@ -400,7 +400,7 @@ describe('第九程三图 · 主线跨院推进、软门禁、四分支与葫芦
       expect(advanceTalk()).toBe(false); // 不自动跳过
 
       if (r.choice === 'mojie') {
-        expect(l2).toContain('不用打了。开门吧，我要她回来。');
+        expect(l2).toContain('……不打了。开门吧。');
         choose('ch9AcceptMojie');
       } else if (r.choice === 'luchen') {
         expect(l2).toContain('按陆沉说的办');

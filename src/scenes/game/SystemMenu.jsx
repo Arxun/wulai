@@ -4,11 +4,13 @@ import { GameIcon } from './ui/gameIcons';
 import GearBagScreen from './ui/GearBagScreen';
 import SkillBindScreen from './ui/SkillBindScreen';
 import SaveBookScreen from './ui/SaveBookScreen';
+import ControlsGuideScreen from './ui/ControlsGuideScreen';
 
 const TABS = [
   { id: 'bag', label: '背包', icon: 'uiBag' },
   { id: 'skill', label: '技能', icon: 'uiSkill' },
   { id: 'save', label: '存档', icon: 'uiSave' },
+  { id: 'guide', label: '操作指南', icon: 'uiRelic' },
 ];
 
 /**
@@ -69,6 +71,7 @@ export default function SystemMenu({ onClose, pc = false }) {
           {tab === 'bag' && <GearBagScreen pc={pc} />}
           {tab === 'skill' && <SkillBindScreen pc={pc} />}
           {tab === 'save' && <SaveBookScreen onClose={onClose} />}
+          {tab === 'guide' && <ControlsGuideScreen />}
         </div>
       </div>
     </div>

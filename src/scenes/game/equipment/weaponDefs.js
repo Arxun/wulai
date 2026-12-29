@@ -12,4 +12,5 @@ export const WEAPON_DEFS = {
   ember: { twoHand: true, offHand: [0, 0.065, 0] },
   storm: { twoHand: true, offHand: [0, 0.055, 0] },
   blood: { twoHand: true, offHand: [0, 0.07, 0] },
+  zangmen: { twoHand: true, offHand: [0, 0.07, 0] },
 };

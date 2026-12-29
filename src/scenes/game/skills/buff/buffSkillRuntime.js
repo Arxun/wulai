@@ -2,6 +2,7 @@ import { combat, world, liveStats, spawnFloat } from '../../stores/combatStore';
 import { story } from '../../story/storyStore';
 import { vehicle } from '../../vehicles/runtime';
 import { INNER_BUFF_SKILLS, INNER_BUFF_BY_ID } from './buffSkillDefs';
+import { innerUnlockStatus } from '../skillUnlocks';
 
 /**
  * 内功增益武功运行时（纯 JS，不依赖 React）。
@@ -44,18 +45,22 @@ export function evaluateInnerBuff(idOrDef, env) {
   if (!def) return { ok: false, reason: 'unknown' };
   const e = env || { ...readInnerBuffEnv(), cdLeft: getInnerBuffCd(def.id) };
   if (e.paused || e.talkActive || e.dead || e.inCar) return { ok: false, reason: 'blocked', def };
+  const unlock = innerUnlockStatus(def, e.unlockCtx);
+  if (!unlock.ok) return { ok: false, reason: 'locked', locked: true, unlockHint: unlock.hint, def };
   if (e.lock) return { ok: false, reason: 'locked', def };
   if (e.cdLeft > 0.01) return { ok: false, reason: 'cooldown', def };
   if (e.mp < def.mp) return { ok: false, reason: 'mp', def };
   return { ok: true, def };
 }
 
+const DEFAULT_INNER_DEPS = Object.freeze({
+  stats: () => liveStats(),
+  spawnFloat,
+  now: () => performance.now() / 1000,
+});
+
 function defaultDeps() {
-  return {
-    stats: () => liveStats(),
-    spawnFloat: (x, y, z, text, color, scale, opts) => spawnFloat(x, y, z, text, color, scale, opts),
-    now: () => performance.now() / 1000,
-  };
+  return DEFAULT_INNER_DEPS;
 }
 
 /* ---------------- 视觉实例与订阅（React 只在增删特效时收到通知） ---------------- */
@@ -224,6 +229,9 @@ export function requestInnerBuff(id, opts = {}) {
     } else if (ev.reason === 'cooldown' && opts.verbose) {
       combat.toast = `${def.name}还在调息（冷却 ${Math.ceil(env.cdLeft)}s）`;
       combat.toastAge = 1.5;
+    } else if (ev.locked && ev.unlockHint) {
+      combat.toast = ev.unlockHint;
+      combat.toastAge = 3.0;
     }
     return { ...ev };
   }
@@ -251,7 +259,7 @@ export function tickInnerBuffDot(def, deps = defaultDeps()) {
     const want = Math.max(1, Math.round(cap * def.effect.hpPctPerSec));
     const add = Math.min(want, Math.max(0, cap - combat.hp));
     combat.hp = Math.min(cap, combat.hp + add);
-    deps.spawnFloat(world.x + 0.5, world.y + 1.45, world.z, `+${Math.round(add)}`, '#7dff9a', 0.38, { style: 'dot' });
+    deps.spawnFloat(world.x, world.y + 1.7, world.z, `+${Math.round(add)}`, '#7dff9a', 1.05);
     return add;
   }
   if (def.effect.mpPctPerSec) {
@@ -260,7 +268,7 @@ export function tickInnerBuffDot(def, deps = defaultDeps()) {
     const want = Math.max(1, Math.round(cap * def.effect.mpPctPerSec));
     const add = Math.min(want, Math.max(0, cap - combat.mp));
     combat.mp = Math.min(cap, combat.mp + add);
-    deps.spawnFloat(world.x + 0.5, world.y + 1.45, world.z, `+${Math.round(add)}`, '#6ab8ff', 0.38, { style: 'dot' });
+    deps.spawnFloat(world.x, world.y + 1.7, world.z, `+${Math.round(add)}`, '#6ab8ff', 1.05);
     return add;
   }
   return 0;
@@ -297,11 +305,11 @@ export function tickInnerBuffs(dt, opts = {}) {
   if (world.paused) return;
   ensureMaps();
   const dtC = Math.min(dt, 0.1);
-  const deps = opts.deps || defaultDeps();
 
   // 冷却递减（即使 buff 结束了 CD 也继续转）
-  for (const k of Object.keys(combat.innerBuffCds)) {
-    combat.innerBuffCds[k] = Math.max(0, (combat.innerBuffCds[k] || 0) - dtC);
+  for (const k in combat.innerBuffCds) {
+    const v = combat.innerBuffCds[k] || 0;
+    if (v > 0) combat.innerBuffCds[k] = Math.max(0, v - dtC);
   }
 
   // 激活 buff 计时与每秒跳字
@@ -323,7 +331,7 @@ export function tickInnerBuffs(dt, opts = {}) {
       dotAccum[def.id] = (dotAccum[def.id] || 0) + dtC;
       while (dotAccum[def.id] >= 1) {
         dotAccum[def.id] -= 1;
-        tickInnerBuffDot(def, deps);
+        tickInnerBuffDot(def, opts.deps); // undefined 触发默认参数惰性求值，未跳 DOT 时不构造 deps
       }
     }
     // 主光环跟随小武脚下位置并推进动画（loop 用 duration 取模无缝循环）

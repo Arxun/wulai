@@ -324,10 +324,16 @@ function makeHairLock(spec, index) {
   });
 }
 
+let _headGeoCache = null;
+function cachedHeadGeo(build) {
+  if (!_headGeoCache) _headGeoCache = build();
+  return _headGeoCache;
+}
+
 export default function Head() {
   const tex = useMemo(() => skinTextures({ ruddy: 0.06 }), []);
 
-  const g = useMemo(() => {
+  const g = useMemo(() => cachedHeadGeo(() => {
     const skin = toColor(C.skin);
     const shade = toColor(C.skinShade);
     const blush = toColor('#d9947d');
@@ -446,7 +452,7 @@ export default function Head() {
       mouthLine,
       hairCap, locks, sideburn,
     };
-  }, []);
+  }), []);
 
   return (
     <group>

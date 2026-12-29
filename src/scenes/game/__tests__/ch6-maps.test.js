@@ -479,6 +479,12 @@ describe('第六章 · 天都峰四张图（对标第七程建模升级）', () 
 
     expect(chapter.ch6WellOpened).toBe(false);
     expect(giveRelic('jade')).toBe(true);
+    // 新门控：未与陆沉谈完（ch6MetLuchen=false）不能直接开井
+    chapter.ch6MetLuchen = false;
+    interact('ch6WellStairGate');
+    expect(chapter.ch6WellOpened).toBe(false);
+    // 与陆沉谈过后正常开井
+    chapter.ch6MetLuchen = true;
     interact('ch6WellStairGate');
     // 第一段玉片合缺角说完后，石门才开始移开
     runTalk();

@@ -23,7 +23,7 @@ describe('第四程山脊图', () => {
     expect(LINKS.bujian.leave.map((g) => g.to).sort()).toEqual(['bujian-edge', 'huangshan', 'songjie']);
     expect(LINKS.huangshan.leave.map((g) => g.to).sort()).toEqual(['bujian', 'ch4-luanshi']);
     expect(LINKS['ch4-luanshi'].leave.map((g) => g.to).sort()).toEqual(['ch4-tingfeng', 'huangshan']);
-    expect(LINKS['ch4-tingfeng'].leave.map((g) => g.to).sort()).toEqual(['ch4-luanshi', 'ch4-qingshan']);
+    expect(LINKS['ch4-tingfeng'].leave.map((g) => g.to).sort()).toEqual(['ch4-luanshi', 'ch4-qingshan', 'ch5-nightroad']);
     expect(LINKS['ch4-qingshan'].leave.map((g) => g.to)).toEqual(['ch4-tingfeng']);
   });
 

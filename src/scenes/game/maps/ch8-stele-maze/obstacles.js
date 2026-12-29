@@ -1,7 +1,9 @@
 import { pushCircleOBBs } from '../push';
 import { pushInside } from '../kit/terrain';
-import { OBSTACLES } from './layout';
-import { edgeOver } from './heightfield';
+import { OBSTACLES, mazeWallBoxes } from './layout';
+import { edgeOver, terrainHeight } from './heightfield';
+import { buildWallAndBuildingCameraObbs } from '../kit/cameraObbs';
+import { closedBloodGateBoxes } from './bloodGates';
 
 const WALLS = OBSTACLES.boxes;
 
@@ -43,6 +45,7 @@ export function resolvePlayerObstacles(px, pz) {
         if (list) near.push(...list);
       }
     }
+    for (const b of closedBloodGateBoxes()) near.push(b); // 血纹碑门关闭期动态碰撞（开启后自动撤出）
     const r = pushCircleOBBs(x, z, 0.34, near);
     x = r.x;
     z = r.z;
@@ -69,8 +72,22 @@ export function pushMonsterOutOfWalls(mx, mz, radius = 0.55) {
       if (list) for (const b of list) if (!near.includes(b)) near.push(b);
     }
   }
+  for (const b of closedBloodGateBoxes()) near.push(b);
   const r = pushCircleOBBs(mx, mz, radius, near);
   return { x: r.x, z: r.z, hit: r.hit };
+}
+
+let _camObbs = null;
+/** 相机防穿墙：只收迷宫连续碑墙（真实高 2.05~3.3m 区间取 3.1m，高俯视角不被矮碑乱拉）；宝箱/拓片圆碰撞与门柱另由透视窗处理 */
+export function cameraObstacles() {
+  if (!_camObbs) {
+    _camObbs = buildWallAndBuildingCameraObbs({
+      walls: mazeWallBoxes,
+      groundYAt: terrainHeight,
+      wallHeight: 3.1,
+    });
+  }
+  return _camObbs;
 }
 
 export function resolveDriveBlockers(px, pz) {

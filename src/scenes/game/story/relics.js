@@ -14,7 +14,7 @@ export const RELICS = {
     icon: 'M7 6h12l6 6v14H7V6zm11 .8V12h5.2',
     plate: '/props/ui/prop-letter-ning.png',
     hint: '封皮上只有一个宁',
-    desc: '晚姝临走按进灶缝的信。她让晚宁不要追，说有一件事已经担下。担的是什么，信上没写。',
+    desc: '晚姝塞进灶缝的留信。说被观里留下核旧库档，叮嘱晚宁守好店和灯，若有人提起帖上写的名字莫要替谁应承。',
   },
   earring: {
     id: 'earring',
@@ -93,8 +93,8 @@ export const RELICS = {
     chapter: '第二程',
     icon: 'M10 4h12v24H10V4zm2 6h8v2h-8V10zm0 5h8v2h-8v-2z',
     plate: '/props/ui/prop-creed.png',
-    hint: '谢孤鸿留在古松下的口诀',
-    desc: '武来不是招式，是从山风里借一口气。真正向山开口是另一回事：山听得见，不一定应；若应了，会从你身上拿走一样东西。',
+    hint: '古松下得来的未名心法口诀',
+    desc: '谢孤鸿五十年琢磨出的外家心法口诀，传给小武时尚未命名。后来小武在请山台悟得此招，以己之名唤作“武来”。真正向山开口是另一回事：山听得见，不一定应；若应了，会从你身上拿走一样东西。',
   },
   wulaiManual: {
     id: 'wulaiManual',
@@ -103,8 +103,8 @@ export const RELICS = {
     chapter: '第二程',
     icon: 'M6 4h14l4 4v16H6V4zm2 4v14h12V9h-3V6H8zm2 5h8v2h-8v-2zm0 4h8v2h-8v-2z',
     plate: '/props/ui/prop-creed.png',
-    hint: '古松下得来的旧册子',
-    desc: '谢孤鸿这五十年自己记的旧册子，纸页发黄。上面写着他琢磨出的武来口诀和几页运气图。光看还使不出来，真悟了才用得上。',
+    hint: '古松下得来的手抄心法旧册子',
+    desc: '谢孤鸿这五十年亲手记的旧册子，纸页发黄，写着他琢磨的心法口诀和走劲图。传给小武时还没有名字——后来小武把它练成了属于自己的“武来”。光看册子使不出来，真悟了才用得上。',
   },
   hunger: {
     id: 'hunger',
@@ -113,8 +113,71 @@ export const RELICS = {
     chapter: '第二程',
     icon: 'M8 18c2-6 6-8 8-8s6 2 8 8c-2 4-5 6-8 6s-6-2-8-6z',
     plate: '/props/ui/prop-hunger.png',
-    hint: '魂魄缺了一块，靠酒顶着',
-    desc: '谢孤鸿的魂魄缺了一块，发作时发冷、手抖、走神，只能靠酒压下去一阵。酒葫芦不能根治，还在他腰上。',
+    hint: '心里缺了一块的人，拿笑和酒往前走',
+    desc: '谢孤鸿所讲的“魂饥”：大难过后心里像缺了一块，留着长久的空与隐痛。有人被它拖垮，有人像谢孤鸿这样拿笑和酒硬扛——酒不治病，只是让人有力气接着往前走。',
+  },
+  skillWhirl: {
+    id: 'skillWhirl',
+    name: '《回旋剑诀》',
+    color: '#f0b44c',
+    chapter: '第二程',
+    icon: 'M16 6a10 10 0 1 1-7 3M16 3v6h-6',
+    hint: '谢孤鸿塞来的一张皱纸，画着个大圆圈',
+    desc: '纸中央画了个大圆圈，旁边小字注着「刀随身走，脚跟别软」，底下歪歪扭扭落了四个大字：德玛西亚。谢孤鸿说这招是他跟一个异乡剑痴学的。已参悟：外功「回旋斩」（E）习得。',
+  },
+  skillBeng: {
+    id: 'skillBeng',
+    name: '《崩山诀》',
+    color: '#e0a24a',
+    chapter: '第一程',
+    icon: 'M6 4h14l4 4v16H6V4zm2 4v14h12V9h-3V6H8zm2 5h8v2h-8v-2zm0 4h8v2h-8v-2z',
+    hint: '山道东侧宝箱里的旧册子',
+    desc: '前人用炭条写的一册发力图，专讲怎么把腰胯的劲一口气砸进剑脊里。已照着练熟：外功「崩击」（K / 鼠标右键）习得。',
+  },
+  skillJuqi: {
+    id: 'skillJuqi',
+    name: '《聚气归元诀》',
+    color: '#7fc4e8',
+    chapter: '第四程',
+    icon: 'M6 4h14l4 4v16H6V4zm2 4v14h12V9h-3V6H8zm2 5h8v2h-8v-2zm0 4h8v2h-8v-2z',
+    hint: '黄山步道旧木匣里的内功抄本',
+    desc: '山里采药人传下来的调息法子，教人把散在四肢的气重新拢回丹田。已照着练熟：内功「聚气诀」习得（默认 B 键，可在「技能」页自行改键），持续回复法力。',
+  },
+  skillYinxing: {
+    id: 'skillYinxing',
+    name: '《引星诀残页》',
+    color: '#d96b4b',
+    chapter: '第五程',
+    icon: 'M16 3l5 10h-4l4 15-12-11h5l-2-14z',
+    hint: '谢孤鸿夹在旧册夹层里的薄纸',
+    desc: '画着星轨的一张薄纸，背面写着接引星力的法门。已参悟：术法「陨石天降」（6）习得。此招威力极猛，每次施展须烧掉一枚「陨星令」；陨星令可用陨星残铁 ×2 在材料页合成（背包合成上限 10 枚，特殊赠礼最多可到全局最大 15 枚）。',
+  },
+  skillLie: {
+    id: 'skillLie',
+    name: '《裂天剑诀》',
+    color: '#e8c56a',
+    chapter: '第七程',
+    icon: 'M6 4h14l4 4v16H6V4zm2 4v14h12V9h-3V6H8l8 8-2 2-6-6z',
+    hint: '旧更铺小柜里油布包着的剑谱',
+    desc: '不知哪代更夫压在柜底的一套重剑路子，讲究蓄足一口气斩开正面。已参悟：术法「裂天斩」（4）习得。',
+  },
+  skillShuang: {
+    id: 'skillShuang',
+    name: '《霜岚双诀》',
+    color: '#9fdcf2',
+    chapter: '第八程',
+    icon: 'M7 5l6 22M25 5l-6 22M5 12l9 6M27 12l-9 6',
+    hint: '碑阵迷宫石函底的一卷薄绢',
+    desc: '写在薄绢上的双剑交错图，先以风刃开道，再引霜气封口。已参悟：术法「霜岚·双刃」（5）习得。',
+  },
+  skillRuijin: {
+    id: 'skillRuijin',
+    name: '《锐金劲要诀》',
+    color: '#f2a15c',
+    chapter: '第六程',
+    icon: 'M6 4h14l4 4v16H6V4zm2 4v14h12V9h-3V6H8zm2 5h8v2h-8v-2zm0 4h8v2h-8v-2z',
+    hint: '谢孤鸿随手写在酒纸背面的走劲口诀',
+    desc: '谢孤鸿亲传的锐金劲走法。已习得内功「锐金诀」（默认 C 键，可在「技能」页自行改键）：攻击 +35%。要诀末了他添了一笔——先把金刚护体运起来再开锐金诀，外头有壳子挡着，里头敢下狠手，两诀同开暴击率 +10%。',
   },
   needle: {
     id: 'needle',
@@ -246,6 +309,24 @@ export const RELICS = {
     hint: '断口还沾着湿苔',
     desc: '从倒木下找回的半截碑。上面残着一个“归”字。',
   },
+  dreamLamp: {
+    id: 'dreamLamp',
+    name: '旧梦灯',
+    color: '#f0cf8a',
+    chapter: '第五程',
+    icon: 'M12 3h8l3 4v12l-3 5h-8l-3-5V7l3-4zm0 4l-1.5 2v9l1.5 2h8l1.5-2V9L20 7h-8zm3 2h2v9h-2V9zM11 28h10v2H11v-2z',
+    hint: '旧梦灯摊借出的那盏灯，后来添了根不灭灯芯',
+    desc: '照不得路，也打不了妖怪。天黑的时候点着，能照见一段你还记得的暖。灯罩上贴着几片褪色的纸花。',
+  },
+  soulPill: {
+    id: 'soulPill',
+    name: '固魂丹',
+    color: '#9ec4b2',
+    chapter: '第五程',
+    icon: 'M10 3h12v4H10V3zm-2 6h16a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V12a3 3 0 0 1 3-3zm5 5v3h-3v3h3v3h2v-3h3v-3h-3v-3h-2z',
+    hint: '道人私配的固魂药，只固不补',
+    desc: '青瓷小瓶里还剩两粒。已服过一粒：药力把撕裂心口的剧痛压了下去、箍住剩下的半条魂，能正常赶路动手。但它补不回被山收走的那半条，进了阴气重的地方药劲还会发薄。',
+  },
 };
 
 export const RELIC_ORDER = [
@@ -273,6 +354,15 @@ export const RELIC_ORDER = [
   'moBond',
   'mistPack',
   'steleHalf',
+  'dreamLamp',
+  'soulPill',
+  'skillWhirl',
+  'skillBeng',
+  'skillJuqi',
+  'skillYinxing',
+  'skillLie',
+  'skillShuang',
+  'skillRuijin',
 ];
 
 export function hasRelic(id) {
@@ -345,7 +435,15 @@ export const MATS = {
   phosphor: { id: 'phosphor', name: '磷粉', color: '#d2c49a', icon: 'M16 8l2 6 6 2-6 2-2 6-2-6-6-2 6-2 2-6z', plate: '/props/ui/prop-phosphor.png', hint: '壳缝里抖出来的', desc: '暗处会亮一点。没有驱雾散时，撒开也能把雾压一会儿。' },
   straw: { id: 'straw', name: '破蓑衣碎片', color: '#a88452', icon: 'M8 20c4-10 12-10 16 0', plate: '/props/ui/prop-straw.png', hint: '松风残魂披着的', desc: '一缕旧蓑。不成件。' },
   ash: { id: 'ash', name: '残魂灵屑', color: '#c8c4bc', icon: 'M10 18h12M12 22h8M14 14h4', plate: '/props/ui/prop-ash.png', hint: '散掉时落下的', desc: '捏不住，过一会儿就淡。先收着。' },
+  meteorIron: { id: 'meteorIron', name: '陨星残铁', color: '#b07a5c', icon: 'M7 11l7-6 10 3 2 10-9 9-10-4zM13 12l4 3-2 5', hint: '打小怪掉的天外暗铁', desc: '各路小怪身上都能掉出来的一点暗红铁屑，黄山步道掉得最勤。集齐 2 枚就能在材料页炼成 1 枚「陨星令」。' },
+  meteorToken: { id: 'meteorToken', name: '陨星令', color: '#e2573f', cap: 15, icon: 'M16 2l8 7-3 20H11L8 9zM13 11l3 7 3-7', hint: '释放陨石天降用的符令（背包上限 10）', desc: '引星时替肉身承接星力的铁符。每放一次「陨石天降」（6 号术法）烧掉 1 枚。日常合成最多随身携带 10 枚；特殊赠礼可突破背包线，最多到 15 枚（全局游戏最大上限 15）。用陨星残铁 ×2 可在材料页合成 1 枚。' },
 };
+
+/** 背包常规合成携带上限（材料页合成最多合到 10 枚）。 */
+export const METEOR_TOKEN_BAG_CAP = 10;
+/** 全局游戏最大上限（特殊赠礼、读档等任何途径绝不能超过 15 枚）。 */
+export const METEOR_TOKEN_CAP = 15;
+export const METEOR_IRON_COST = 2;
 
 const MAT_ORDER = Object.keys(MATS);
 const matCounts = {};
@@ -356,8 +454,20 @@ export function matCount(id) {
 
 export function giveMat(id, n = 1) {
   if (!MATS[id] || n <= 0) return false;
-  matCounts[id] = (matCounts[id] || 0) + n;
+  const cap = MATS[id].cap || 0;
+  const cur = matCounts[id] || 0;
+  if (cap > 0 && cur >= cap) return false;
+  matCounts[id] = cap > 0 ? Math.min(cap, cur + n) : cur + n;
   return true;
+}
+
+/** 特殊赠礼发放陨星令：允许突破背包 10 枚线，但硬卡在全局最大 15 枚内，返回实际增加枚数。 */
+export function giveMeteorTokens(n = 1) {
+  const cur = matCount('meteorToken');
+  const add = Math.max(0, Math.min(METEOR_TOKEN_CAP - cur, Math.round(n)));
+  if (add <= 0) return 0;
+  matCounts.meteorToken = cur + add;
+  return add;
 }
 
 export function takeMat(id, n = 1) {
@@ -380,7 +490,8 @@ export function applyMats(raw) {
   if (!raw || typeof raw !== 'object') return;
   for (const id of MAT_ORDER) {
     const n = Math.round(Number(raw[id]) || 0);
-    if (n > 0) matCounts[id] = n;
+    const cap = MATS[id]?.cap || 0;
+    if (n > 0) matCounts[id] = cap > 0 ? Math.min(cap, n) : n;
   }
 }
 
@@ -397,6 +508,7 @@ export const RECIPES = [
   { id: 'moss-water', name: '清苔水', detail: '湿苔 + 清水。煮好放进道具栏，喝的时候再回血', mats: { wetMoss: 1, water: 1 }, out: 'mossWater' },
   { id: 'ration', name: '干粮', detail: '旧布片 + 半片干粮。包好放进背包', mats: { cloth: 1, halfRation: 1 }, out: 'packedRation' },
   { id: 'mp-dew', name: '清心露', detail: '松针 + 清水。煮一小瓶回蓝药，放进背包', mats: { pineNeedle: 1, water: 1 }, potion: 'mp' },
+  { id: 'meteor-token', name: '陨星令', detail: '陨星残铁 ×2（背包合成上限 10 枚）', mats: { meteorIron: METEOR_IRON_COST }, out: 'meteorToken', outCap: METEOR_TOKEN_BAG_CAP },
 ];
 
 function canCraft(recipe) {
@@ -405,6 +517,37 @@ function canCraft(recipe) {
   }
   for (const [id, n] of Object.entries(recipe.mats || {})) {
     if (matCount(id) < n) return false;
+  }
+  const cap = recipe.outCap || (recipe.out && MATS[recipe.out]?.cap) || 0;
+  if (cap > 0 && recipe.out && matCount(recipe.out) >= cap) return false;
+  return true;
+}
+
+/** 材料页「合成陨星令」可用性：背包合成上限 10 枚，满 10（或更高赠礼存量）或残铁不足时禁用，绝不扣料不给货。 */
+export function canCraftMeteorToken() {
+  const cur = matCount('meteorToken');
+  if (cur >= METEOR_TOKEN_BAG_CAP) {
+    return {
+      ok: false,
+      reason: cur > METEOR_TOKEN_BAG_CAP
+        ? `背包已满（现有 ${cur} 枚，合成上限 ${METEOR_TOKEN_BAG_CAP}）`
+        : `背包陨星令已满（${METEOR_TOKEN_BAG_CAP} / ${METEOR_TOKEN_BAG_CAP}）`,
+    };
+  }
+  if (matCount('meteorIron') < METEOR_IRON_COST) {
+    return { ok: false, reason: `陨星残铁不足（需 ${METEOR_IRON_COST} 枚，现有 ${matCount('meteorIron')} 枚）` };
+  }
+  return { ok: true, reason: '' };
+}
+
+export function craftMeteorToken() {
+  const check = canCraftMeteorToken();
+  if (!check.ok) return false;
+  if (!takeMat('meteorIron', METEOR_IRON_COST)) return false;
+  const added = giveMeteorTokens(1);
+  if (added <= 0) {
+    giveMat('meteorIron', METEOR_IRON_COST); // 兜底退还
+    return false;
   }
   return true;
 }

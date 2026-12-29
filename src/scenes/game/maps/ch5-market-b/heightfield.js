@@ -1,7 +1,7 @@
 import { normalFrom } from '../normal';
 import { gridAxis, smoothstep } from '../kit/terrain';
 import { valueNoise2 } from '../../../../lib/math/noise';
-import { routeSdf, shapeSdf } from '../kit/ch5Network';
+import { makeEdgeOver } from '../kit/ch5Network';
 import {
   BASE, BORDER_OUT, CLOUD_Y, HALF, MAP_SIZE, PADS, PLAZAS, ROUTES, SPAWN, SPAWN_DIST, SPAWN_PITCH, SPAWN_YAW,
 } from './layout';
@@ -11,22 +11,7 @@ export const STREET = ROUTES.main.points;
 export const ROUTE_LIST = Object.values(ROUTES);
 
 /** 第五章第三张：云海夜市后段 · 灯街 / 纸街 / 食街 / 云海边栈台 / 出口。 */
-export function edgeOver(x, z) {
-  let best = 1e9;
-  for (const r of ROUTE_LIST) {
-    const d = routeSdf(r, x, z);
-    if (d < best) best = d;
-  }
-  for (const p of PADS) {
-    const d = shapeSdf(p, x, z);
-    if (d < best) best = d;
-  }
-  for (const p of PLAZAS) {
-    const d = shapeSdf(p, x, z);
-    if (d < best) best = d;
-  }
-  return best;
-}
+export const edgeOver = makeEdgeOver(ROUTE_LIST, PADS, PLAZAS);
 
 function baseTerrain(x, z) {
   const o = edgeOver(x, z);

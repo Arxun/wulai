@@ -9,15 +9,19 @@ import {
   spawnFloat,
   noteHit,
   bang,
+  HITSTOP,
+  monsterHitstopForHit,
 } from '../../stores/combatStore';
 import { story } from '../../story/storyStore';
 import { vehicle } from '../../vehicles/runtime';
 import { getMonsterPack } from '../../monsters/pack';
 import { MONSTER_KINDS } from '../../monsters/kinds';
-import { rollStoryMats } from '../../story/relics';
+import { giveMat, matCount, rollStoryMats, takeMat } from '../../story/relics';
 import { terrainHeight } from '../../maps/ground';
 import { getMapId } from '../../maps/registry';
 import { attackRestraintCustom } from '../index';
+import { eteruUnlockStatus } from '../skillUnlocks';
+import { rollMeteorIronDrop } from '../../monsters/meteorDrop';
 import {
   ETERU_SKILL_DEFS,
   ETERU_SKILL_BY_KEY,
@@ -28,6 +32,7 @@ import {
 } from './eteruSkillDefs';
 
 const DEATH_FADE_SEC = 3; // 与 sim.js 的 DEATH_FADE 一致
+
 const CAST_MIN = 0.4;
 const CAST_MAX = 1;
 
@@ -35,8 +40,7 @@ export function eteruCastTime(visualEnd) {
   return Math.min(CAST_MAX, Math.max(CAST_MIN, visualEnd * 0.4));
 }
 
-function defaultDeps() {
-  return {
+const DEFAULT_ETERU_DEPS = Object.freeze({
     monsters: () => getMonsterPack(),
     specOf: (m) => MONSTER_KINDS[m.kind],
     atk: () => liveStats().atk,
@@ -53,7 +57,10 @@ function defaultDeps() {
       const kind = def.key === '5' || def.key === '8' ? 'wulai' : def.key === '1' || def.key === '6' ? 'light' : 'skill';
       return attackRestraintCustom(kind, world);
     },
-  };
+});
+
+function defaultDeps() {
+  return DEFAULT_ETERU_DEPS;
 }
 
 /** 环境快照（允许单测覆盖 env 而不必污染模块单例）。 */
@@ -83,7 +90,10 @@ export function getEteruCd(key) {
 
 export function tickEteruCooldowns(dt) {
   const map = ensureCdMap();
-  for (const k of Object.keys(map)) map[k] = Math.max(0, map[k] - dt);
+  for (const k in map) {
+    const v = map[k] || 0;
+    if (v > 0) map[k] = Math.max(0, v - dt);
+  }
 }
 
 /** 评估能否释放某术法（纯判定逻辑 + 可注入 env）。 */
@@ -94,7 +104,17 @@ export function evaluateEteruCast(key, env = null, restrained = false) {
   if (e.paused || e.talkActive || e.dead || e.inCar) return { ok: false, silent: true, def };
   if (restrained) return { ok: false, restraint: true, def };
   if (e.lock || e.castBusy || e.pending) return { ok: false, silent: true, def };
+  const unlock = eteruUnlockStatus(def, e.unlockCtx);
+  if (!unlock.ok) return { ok: false, reason: unlock.hint, locked: true, def };
   if (e.cd > 0.01) return { ok: false, silent: true, def };
+  if (def.costMat && matCount(def.costMat) < 1) {
+    return {
+      ok: false,
+      noToken: true,
+      reason: `没有陨星令 · ${def.name}每次释放消耗 1 枚陨星令（背包材料页用陨星残铁 ×2 合成）`,
+      def,
+    };
+  }
   if (e.mp < def.mp) return { ok: false, reason: `蓝不够 · ${def.name}需要 ${def.mp} 蓝`, def };
   return { ok: true, def };
 }
@@ -102,12 +122,14 @@ export function evaluateEteruCast(key, env = null, restrained = false) {
 function payCost(def) {
   ensureCdMap()[def.key] = def.cd;
   combat.mp = Math.max(0, combat.mp - def.mp);
+  if (def.costMat) takeMat(def.costMat, 1);
 }
 
 function refundCost(def) {
   const map = ensureCdMap();
   map[def.key] = 0;
   combat.mp = Math.min(defaultDeps().maxMp(), combat.mp + def.mp);
+  if (def.costMat) giveMat(def.costMat, 1);
 }
 
 function respawnDelay(spec) {
@@ -130,6 +152,10 @@ function damageOneMonster(m, spec, mult, opts, deps) {
   }
   m.hp -= dmg;
   m.hurt = crit ? 0.58 : opts.isDot ? 0.28 : 0.5;
+  // 直伤术法给活着的目标怪挂局部顿帧（DoT 持续灼烧不顿怪，避免持续伤害把怪锁死）
+  if (!opts.isDot && m.hp > 0) {
+    m.hitstop = Math.max(m.hitstop || 0, monsterHitstopForHit({ mult, crit, guarded: m.kind === 'guest' && m.guarded }));
+  }
   if (opts.stun) m.stun = Math.max(m.stun || 0, opts.stun);
   else if (!opts.isDot) m.stun = Math.max(m.stun || 0, mult >= 1.5 ? 0.12 : 0.07);
 
@@ -140,18 +166,21 @@ function damageOneMonster(m, spec, mult, opts, deps) {
     deps.noteHit(m.x, m.y + 1.05, m.z, Math.sin(face), Math.cos(face), crit);
     deps.spawnFloat(m.x, m.y + 1.55 * (spec.scale || 1), m.z, `${dmg}`, opts.color || '#ffe08a', 1, {
       style: crit ? 'crit' : 'skill',
-      label: crit ? '暴击' : '',
+      label: opts.floatLabel ? (crit ? `${opts.floatLabel}暴击` : opts.floatLabel) : (crit ? '暴击' : ''),
+      life: opts.floatLife,
       crit,
     });
   }
 
   if (m.hp <= 0) {
     m.dead = true;
+    m.hitstop = 0;
     m.fade = DEATH_FADE_SEC;
     m.respawn = respawnDelay(spec);
     deps.gainXp(spec.xp || 0);
     deps.rollDrops(spec.drop, m.x, m.z);
     deps.rollStoryMats(spec.storyDrop);
+    rollMeteorIronDrop(m, spec);
     return { dmg, crit, killed: true };
   }
   return { dmg, crit, killed: false };
@@ -174,6 +203,8 @@ export function applyDamageWave(def, wave, ctx, deps = defaultDeps(), opts = {})
       color: def.color,
       faceYaw: ctx.yaw,
       isDot: false,
+      floatLabel: wave.floatLabel,
+      floatLife: wave.floatLife,
     }, deps);
     if (r) {
       hits++;
@@ -183,7 +214,7 @@ export function applyDamageWave(def, wave, ctx, deps = defaultDeps(), opts = {})
   if (hits > 0 && !opts.skipBang) {
     bang({
       shake: Math.min(0.65, 0.2 + wave.mult * 0.06),
-      stop: Math.min(0.12, 0.035 + wave.mult * 0.012),
+      stop: HITSTOP.hit,
     });
   }
   return { hits, kills };
@@ -451,8 +482,10 @@ function stepPits(dt, deps) {
 export function tickEteruRuntime(dt, opts = {}) {
   if (world.paused) return;
   const dtC = Math.min(dt, 0.05);
-  const deps = opts.deps || defaultDeps();
   tickEteruCooldowns(dtC);
+  // 冷却必须先走；无运行实例且无残留火坑时直接返回，不建 deps 闭包也不建 nextRuns 数组
+  if (!activeRuns.length && !activePits.length) return;
+  const deps = opts.deps || defaultDeps();
 
   let changed = false;
   const nextRuns = [];

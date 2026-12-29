@@ -1,13 +1,15 @@
 import { MONSTER_KINDS } from '../../monsters/kinds';
 import { terrainHeight } from './heightfield';
 
-/** 岁街与无名巷：岁签小妖在摊边抢岁，巷口站一只大岁签。 */
+/** 岁街与无名巷：常态下这些岁签只是折在侧巷纸堆里的空壳（hold=true 蛰伏，chapter 状态同步维护）；
+ * 护岁异动（CH05_unrest_started）触发时，由 ch5Events 唤醒其中 5 只岁签小妖在街口醒来抢岁。
+ * 注意 monsterRig 测试要求保留 >=4 只 talisman 与 1 只 talismanElder 在怪表里，切勿删数量。 */
 const SPOTS = [
-  ['talisman', 2.0, 70],
-  ['talisman', -2.1, 38],
-  ['talisman', 2.0, 10],
-  ['talisman', -1.9, -24],
-  ['talisman', 2.1, -50],
+  ['talisman', 18.5, 64],
+  ['talisman', -19.5, 50],
+  ['talisman', 21.0, 18],
+  ['talisman', -20.0, -12],
+  ['talisman', 26.0, -48],
   ['talismanElder', 35, -27],
 ];
 
@@ -35,7 +37,7 @@ function make(id, kind, x, z) {
     wx: 0,
     wz: 0,
     noRespawn: true,
-    hold: false,
+    hold: true,
   };
 }
 

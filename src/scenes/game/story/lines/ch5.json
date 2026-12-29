@@ -1,0 +1,6762 @@
+{
+  "lines": [
+    {
+      "id": "ch5-sui-vendor-hub",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiVendor",
+      "text": "还买不买？问也行，话多不添钱。",
+      "next": null,
+      "choices": [
+        {
+          "id": "shadow",
+          "label": "牌子后头那个影子是啥？",
+          "next": "ch5-sui-shadow-q"
+        },
+        {
+          "id": "name",
+          "label": "刻了名字的为啥贵？",
+          "next": "ch5-sui-name-q"
+        },
+        {
+          "id": "lamp",
+          "label": "跟你打听个上山送帖的事。",
+          "next": "ch5-sui-lamp-q"
+        },
+        {
+          "id": "bye",
+          "label": "不买了，去别家转转。",
+          "next": "ch5-bye-1"
+        }
+      ]
+    },
+    {
+      "id": "ch5-view-menu",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "云海在脚底下翻，谁都没急着说话。",
+      "next": null,
+      "choices": [
+        {
+          "id": "wnPact",
+          "label": "跟晚宁聊聊那只耳环。",
+          "next": "ch5-earring-pact",
+          "when": {
+            "flagEq": {
+              "CH05_pact": true
+            }
+          }
+        },
+        {
+          "id": "wnHold",
+          "label": "跟晚宁聊聊那只耳环。",
+          "next": "ch5-earring-hold",
+          "when": {
+            "flagEq": {
+              "CH05_pact": false,
+              "CH05_saw_wan_tag": true
+            }
+          }
+        },
+        {
+          "id": "wnPre",
+          "label": "跟晚宁聊聊那只耳环。",
+          "next": "ch5-earring-pre",
+          "when": {
+            "flagEq": {
+              "CH05_pact": false,
+              "CH05_saw_wan_tag": false
+            }
+          }
+        },
+        {
+          "id": "qwWant",
+          "label": "问青芜：想不想买点啥？",
+          "next": "ch5-qingwu-want"
+        },
+        {
+          "id": "qwSui",
+          "label": "问青芜：你觉得“岁”是啥？",
+          "next": "ch5-qingwu-sui"
+        },
+        {
+          "id": "qwLamp",
+          "label": "看看青芜手里那盏灯。",
+          "next": "ch5-qingwu-lamp",
+          "when": {
+            "flagEq": {
+              "CH05_side_seven": "done"
+            }
+          }
+        },
+        {
+          "id": "qwOne",
+          "label": "问青芜：只能带走一样的话。",
+          "next": "ch5-qingwu-one",
+          "when": {
+            "flagNe": {
+              "CH05_side_seven": "done"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch5-child-hub",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "问吧。不买我的岁也行。",
+      "next": null,
+      "choices": [
+        {
+          "id": "who1",
+          "label": "你叫啥名儿？咋老说自己饿？",
+          "next": "ch5-child-who",
+          "when": {
+            "flagEq": {
+              "CH05_child_door_talked": false
+            }
+          }
+        },
+        {
+          "id": "who2",
+          "label": "岁吃起来啥味儿？",
+          "next": "ch5-child-taste",
+          "when": {
+            "flagEq": {
+              "CH05_child_door_talked": true
+            }
+          }
+        },
+        {
+          "id": "b1",
+          "label": "那块写“晚”字的牌子在哪？",
+          "next": "ch5-child-guide-tag",
+          "when": {
+            "flagEq": {
+              "CH05_unrest_cleared": false,
+              "CH05_saw_wan_tag": false,
+              "CH05_pact": false,
+              "CH05_refused_return": false
+            }
+          }
+        },
+        {
+          "id": "b10",
+          "label": "那块写“晚”字的牌子在哪？",
+          "next": "ch5-child-guide-tag",
+          "when": {
+            "flagEq": {
+              "CH05_unrest_cleared": false,
+              "CH05_saw_wan_tag": false,
+              "CH05_pact": false,
+              "CH05_refused_return": true
+            }
+          }
+        },
+        {
+          "id": "b2",
+          "label": "说说那张赎岁契——换还是不换。",
+          "next": "ch5-pact-offer",
+          "when": {
+            "flagEq": {
+              "CH05_unrest_cleared": false,
+              "CH05_saw_wan_tag": true,
+              "CH05_pact": false,
+              "CH05_refused_return": false
+            }
+          }
+        },
+        {
+          "id": "b3",
+          "label": "说说那张赎岁契——换还是不换。",
+          "next": "ch5-pact-offer",
+          "when": {
+            "flagEq": {
+              "CH05_unrest_cleared": false,
+              "CH05_saw_wan_tag": true,
+              "CH05_pact": false,
+              "CH05_refused_return": true
+            }
+          }
+        },
+        {
+          "id": "b4",
+          "label": "问问他：小武缺的半条魂咋补。",
+          "next": "ch5-child-halfsoul",
+          "when": {
+            "flagEq": {
+              "CH05_unrest_cleared": false,
+              "CH05_saw_wan_tag": true,
+              "CH05_pact": true,
+              "CH05_refused_return": false
+            }
+          }
+        },
+        {
+          "id": "b8",
+          "label": "那块写“晚”字的牌子在哪？",
+          "next": "ch5-child-guide-tag",
+          "when": {
+            "flagEq": {
+              "CH05_unrest_cleared": false,
+              "CH05_saw_wan_tag": false,
+              "CH05_pact": true,
+              "CH05_refused_return": false
+            }
+          }
+        },
+        {
+          "id": "b9",
+          "label": "再问一句：小武那半条魂去哪儿了。",
+          "next": "ch5-child-halfsoul-again",
+          "when": {
+            "flagEq": {
+              "CH05_unrest_cleared": false,
+              "CH05_saw_wan_tag": false,
+              "CH05_pact": true,
+              "CH05_refused_return": true
+            }
+          }
+        },
+        {
+          "id": "b5",
+          "label": "再问一句：小武那半条魂去哪儿了。",
+          "next": "ch5-child-halfsoul-again",
+          "when": {
+            "flagEq": {
+              "CH05_unrest_cleared": false,
+              "CH05_saw_wan_tag": true,
+              "CH05_pact": true,
+              "CH05_refused_return": true
+            }
+          }
+        },
+        {
+          "id": "b6",
+          "label": "夜市要散了，你上哪儿去？",
+          "next": "ch5-child-last",
+          "when": {
+            "flagEq": {
+              "CH05_unrest_cleared": true,
+              "CH05_child_last_words": false
+            }
+          }
+        },
+        {
+          "id": "b7",
+          "label": "往天都峰咋走？",
+          "next": "ch5-child-last-again",
+          "when": {
+            "flagEq": {
+              "CH05_unrest_cleared": true,
+              "CH05_child_last_words": true
+            }
+          }
+        },
+        {
+          "id": "misc",
+          "label": "你怕山不？明天还在不在这儿？",
+          "next": "ch5-child-misc"
+        },
+        {
+          "id": "bye",
+          "label": "行，先聊到这儿。",
+          "next": "ch5-bye-1"
+        }
+      ]
+    },
+    {
+      "id": "ch5-pact-offer-choices",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "想清楚再吭声，我不催。",
+      "next": null,
+      "choices": [
+        {
+          "id": "exchange",
+          "label": "换。把这只耳环给他。",
+          "next": "ch5-pact-a"
+        },
+        {
+          "id": "keep",
+          "label": "不换。耳环收好。",
+          "next": "ch5-pact-b"
+        },
+        {
+          "id": "think",
+          "label": "等等，我还没想好。",
+          "next": "ch5-child-hub"
+        }
+      ]
+    },
+    {
+      "id": "ch5-letter-hub",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "paperVendor",
+      "text": "轻点翻，纸脆。",
+      "next": null,
+      "choices": [
+        {
+          "id": "look",
+          "label": "看看这些没寄走的信。",
+          "next": "ch5-letter-look"
+        },
+        {
+          "id": "read",
+          "label": "随便抽一封没人收的，念一句。",
+          "next": "ch5-letter-read"
+        },
+        {
+          "id": "ask",
+          "label": "没人要的信最后去哪儿？",
+          "next": "ch5-letter-ask"
+        },
+        {
+          "id": "bye",
+          "label": "不换了，走。",
+          "next": "ch5-bye-1"
+        }
+      ]
+    },
+    {
+      "id": "ch5-granny-remind-menu",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampGranny",
+      "text": "罐子呢？找着没有啊？",
+      "next": null,
+      "choices": [
+        {
+          "id": "where",
+          "label": "还没头绪——再指个方向。",
+          "next": "ch5-granny-remind"
+        },
+        {
+          "id": "lamp",
+          "label": "您借我这灯到底咋使？",
+          "next": "ch5-granny-lamp-tips"
+        },
+        {
+          "id": "go",
+          "label": "这就去找，您甭急。",
+          "next": "ch5-bye-1"
+        }
+      ]
+    },
+    {
+      "id": "ch5-greed-choice",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "greedGuest",
+      "text": "干啥？别抢我的牌！罐儿……这罐儿也不是你们的！",
+      "next": null,
+      "choices": [
+        {
+          "id": "lamp",
+          "label": "把旧梦灯点亮，给他照照。",
+          "next": "ch5-greed-lamp-a",
+          "when": {
+            "relic": "dreamLamp"
+          }
+        },
+        {
+          "id": "fight",
+          "label": "不跟他磨了，动手砍断那些锁链。",
+          "next": "ch5-greed-battle-start"
+        },
+        {
+          "id": "talk",
+          "label": "问他到底怎样才能松手。",
+          "next": "ch5-greed-bargain"
+        },
+        {
+          "id": "bye",
+          "label": "先不逼他，回头再来。",
+          "next": "ch5-bye-1"
+        }
+      ]
+    },
+    {
+      "id": "ch5-bye-1",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "那人朝摊上瞅了一眼，又去招呼别的客人了。",
+      "next": null
+    },
+    {
+      "id": "ch5-road-open",
+      "scene": "ch5-nightroad",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "剑光早没影了。木板栈上全是潮气，风从云底下吹上来，凉飕飕的。",
+      "next": "ch5-road-open__h2"
+    },
+    {
+      "id": "ch5-road-open__h2",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "手伸过来我看看。……凉成这样还说不疼。",
+      "next": "ch5-road-open__h3"
+    },
+    {
+      "id": "ch5-road-open__h3",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "真比刚才强多了。刚在剑上疼得我想喊，这会儿就剩闷闷的一下一下。",
+      "next": "ch5-road-open__h4"
+    },
+    {
+      "id": "ch5-road-open__h4",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "晚宁姐姐你看！底下云里头有灯，好多灯，连成一条河。",
+      "next": "ch5-road-open__h5"
+    },
+    {
+      "id": "ch5-road-open__h5",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "是夜市。道长把咱们撂在这儿，八成也是故意的。",
+      "next": "ch5-road-open__h6"
+    },
+    {
+      "id": "ch5-road-open__h6",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "那就过去瞧瞧。他不愿意明说的事，没准那儿有人敢卖。",
+      "next": null
+    },
+    {
+      "id": "ch5-road-cross",
+      "scene": "ch5-nightroad",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "岔口雾大，左边那条栈道上连盏灯都没挂。小武心口忽然一凉，停下脚步缓了口气。",
+      "next": "ch5-road-cross__h2"
+    },
+    {
+      "id": "ch5-road-cross__h2",
+      "scene": "ch5-nightroad",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "晚宁没催他，蹲下来看了看右边栈道缝里的灰——里头掺着烧剩的红纸屑。",
+      "next": "ch5-road-cross__h3"
+    },
+    {
+      "id": "ch5-road-cross__h3",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "走这边。你看这红纸灰，只有往灯市送灯的人走这边。",
+      "next": "ch5-road-cross__h4"
+    },
+    {
+      "id": "ch5-road-cross__h4",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "以前都是我带路。",
+      "next": "ch5-road-cross__h5"
+    },
+    {
+      "id": "ch5-road-cross__h5",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "少废话，以前你也没让人抽走半条命去。跟在我后头走，慢点就慢点。",
+      "next": "ch5-road-cross__h6"
+    },
+    {
+      "id": "ch5-road-cross__h6",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "……行，听你的。",
+      "next": null
+    },
+    {
+      "id": "ch5-night-vista",
+      "scene": "ch5-nightroad",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "观云台往外探出一截，栏杆外全是云。云底下浮着一长条橙黄的灯，看不见街，只看见灯。",
+      "next": "ch5-night-vista__h2",
+      "set": {
+        "CH05_nightroad_vista": true
+      }
+    },
+    {
+      "id": "ch5-night-vista__h2",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "那儿真有人住着吗？",
+      "next": "ch5-night-vista__h3"
+    },
+    {
+      "id": "ch5-night-vista__h3",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "不像住家的。你数那灯，一排一排全是摊子的灯。",
+      "next": "ch5-night-vista__h4"
+    },
+    {
+      "id": "ch5-night-vista__h4",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "后头那个尖呢？",
+      "next": "ch5-night-vista__h5"
+    },
+    {
+      "id": "ch5-night-vista__h5",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "天都峰吧。这么高，隔着云海都能戳出来。",
+      "next": "ch5-night-vista__h6"
+    },
+    {
+      "id": "ch5-night-vista__h6",
+      "scene": "ch5-nightroad",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小武没接话。他掌心里那道淡山纹不知什么时候温了一下，很淡，一眨眼又没了。",
+      "next": "ch5-night-vista__h7"
+    },
+    {
+      "id": "ch5-night-vista__h7",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "……走吧，下去看看。",
+      "next": null
+    },
+    {
+      "id": "ch5-night-vista-again",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "看两眼得了，峰顶又不会长腿跑。",
+      "next": "ch5-night-vista-again__h2"
+    },
+    {
+      "id": "ch5-night-vista-again__h2",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "走。",
+      "next": null
+    },
+    {
+      "id": "ch5-night-board",
+      "scene": "ch5-nightroad",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "木柱上钉着块黑黢黢的旧牌，刀刻的字，深得能卡住指甲。",
+      "next": "ch5-night-board__h2",
+      "set": {
+        "CH05_road_board_read": true
+      }
+    },
+    {
+      "id": "ch5-night-board__h2",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "“云海有市。不问来处，不问归处。只问价。”",
+      "next": "ch5-night-board__h3"
+    },
+    {
+      "id": "ch5-night-board__h3",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "底下还有呢。",
+      "next": "ch5-night-board__h4"
+    },
+    {
+      "id": "ch5-night-board__h4",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "“不收金银。不收命。收……”——后头没了，让人用刀刮了。",
+      "next": "ch5-night-board__h5"
+    },
+    {
+      "id": "ch5-night-board__h5",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "“收”字后头那半边，像不像个“心”字？",
+      "next": "ch5-night-board__h6"
+    },
+    {
+      "id": "ch5-night-board__h6",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "我看像“名”。管他收啥，反正咱们捂紧自己的东西，不乱应话。",
+      "next": null
+    },
+    {
+      "id": "ch5-market-approach",
+      "scene": "ch5-nightroad",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "前头挂了块红布牌坊，上头三个字：云海夜市。牌坊底下人来人往，说话声嗡嗡地传过来。",
+      "next": "ch5-market-approach__h2"
+    },
+    {
+      "id": "ch5-market-approach__h2",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "点牌坊底下那块「进云海夜市」的牌子就能进去。跟紧点。",
+      "next": null
+    },
+    {
+      "id": "ch5-tea-keeper-1",
+      "scene": "ch5-nightroad",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "栈道外头凸出一小块木台，搭了个歪歪扭扭的茶棚，炉子上坐着黑铁壶。老头捧着碗，拿眼斜他们。",
+      "next": "ch5-tea-keeper-1__h2",
+      "set": {
+        "CH05_heard_tea_keeper": true
+      }
+    },
+    {
+      "id": "ch5-tea-keeper-1__h2",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "nightTeaKeeper",
+      "text": "烤火就过来，杵风口上挺尸呢？",
+      "next": "ch5-tea-keeper-1__h3"
+    },
+    {
+      "id": "ch5-tea-keeper-1__h3",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "谢谢老丈。这么晚了您还守着摊？",
+      "next": "ch5-tea-keeper-1__h4"
+    },
+    {
+      "id": "ch5-tea-keeper-1__h4",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "nightTeaKeeper",
+      "text": "守啥摊，夜里睡不着，起来烧口水喝。你们是打上面栈道下来的吧？御剑的那道光，瞎子都看见了。",
+      "next": "ch5-tea-keeper-1__h5"
+    },
+    {
+      "id": "ch5-tea-keeper-1__h5",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "老丈在这山上多少年了？",
+      "next": "ch5-tea-keeper-1__h6"
+    },
+    {
+      "id": "ch5-tea-keeper-1__h6",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "nightTeaKeeper",
+      "text": "打记事起就没下过这座山。咋，想听古？",
+      "next": "ch5-tea-keeper-1__h7"
+    },
+    {
+      "id": "ch5-tea-keeper-1__h7",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "想听。五十年前那场事，您知道不？",
+      "next": "ch5-tea-keeper-1__h8"
+    },
+    {
+      "id": "ch5-tea-keeper-1__h8",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "nightTeaKeeper",
+      "text": "五十年前……嗐，我才十几岁，光记得我爹把我塞进米缸里，外头黑得跟锅底似的，三天没见着日头。",
+      "next": "ch5-tea-keeper-1__h9"
+    },
+    {
+      "id": "ch5-tea-keeper-1__h9",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "nightTeaKeeper",
+      "text": "后来老人说，那晚山上的十二盏灯灭了十一盏。第二天天一亮，雾退了，就剩最边上那一小盏还点着。",
+      "next": "ch5-tea-keeper-1__h10"
+    },
+    {
+      "id": "ch5-tea-keeper-1__h10",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "哪一盏？",
+      "next": "ch5-tea-keeper-1__h11"
+    },
+    {
+      "id": "ch5-tea-keeper-1__h11",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "nightTeaKeeper",
+      "text": "谁记得清。都是老人嘴上传的，传到今天，有的说是最东头那盏，有的说是半山哪家门口那盏。反正活下来的人家，后来都有灯。",
+      "next": "ch5-tea-keeper-1__h12"
+    },
+    {
+      "id": "ch5-tea-keeper-1__h12",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "nightTeaKeeper",
+      "text": "对了，你仨进市里去，记着一件事：里头要是有人笑眯眯白送你吃的喝的，别伸手。那儿没白给的东西。",
+      "next": "ch5-tea-keeper-1__h13"
+    },
+    {
+      "id": "ch5-tea-keeper-1__h13",
+      "scene": "ch5-nightroad",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "秦伯说完低下头吹茶沫子，不打算再讲了。",
+      "next": "ch5-gift-tea-menu"
+    },
+    {
+      "id": "ch5-tea-ask50",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "nightTeaKeeper",
+      "text": "我就知道这么点，再问我编也编不出来。就一句——灯灭了能再点，点灯的要是没了，那才是真没了。",
+      "next": "ch5-tea-ask50__h2"
+    },
+    {
+      "id": "ch5-tea-ask50__h2",
+      "scene": "ch5-nightroad",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "老头往炉子里丢了块炭，火星子蹦起来。",
+      "next": null
+    },
+    {
+      "id": "ch5-tea-warm",
+      "scene": "ch5-nightroad",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小武把手凑在炉口烘了一会儿，指尖缓过来点血色。晚宁把火边两只倒扣的粗碗摆正，冲老头道了个谢。",
+      "next": null
+    },
+    {
+      "id": "ch5-lamp-mother-1",
+      "scene": "ch5-nightroad",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "弯道背风的地方站着个年轻媳妇，挎个竹篮，篮子上蒙块蓝布。她方才一直盯着道人飞走的方向，这会儿急急走过来。",
+      "next": "ch5-lamp-mother-1__h2",
+      "set": {
+        "CH05_heard_lamp_mother": true
+      }
+    },
+    {
+      "id": "ch5-lamp-mother-1__h2",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "lampMother",
+      "text": "几位是打峰上下来的不？见没见着外堂收帖子的道人？",
+      "next": "ch5-lamp-mother-1__h3"
+    },
+    {
+      "id": "ch5-lamp-mother-1__h3",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "他飞走了。嫂子，你是灯户家的？",
+      "next": "ch5-lamp-mother-1__h4"
+    },
+    {
+      "id": "ch5-lamp-mother-1__h4",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "lampMother",
+      "text": "我是第七盏灯那片人家的。我男人开春被观里接走了。",
+      "next": "ch5-lamp-mother-1__h5"
+    },
+    {
+      "id": "ch5-lamp-mother-1__h5",
+      "scene": "ch5-nightroad",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "她从怀里摸出一张折了四折的红纸帖，展开给三人看，纸边都磨毛了。上面印着四个金字，亮得晃眼：仙官喜帖。",
+      "next": "ch5-lamp-mother-1__h6"
+    },
+    {
+      "id": "ch5-lamp-mother-1__h6",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "lampMother",
+      "text": "观里差人敲锣送到院门口的，说看上他守灯守得好，叫去仙灯司当差，吃仙俸哩。全村都来贺喜，我杀了两只鸡……",
+      "next": "ch5-lamp-mother-1__h7"
+    },
+    {
+      "id": "ch5-lamp-mother-1__h7",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "lampMother",
+      "text": "说好了春天年例灯帖一交，人就放回来探亲。可您看这——今年灯帖收走了，说好的回执和新火引一直没发。屋里灯苗一天比一天青，矮得只剩豆儿大！",
+      "next": "ch5-lamp-mother-1__h8"
+    },
+    {
+      "id": "ch5-lamp-mother-1__h8",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "回执不发，灯就会弱？",
+      "next": "ch5-lamp-mother-1__h9"
+    },
+    {
+      "id": "ch5-lamp-mother-1__h9",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "lampMother",
+      "text": "可不！老人说那火引就是灯的口粮，断了粮能不蔫吗？我男人也没个信儿。我去驿口堵了三回收帖的，人家嫌我烦，说“上了峰顶核档，哪能说回就回”。",
+      "next": "ch5-lamp-mother-1__h10"
+    },
+    {
+      "id": "ch5-lamp-mother-1__h10",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "lampMother",
+      "text": "核档，核档……他连自家账本都算不利索，核啥档啊！",
+      "next": "ch5-lamp-mother-1__h11"
+    },
+    {
+      "id": "ch5-lamp-mother-1__h11",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "嫂子，你男人叫啥名？",
+      "next": "ch5-lamp-mother-1__h12"
+    },
+    {
+      "id": "ch5-lamp-mother-1__h12",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "lampMother",
+      "text": "大名登记在册哩，小名叫根生。姑娘你问这干啥……你家也有人送帖上去了？",
+      "next": "ch5-lamp-mother-1__h13"
+    },
+    {
+      "id": "ch5-lamp-mother-1__h13",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "我姐。十天前走的，一点消息都没有。",
+      "next": "ch5-lamp-mother-1__h14"
+    },
+    {
+      "id": "ch5-lamp-mother-1__h14",
+      "scene": "ch5-nightroad",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "芸娘张了张嘴，没说出话。她低头把篮子上的蓝布角揪在手里，拧成了一股绳。",
+      "next": "ch5-lamp-mother-1__h15"
+    },
+    {
+      "id": "ch5-lamp-mother-1__h15",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "嫂子，你先回灯跟前去，灯离不开人。还有句我姐信里的话，我送你——往后要是有人让你替谁应个名、画个押，千万看清了再按，别替人认下啥。",
+      "next": "ch5-lamp-mother-1__h16"
+    },
+    {
+      "id": "ch5-lamp-mother-1__h16",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "lampMother",
+      "text": "……哎，哎，我记下了。“莫替人应名”，是不？我记下了。",
+      "next": "ch5-lamp-mother-1__h17"
+    },
+    {
+      "id": "ch5-lamp-mother-1__h17",
+      "scene": "ch5-nightroad",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "她挎紧篮子往栈道另一头走，走出两步又回头看了一眼峰顶。",
+      "next": null
+    },
+    {
+      "id": "ch5-lamp-mother-again",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "lampMother",
+      "text": "我得回去添灯了。姑娘，你们到了观里，要是方便……帮着问一句“根生”还在不在就行，不敢求别的。",
+      "next": "ch5-lamp-mother-again__h2"
+    },
+    {
+      "id": "ch5-lamp-mother-again__h2",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "我记着。",
+      "next": null
+    },
+    {
+      "id": "ch5-porter-1",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "roadPorter",
+      "text": "让让！炭灰扑身上了！——哟，生面孔，从上头栈道下来的？",
+      "next": "ch5-porter-1__h2",
+      "set": {
+        "CH05_heard_porter": true
+      }
+    },
+    {
+      "id": "ch5-porter-1__h2",
+      "scene": "ch5-nightroad",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "蓑衣汉子把扁担往地上一杵，扭过头来。",
+      "next": "ch5-porter-1__h3"
+    },
+    {
+      "id": "ch5-porter-1__h3",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "大哥挑这炭进夜市卖？那儿不要金银，你炭咋收钱？",
+      "next": "ch5-porter-1__h4"
+    },
+    {
+      "id": "ch5-porter-1__h4",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "roadPorter",
+      "text": "谁跟夜市主顾收金银啊！我是给街里几家汤铺送炭的，人家给我留一碗热汤、两个馍，就算工钱。",
+      "next": "ch5-porter-1__h5"
+    },
+    {
+      "id": "ch5-porter-1__h5",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "roadPorter",
+      "text": "对喽，提醒你们一句，进去要是问价，人家问“拿啥换”，你可别顺口答“拿钱”，人家当你外行耍呢。",
+      "next": "ch5-porter-1__h6"
+    },
+    {
+      "id": "ch5-porter-1__h6",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "里面街多不多？别走丢了。",
+      "next": "ch5-porter-1__h7"
+    },
+    {
+      "id": "ch5-porter-1__h7",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "roadPorter",
+      "text": "就五条岔街，绕不死人。眼前正街卖木牌，牌上刻着岁数，叫岁街；往东有个圆月亮门，钻进去是无名巷，黑灯瞎火堆破牌子的地方。",
+      "next": "ch5-porter-1__h8"
+    },
+    {
+      "id": "ch5-porter-1__h8",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "roadPorter",
+      "text": "顺着岁街往北走到头，牌子指的那边是灯街。灯街两边岔出去，卖纸字画儿的是纸街，大锅冒白汽、闻着有葱花味儿的是食街。",
+      "next": "ch5-porter-1__h9"
+    },
+    {
+      "id": "ch5-porter-1__h9",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "roadPorter",
+      "text": "要上峰顶就从灯街往北，过了那块“天都峰”破碑，石阶一直通云海长路。听见铜铃摇三遍就赶紧往外走，那是收摊的信号。",
+      "next": "ch5-gift-porter-menu"
+    },
+    {
+      "id": "ch5-porter-again",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "roadPorter",
+      "text": "记岔了没？圆门是无名巷，往北是灯街，闻见汤味是食街。买啥翻过来瞧瞧背面！",
+      "next": null
+    },
+    {
+      "id": "ch5-market-first",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "进了牌坊，灯一下子全扑到脸上来。两边摊子挤着摊子，木牌、纸灯、旧信封挂得满满当当，蒸笼白汽一股一股往人脸上扑。",
+      "next": "ch5-market-first__h2",
+      "set": {
+        "CH05_found_market": true
+      }
+    },
+    {
+      "id": "ch5-market-first__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "人还挺多……",
+      "next": "ch5-market-first__h3"
+    },
+    {
+      "id": "ch5-market-first__h3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "晚宁姐姐，你看那边那个卖糕的——灯笼底下怎么没有他的影子？",
+      "next": "ch5-market-first__h4"
+    },
+    {
+      "id": "ch5-market-first__h4",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "被说的那摊主正笑呵呵给人包点心，像是没听见。晚宁一把把青芜拉到自己身边。",
+      "next": "ch5-market-first__h5"
+    },
+    {
+      "id": "ch5-market-first__h5",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "别盯着看。",
+      "next": "ch5-market-first__h6"
+    },
+    {
+      "id": "ch5-market-first__h6",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小武掌心忽然烫了一下。他摊开手，那道山应印记比刚才亮了一线；不远处岁摊后头有个人抬起了眼皮，朝他这边望过来。",
+      "next": "ch5-market-first__h7"
+    },
+    {
+      "id": "ch5-market-first__h7",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "咋了？",
+      "next": "ch5-market-first__h8"
+    },
+    {
+      "id": "ch5-market-first__h8",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "没事。先办正事，找姐姐送灯帖的线索。街上看什么都别急着伸手。",
+      "next": null
+    },
+    {
+      "id": "ch5-sui-main-1",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "摊上没摆别的，就摆一溜小木牌：三岁、七岁、半年、一月、一刻。有的牌后头飘着一小团光，有的挂着半截淡淡的影子。摊主拿块破布擦牌，头都不抬。",
+      "next": "ch5-sui-main-1__h2",
+      "set": {
+        "CH05_learn_sui": true
+      }
+    },
+    {
+      "id": "ch5-sui-main-1__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "这些牌子上写的啥？",
+      "next": "ch5-sui-main-1__h3"
+    },
+    {
+      "id": "ch5-sui-main-1__h3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiVendor",
+      "text": "岁呗。不认字？",
+      "next": "ch5-sui-main-1__h4"
+    },
+    {
+      "id": "ch5-sui-main-1__h4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "谁的岁？",
+      "next": "ch5-sui-main-1__h5"
+    },
+    {
+      "id": "ch5-sui-main-1__h5",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiVendor",
+      "text": "捡的。掉地上的又不是偷的。",
+      "next": "ch5-sui-main-1__h6"
+    },
+    {
+      "id": "ch5-sui-main-1__h6",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "人死了，剩下的岁还能捡？",
+      "next": "ch5-sui-main-1__h7"
+    },
+    {
+      "id": "ch5-sui-main-1__h7",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiVendor",
+      "text": "人没了，没过完的那些日子不就撂下了？风一吹全散了，手快的人捡一捧。",
+      "next": "ch5-sui-main-1__h8"
+    },
+    {
+      "id": "ch5-sui-main-1__h8",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "捡来干嘛？",
+      "next": "ch5-sui-main-1__h9"
+    },
+    {
+      "id": "ch5-sui-main-1__h9",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiVendor",
+      "text": "自己吃，或者卖。你买不买？不买别挡光。",
+      "next": "ch5-sui-main-1__h10"
+    },
+    {
+      "id": "ch5-sui-main-1__h10",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "……这就是岁？后面那影子呢？",
+      "next": "ch5-sui-main-1__h11"
+    },
+    {
+      "id": "ch5-sui-main-1__h11",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiVendor",
+      "text": "还没散干净。带点人味儿的贵，纯碎光便宜。",
+      "next": "ch5-sui-main-1__h12"
+    },
+    {
+      "id": "ch5-sui-main-1__h12",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "那是谁家的呀？",
+      "next": "ch5-sui-main-1__h13"
+    },
+    {
+      "id": "ch5-sui-main-1__h13",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiVendor",
+      "text": "不知道。木牌上又不刻名儿。",
+      "next": "ch5-sui-main-1__h14"
+    },
+    {
+      "id": "ch5-sui-main-1__h14",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他把擦好的牌往摊上一摆，随口补了句。",
+      "next": "ch5-sui-main-1__h15"
+    },
+    {
+      "id": "ch5-sui-main-1__h15",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiVendor",
+      "text": "刻了名儿的另算价，那种玩意儿别乱摸。",
+      "next": "ch5-sui-vendor-hub"
+    },
+    {
+      "id": "ch5-sui-shadow-q",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "刚才说影子没散干净——买了带影子的，能把人也带回来？",
+      "next": "ch5-sui-shadow-q__h2"
+    },
+    {
+      "id": "ch5-sui-shadow-q__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiVendor",
+      "text": "带不回来。影子离摊三步就化，留在你屋里的是那截日子，不是人。",
+      "next": "ch5-sui-shadow-q__h3"
+    },
+    {
+      "id": "ch5-sui-shadow-q__h3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "那买它干啥？",
+      "next": "ch5-sui-shadow-q__h4"
+    },
+    {
+      "id": "ch5-sui-shadow-q__h4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiVendor",
+      "text": "有人就好这口呗。我那会儿卖过一小段“下雨天娘给掖被角”的岁，买的人是个五十多岁的老爷们，蹲在街角哭了半宿，第二天又来买。",
+      "next": "ch5-sui-shadow-q__h5"
+    },
+    {
+      "id": "ch5-sui-shadow-q__h5",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiVendor",
+      "text": "我跟他说没了，他不信，非说我藏着。你看，买这个买上瘾的，比抽大烟还难戒。",
+      "next": "ch5-sui-vendor-hub"
+    },
+    {
+      "id": "ch5-sui-name-q",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "摊主擦牌的手停了，抬眼皮打量你。",
+      "next": "ch5-sui-name-q__h2"
+    },
+    {
+      "id": "ch5-sui-name-q__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiVendor",
+      "text": "问这干啥？你想买带名字的？",
+      "next": "ch5-sui-name-q__h3"
+    },
+    {
+      "id": "ch5-sui-name-q__h3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "随便问问。",
+      "next": "ch5-sui-name-q__h4"
+    },
+    {
+      "id": "ch5-sui-name-q__h4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiVendor",
+      "text": "嗨，行吧。没名字的岁，谁吃谁接着；刻上名字的，那是顺着名儿去找人家的。阳间文书认印，底下认名籍。",
+      "next": "ch5-sui-name-q__h5"
+    },
+    {
+      "id": "ch5-sui-name-q__h5",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "写上去的还能改不？",
+      "next": "ch5-sui-name-q__h6"
+    },
+    {
+      "id": "ch5-sui-name-q__h6",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiVendor",
+      "text": "没递到正主手里、没落印子之前，拿刀刮了都行。一旦对上号——那就由不得本人了。",
+      "next": "ch5-sui-name-q__h7"
+    },
+    {
+      "id": "ch5-sui-name-q__h7",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiVendor",
+      "text": "今年邪门，收名字的客人多了。好些都是往山上送的。再细的别问我，我还想在这儿摆摊呢。",
+      "next": "ch5-sui-vendor-hub"
+    },
+    {
+      "id": "ch5-sui-lamp-q",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "跟您打听个事。今年灯帖不都在驿口交吗？咋改成直送峰顶了？",
+      "next": "ch5-sui-lamp-q__h2"
+    },
+    {
+      "id": "ch5-sui-lamp-q__h2",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "摊主往左右瞄了一眼，声音放低了些。",
+      "next": "ch5-sui-lamp-q__h3"
+    },
+    {
+      "id": "ch5-sui-lamp-q__h3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiVendor",
+      "text": "姑娘消息挺灵啊。大年嘛，观里说要“续名册”，非让本家把帖送上去过名。往年跑个腿半日的事，今年去了就没几个利索回来的。",
+      "next": "ch5-sui-lamp-q__h4"
+    },
+    {
+      "id": "ch5-sui-lamp-q__h4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "为啥不回来？",
+      "next": "ch5-sui-lamp-q__h5"
+    },
+    {
+      "id": "ch5-sui-lamp-q__h5",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiVendor",
+      "text": "外头传是留观里抄册子。我可只听说，观里最近夜夜往外运灯灰，一车一车往西边倒。别的我真不知道，做生意的耳朵就到这儿。",
+      "next": "ch5-sui-vendor-hub"
+    },
+    {
+      "id": "ch5-sui-half-1",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiHalfYearV",
+      "text": "半年。换不换？",
+      "next": "ch5-sui-half-1__h2"
+    },
+    {
+      "id": "ch5-sui-half-1__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "半年岁能换啥？",
+      "next": "ch5-sui-half-1__h3"
+    },
+    {
+      "id": "ch5-sui-half-1__h3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiHalfYearV",
+      "text": "不是我换给你啥，是你拿一段不想走的路来换这半年。",
+      "next": "ch5-sui-half-1__h4"
+    },
+    {
+      "id": "ch5-sui-half-1__h4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "路还长着呢。",
+      "next": "ch5-sui-half-1__h5"
+    },
+    {
+      "id": "ch5-sui-half-1__h5",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiHalfYearV",
+      "text": "那你运气好。买这牌子的人，十个里有九个是躺床上起不来的，熬不动了，想换几个月舒坦日子。",
+      "next": "ch5-sui-half-1__h6"
+    },
+    {
+      "id": "ch5-sui-half-1__h6",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "买回去舒坦吗？",
+      "next": "ch5-sui-half-1__h7"
+    },
+    {
+      "id": "ch5-sui-half-1__h7",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiHalfYearV",
+      "text": "谁知道。买的人没一个回来跟我说实话的。",
+      "next": null
+    },
+    {
+      "id": "ch5-sui-quarter-1",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiQuarter",
+      "text": "一刻的，便宜。拿你今天最想赶紧混过去的那一小会儿换，划算吧？",
+      "next": "ch5-sui-quarter-1__h2"
+    },
+    {
+      "id": "ch5-sui-quarter-1__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "没有想混过去的。",
+      "next": "ch5-sui-quarter-1__h3"
+    },
+    {
+      "id": "ch5-sui-quarter-1__h3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiQuarter",
+      "text": "那就是没遇上愁事。刚才那挑担的小子跟我换了，拿他小时候吃了一块糖挨打的事换了一刻不困。",
+      "next": "ch5-sui-quarter-1__h4"
+    },
+    {
+      "id": "ch5-sui-quarter-1__h4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "他就图一刻不困？",
+      "next": "ch5-sui-quarter-1__h5"
+    },
+    {
+      "id": "ch5-sui-quarter-1__h5",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiQuarter",
+      "text": "他说他想在娘子跟前撑个体面样儿。嗨，回头连那块糖啥味儿都忘了，看他还乐不乐得出来。",
+      "next": "ch5-sui-quarter-1__h6"
+    },
+    {
+      "id": "ch5-sui-quarter-1__h6",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "摊主说完又低头摆弄木牌，像在说一桩再平常不过的买卖。",
+      "next": null
+    },
+    {
+      "id": "ch5-qingwu-wish",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "岁街尽头伸出去一截木台。青芜站在边上看了好久，风吹乱她头发她也没伸手拢。",
+      "next": "ch5-qingwu-wish__h2",
+      "set": {
+        "CH05_qingwu_wish": true
+      }
+    },
+    {
+      "id": "ch5-qingwu-wish__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "要是村里的人也能看看这片云就好了。",
+      "next": "ch5-qingwu-wish__h3"
+    },
+    {
+      "id": "ch5-qingwu-wish__h3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "以后带他们来。",
+      "next": "ch5-qingwu-wish__h4"
+    },
+    {
+      "id": "ch5-qingwu-wish__h4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "我以前以为云就是白的雾，飘得可慢了。原来它翻起来跟河里的水一样。",
+      "next": "ch5-qingwu-wish__h5"
+    },
+    {
+      "id": "ch5-qingwu-wish__h5",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "阿桑姨要是看见，肯定说像刚弹的棉花。小满见了，八成得问能不能吃一口。",
+      "next": "ch5-qingwu-wish__h6"
+    },
+    {
+      "id": "ch5-qingwu-wish__h6",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "她笑了一下，又小声补了句。",
+      "next": "ch5-qingwu-wish__h7"
+    },
+    {
+      "id": "ch5-qingwu-wish__h7",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "以后要是……不欠谁的了，我想自己上来一回。不用谁带我。就我自己，上来看天亮。",
+      "next": "ch5-qingwu-wish__h8"
+    },
+    {
+      "id": "ch5-qingwu-wish__h8",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "晚宁在旁边听着，嘴唇动了动，最后没说别的话。",
+      "next": "ch5-qingwu-wish__h9"
+    },
+    {
+      "id": "ch5-qingwu-wish__h9",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "……风大，往里站一步。",
+      "next": "ch5-qingwu-wish__h10"
+    },
+    {
+      "id": "ch5-qingwu-wish__h10",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "嗯。",
+      "next": null
+    },
+    {
+      "id": "ch5-earring-pact",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "那耳环……后悔没？",
+      "next": "ch5-earring-pact__h2"
+    },
+    {
+      "id": "ch5-earring-pact__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "后悔啥，给了就给了。",
+      "next": "ch5-earring-pact__h3"
+    },
+    {
+      "id": "ch5-earring-pact__h3",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "晚宁嘴硬，可手还是往衣襟那儿摸了摸，摸了个空，停了一下。",
+      "next": "ch5-earring-pact__h4"
+    },
+    {
+      "id": "ch5-earring-pact__h4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "……就是刚才摸空的这一下，有点不惯。",
+      "next": "ch5-earring-pact__h5"
+    },
+    {
+      "id": "ch5-earring-pact__h5",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "不换我也睡不着。真有那么一天她啥都忘了，好歹还有点儿暖留在她那儿。",
+      "next": "ch5-view-menu"
+    },
+    {
+      "id": "ch5-earring-hold",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "耳环你没给？",
+      "next": "ch5-earring-hold__h2"
+    },
+    {
+      "id": "ch5-earring-hold__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "凭啥给。她留给我的东西，拿去换一句连卖的人都不敢打包票的“有点用”？",
+      "next": "ch5-earring-hold__h3"
+    },
+    {
+      "id": "ch5-earring-hold__h3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "万一真有用呢。",
+      "next": "ch5-earring-hold__h4"
+    },
+    {
+      "id": "ch5-earring-hold__h4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "……等我见着她，当面问她。她要骂就让她骂，反正得让她自己说。",
+      "next": "ch5-view-menu"
+    },
+    {
+      "id": "ch5-earring-pre",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "那只耳环，是你姐留给你的？",
+      "next": "ch5-earring-pre__h2"
+    },
+    {
+      "id": "ch5-earring-pre__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "另一只在她屋里木匣里，这只是她走前塞给我的。本来一对儿，硬拆开留一只。",
+      "next": "ch5-earring-pre__h3"
+    },
+    {
+      "id": "ch5-earring-pre__h3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "难怪你天天摸。",
+      "next": "ch5-earring-pre__h4"
+    },
+    {
+      "id": "ch5-earring-pre__h4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "少胡说。我就是怕丢。",
+      "next": "ch5-view-menu"
+    },
+    {
+      "id": "ch5-qingwu-want",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "这儿有你想买的东西不？",
+      "next": "ch5-qingwu-want__h2"
+    },
+    {
+      "id": "ch5-qingwu-want__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "没有。看了半天，也不知道人家在卖啥。",
+      "next": "ch5-qingwu-want__h3"
+    },
+    {
+      "id": "ch5-qingwu-want__h3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "要是能买一朵云带回去就好了。回去给他们看看，云真不是雾。",
+      "next": "ch5-qingwu-want__h4"
+    },
+    {
+      "id": "ch5-qingwu-want__h4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "装罐子里就散了。",
+      "next": "ch5-qingwu-want__h5"
+    },
+    {
+      "id": "ch5-qingwu-want__h5",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "也对。那我多记一会儿，记牢点儿。",
+      "next": "ch5-view-menu"
+    },
+    {
+      "id": "ch5-qingwu-sui",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "你觉得他们说的“岁”是个啥？",
+      "next": "ch5-qingwu-sui__h2"
+    },
+    {
+      "id": "ch5-qingwu-sui__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "像掉在石头缝里的松针。都黄了，捡出来一捏，里面还有点潮气，太阳晒不透。",
+      "next": "ch5-qingwu-sui__h3"
+    },
+    {
+      "id": "ch5-qingwu-sui__h3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "可小孩刚才看我的眼神……跟看别人不一样。",
+      "next": "ch5-qingwu-sui__h4"
+    },
+    {
+      "id": "ch5-qingwu-sui__h4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "哪儿不一样？",
+      "next": "ch5-qingwu-sui__h5"
+    },
+    {
+      "id": "ch5-qingwu-sui__h5",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "像看一盏点着的灯。他说我有灯油。我听不懂。",
+      "next": "ch5-view-menu"
+    },
+    {
+      "id": "ch5-qingwu-lamp",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "婆婆给的这盏灯，拿着手心都是热的。",
+      "next": "ch5-qingwu-lamp__h2"
+    },
+    {
+      "id": "ch5-qingwu-lamp__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "我刚才看它，好像看见周伯站在村口点名，阿桑姨在缝鞋，小满满院子跑。",
+      "next": "ch5-qingwu-lamp__h3"
+    },
+    {
+      "id": "ch5-qingwu-lamp__h3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "想家了？",
+      "next": "ch5-qingwu-lamp__h4"
+    },
+    {
+      "id": "ch5-qingwu-lamp__h4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "嗯。原来我也有想得心慌的东西。以前我老觉得自己啥都不缺。",
+      "next": "ch5-view-menu"
+    },
+    {
+      "id": "ch5-qingwu-one",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "要是只能从这夜市带走一样东西，你拿啥？",
+      "next": "ch5-qingwu-one__h2"
+    },
+    {
+      "id": "ch5-qingwu-one__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "那盏没画完的灯吧……不，还是一片云吧。",
+      "next": "ch5-qingwu-one__h3"
+    },
+    {
+      "id": "ch5-qingwu-one__h3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "我想回去讲给他们听：云下面是空的，会翻白浪，比咱们村口的云海大一百倍。他们出不来，总得有人回去说给他们听。",
+      "next": "ch5-qingwu-one__h4"
+    },
+    {
+      "id": "ch5-qingwu-one__h4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "你能回去讲。",
+      "next": "ch5-qingwu-one__h5"
+    },
+    {
+      "id": "ch5-qingwu-one__h5",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "嗯。",
+      "next": "ch5-view-menu"
+    },
+    {
+      "id": "ch5-child-intro",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "无名巷口堆着几张破木案，地上散着几粒亮晶晶的小光。一个七八岁模样的孩子蹲在地上，正一粒一粒往破布袋里捡。",
+      "next": "ch5-child-intro__h2",
+      "set": {
+        "CH05_met_child": true
+      }
+    },
+    {
+      "id": "ch5-child-intro__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "小孩，你捡啥呢？",
+      "next": "ch5-child-intro__h3"
+    },
+    {
+      "id": "ch5-child-intro__h3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "捡灯花。——不是，是岁。掉地上的岁。",
+      "next": "ch5-child-intro__h4"
+    },
+    {
+      "id": "ch5-child-intro__h4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "掉地上的也是别人的东西吧？",
+      "next": "ch5-child-intro__h5"
+    },
+    {
+      "id": "ch5-child-intro__h5",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "掉了的就没主了呀。在摊上摆着的我不敢碰，掉沟里的是我的。",
+      "next": "ch5-child-intro__h6"
+    },
+    {
+      "id": "ch5-child-intro__h6",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他系上袋口站起来，拍了拍膝盖，忽然凑近小武嗅了嗅鼻子。",
+      "next": "ch5-child-intro__h7"
+    },
+    {
+      "id": "ch5-child-intro__h7",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "哎，你身上少东西。",
+      "next": "ch5-child-intro__h8"
+    },
+    {
+      "id": "ch5-child-intro__h8",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "……少啥？",
+      "next": "ch5-child-intro__h9"
+    },
+    {
+      "id": "ch5-child-intro__h9",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "半条魂呗。这么大一块，让谁抠走啦？",
+      "next": "ch5-child-intro__h10"
+    },
+    {
+      "id": "ch5-child-intro__h10",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他伸出两根手指比划了一下大小，又摆摆手。",
+      "next": "ch5-child-intro__h11"
+    },
+    {
+      "id": "ch5-child-intro__h11",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "别怕，我不抢。长在你身上的抢不动，抢来吃了也硌牙。",
+      "next": "ch5-child-hub"
+    },
+    {
+      "id": "ch5-child-who",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "他们咋喊你？卖岁的孩子？",
+      "next": "ch5-child-who__h2",
+      "set": {
+        "CH05_child_door_talked": true
+      }
+    },
+    {
+      "id": "ch5-child-who__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "嗯。就这么喊。",
+      "next": "ch5-child-who__h3"
+    },
+    {
+      "id": "ch5-child-who__h3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "你自己没名字？",
+      "next": "ch5-child-who__h4"
+    },
+    {
+      "id": "ch5-child-who__h4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "有啊，叫了也没人答应，后来我就不应了。",
+      "next": "ch5-child-who__h5"
+    },
+    {
+      "id": "ch5-child-who__h5",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你到底是人是鬼？",
+      "next": "ch5-child-who__h6"
+    },
+    {
+      "id": "ch5-child-who__h6",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "都不是吧。我是饿的。",
+      "next": "ch5-child-who__h7"
+    },
+    {
+      "id": "ch5-child-who__h7",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "饿？人饿了吃饭，你吃岁？",
+      "next": "ch5-child-who__h8"
+    },
+    {
+      "id": "ch5-child-who__h8",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "吃饭不管饱。吃岁能管一会儿饱，就一会儿。",
+      "next": "ch5-child-who__h9"
+    },
+    {
+      "id": "ch5-child-who__h9",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他拍了拍布袋，声音低了点。",
+      "next": "ch5-child-who__h10"
+    },
+    {
+      "id": "ch5-child-who__h10",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "老吃也吃不饱，跟喝盐水似的。",
+      "next": "ch5-child-who__h11"
+    },
+    {
+      "id": "ch5-child-who__h11",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "……你这种饿，是不是叫魂饥？",
+      "next": "ch5-child-who__h12"
+    },
+    {
+      "id": "ch5-child-who__h12",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小孩愣了一下，抱着袋子的手紧了。",
+      "next": "ch5-child-who__h13"
+    },
+    {
+      "id": "ch5-child-who__h13",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "你咋知道这个名儿？谁跟你说的？",
+      "next": "ch5-child-who__h14"
+    },
+    {
+      "id": "ch5-child-who__h14",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "一个喝酒的人。他说酒不是药，喝了就是图个痛快，好接着往下熬。",
+      "next": "ch5-child-who__h15"
+    },
+    {
+      "id": "ch5-child-who__h15",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "哦，拿酒压的那个啊。我晓得他。喝酒辣死了，我可不喝。",
+      "next": "ch5-child-who__h16"
+    },
+    {
+      "id": "ch5-child-who__h16",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他低头看了看自己的破布袋。",
+      "next": "ch5-child-who__h17"
+    },
+    {
+      "id": "ch5-child-who__h17",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "他找酒，我找岁呗。都一样，骗骗肚子。",
+      "next": "ch5-child-who__h18"
+    },
+    {
+      "id": "ch5-child-who__h18",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "这些岁到底是从哪儿漏下来的？",
+      "next": "ch5-child-who__h19"
+    },
+    {
+      "id": "ch5-child-who__h19",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "底下呀。山底下有扇门，门关不严，老漏风，底下水响得可凶了。",
+      "next": "ch5-child-who__h20"
+    },
+    {
+      "id": "ch5-child-who__h20",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "门底下有什么？",
+      "next": "ch5-child-who__h21"
+    },
+    {
+      "id": "ch5-child-who__h21",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "有个活人站在那儿。我在捡来的碎纸片上看见的，说那门得有个大活人拿身子顶着，不然缝儿越来越大。",
+      "next": "ch5-child-who__h22"
+    },
+    {
+      "id": "ch5-child-who__h22",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "要是顶的人不行了，就再换一个进去。活人走进去，就不出来了。",
+      "next": "ch5-child-who__h23"
+    },
+    {
+      "id": "ch5-child-who__h23",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "换谁进去？谁定的？",
+      "next": "ch5-child-who__h24"
+    },
+    {
+      "id": "ch5-child-who__h24",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "不知道，我就知道底下那摊红水吓人。捡来的纸片上老写——",
+      "next": "ch5-child-who__h25"
+    },
+    {
+      "id": "ch5-child-who__h25",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他皱着眉学那几个字，学得磕磕绊绊。",
+      "next": "ch5-child-who__h26"
+    },
+    {
+      "id": "ch5-child-who__h26",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "说那水“吃记性”。先忘自己叫啥，再忘家里人的脸，到最后连回家的路也想不起来，就剩手里死攥着一样东西不肯扔。",
+      "next": "ch5-child-who__h27"
+    },
+    {
+      "id": "ch5-child-who__h27",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他从兜里摸出一个磨得发亮的银镯子，在三人眼前晃了一眼，又赶紧揣回去。",
+      "next": "ch5-child-who__h28"
+    },
+    {
+      "id": "ch5-child-who__h28",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "这就是我在“记性水”边上捡的。有人到死都攥着它。我没舍得卖。",
+      "next": "ch5-child-hub"
+    },
+    {
+      "id": "ch5-child-taste",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "岁好吃不？",
+      "next": "ch5-child-taste__h2"
+    },
+    {
+      "id": "ch5-child-taste__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "有的甜，有的苦。有的嚼着像锅巴，有的跟喝雨水似的。",
+      "next": "ch5-child-taste__h3"
+    },
+    {
+      "id": "ch5-child-taste__h3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "你爱吃哪种？",
+      "next": "ch5-child-taste__h4"
+    },
+    {
+      "id": "ch5-child-taste__h4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "像家里饭的那种。热的，带点油盐味儿。",
+      "next": "ch5-child-taste__h5"
+    },
+    {
+      "id": "ch5-child-taste__h5",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "好久没吃着了。摊上卖的都太甜，腻人。",
+      "next": "ch5-child-taste__h6"
+    },
+    {
+      "id": "ch5-child-taste__h6",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "摊上那么好，你咋不去偷两块？",
+      "next": "ch5-child-taste__h7"
+    },
+    {
+      "id": "ch5-child-taste__h7",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "抢来的咽不下！一咽嗓子眼儿就疼。掉在地上的不噎人。",
+      "next": "ch5-child-taste__h8"
+    },
+    {
+      "id": "ch5-child-taste__h8",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "那要是有人身上还长着岁，人没了——你是说“岁”还在，人就不算死透？",
+      "next": "ch5-child-taste__h9"
+    },
+    {
+      "id": "ch5-child-taste__h9",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "不是！岁又不是人。人死了才掉岁，你别把岁当成人，傻不傻。",
+      "next": "ch5-child-hub"
+    },
+    {
+      "id": "ch5-child-misc",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "你怕不怕山？",
+      "next": "ch5-child-misc__h2"
+    },
+    {
+      "id": "ch5-child-misc__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "山那么大，还能来吃我不成？",
+      "next": "ch5-child-misc__h3"
+    },
+    {
+      "id": "ch5-child-misc__h3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "那你怕啥？",
+      "next": "ch5-child-misc__h4"
+    },
+    {
+      "id": "ch5-child-misc__h4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "怕饿呗。饿了睡不着，肚子里咕噜咕噜响。",
+      "next": "ch5-child-misc__h5"
+    },
+    {
+      "id": "ch5-child-misc__h5",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "明天晚上你还在吗？",
+      "next": "ch5-child-misc__h6"
+    },
+    {
+      "id": "ch5-child-misc__h6",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "说不准。有时候在这儿，有时候换个街口。反正有掉岁的地方就有我。",
+      "next": "ch5-child-hub"
+    },
+    {
+      "id": "ch5-child-guide-tag",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "“晚”字牌？哦，刚才是在岁街北头看见一块。第三根挂灯杆底下，压块白布帘子的那家。",
+      "next": "ch5-child-guide-tag__h2"
+    },
+    {
+      "id": "ch5-child-guide-tag__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "牌子上真是“晚”字？",
+      "next": "ch5-child-guide-tag__h3"
+    },
+    {
+      "id": "ch5-child-guide-tag__h3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "像。后头雾太厚了，糊住了。你们要看自己去，我可不敢碰那块牌。",
+      "next": "ch5-child-guide-tag__h4"
+    },
+    {
+      "id": "ch5-child-guide-tag__h4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "提醒一句：上面的雾别拿手擦，越擦字越跑。",
+      "next": "ch5-child-hub"
+    },
+    {
+      "id": "ch5-child-halfsoul",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "哎，你缺的那半条魂，想不想先补一补？",
+      "next": "ch5-child-halfsoul__h2",
+      "set": {
+        "CH05_refused_return": true
+      }
+    },
+    {
+      "id": "ch5-child-halfsoul__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "你有办法？",
+      "next": "ch5-child-halfsoul__h3"
+    },
+    {
+      "id": "ch5-child-halfsoul__h3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "我这儿有别人没用完的岁呀。挑几粒最暖和的给你塞心口里，今晚你就不疼了，跟好人一模一样。",
+      "next": "ch5-child-halfsoul__h4"
+    },
+    {
+      "id": "ch5-child-halfsoul__h4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "你连药都吃上了吧？我闻见你身上的苦味儿了。那药不行，吃完过两天还疼，白遭罪。",
+      "next": "ch5-child-halfsoul__h5"
+    },
+    {
+      "id": "ch5-child-halfsoul__h5",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "小武。",
+      "next": "ch5-child-halfsoul__h6"
+    },
+    {
+      "id": "ch5-child-halfsoul__h6",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "……要多少钱？不是，要拿什么换？",
+      "next": "ch5-child-halfsoul__h7"
+    },
+    {
+      "id": "ch5-child-halfsoul__h7",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "钱没用。你身上还有啥舍不得的东西？或者再给我两年？你年轻，两年对你不算啥。",
+      "next": "ch5-child-halfsoul__h8"
+    },
+    {
+      "id": "ch5-child-halfsoul__h8",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小武摸了摸怀里那只小瓷瓶，瓶里还剩两粒药。又低头看孩子脚边的布袋——里面的小光挤在一起，一闪一闪。",
+      "next": "ch5-child-halfsoul__h9"
+    },
+    {
+      "id": "ch5-child-halfsoul__h9",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他想起方才巷口那个捡岁老头：换了一包治腿的药，连自己家在哪儿都忘了，还在那儿冲人傻笑。",
+      "next": "ch5-child-halfsoul__h10"
+    },
+    {
+      "id": "ch5-child-halfsoul__h10",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "不换。",
+      "next": "ch5-child-halfsoul__h11"
+    },
+    {
+      "id": "ch5-child-halfsoul__h11",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "……你不再问问？",
+      "next": "ch5-child-halfsoul__h12"
+    },
+    {
+      "id": "ch5-child-halfsoul__h12",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "有啥好问的。把别人的日子掏出来塞我胸口里，跟抢人家的饭吃有啥两样？",
+      "next": "ch5-child-halfsoul__h13"
+    },
+    {
+      "id": "ch5-child-halfsoul__h13",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "我丢的那半条是我自己的。我去把它找回来，不吃别人的。",
+      "next": "ch5-child-halfsoul__h14"
+    },
+    {
+      "id": "ch5-child-halfsoul__h14",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "孩子仰头看了他一会儿，把布袋绳拉紧了，没再劝。",
+      "next": "ch5-child-halfsoul__h15"
+    },
+    {
+      "id": "ch5-child-halfsoul__h15",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "行，你这人跟那个买寿的不一路。他要是你，早抢了。",
+      "next": "ch5-child-halfsoul__h16"
+    },
+    {
+      "id": "ch5-child-halfsoul__h16",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "不过我跟你说个事——你那半条没烂掉。方才风一吹，我闻见它的味儿了，正顺着地底的水声往下沉呢。",
+      "next": "ch5-child-halfsoul__h17"
+    },
+    {
+      "id": "ch5-child-halfsoul__h17",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "往底下？哪儿？",
+      "next": "ch5-child-halfsoul__h18"
+    },
+    {
+      "id": "ch5-child-halfsoul__h18",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "就是门底呗。有门缝冒阴风、贴着地能听见水响的地方。你以后到了那儿，把耳朵放上去听听，没准它认得你。",
+      "next": "ch5-child-hub"
+    },
+    {
+      "id": "ch5-child-halfsoul-again",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "还是不换的好。别人的东西填进去，迟早还得饿。",
+      "next": "ch5-child-halfsoul-again__h2"
+    },
+    {
+      "id": "ch5-child-halfsoul-again__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "你要找它，就往有水声的门那边去。它顺着水走的，跑不远。",
+      "next": "ch5-child-hub"
+    },
+    {
+      "id": "ch5-child-last",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "刚才那些小妖抢人的时候，你为啥还去救他？",
+      "next": "ch5-child-last__h2",
+      "set": {
+        "CH05_child_last_words": true,
+        "CH05_market_closed": true
+      }
+    },
+    {
+      "id": "ch5-child-last__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "谁？贪寿的？",
+      "next": "ch5-child-last__h3"
+    },
+    {
+      "id": "ch5-child-last__h3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "嗯。",
+      "next": "ch5-child-last__h4"
+    },
+    {
+      "id": "ch5-child-last__h4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "他要真死了变成一地岁，我还得一颗一颗捡，多麻烦。",
+      "next": "ch5-child-last__h5"
+    },
+    {
+      "id": "ch5-child-last__h5",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小武看着他没说话。孩子被看得不自在，踢了一脚地上的木牌屑。",
+      "next": "ch5-child-last__h6"
+    },
+    {
+      "id": "ch5-child-last__h6",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "……再说了，他买了那么多，总有一两样是他打死也不想丢的吧。看着他那样，怪难受的。",
+      "next": "ch5-child-last__h7"
+    },
+    {
+      "id": "ch5-child-last__h7",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "小孩，你以前是不是也——",
+      "next": "ch5-child-last__h8"
+    },
+    {
+      "id": "ch5-child-last__h8",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "别问了！问了你们也帮不上。",
+      "next": "ch5-child-last__h9"
+    },
+    {
+      "id": "ch5-child-last__h9",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他把布袋往肩上一甩，打断晚宁的话，抬手指着北面。",
+      "next": "ch5-child-last__h10"
+    },
+    {
+      "id": "ch5-child-last__h10",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "快走吧，铜铃都快响了。天都峰在那边——云海上面那个尖就是，观在峰顶。",
+      "next": "ch5-child-last__h11"
+    },
+    {
+      "id": "ch5-child-last__h11",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "那你刚才说的“门底”……跟天都观有关系？",
+      "next": "ch5-child-last__h12"
+    },
+    {
+      "id": "ch5-child-last__h12",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "观里的人管送灯帖、管写名字。你们要找的人要是名字被写进册子了，她就不在峰顶晒太阳抄字。",
+      "next": "ch5-child-last__h13"
+    },
+    {
+      "id": "ch5-child-last__h13",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "抄字的人手是白的。底下才整天沾灰沾水。",
+      "next": "ch5-child-last__h14"
+    },
+    {
+      "id": "ch5-child-last__h14",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "……你听见谁说她在抄文书？",
+      "next": "ch5-child-last__h15"
+    },
+    {
+      "id": "ch5-child-last__h15",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "刚才街口仙使家那条跟班买饼的时候吹的呀，“半山居那个守灯娘子好福气，留观里享福抄文书呢”。我听着都想笑，仙使买饼还赊账！",
+      "next": "ch5-child-last__h16"
+    },
+    {
+      "id": "ch5-child-last__h16",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "你叫什么？问了两回你也没说。",
+      "next": "ch5-child-last__h17"
+    },
+    {
+      "id": "ch5-child-last__h17",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "说了你们明儿也记不住。走吧走吧！",
+      "next": "ch5-child-last__h18"
+    },
+    {
+      "id": "ch5-child-last__h18",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他一矮身钻进巷子暗处，破布袋在背后一晃一晃。",
+      "next": "ch5-child-hub"
+    },
+    {
+      "id": "ch5-child-last-again",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "往北，灯街出去就是上峰的石头台阶。别再磨蹭啦，再磨蹭天都亮了。",
+      "next": "ch5-child-hub"
+    },
+    {
+      "id": "ch5-wan-tag",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "岁街深处一张摊子上，一块小木牌蒙着层白雾。牌面露着半个字——「晚」。晚宁站住不动了，伸手就要去碰。",
+      "next": "ch5-wan-tag__h2",
+      "set": {
+        "CH05_saw_wan_tag": true,
+        "CH05_met_child": true
+      }
+    },
+    {
+      "id": "ch5-wan-tag__h2",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "一只手比她更快，啪地把木牌翻过去扣在摊上。卖岁的孩子不知啥时候挤到了摊前。",
+      "next": "ch5-wan-tag__h3"
+    },
+    {
+      "id": "ch5-wan-tag__h3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "别碰！碰花了你赔啊？",
+      "next": "ch5-wan-tag__h4"
+    },
+    {
+      "id": "ch5-wan-tag__h4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "上面写的是什么？你把雾擦开我看看！",
+      "next": "ch5-wan-tag__h5"
+    },
+    {
+      "id": "ch5-wan-tag__h5",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "看了也不是你的。",
+      "next": "ch5-wan-tag__h6"
+    },
+    {
+      "id": "ch5-wan-tag__h6",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "那是谁的？",
+      "next": "ch5-wan-tag__h7"
+    },
+    {
+      "id": "ch5-wan-tag__h7",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "已经散了。",
+      "next": "ch5-wan-tag__h8"
+    },
+    {
+      "id": "ch5-wan-tag__h8",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "散到哪儿去了？",
+      "next": "ch5-wan-tag__h9"
+    },
+    {
+      "id": "ch5-wan-tag__h9",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "不知道。风一吹，哪都是。",
+      "next": "ch5-wan-tag__h10"
+    },
+    {
+      "id": "ch5-wan-tag__h10",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "晚宁还想再问，小武把她手腕轻轻拉住了。",
+      "next": "ch5-wan-tag__h11"
+    },
+    {
+      "id": "ch5-wan-tag__h11",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "我们找一个人。她姓晚，叫晚姝。十天前上山送灯帖，一直没回来。你收着的这块牌，是在哪儿捡的？",
+      "next": "ch5-wan-tag__h12"
+    },
+    {
+      "id": "ch5-wan-tag__h12",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "我就在这街上捡的呀。……你在找一个人？",
+      "next": "ch5-wan-tag__h13"
+    },
+    {
+      "id": "ch5-wan-tag__h13",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你知道她在哪？",
+      "next": "ch5-wan-tag__h14"
+    },
+    {
+      "id": "ch5-wan-tag__h14",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "不知道。可我闻得见她的味儿，跟你身上一个样，像一根灯芯劈成两股。",
+      "next": "ch5-wan-tag__h15"
+    },
+    {
+      "id": "ch5-wan-tag__h15",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "她身上有好多没用完的岁。刚才那块牌里就有一点。",
+      "next": "ch5-wan-tag__h16"
+    },
+    {
+      "id": "ch5-wan-tag__h16",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "有岁……她是不是就还活着？",
+      "next": "ch5-wan-tag__h17"
+    },
+    {
+      "id": "ch5-wan-tag__h17",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "孩子摇头，摇得很慢。",
+      "next": "ch5-wan-tag__h18"
+    },
+    {
+      "id": "ch5-wan-tag__h18",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "别把岁当成她还活着。人死了也留岁，活着的人也掉岁。你这么想，往后要吃亏的。",
+      "next": "ch5-wan-tag__h19"
+    },
+    {
+      "id": "ch5-wan-tag__h19",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "晚宁把手缩回袖子里，半天没说话。",
+      "next": "ch5-wan-tag__h20"
+    },
+    {
+      "id": "ch5-wan-tag__h20",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小武摸了摸怀里那封没敢给晚宁看的信，指尖在信纸边缘停了一下。帖上的名字、雾里的“晚”字……他把这点疑团先压在了心里。",
+      "next": null
+    },
+    {
+      "id": "ch5-wan-tag-again",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "摊子上空了，只剩一小摊散不掉的雾。晚宁在那儿站了一会儿，转身往灯街方向走。",
+      "next": null
+    },
+    {
+      "id": "ch5-pact-offer",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "孩子把破布袋解开来，里面没多少光，就剩一小缕，豆粒那么大，亮得发虚。",
+      "next": "ch5-pact-offer__h2"
+    },
+    {
+      "id": "ch5-pact-offer__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "这是我前几天在灯街后头捡的。应该是你姐身上掉的。",
+      "next": "ch5-pact-offer__h3"
+    },
+    {
+      "id": "ch5-pact-offer__h3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "能还给她吗？",
+      "next": "ch5-pact-offer__h4"
+    },
+    {
+      "id": "ch5-pact-offer__h4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "能啊。但得拿东西换。",
+      "next": "ch5-pact-offer__h5"
+    },
+    {
+      "id": "ch5-pact-offer__h5",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "换什么？",
+      "next": "ch5-pact-offer__h6"
+    },
+    {
+      "id": "ch5-pact-offer__h6",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "孩子不看小武，眼睛直勾勾盯着晚宁的手。",
+      "next": "ch5-pact-offer__h7"
+    },
+    {
+      "id": "ch5-pact-offer__h7",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "她留给你的那样东西。——耳环，对吧？我看见你老摸。",
+      "next": "ch5-pact-offer__h8"
+    },
+    {
+      "id": "ch5-pact-offer__h8",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "晚宁手指一顿，慢慢把怀里那只素银耳环摸了出来。另一只属于姐姐晚姝的，留在半山居木匣里。",
+      "next": "ch5-pact-offer__h9"
+    },
+    {
+      "id": "ch5-pact-offer__h9",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "这破银耳环，值几个钱？",
+      "next": "ch5-pact-offer__h10"
+    },
+    {
+      "id": "ch5-pact-offer__h10",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "不值钱。",
+      "next": "ch5-pact-offer__h11"
+    },
+    {
+      "id": "ch5-pact-offer__h11",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "那你拿它干嘛？",
+      "next": "ch5-pact-offer__h12"
+    },
+    {
+      "id": "ch5-pact-offer__h12",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "它跟你最久。上面有你的味儿，你姐认得这个味儿。",
+      "next": "ch5-pact-offer__h13"
+    },
+    {
+      "id": "ch5-pact-offer__h13",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "孩子把布袋往前推了推。小武站在旁边半步远，没伸手接，也没替晚宁说话。",
+      "next": "ch5-pact-offer__h14"
+    },
+    {
+      "id": "ch5-pact-offer__h14",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "换不换你自己定。不用看我。",
+      "next": "ch5-pact-offer__h15"
+    },
+    {
+      "id": "ch5-pact-offer__h15",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "我换了以后，真能还到她身上？",
+      "next": "ch5-pact-offer__h16"
+    },
+    {
+      "id": "ch5-pact-offer__h16",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "能存住一点暖。",
+      "next": "ch5-pact-offer__h17"
+    },
+    {
+      "id": "ch5-pact-offer__h17",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "啥意思？说明白点。",
+      "next": "ch5-pact-offer__h18"
+    },
+    {
+      "id": "ch5-pact-offer__h18",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "就是一张赎岁契。不管用命，也不治病。就是……万一哪天她忘事忘得厉害，忘了很多，还有一点暖替她记着“有人惦记我”。",
+      "next": "ch5-pact-offer__h19"
+    },
+    {
+      "id": "ch5-pact-offer__h19",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "也可能没用。我又没试过。我不敢跟你打包票。",
+      "next": "ch5-pact-offer-choices"
+    },
+    {
+      "id": "ch5-pact-a",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "晚宁把耳环放在手心攥了一下，递过去。手都收回来一半了，又停住，轻轻放进孩子掌心里。",
+      "next": "ch5-pact-a__h2",
+      "set": {
+        "CH05_pact": true,
+        "CH05_earring_held": false
+      }
+    },
+    {
+      "id": "ch5-pact-a__h2",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "孩子把耳环揣进兜里，从布袋底摸出一张折得四四方方的旧契纸，边角软得发毛。纸上慢慢显出四个浅色小字：温存一岁。",
+      "next": "ch5-pact-a__h3"
+    },
+    {
+      "id": "ch5-pact-a__h3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "喏，拿好。别折，折了也不要紧，别弄丢就行。",
+      "next": "ch5-pact-a__h4"
+    },
+    {
+      "id": "ch5-pact-a__h4",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "晚宁伸手一碰，那张纸忽然软下来，化成一小股暖气，顺着手心往袖子里钻。她激灵一下，低头看自己的手。",
+      "next": "ch5-pact-a__h5"
+    },
+    {
+      "id": "ch5-pact-a__h5",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "……进哪儿去了？",
+      "next": "ch5-pact-a__h6"
+    },
+    {
+      "id": "ch5-pact-a__h6",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "跟你血脉连着呢，在你身上。别人偷不走。",
+      "next": "ch5-pact-a__h7"
+    },
+    {
+      "id": "ch5-pact-a__h7",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "以后对她有啥用？",
+      "next": "ch5-pact-a__h8"
+    },
+    {
+      "id": "ch5-pact-a__h8",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "说了不知道嘛。就是点暖和气。",
+      "next": "ch5-pact-a__h9"
+    },
+    {
+      "id": "ch5-pact-a__h9",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他顿了顿，又认真补了一句。",
+      "next": "ch5-pact-a__h10"
+    },
+    {
+      "id": "ch5-pact-a__h10",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "这不是救命的东西啊！人要是没了，它救不回来。你别当它是神仙药。",
+      "next": "ch5-child-hub"
+    },
+    {
+      "id": "ch5-pact-b",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "晚宁把耳环握回手心，慢慢收进了怀里。",
+      "next": "ch5-pact-b__h2",
+      "set": {
+        "CH05_pact": false,
+        "CH05_earring_held": true
+      }
+    },
+    {
+      "id": "ch5-pact-b__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "不换。",
+      "next": "ch5-pact-b__h3"
+    },
+    {
+      "id": "ch5-pact-b__h3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "哦。为啥？",
+      "next": "ch5-pact-b__h4"
+    },
+    {
+      "id": "ch5-pact-b__h4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "这是我姐留给我的。拿她的东西去换一张连你都说不准灵不灵的纸，换了我也睡不着。",
+      "next": "ch5-pact-b__h5"
+    },
+    {
+      "id": "ch5-pact-b__h5",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你不是说能让她少忘点事吗？",
+      "next": "ch5-pact-b__h6"
+    },
+    {
+      "id": "ch5-pact-b__h6",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "我是说“可能”呀。可能的事多了去了。",
+      "next": "ch5-pact-b__h7"
+    },
+    {
+      "id": "ch5-pact-b__h7",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "晚宁抿着嘴，把衣襟拉平。",
+      "next": "ch5-pact-b__h8"
+    },
+    {
+      "id": "ch5-pact-b__h8",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "……那就等她回来，我当面问她。用不着我在这儿瞎做主。",
+      "next": "ch5-pact-b__h9"
+    },
+    {
+      "id": "ch5-pact-b__h9",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "行。留着吧，它在你那儿挺高兴。",
+      "next": "ch5-pact-b__h10"
+    },
+    {
+      "id": "ch5-pact-b__h10",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "那点光你不要了？",
+      "next": "ch5-pact-b__h11"
+    },
+    {
+      "id": "ch5-pact-b__h11",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "要啥呀，没人买我就自己吃了，甜得很。",
+      "next": "ch5-child-hub"
+    },
+    {
+      "id": "ch5-unrest-start",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "风忽然停了。整条街的灯笼绳子一齐往一边斜过去，绷得笔直。摊上木牌开始乱磕乱撞，嗒嗒作响。",
+      "next": "ch5-unrest-start__h2",
+      "set": {
+        "CH05_unrest_started": true
+      }
+    },
+    {
+      "id": "ch5-unrest-start__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiVendor",
+      "text": "哎哟——！岁签！岁签活了！快来人呐，护住箱子！",
+      "next": "ch5-unrest-start__h3"
+    },
+    {
+      "id": "ch5-unrest-start__h3",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "摊底和巷口的旧纸灰、碎木牌全卷了起来，串成一串串半人高的怪物，每张木牌面上都写着一个浓墨的「岁」，吱吱嘎嘎往摊上扑。",
+      "next": "ch5-unrest-start__h4"
+    },
+    {
+      "id": "ch5-unrest-start__h4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "小武！抽兵器！青芜往后站，躲摊子后头去！",
+      "next": "ch5-unrest-start__h5"
+    },
+    {
+      "id": "ch5-unrest-start__h5",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "晚宁你带她上台阶！别管摊上的东西，人先躲开！",
+      "next": "ch5-unrest-start__h6"
+    },
+    {
+      "id": "ch5-unrest-start__h6",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "它们抢我的岁——！哎我的袋子口没扎紧！",
+      "next": "ch5-unrest-start__h7"
+    },
+    {
+      "id": "ch5-unrest-start__h7",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "孩子不往后躲，反而蹲下去护他的破布袋。一串木牌小妖嗷嗷叫着就朝他后背扑了过去。",
+      "next": "ch5-unrest-start__h8"
+    },
+    {
+      "id": "ch5-unrest-start__h8",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "小孩儿躲开！",
+      "next": null
+    },
+    {
+      "id": "ch5-unrest-resolve",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "最后一串木牌在空中散架，噼里啪啦掉了一地碎纸屑。灯绳慢慢垂下来，满街的人这才敢喘气。",
+      "next": "ch5-unrest-resolve__h2",
+      "set": {
+        "CH05_met_greed": true
+      }
+    },
+    {
+      "id": "ch5-unrest-resolve__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiVendor",
+      "text": "我的“半年”呢？刚才明明摞在这儿的……哪个挨千刀的给我啃走三块！",
+      "next": "ch5-unrest-resolve__h3"
+    },
+    {
+      "id": "ch5-unrest-resolve__h3",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "正乱着，食街茶摊那边“哗啦”一声，木牌撒了一地。穿旧锦袍的男人抱着脑袋缩在桌底下，叫得嗓子都劈了。",
+      "next": "ch5-unrest-resolve__h4"
+    },
+    {
+      "id": "ch5-unrest-resolve__h4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "greedGuest",
+      "text": "我的！都是我的！别抢！我还能再活十年——！",
+      "next": "ch5-unrest-resolve__h5"
+    },
+    {
+      "id": "ch5-unrest-resolve__h5",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他脚底下那道影子被灯拉得老长，佝偻着背，上头缠满了岁签，正拖着他往桌底下拽。",
+      "next": "ch5-unrest-resolve__h6"
+    },
+    {
+      "id": "ch5-unrest-resolve__h6",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiVendor",
+      "text": "你早买了六十年了！还买！你撑不死谁撑死！",
+      "next": "ch5-unrest-resolve__h7"
+    },
+    {
+      "id": "ch5-unrest-resolve__h7",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "小武，他被他自己的影子缠住了！",
+      "next": "ch5-unrest-resolve__h8"
+    },
+    {
+      "id": "ch5-unrest-resolve__h8",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "卖岁的孩子比谁都快，从怀里掏出粒豆大的岁光，跑过去一把塞进他嘴里。",
+      "next": "ch5-unrest-resolve__h9"
+    },
+    {
+      "id": "ch5-unrest-resolve__h9",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "吃下去！闭嘴嚼！",
+      "next": "ch5-unrest-resolve__h10"
+    },
+    {
+      "id": "ch5-unrest-resolve__h10",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "那老影子像被针扎了一下，缠着的木牌哗啦啦松了一地。锦袍男人瘫在地上，胸口剧烈起伏，直勾勾看着救他的小孩。",
+      "next": "ch5-unrest-resolve__h11"
+    },
+    {
+      "id": "ch5-unrest-resolve__h11",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "greedGuest",
+      "text": "你……你给我吃的？你不图我岁？",
+      "next": "ch5-unrest-resolve__h12"
+    },
+    {
+      "id": "ch5-unrest-resolve__h12",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "谁说不图？先记账上。",
+      "next": "ch5-unrest-resolve__h13"
+    },
+    {
+      "id": "ch5-unrest-resolve__h13",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "孩子蹲下去捡滚到他脚边的木牌，拍拍灰摞好。那男人忽然伸手抓住小武的袖口，抓得很紧，眼神清醒得吓人。",
+      "next": "ch5-unrest-resolve__h14"
+    },
+    {
+      "id": "ch5-unrest-resolve__h14",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "greedGuest",
+      "text": "小哥，你们是不是要上山？上天都峰？",
+      "next": "ch5-unrest-resolve__h15"
+    },
+    {
+      "id": "ch5-unrest-resolve__h15",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "……你怎么知道？",
+      "next": "ch5-unrest-resolve__h16"
+    },
+    {
+      "id": "ch5-unrest-resolve__h16",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "greedGuest",
+      "text": "观后那口井！你把耳朵贴那井沿上听听，能听见门底的水声！我买过观里下来的岁，我听过的！",
+      "next": "ch5-unrest-resolve__h17"
+    },
+    {
+      "id": "ch5-unrest-resolve__h17",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "greedGuest",
+      "text": "门底那个位置不是人去享福的！轮到了就得有人拿命去站，管你愿不愿意……小哥，你上去要是路过井边，帮我听听里头的风还是不是咸的。",
+      "next": "ch5-unrest-resolve__h18"
+    },
+    {
+      "id": "ch5-unrest-resolve__h18",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "话刚说完，他眼皮一翻，那股机灵劲儿又没了，松开手缩回去护他的木牌。",
+      "next": "ch5-unrest-resolve__h19"
+    },
+    {
+      "id": "ch5-unrest-resolve__h19",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "喂，把话说完！",
+      "next": "ch5-unrest-resolve__h20"
+    },
+    {
+      "id": "ch5-unrest-resolve__h20",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "别摇他啦，他这点明白劲儿用完啦。",
+      "next": "ch5-unrest-resolve__h21"
+    },
+    {
+      "id": "ch5-unrest-resolve__h21",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "远处一串铜铃响了一声。摊主们像听惯了似的，叹口气，开始低头收摊上的木牌。",
+      "next": "ch5-unrest-resolve__h22"
+    },
+    {
+      "id": "ch5-unrest-resolve__h22",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "这就要收摊了？",
+      "next": "ch5-unrest-resolve__h23"
+    },
+    {
+      "id": "ch5-unrest-resolve__h23",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "快了。等会儿云一上来，这儿就全没啦。明儿晚上再出来，可就不是这条街喽。",
+      "next": null
+    },
+    {
+      "id": "ch5-unrest-busy",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiVendor",
+      "text": "小祖宗，这时候别聊了！小妖又奔箱子去了！",
+      "next": null
+    },
+    {
+      "id": "ch5-half-soup",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "食街汤摊底下只剩最后一块炭。摊主拿勺把锅底刮了刮，凑出半碗热汤倒进粗瓷碗里，往小武手里一塞。",
+      "next": "ch5-half-soup__h2",
+      "set": {
+        "CH05_soup_shared": true
+      }
+    },
+    {
+      "id": "ch5-half-soup__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiVendor",
+      "text": "喝了吧，收摊了卖不成。不要钱，白送的。",
+      "next": "ch5-half-soup__h3"
+    },
+    {
+      "id": "ch5-half-soup__h3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "……真不要钱？",
+      "next": "ch5-half-soup__h4"
+    },
+    {
+      "id": "ch5-half-soup__h4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiVendor",
+      "text": "怕有毒啊？喝完把碗搁车上就行。",
+      "next": "ch5-half-soup__h5"
+    },
+    {
+      "id": "ch5-half-soup__h5",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "汤热乎乎的，就飘着两片菜叶。小武吹了吹，递给晚宁。",
+      "next": "ch5-half-soup__h6"
+    },
+    {
+      "id": "ch5-half-soup__h6",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "你晚上光顾着跑了，一口东西没进嘴。喝点。",
+      "next": "ch5-half-soup__h7"
+    },
+    {
+      "id": "ch5-half-soup__h7",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你不也没吃？",
+      "next": "ch5-half-soup__h8"
+    },
+    {
+      "id": "ch5-half-soup__h8",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "晚宁接过去喝了两口，又把碗推回来。小武把剩下的喝干净。青芜在旁边看，从自己兜里摸出半块压扁的干粮，掰了一小角搁在碗沿上。",
+      "next": "ch5-half-soup__h9"
+    },
+    {
+      "id": "ch5-half-soup__h9",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "蘸点儿汤吃，不然饿。",
+      "next": "ch5-half-soup__h10"
+    },
+    {
+      "id": "ch5-half-soup__h10",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "她说完就去帮摊主摞凳子了。晚宁瞅了她背影一眼，小声跟了一句。",
+      "next": "ch5-half-soup__h11"
+    },
+    {
+      "id": "ch5-half-soup__h11",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "……走吧，云上来了，凉。",
+      "next": null
+    },
+    {
+      "id": "ch5-hot-soup-daily",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "大锅汤熬得清亮，飘着两片青菜叶。摊主揭开锅盖搅了搅，白汽冒上来。",
+      "next": "ch5-hot-soup-daily__h2"
+    },
+    {
+      "id": "ch5-hot-soup-daily__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiVendor",
+      "text": "来一碗？便宜，不要你的岁——把你今天头一件想不起来的小事儿告诉我就行。",
+      "next": "ch5-hot-soup-daily__h3"
+    },
+    {
+      "id": "ch5-hot-soup-daily__h3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "我要是真告诉你了，是不是就把那件事忘了？",
+      "next": "ch5-hot-soup-daily__h4"
+    },
+    {
+      "id": "ch5-hot-soup-daily__h4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiVendor",
+      "text": "哎，明白人。那你还喝不？",
+      "next": "ch5-hot-soup-daily__h5"
+    },
+    {
+      "id": "ch5-hot-soup-daily__h5",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "不喝了。",
+      "next": "ch5-hot-soup-daily__h6"
+    },
+    {
+      "id": "ch5-hot-soup-daily__h6",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiVendor",
+      "text": "不喝拉倒，省得你们说汤里兑了迷魂汤。",
+      "next": null
+    },
+    {
+      "id": "ch5-soup-clue",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "汤摊老板听他们一提“小陶罐”和“七岁”，拿勺子指了指食街角落那张小桌。",
+      "next": "ch5-soup-clue__h2",
+      "set": {
+        "CH05_clue_soup": true
+      }
+    },
+    {
+      "id": "ch5-soup-clue__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "hotSoupBoss",
+      "text": "刚才那个穿得花里胡哨的客官就坐那儿！怀里抱个黑陶罐，神神叨叨的，嘴里老念叨“七岁、七岁”。",
+      "next": "ch5-soup-clue__h3"
+    },
+    {
+      "id": "ch5-soup-clue__h3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "hotSoupBoss",
+      "text": "我给他舀了碗热汤，他一口不碰，就搁在鼻子底下闻，闻得汤都凉透了。后来不是闹岁签嘛，把他吓得抱起罐子就往无名巷那头跑。",
+      "next": "ch5-soup-clue__h4"
+    },
+    {
+      "id": "ch5-soup-clue__h4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "他跑了以后落下东西没？",
+      "next": "ch5-soup-clue__h5"
+    },
+    {
+      "id": "ch5-soup-clue__h5",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "hotSoupBoss",
+      "text": "桌底下有一截红绳头，还有碎纸，我没扫呢，你们要就自己看去。哎别碰我凳子腿！",
+      "next": null
+    },
+    {
+      "id": "ch5-hot-soup-alt-daily",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "hotSoupBoss",
+      "text": "喝汤后边排队！哎你那碗别端走，那块肉是人家先点的！",
+      "next": "ch5-hot-soup-alt-daily__h2"
+    },
+    {
+      "id": "ch5-hot-soup-alt-daily__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "hotSoupBoss",
+      "text": "……咋了小哥，你盯着我锅看啥，要喝就说，别老跟做贼似的。",
+      "next": null
+    },
+    {
+      "id": "ch5-exit-stele",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "北口石阶边上埋着半块旧石碑，字口被苔封住了一半，露出「天都峰」三个字。",
+      "next": "ch5-exit-stele__h2"
+    },
+    {
+      "id": "ch5-exit-stele__h2",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "上去就是云海长路，顺着长路再往上去就是天都观。",
+      "next": "ch5-exit-stele__h3"
+    },
+    {
+      "id": "ch5-exit-stele__h3",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "那进了观就能找到晚姝姐姐了吗？",
+      "next": "ch5-exit-stele__h4"
+    },
+    {
+      "id": "ch5-exit-stele__h4",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "哪有那么容易。……咱们还没在夜市问完的话，现在回去问也来得及；要是没啥问的，从北口直接上去就行。",
+      "next": null
+    },
+    {
+      "id": "ch5-leave-epilogue",
+      "scene": "ch6-cloudroad",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "石阶一级比一级高，风把台阶缝里的云吹得一缕一缕的。走上半山回头望，夜市刚才还在底下的灯，全不见了。",
+      "next": "ch5-leave-epilogue__h2",
+      "set": {
+        "CH05_leave_epilogue_played": true,
+        "CH05_blackfog_seen": true,
+        "CH05_market_closed": true
+      }
+    },
+    {
+      "id": "ch5-leave-epilogue__h2",
+      "scene": "ch6-cloudroad",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "……就这么一会儿功夫，全让云盖住了。",
+      "next": "ch5-leave-epilogue__h3"
+    },
+    {
+      "id": "ch5-leave-epilogue__h3",
+      "scene": "ch6-cloudroad",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "连那块大木牌坊都没了。",
+      "next": "ch5-leave-epilogue__h4"
+    },
+    {
+      "id": "ch5-leave-epilogue__h4",
+      "scene": "ch6-cloudroad",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "云海平平整整铺在脚下，白茫茫一片，好像昨夜那条热热闹闹的五条街压根没在这儿存在过。",
+      "next": "ch5-leave-epilogue__h5"
+    },
+    {
+      "id": "ch5-leave-epilogue__h5",
+      "scene": "ch6-cloudroad",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小武掌心那道山纹猛地一凉，像被冰碴子点了一下。他霍地回头。",
+      "next": "ch5-leave-epilogue__h6"
+    },
+    {
+      "id": "ch5-leave-epilogue__h6",
+      "scene": "ch6-cloudroad",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "……谁？",
+      "next": "ch5-leave-epilogue__h7"
+    },
+    {
+      "id": "ch5-leave-epilogue__h7",
+      "scene": "ch6-cloudroad",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "旁边山道凹进去的一块石影里，有一缕黑雾贴在那儿。跟周围的云雾不是一个颜色，黑得很沉。就那么停了一下，散了。",
+      "next": "ch5-leave-epilogue__h8"
+    },
+    {
+      "id": "ch5-leave-epilogue__h8",
+      "scene": "ch6-cloudroad",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "小武？你看啥呢？",
+      "next": "ch5-leave-epilogue__h9"
+    },
+    {
+      "id": "ch5-leave-epilogue__h9",
+      "scene": "ch6-cloudroad",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "刚那儿有团黑雾。跟仙使的金光不一样，也不是村里的雾。",
+      "next": "ch5-leave-epilogue__h10"
+    },
+    {
+      "id": "ch5-leave-epilogue__h10",
+      "scene": "ch6-cloudroad",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "我啥也没瞧见……就是突然冷了半截。",
+      "next": "ch5-leave-epilogue__h11"
+    },
+    {
+      "id": "ch5-leave-epilogue__h11",
+      "scene": "ch6-cloudroad",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "算了，先走。跟上山要紧，别在这风口站着。",
+      "next": "ch5-leave-epilogue__h12"
+    },
+    {
+      "id": "ch5-leave-epilogue__h12",
+      "scene": "ch6-cloudroad",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "再往上转个弯，云里露出一块山石，刻着「天都峰」三个字，上头隐隐看得见道观的飞檐。",
+      "next": "ch5-leave-epilogue__h13"
+    },
+    {
+      "id": "ch5-leave-epilogue__h13",
+      "scene": "ch6-cloudroad",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "到了天都峰地界了。",
+      "next": "ch5-leave-epilogue__h14"
+    },
+    {
+      "id": "ch5-leave-epilogue__h14",
+      "scene": "ch6-cloudroad",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "小武，我跟你说句正经的。待会儿进观，要是有人出来迎接，说话客客气气的，你别一听人家客气就啥都答应。",
+      "next": "ch5-leave-epilogue__h15"
+    },
+    {
+      "id": "ch5-leave-epilogue__h15",
+      "scene": "ch6-cloudroad",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "我知道。",
+      "next": "ch5-leave-epilogue__h16"
+    },
+    {
+      "id": "ch5-leave-epilogue__h16",
+      "scene": "ch6-cloudroad",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "还有，别人要喊你名字、让你应一声、或者画个押，你先别应。姐姐信末尾那句话咋说的来着——“莫要替谁应名”。",
+      "next": "ch5-leave-epilogue__h17"
+    },
+    {
+      "id": "ch5-leave-epilogue__h17",
+      "scene": "ch6-cloudroad",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "莫要替谁应名。记住了。",
+      "next": "ch5-leave-epilogue__h18"
+    },
+    {
+      "id": "ch5-leave-epilogue__h18",
+      "scene": "ch6-cloudroad",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "我也记住，我也不乱答应。",
+      "next": "ch5-leave-epilogue__h19"
+    },
+    {
+      "id": "ch5-leave-epilogue__h19",
+      "scene": "ch6-cloudroad",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "那就走。上去看看他们葫芦里卖的什么药。",
+      "next": "ch5-leave-epilogue__h20"
+    },
+    {
+      "id": "ch5-leave-epilogue__h20",
+      "scene": "ch6-cloudroad",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "第五程 · 云海夜市 完",
+      "next": null
+    },
+    {
+      "id": "ch5-tag-pile",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "地上堆了一人多高的碎木牌，像没人要的柴禾。抽出来一块看，有的只刻了个偏旁，有的写了半笔就断了。",
+      "next": "ch5-tag-pile__h2"
+    },
+    {
+      "id": "ch5-tag-pile__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "这块底下怎么烧焦了？……半拉“灯”字。",
+      "next": "ch5-tag-pile__h3"
+    },
+    {
+      "id": "ch5-tag-pile__h3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "放下吧，万一是人家还指望着的东西呢。",
+      "next": null
+    },
+    {
+      "id": "ch5-empty-stall",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "空摊上压着一块木牌，正面只刻了一个「等」字，底下光溜溜的没有名字。牌角压着三枚黑铜钱。",
+      "next": "ch5-empty-stall__h2"
+    },
+    {
+      "id": "ch5-empty-stall__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "就一个字，也不写等谁。",
+      "next": null
+    },
+    {
+      "id": "ch5-orphan-sui",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "木板缝里卡着一小团光，暗得快看不见了。小武拿指尖轻轻一碰——",
+      "next": "ch5-orphan-sui__h2",
+      "set": {
+        "CH05_touched_orphan_sui": true
+      }
+    },
+    {
+      "id": "ch5-orphan-sui__h2",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "眼前晃了一下：一双沾干泥的布鞋，一扇半开的柴门，灶台上放着一碗冒热气的汤。有人在门里喊：“回来啦？饭在锅里。”",
+      "next": "ch5-orphan-sui__h3"
+    },
+    {
+      "id": "ch5-orphan-sui__h3",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "光灭了，手指头只剩一点热乎劲儿。",
+      "next": "ch5-orphan-sui__h4"
+    },
+    {
+      "id": "ch5-orphan-sui__h4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "……谁家的日子掉这儿了。",
+      "next": null
+    },
+    {
+      "id": "ch5-orphan-sui-again",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "那道缝已经空了，风从缝里吹过去。",
+      "next": null
+    },
+    {
+      "id": "ch5-red-string",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "婆婆摊脚边的灰里落着一截断红绳，断口毛毛糙糙，是硬扯断的。绳里掺着红纸丝，跟封罐口的那种绳一样。",
+      "next": "ch5-red-string__h2",
+      "set": {
+        "CH05_clue_string": true
+      }
+    },
+    {
+      "id": "ch5-red-string__h2",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "绳在这儿，罐子没了。捡的时候挺着急啊。",
+      "next": null
+    },
+    {
+      "id": "ch5-red-string-again",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "断红绳已经收起来了，砖缝里还留着几点红纸屑。",
+      "next": null
+    },
+    {
+      "id": "ch5-jar-lid",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "月洞门里侧砖缝里卡着一只陶罐盖，边儿磕掉了一小块。翻过来一看，盖里头用炭画着个歪脑袋小人，旁边一个老大的「七」字。",
+      "next": "ch5-jar-lid__h2",
+      "set": {
+        "CH05_clue_lid": true
+      }
+    },
+    {
+      "id": "ch5-jar-lid__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "小孩子自己画的。这就是婆婆丢的那只罐子的盖儿！",
+      "next": "ch5-jar-lid__h3"
+    },
+    {
+      "id": "ch5-jar-lid__h3",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "盖子旁边散着几片撕碎的岁签纸，上面断断续续写着字。",
+      "next": "ch5-jar-lid__h4"
+    },
+    {
+      "id": "ch5-jar-lid__h4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "这片写的啥……“还想再看她一眼”？怪了，婆婆不是说她孙子早没了吗——这可能是别人掉的纸。",
+      "next": null
+    },
+    {
+      "id": "ch5-jar-lid-again",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "砖缝里空了，就剩两片湿纸屑贴在泥上。",
+      "next": null
+    },
+    {
+      "id": "ch5-letter-look",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "摊子上挂满了信封，风一吹哗啦啦响。有的写着地址没写名，有的干脆一个字都没有。",
+      "next": "ch5-letter-look__h2"
+    },
+    {
+      "id": "ch5-letter-look__h2",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "paperVendor",
+      "text": "没寄出去的信。换一封？拿你一句憋在肚里没说的话换。",
+      "next": "ch5-letter-look__h3"
+    },
+    {
+      "id": "ch5-letter-look__h3",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "不换。",
+      "next": "ch5-letter-look__h4"
+    },
+    {
+      "id": "ch5-letter-look__h4",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "paperVendor",
+      "text": "不换好。话憋在肚里顶多是难受，换出来贴在别人墙上才堵得慌。",
+      "next": "ch5-letter-hub"
+    },
+    {
+      "id": "ch5-letter-read",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小武随手从架子上抽了封最薄的，封口没粘。他抽出纸看了两行，声音低下来。",
+      "next": "ch5-letter-read__h2",
+      "set": {
+        "CH05_unsent_read": true
+      }
+    },
+    {
+      "id": "ch5-letter-read__h2",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "“娘，天冷了别等我。我在外头吃上饭了，顿顿有肉。”",
+      "next": "ch5-letter-read__h3"
+    },
+    {
+      "id": "ch5-letter-read__h3",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "信封落款处只有个歪歪扭扭的“狗儿”，地址写了一半：余家村，后面没了。",
+      "next": "ch5-letter-read__h4"
+    },
+    {
+      "id": "ch5-letter-read__h4",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "……余家庄多的是，上哪儿找去。",
+      "next": "ch5-letter-read__h5"
+    },
+    {
+      "id": "ch5-letter-read__h5",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "paperVendor",
+      "text": "你念了一遍，这信就算出门喽。不用你给钱，下回来给我讲讲外头雪下得大不大就行。",
+      "next": "ch5-letter-hub"
+    },
+    {
+      "id": "ch5-letter-ask",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "paperVendor",
+      "text": "没人换的，铜铃一响全收进麻袋，倒在山后头崖底下去。",
+      "next": "ch5-letter-ask__h2"
+    },
+    {
+      "id": "ch5-letter-ask__h2",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "扔了？",
+      "next": "ch5-letter-ask__h3"
+    },
+    {
+      "id": "ch5-letter-ask__h3",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "paperVendor",
+      "text": "嗨，风大，纸片儿轻，十张里总有两张能飘回来挂在人房檐上。有个念想总比烂在肚里强。",
+      "next": "ch5-letter-hub"
+    },
+    {
+      "id": "ch5-painting-1",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "画摊上挂着三幅没题字的水墨画。一幅画了半座山，上半截空着；一幅画个人，只画了半边肩膀和一只伸出来的手；还有一幅画盏灯，灯芯点得通红。",
+      "next": "ch5-painting-1__h2",
+      "set": {
+        "CH05_painting_gift": true
+      }
+    },
+    {
+      "id": "ch5-painting-1__h2",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "paperVendor",
+      "text": "便宜处理喽。拿你个没做完的梦来换。",
+      "next": "ch5-painting-1__h3"
+    },
+    {
+      "id": "ch5-painting-1__h3",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "……这画里的手，为啥不画完呀？",
+      "next": "ch5-painting-1__h4"
+    },
+    {
+      "id": "ch5-painting-1__h4",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "paperVendor",
+      "text": "画画的人画到一半不想画了，纸都替他委屈。",
+      "next": "ch5-painting-1__h5"
+    },
+    {
+      "id": "ch5-painting-1__h5",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "没画完也没啥。后头缺哪儿，自己拿笔补上不就行啦。",
+      "next": "ch5-painting-1__h6"
+    },
+    {
+      "id": "ch5-painting-1__h6",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "摊主愣了愣，忽然乐了，伸手把那幅半个人卷起来递给她。",
+      "next": "ch5-painting-1__h7"
+    },
+    {
+      "id": "ch5-painting-1__h7",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "paperVendor",
+      "text": "成！冲你这句话，这张白送你。不收梦！",
+      "next": "ch5-painting-1__h8"
+    },
+    {
+      "id": "ch5-painting-1__h8",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "真白送？",
+      "next": "ch5-painting-1__h9"
+    },
+    {
+      "id": "ch5-painting-1__h9",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "paperVendor",
+      "text": "白送！我那梦留着还得自己做梦呢。",
+      "next": "ch5-painting-1__h10"
+    },
+    {
+      "id": "ch5-painting-1__h10",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "青芜抱着画卷，宝贝似的塞进布囊里。",
+      "next": null
+    },
+    {
+      "id": "ch5-painting-again",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "paperVendor",
+      "text": "画收好喽，别叫雨泡了。想添啥颜色的笔，下回来我送你一管。",
+      "next": null
+    },
+    {
+      "id": "ch5-view-b-cloud",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "木台外头就是云海，白得晃眼。天都峰尖顶就在前头云上露着，看着近，走过去还得爬老高。",
+      "next": null
+    },
+    {
+      "id": "ch5-look-back",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "站这儿往回看，岁街的灯挤成一条金线；再往前就是去天都峰的石阶。",
+      "next": null
+    },
+    {
+      "id": "ch5-amb-sui-cry",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "街角蹲着个人，刚吃了口换回来的岁，先是哭，哭得鼻涕一把泪一把，哭了两声又嘿嘿笑起来。笑完一抹脸站起来，跑了。",
+      "next": "ch5-amb-sui-cry__h2"
+    },
+    {
+      "id": "ch5-amb-sui-cry__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "……这人怕是吃坏了。",
+      "next": null
+    },
+    {
+      "id": "ch5-amb-sui-shadow",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "摊子后头立着道浅浅的人影，像替摊主看摊。摊主吆喝生意，头都不往那边回。",
+      "next": "ch5-amb-sui-shadow__h2"
+    },
+    {
+      "id": "ch5-amb-sui-shadow__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "那是他家里人？",
+      "next": "ch5-amb-sui-shadow__h3"
+    },
+    {
+      "id": "ch5-amb-sui-shadow__h3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "你看那影子是虚的。走，别多看。",
+      "next": null
+    },
+    {
+      "id": "ch5-amb-lamp-empty",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "墙上挂着一排空灯笼，里面都没火。风一吹，空纸壳咕噜噜打转。",
+      "next": "ch5-amb-lamp-empty__h2"
+    },
+    {
+      "id": "ch5-amb-lamp-empty__h2",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "paperVendor",
+      "text": "哎别碰那些！那是给人留的空灯。保不齐哪天谁回来，得有盏灯能点啊。",
+      "next": null
+    },
+    {
+      "id": "ch5-amb-soup-home",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小摊一锅汤只给客人舀一小勺。那客人捧着碗吹了半天，才舍得抿一口。",
+      "next": "ch5-amb-soup-home__h2"
+    },
+    {
+      "id": "ch5-amb-soup-home__h2",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "hotSoupBoss",
+      "text": "急啥，慢点喝！喝饱了就不想家了，味儿淡点正好。",
+      "next": null
+    },
+    {
+      "id": "ch5-granny-open",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "灯街最里头挂了一排旧灯笼。摊后坐着个婆婆，眯缝着眼，手里拿块绒布擦灯罩，脚边放着几个瓶瓶罐罐。",
+      "next": "ch5-granny-open__h2",
+      "set": {
+        "CH05_side_seven": "open",
+        "CH05_lamp_borrowed": true
+      },
+      "give": [
+        "dreamLamp"
+      ]
+    },
+    {
+      "id": "ch5-granny-open__h2",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampGranny",
+      "text": "站住！哪个毛孩子乱闯？灯油不要钱啊，离我灯远点！",
+      "next": "ch5-granny-open__h3"
+    },
+    {
+      "id": "ch5-granny-open__h3",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "婆婆，我们打听点事——",
+      "next": "ch5-granny-open__h4"
+    },
+    {
+      "id": "ch5-granny-open__h4",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampGranny",
+      "text": "打听事先站那儿别动。……你这后生，身上味儿不对啊。",
+      "next": "ch5-granny-open__h5"
+    },
+    {
+      "id": "ch5-granny-open__h5",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "她放下绒布，从摊上摸过一盏小灯点着，颤巍巍举到小武脚底下照了照。",
+      "next": "ch5-granny-open__h6"
+    },
+    {
+      "id": "ch5-granny-open__h6",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampGranny",
+      "text": "缺了一块。山拿走的吧？被山收过东西的人，灯下影子缺角。",
+      "next": "ch5-granny-open__h7"
+    },
+    {
+      "id": "ch5-granny-open__h7",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "……婆婆好眼力。",
+      "next": "ch5-granny-open__h8"
+    },
+    {
+      "id": "ch5-granny-open__h8",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampGranny",
+      "text": "还有股子苦药味，外头道士给你的土丸子吧？药能止疼，糊弄不了我这灯。缺了多少照一照全现形。",
+      "next": "ch5-granny-open__h9"
+    },
+    {
+      "id": "ch5-granny-open__h9",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "她把灯放下，顺手往摊子底下摸，摸了一下，又摸了一下。手忽然停住。",
+      "next": "ch5-granny-open__h10"
+    },
+    {
+      "id": "ch5-granny-open__h10",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampGranny",
+      "text": "咦？……我罐子呢？",
+      "next": "ch5-granny-open__h11"
+    },
+    {
+      "id": "ch5-granny-open__h11",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "婆婆您找啥？",
+      "next": "ch5-granny-open__h12"
+    },
+    {
+      "id": "ch5-granny-open__h12",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampGranny",
+      "text": "罐儿！我搁脚边的黑陶罐！我孙儿七岁那会儿留下的一点岁，我拿红绳封了三道封在罐里的！咋没了？！",
+      "next": "ch5-granny-open__h13"
+    },
+    {
+      "id": "ch5-granny-open__h13",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "她两只手在地上乱摸，摸到摊腿撞得直晃，晚宁赶紧上去扶住她胳膊。",
+      "next": "ch5-granny-open__h14"
+    },
+    {
+      "id": "ch5-granny-open__h14",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "婆婆您别急！昨晚谁挨您摊近？",
+      "next": "ch5-granny-open__h15"
+    },
+    {
+      "id": "ch5-granny-open__h15",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampGranny",
+      "text": "昨晚……贪寿那个老东西在我摊前转了三圈！一会儿说要买灯，一会儿说拿岁跟我换岁！我那点灯油天天省着用，偏那晚灭了半盏，他走后我就觉着脚边空……好哇，偷到老婆子头上来了！",
+      "next": "ch5-granny-open__h16"
+    },
+    {
+      "id": "ch5-granny-open__h16",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampGranny",
+      "text": "你们去给我找！食街后头那一片他常去！把这个罐子给我找回来！",
+      "next": "ch5-granny-open__h17"
+    },
+    {
+      "id": "ch5-granny-open__h17",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "她从摊上摸下一盏最小的灯塞到小武怀里，灯罩上贴了几片褪色的纸花。",
+      "next": "ch5-granny-open__h18"
+    },
+    {
+      "id": "ch5-granny-open__h18",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampGranny",
+      "text": "这灯借你们照路，别给我摔了！罐子找回来，灯归你们；找不回来……灯也得还我！——哎，找不回来就留着照路吧，便宜你们了！",
+      "next": null
+    },
+    {
+      "id": "ch5-granny-remind",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampGranny",
+      "text": "还没找着？唉，指望你们几个外乡人……我脚边那截断红绳看见了没？不是扎灯笼的绳！",
+      "next": "ch5-granny-remind__h2"
+    },
+    {
+      "id": "ch5-granny-remind__h2",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampGranny",
+      "text": "再去食街问那帮卖汤的，那老东西馋热汤味儿。无名巷口破砖烂瓦也多，踢一脚看看罐盖是不是卡砖缝里了！",
+      "next": "ch5-granny-remind-menu"
+    },
+    {
+      "id": "ch5-granny-lamp-tips",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampGranny",
+      "text": "笨小子，灯要这么使——点着了递到他眼前去，照他的眼，照他后头那道老影子！",
+      "next": "ch5-granny-lamp-tips__h2"
+    },
+    {
+      "id": "ch5-granny-lamp-tips__h2",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampGranny",
+      "text": "他要还有点人心，看见灯里那点旧日子自己就软了。要是还死皮赖脸不放……你就拿刀去砍他影子上那些木牌链子！",
+      "next": "ch5-granny-lamp-tips__h3"
+    },
+    {
+      "id": "ch5-granny-lamp-tips__h3",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "砍链子的时候不能伤他本人？",
+      "next": "ch5-granny-lamp-tips__h4"
+    },
+    {
+      "id": "ch5-granny-lamp-tips__h4",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampGranny",
+      "text": "废话！伤了他本人，市里的规矩先劈了你！",
+      "next": "ch5-granny-remind-menu"
+    },
+    {
+      "id": "ch5-granny-done",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小武把小陶罐递回婆婆手里。婆婆两只手死死抱住，先摸了摸封口红绳断没断，又把罐口凑到耳朵边上听了听。",
+      "next": "ch5-granny-done__h2",
+      "set": {
+        "CH05_side_seven": "done",
+        "CH05_side_greed": "done",
+        "CH05_lamp_borrowed": true
+      },
+      "give": [
+        "dreamLamp"
+      ]
+    },
+    {
+      "id": "ch5-granny-done__h2",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampGranny",
+      "text": "……是它。它还在里面，一点没短。",
+      "next": "ch5-granny-done__h3"
+    },
+    {
+      "id": "ch5-granny-done__h3",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "她摸着罐盖上那个歪歪扭扭的小人，半天没说话。",
+      "next": "ch5-granny-done__h4"
+    },
+    {
+      "id": "ch5-granny-done__h4",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampGranny",
+      "text": "这罐儿是那年我自己捏的。他七岁，刚会满院子跑，喊我奶奶，抢着要拿笔，就在盖儿上画了这么个小人。后来人没了……就剩这点东西了。",
+      "next": "ch5-granny-done__h5"
+    },
+    {
+      "id": "ch5-granny-done__h5",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "婆婆……",
+      "next": "ch5-granny-done__h6"
+    },
+    {
+      "id": "ch5-granny-done__h6",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampGranny",
+      "text": "回来就好，回来就好。老婆子没哭，风迷眼了。",
+      "next": "ch5-granny-done__h7"
+    },
+    {
+      "id": "ch5-granny-done__h7",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "她嘴上这么说，拿手背在眼角抹了一把。接着摸索着从摊子底下拿出一根细灯芯，塞进先前借给小武那盏灯里。",
+      "next": "ch5-granny-done__h8"
+    },
+    {
+      "id": "ch5-granny-done__h8",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampGranny",
+      "text": "拿着。先前借你们的这盏灯，归你们啦。里头这根新芯是我泡过灯油的，耐烧。",
+      "next": "ch5-granny-done__h9"
+    },
+    {
+      "id": "ch5-granny-done__h9",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "谢谢婆婆。这灯到底照啥？",
+      "next": "ch5-granny-done__h10"
+    },
+    {
+      "id": "ch5-granny-done__h10",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampGranny",
+      "text": "照路它照不亮，打架也不能当板砖使。就是天黑的时候点着，能让你想起点高兴事儿——真到哪天连高兴事儿都想不起来了，好歹灯还亮着。",
+      "next": "ch5-granny-done__h11"
+    },
+    {
+      "id": "ch5-granny-done__h11",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "谢谢婆婆！我会好好收着的。",
+      "next": "ch5-granny-done__h12"
+    },
+    {
+      "id": "ch5-granny-done__h12",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampGranny",
+      "text": "哎，小丫头嘴甜。走吧走吧，别在这儿碍我做生意。……慢点下台阶！",
+      "next": null
+    },
+    {
+      "id": "ch5-granny-after",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampGranny",
+      "text": "那老糊涂这会儿在我边儿上坐着喝汤呢，一句话也不犟。你说早这样多好，非得丢了半条魂才晓得坐下吃饭。",
+      "next": "ch5-granny-after__h2"
+    },
+    {
+      "id": "ch5-granny-after__h2",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampGranny",
+      "text": "你们也要上山？去吧，记得回来。外头再好，不如家里有口热汤。",
+      "next": null
+    },
+    {
+      "id": "ch5-greed-greet",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小桌边坐着个穿旧锦袍的男人，桌上摊了一堆木牌。他低着头数牌，数到十几就乱，乱了从头再数。",
+      "next": "ch5-greed-greet__h2",
+      "set": {
+        "CH05_side_greed": "open"
+      }
+    },
+    {
+      "id": "ch5-greed-greet__h2",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "喂，跟你说话呢。买这么多岁，图啥呀？",
+      "next": "ch5-greed-greet__h3"
+    },
+    {
+      "id": "ch5-greed-greet__h3",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "greedGuest",
+      "text": "买寿呗。多活一年是一年，谁不想多活？",
+      "next": "ch5-greed-greet__h4"
+    },
+    {
+      "id": "ch5-greed-greet__h4",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "多活了干嘛？",
+      "next": "ch5-greed-greet__h5"
+    },
+    {
+      "id": "ch5-greed-greet__h5",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "greedGuest",
+      "text": "多活……多活就能接着买啊。你怎么净问傻话？",
+      "next": "ch5-greed-greet__h6"
+    },
+    {
+      "id": "ch5-greed-greet__h6",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "他这是绕进去了。",
+      "next": "ch5-greed-greet__h7"
+    },
+    {
+      "id": "ch5-greed-greet__h7",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "greedGuest",
+      "text": "你才绕进去了！我买这些花了大价钱的！我把我当年攒的铜板、后来把家里的地都卖了！你们知道啥！",
+      "next": "ch5-greed-greet__h8"
+    },
+    {
+      "id": "ch5-greed-greet__h8",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他嚷嚷到一半，忽然卡住，低头看手里那块木牌。牌上空的，一个字都没刻。",
+      "next": "ch5-greed-greet__h9"
+    },
+    {
+      "id": "ch5-greed-greet__h9",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "greedGuest",
+      "text": "……咦。这块牌怎么是空的？卖给我的那个人呢？",
+      "next": "ch5-greed-greet__h10"
+    },
+    {
+      "id": "ch5-greed-greet__h10",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "你最想拿命换回来的是哪一年？想起来没？",
+      "next": "ch5-greed-greet__h11"
+    },
+    {
+      "id": "ch5-greed-greet__h11",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "greedGuest",
+      "text": "哪一年……我明明记得是有一年特别要紧……非买不可……",
+      "next": "ch5-greed-greet__h12"
+    },
+    {
+      "id": "ch5-greed-greet__h12",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "greedGuest",
+      "text": "咋想不起来了？完了，不能想不起来啊！花那么多钱买的，想不起来不就白买了！",
+      "next": "ch5-greed-choice"
+    },
+    {
+      "id": "ch5-greed-confront",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "greedGuest",
+      "text": "别碰！这是我的罐子！——咦，我的罐儿呢？我明明抱在怀里的！",
+      "next": "ch5-greed-confront__h2",
+      "set": {
+        "CH05_side_greed": "open"
+      }
+    },
+    {
+      "id": "ch5-greed-confront__h2",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "罐子跑丢了，你心里没数吗？那是灯街掌灯婆婆的“七岁”。",
+      "next": "ch5-greed-confront__h3"
+    },
+    {
+      "id": "ch5-greed-confront__h3",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "greedGuest",
+      "text": "胡说！我给她留了岁在摊上的！我拿两年的“好岁”换她一罐“七岁”，公平买卖！……她那时候点头了的！",
+      "next": "ch5-greed-confront__h4"
+    },
+    {
+      "id": "ch5-greed-confront__h4",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "她点头了？她灯都灭了能看见你递的是啥？",
+      "next": "ch5-greed-confront__h5"
+    },
+    {
+      "id": "ch5-greed-confront__h5",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "greedGuest",
+      "text": "她收了就是同意了！收了我的岁就是我的了！你们这帮人合起伙来欺负我……",
+      "next": "ch5-greed-confront__h6"
+    },
+    {
+      "id": "ch5-greed-confront__h6",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "可你买了这么多，到底是想换回谁呀？",
+      "next": "ch5-greed-confront__h7"
+    },
+    {
+      "id": "ch5-greed-confront__h7",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他抱着空胳膊愣在那儿，嘴巴张了张，半天没挤出字来。",
+      "next": "ch5-greed-confront__h8"
+    },
+    {
+      "id": "ch5-greed-confront__h8",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "greedGuest",
+      "text": "换回……换回……我为啥要买这么多……",
+      "next": "ch5-greed-confront__h9"
+    },
+    {
+      "id": "ch5-greed-confront__h9",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "greedGuest",
+      "text": "不对，我为啥要买？我不能想，一想就疼……",
+      "next": "ch5-greed-choice"
+    },
+    {
+      "id": "ch5-greed-bargain",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "greedGuest",
+      "text": "不拿！谁都不拿！你们也抢，婆婆也抢，他们都来抢我的命！",
+      "next": "ch5-greed-bargain__h2"
+    },
+    {
+      "id": "ch5-greed-bargain__h2",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他一仰脖子，脚底下那道老影子跟着晃了晃，影子里几缕木牌细链哗啦啦响。",
+      "next": "ch5-greed-bargain__h3"
+    },
+    {
+      "id": "ch5-greed-bargain__h3",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "跟他说他听不进去。要么拿婆婆的灯照醒他，要么就得硬砍断他影子上的链子。",
+      "next": "ch5-greed-choice"
+    },
+    {
+      "id": "ch5-greed-lamp-a",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小武把旧梦灯从包里拿出来，搁在桌上。灯芯“啪”地炸了个灯花，亮了。",
+      "next": "ch5-greed-lamp-a__h2",
+      "set": {
+        "CH05_side_greed": "done",
+        "CH05_side_greed_done": true,
+        "CH05_seven_jar_taken": true
+      }
+    },
+    {
+      "id": "ch5-greed-lamp-a__h2",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "光不往外散，就拢成小小一团，照在贪寿客脸上，也照进他背后那道老影子里。",
+      "next": "ch5-greed-lamp-a__h3"
+    },
+    {
+      "id": "ch5-greed-lamp-a__h3",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "greedGuest",
+      "text": "这是啥……咋这么暖和？跟家里灶膛口似的。",
+      "next": "ch5-greed-lamp-a__h4"
+    },
+    {
+      "id": "ch5-greed-lamp-a__h4",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "灯影里慢慢晃出些模糊影子：一间小破屋，灶上坐着锅，门槛上一个小丫头扎俩小辫，回头喊——“爷爷，饭好喽！”",
+      "next": "ch5-greed-lamp-a__h5"
+    },
+    {
+      "id": "ch5-greed-lamp-a__h5",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "greedGuest",
+      "text": "……丫丫？",
+      "next": "ch5-greed-lamp-a__h6"
+    },
+    {
+      "id": "ch5-greed-lamp-a__h6",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他一下站起来，椅子撞翻在地上，他也不扶，眼睛死死盯着那点光，浑身直抖。",
+      "next": "ch5-greed-lamp-a__h7"
+    },
+    {
+      "id": "ch5-greed-lamp-a__h7",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "greedGuest",
+      "text": "我想起来了……那天外头雨大，我担子上差一包糖交不上主顾家，急着冒雨去送，叫她在家等着……桥发了山水，她拿了伞说要接爷爷……我怎么就把她一个人留在家里了？！",
+      "next": "ch5-greed-lamp-a__h8"
+    },
+    {
+      "id": "ch5-greed-lamp-a__h8",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "greedGuest",
+      "text": "她没回来。我没去迎她，我光坐在门槛上等……我后来怕死，我怕我死了没人记得她，我就开始买岁……买了六十年，把她长啥样都买忘了！",
+      "next": "ch5-greed-lamp-a__h9"
+    },
+    {
+      "id": "ch5-greed-lamp-a__h9",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他哭得直抽气，眼泪一串一串往下掉，嘴里翻来覆去就那几句话。晚宁别过脸去，半天没吭声。",
+      "next": "ch5-greed-lamp-a__h10"
+    },
+    {
+      "id": "ch5-greed-lamp-a__h10",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "……那这罐子里的七岁，是别人的孙子。跟丫丫不是一个人。",
+      "next": "ch5-greed-lamp-a__h11"
+    },
+    {
+      "id": "ch5-greed-lamp-a__h11",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "greedGuest",
+      "text": "不是……对，这不是丫丫。",
+      "next": "ch5-greed-lamp-a__h12"
+    },
+    {
+      "id": "ch5-greed-lamp-a__h12",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他像大梦初醒一样低头看脚边那只黑陶罐，罐口还磕裂了一道纹。他伸手摸了摸，又赶紧缩回来，双手把小武推过来的方向往前送了送。",
+      "next": "ch5-greed-lamp-a__h13"
+    },
+    {
+      "id": "ch5-greed-lamp-a__h13",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "greedGuest",
+      "text": "拿走吧。快拿回去还给婆婆。跟她说……老糊涂对不住她，对不住那孩子。我没吃，我真一口都没舍得吃……",
+      "next": "ch5-greed-lamp-a__h14"
+    },
+    {
+      "id": "ch5-greed-lamp-a__h14",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "你看，这样不就吐出来了。",
+      "next": "ch5-greed-lamp-a__h15"
+    },
+    {
+      "id": "ch5-greed-lamp-a__h15",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "卖岁的孩子不知什么时候站在桌角，踮脚往灯里看。贪寿客抹了把脸，看着他，想笑没笑出来。",
+      "next": "ch5-greed-lamp-a__h16"
+    },
+    {
+      "id": "ch5-greed-lamp-a__h16",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "greedGuest",
+      "text": "我这辈子做了那么多买卖……就这一回，东西送出去了，心里头反倒轻快点。",
+      "next": null
+    },
+    {
+      "id": "ch5-greed-battle-start",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小武往前迈了一步，手刚碰到刀柄，贪寿客嗷一嗓子往后蹦起来。",
+      "next": "ch5-greed-battle-start__h2",
+      "set": {
+        "CH05_greed_fight_active": true
+      }
+    },
+    {
+      "id": "ch5-greed-battle-start__h2",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "greedGuest",
+      "text": "要抢啦！你们要跟当年一样抢我的日子！我不给！",
+      "next": "ch5-greed-battle-start__h3"
+    },
+    {
+      "id": "ch5-greed-battle-start__h3",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "轰——他背后那道老影子像吹了气似的猛地立起来，涨成一座黑压压的老怪影，身上挂满岁数牌子和铁黑链，锁链甩在地上把砖缝都砸裂了。",
+      "next": "ch5-greed-battle-start__h4"
+    },
+    {
+      "id": "ch5-greed-battle-start__h4",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "小武小心！影子把贪寿客裹在后头了！",
+      "next": "ch5-greed-battle-start__h5"
+    },
+    {
+      "id": "ch5-greed-battle-start__h5",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "晚宁，看清了——他身边那三只写着“岁”的小妖就是链子的根！",
+      "next": "ch5-greed-battle-start__h6"
+    },
+    {
+      "id": "ch5-greed-battle-start__h6",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "对！先把那三只小妖砍碎，锁链一断影子就护不住他了！还有——别碰贪寿客本人，市里的规矩不饶你！",
+      "next": null
+    },
+    {
+      "id": "ch5-greed-battle-win",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "最后一根锁链崩断，巨大的空影像被抽了骨头一样瘫软下来，哗啦一声散成一地破木牌，风一吹碎纸乱飞。",
+      "next": "ch5-greed-battle-win__h2",
+      "set": {
+        "CH05_greed_fight_active": false,
+        "CH05_side_greed_done": true,
+        "CH05_side_greed": "done",
+        "CH05_seven_jar_taken": true
+      }
+    },
+    {
+      "id": "ch5-greed-battle-win__h2",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "贪寿客从影子底下滚出来，瘫坐在石阶上，浑身湿透似的，大口喘气。过了好半天，他怔怔抬起自己的两只手。",
+      "next": "ch5-greed-battle-win__h3"
+    },
+    {
+      "id": "ch5-greed-battle-win__h3",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "greedGuest",
+      "text": "我这是……在哪儿？我不是在门槛上坐着吗？丫丫呢？",
+      "next": "ch5-greed-battle-win__h4"
+    },
+    {
+      "id": "ch5-greed-battle-win__h4",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "你在这儿买了六十年的岁。全想起来了？",
+      "next": "ch5-greed-battle-win__h5"
+    },
+    {
+      "id": "ch5-greed-battle-win__h5",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "greedGuest",
+      "text": "……想起来了。全想起来了。丫丫那天是出去接我，我答应过她，要等她回来吃饭。",
+      "next": "ch5-greed-battle-win__h6"
+    },
+    {
+      "id": "ch5-greed-battle-win__h6",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他用袖子狠狠抹了一把脸，从怀里掏出那只小陶罐，手还在抖，捧给小武。",
+      "next": "ch5-greed-battle-win__h7"
+    },
+    {
+      "id": "ch5-greed-battle-win__h7",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "greedGuest",
+      "text": "小兄弟，麻烦你，把这个还给灯街那位嫂子。我这辈子对不起两个人，一个找不回来了，这个不能再欠着。",
+      "next": "ch5-greed-battle-win__h8"
+    },
+    {
+      "id": "ch5-greed-battle-win__h8",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你自己好生去喝碗热汤吧。再作践自己，谁也救不了你。",
+      "next": "ch5-greed-battle-win__h9"
+    },
+    {
+      "id": "ch5-greed-battle-win__h9",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "贪寿客点点头，扶着桌子慢慢站起来。地上的影子还是老的，可这回是他自己站在前头，影子跟在他后头了。",
+      "next": null
+    },
+    {
+      "id": "ch5-greed-calm-well",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "贪寿客坐在灯底下，端着碗热汤一小口一小口喝，喝得很香。桌上那些成堆的木牌不见了，只剩一碗汤、两粒炒豆。",
+      "next": "ch5-greed-calm-well__h2",
+      "set": {
+        "CH05_met_greed": true
+      }
+    },
+    {
+      "id": "ch5-greed-calm-well__h2",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "greedGuest",
+      "text": "坐。今儿的汤烫嘴，慢点喝。",
+      "next": "ch5-greed-calm-well__h3"
+    },
+    {
+      "id": "ch5-greed-calm-well__h3",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "你真是……不记得我们这些天找你的事了？",
+      "next": "ch5-greed-calm-well__h4"
+    },
+    {
+      "id": "ch5-greed-calm-well__h4",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "greedGuest",
+      "text": "记得，咋不记得。就是想起来怪丢人的。为了等一个回不来的人，把不相干的老婆子也偷了。",
+      "next": "ch5-greed-calm-well__h5"
+    },
+    {
+      "id": "ch5-greed-calm-well__h5",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "能想明白就好。",
+      "next": "ch5-greed-calm-well__h6"
+    },
+    {
+      "id": "ch5-greed-calm-well__h6",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "greedGuest",
+      "text": "想不明白也得想明白啊，饭还得吃不是？她要是哪天回来，看见我这副鬼样子坐门槛上等死，她得哭。我得把自己收拾利索点等她。",
+      "next": "ch5-greed-calm-well__h7"
+    },
+    {
+      "id": "ch5-greed-calm-well__h7",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他笑了笑，低头喝汤。喝完半碗忽然想起正事，拿筷子在桌沿上点了点。",
+      "next": "ch5-greed-calm-well__h8"
+    },
+    {
+      "id": "ch5-greed-calm-well__h8",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "greedGuest",
+      "text": "哎，小兄弟，上次迷迷糊糊跟你说的那句别忘了——观后那口井，夜里没人时去听听，底下有水响。还有，到了观里要是有人拿红纸帖子让你写名字，不管写多好的差事，别接！接了名字就不是你的喽。",
+      "next": null
+    },
+    {
+      "id": "ch5-greed-calm-short",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "greedGuest",
+      "text": "又来啦？今儿婆婆给卧了个鸡蛋。……你们快上山了吧？一路小心，井边那句叮嘱别忘了。",
+      "next": null
+    },
+    {
+      "id": "ch5-scribe-1",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "pactScribe",
+      "text": "哎，后生留步！手上拿牌呢吧？让老朽给你瞧瞧背面——哎，不吃亏，看一眼又不要钱！",
+      "next": "ch5-scribe-1__h2",
+      "set": {
+        "CH05_scribe_read": true
+      }
+    },
+    {
+      "id": "ch5-scribe-1__h2",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "青布巾帽的男人把算盘往腰里一插，拿过摊上一块木牌翻到背面，手指点着小字。",
+      "next": "ch5-scribe-1__h3"
+    },
+    {
+      "id": "ch5-scribe-1__h3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "pactScribe",
+      "text": "看见没？正面斗大俩字“三年寿”，漂亮吧？背面这一行：「旧疾随身，添年不添力」。啥意思？就是你咳嗽着买三年，回去接着咳嗽三年！",
+      "next": "ch5-scribe-1__h4"
+    },
+    {
+      "id": "ch5-scribe-1__h4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "……这不坑人吗？",
+      "next": "ch5-scribe-1__h5"
+    },
+    {
+      "id": "ch5-scribe-1__h5",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "pactScribe",
+      "text": "坑？人家白纸黑字写背面了，你自己眼神不好怨谁？我在这条街上替人读牌，两年读下来，肺都快气炸了。",
+      "next": "ch5-scribe-1__h6"
+    },
+    {
+      "id": "ch5-scribe-1__h6",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "你自己没买过？",
+      "next": "ch5-scribe-1__h7"
+    },
+    {
+      "id": "ch5-scribe-1__h7",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "pactScribe",
+      "text": "我买？我穷得叮当响买个鬼！我在阳间米行管了二十年账，啥假账没见过——我们东家拿仓里霉米换三年“太平”，米吃完了，衙门照样抄家！",
+      "next": "ch5-scribe-1__h8"
+    },
+    {
+      "id": "ch5-scribe-1__h8",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "pactScribe",
+      "text": "所以你记着：买啥东西，正面写的是招牌，背面才是契约。不认字的，找老朽，给两个铜板就行。",
+      "next": null
+    },
+    {
+      "id": "ch5-scribe-pact-tail",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "贺先生打算盘的手停了，凑近看了看晚宁的衣襟，又瞄了小武胸口一眼，压低声音。",
+      "next": "ch5-scribe-pact-tail__h2"
+    },
+    {
+      "id": "ch5-scribe-pact-tail__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "pactScribe",
+      "text": "你们身上……是不是立了张“走脉”的契？怪了，账本上查不着你们这一笔。",
+      "next": "ch5-scribe-pact-tail__h3"
+    },
+    {
+      "id": "ch5-scribe-pact-tail__h3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "那玩意不是账房记的。",
+      "next": "ch5-scribe-pact-tail__h4"
+    },
+    {
+      "id": "ch5-scribe-pact-tail__h4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "pactScribe",
+      "text": "得，那就是进心的。进心的账最麻烦，没法改也没法赖。祝你们遇上个讲信用的立契人，别碰上赖账的。",
+      "next": null
+    },
+    {
+      "id": "ch5-scribe-again",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "pactScribe",
+      "text": "牌子翻过来没？别光盯着大字看，亏都吃在小字上！",
+      "next": null
+    },
+    {
+      "id": "ch5-tea-granny-a-1",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "teaGrannyA",
+      "text": "喝碗茶吧三位！我的茶不要“岁”，收你们两句山外的新鲜事就行！",
+      "next": "ch5-tea-granny-a-1__h2",
+      "set": {
+        "CH05_tea_granny_a_talk": true
+      }
+    },
+    {
+      "id": "ch5-tea-granny-a-1__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "嫂子你这买卖做得不赔？山外话值几个铜板。",
+      "next": "ch5-tea-granny-a-1__h3"
+    },
+    {
+      "id": "ch5-tea-granny-a-1__h3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "teaGrannyA",
+      "text": "哎哟，你不知道，在这儿守着摊子三天听不见一句真话，嘴里淡出鸟来了！刚才那个挑炭的跟我说阳间稻谷两块半一斗，真的假的？",
+      "next": "ch5-tea-granny-a-1__h4"
+    },
+    {
+      "id": "ch5-tea-granny-a-1__h4",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "她一边叨叨一边麻利地烫碗倒茶。",
+      "next": "ch5-tea-granny-a-1__h5"
+    },
+    {
+      "id": "ch5-tea-granny-a-1__h5",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "teaGrannyA",
+      "text": "对了，你们要是去灯街，帮我瞅一眼最里头那个半瞎婆婆呗。她今儿一早就在摊子底下摸来摸去，丢魂似的，问她啥也不说。",
+      "next": "ch5-tea-granny-a-1__h6"
+    },
+    {
+      "id": "ch5-tea-granny-a-1__h6",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "teaGrannyA",
+      "text": "还有食街角落里那个穿缎子的老疯子，今儿把汤摊老板气得直跳脚——要了碗热汤不喝，搁鼻子底下闻，闻凉了又让老板给他换一碗热的！你说是不是有病？",
+      "next": "ch5-gift-tea-a-menu"
+    },
+    {
+      "id": "ch5-tea-granny-a-again",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "teaGrannyA",
+      "text": "茶凉了我给你续！啥？问婆婆？我刚说了，你去灯街尽头自己看她去。",
+      "next": null
+    },
+    {
+      "id": "ch5-wanderer-1",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "月洞门外石墩上坐着个白头发老头，抱着豁口碗，冲人傻笑。",
+      "next": "ch5-wanderer-1__h2",
+      "set": {
+        "CH05_wanderer_done": true
+      }
+    },
+    {
+      "id": "ch5-wanderer-1__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiWanderer",
+      "text": "后生，你认字不？帮我瞅瞅这牌上写的啥？",
+      "next": "ch5-wanderer-1__h3"
+    },
+    {
+      "id": "ch5-wanderer-1__h3",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他递过来一块旧木牌，正面刻着「跌打不伤」。",
+      "next": "ch5-wanderer-1__h4"
+    },
+    {
+      "id": "ch5-wanderer-1__h4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "这是卖跌打药的牌子。你买了他的药？",
+      "next": "ch5-wanderer-1__h5"
+    },
+    {
+      "id": "ch5-wanderer-1__h5",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiWanderer",
+      "text": "买了买了！花了我一段好岁换的！人家说了，包我腿不疼！",
+      "next": "ch5-wanderer-1__h6"
+    },
+    {
+      "id": "ch5-wanderer-1__h6",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "那您腿好点没？",
+      "next": "ch5-wanderer-1__h7"
+    },
+    {
+      "id": "ch5-wanderer-1__h7",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiWanderer",
+      "text": "没疼！真没疼！就是吧……我也不知道这腿是我的还是别人的了。",
+      "next": "ch5-wanderer-1__h8"
+    },
+    {
+      "id": "ch5-wanderer-1__h8",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他拍拍自己的膝盖，嘿嘿直乐。",
+      "next": "ch5-wanderer-1__h9"
+    },
+    {
+      "id": "ch5-wanderer-1__h9",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiWanderer",
+      "text": "原先我记得我走一条老长老长的路，脚上起泡，疼得直哭。后来把这段记忆给摊主了，换了这包药。药是甜丝丝的，下肚可舒服！",
+      "next": "ch5-wanderer-1__h10"
+    },
+    {
+      "id": "ch5-wanderer-1__h10",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiWanderer",
+      "text": "喝完我想歇会儿，一睁眼——嘿，我想不起来我是从哪儿走来的了。你说怪不怪？",
+      "next": "ch5-wanderer-1__h11"
+    },
+    {
+      "id": "ch5-wanderer-1__h11",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他说着又低头去摸口袋，摸了半天掏出一颗干硬的糖块，看了半天，自言自语：“这糖给谁留的来着？”又塞回兜里。",
+      "next": "ch5-gift-wanderer-menu"
+    },
+    {
+      "id": "ch5-wanderer-again",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiWanderer",
+      "text": "后生坐！我跟你讲，刚才吃了块糖，甜！……哎，我刚才是不是吃过糖了？咋没味儿了呢。",
+      "next": null
+    },
+    {
+      "id": "ch5-lantern-weaver-1",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "lanternWeaver",
+      "text": "买灯不？自家削的竹篾子，烤弯的骨，保准不塌！",
+      "next": "ch5-lantern-weaver-1__h2",
+      "set": {
+        "CH05_lantern_woman_met": true
+      }
+    },
+    {
+      "id": "ch5-lantern-weaver-1__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "不买灯。姑娘，往北去灯街往哪边拐？",
+      "next": "ch5-lantern-weaver-1__h3"
+    },
+    {
+      "id": "ch5-lantern-weaver-1__h3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "lanternWeaver",
+      "text": "顺着这条直街往北就是！喏，走到挂大红灯笼那儿有条横街，往西是纸街，卖旧信纸画的；往东闻着汤味儿的是食街。记反了可别怪我没说清。",
+      "next": "ch5-lantern-weaver-1__h4"
+    },
+    {
+      "id": "ch5-lantern-weaver-1__h4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "那灯街最里头卖旧梦灯的婆婆，你熟不熟？",
+      "next": "ch5-lantern-weaver-1__h5"
+    },
+    {
+      "id": "ch5-lantern-weaver-1__h5",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "lanternWeaver",
+      "text": "掌灯婆婆？熟哇！我学徒那会儿还去她摊上偷过灯纱，挨了她一顿好笤帚疙瘩！",
+      "next": "ch5-lantern-weaver-1__h6"
+    },
+    {
+      "id": "ch5-lantern-weaver-1__h6",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "lanternWeaver",
+      "text": "别看她现在眼瞎，当年眼神比鹰还尖！我听我师父说，她年轻时候的手艺是给她老师傅打下手——十二盏大灯的灯罩子，照她那套法子糊的纸，火烤都不破！",
+      "next": "ch5-lantern-weaver-1__h7"
+    },
+    {
+      "id": "ch5-lantern-weaver-1__h7",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "引路灯的灯罩？",
+      "next": "ch5-lantern-weaver-1__h8"
+    },
+    {
+      "id": "ch5-lantern-weaver-1__h8",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "lanternWeaver",
+      "text": "对呀！所以她现在做的那旧梦灯邪乎得很，不烧普通油，专门照人心口。你啥毛病都瞒不过她。",
+      "next": "ch5-gift-lantern-menu"
+    },
+    {
+      "id": "ch5-lantern-weaver-again",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "lanternWeaver",
+      "text": "往北直走！见着婆婆别提我偷灯纱的事啊，拜托拜托。",
+      "next": null
+    },
+    {
+      "id": "ch5-empty-stall-lady-1",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "「等」字空摊边上坐着个女人，正低头纳鞋底。看你盯着木牌看，她把针停下了。",
+      "next": "ch5-empty-stall-lady-1__h2",
+      "set": {
+        "CH05_empty_stall_story": true
+      }
+    },
+    {
+      "id": "ch5-empty-stall-lady-1__h2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "emptyStallLady",
+      "text": "牌子不卖。地上脏，也别坐我摊子上。",
+      "next": "ch5-empty-stall-lady-1__h3"
+    },
+    {
+      "id": "ch5-empty-stall-lady-1__h3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "姐姐这摊子咋一直空着？",
+      "next": "ch5-empty-stall-lady-1__h4"
+    },
+    {
+      "id": "ch5-empty-stall-lady-1__h4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "emptyStallLady",
+      "text": "这是我当家的摊子，他走的时候说留着位置，卖鞋也卖竹器，他回来好接着摆。",
+      "next": "ch5-empty-stall-lady-1__h5"
+    },
+    {
+      "id": "ch5-empty-stall-lady-1__h5",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "他走多久了？",
+      "next": "ch5-empty-stall-lady-1__h6"
+    },
+    {
+      "id": "ch5-empty-stall-lady-1__h6",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "emptyStallLady",
+      "text": "十二年啦。立春那天走的，说替东家把帖子送上峰顶，来回四五天，脚程快三天就回。",
+      "next": "ch5-empty-stall-lady-1__h7"
+    },
+    {
+      "id": "ch5-empty-stall-lady-1__h7",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "emptyStallLady",
+      "text": "他还拿炭在这木板上写了个字——就那个“等”字，炭印我后来拿刀刻出来的，怕雨冲了。",
+      "next": "ch5-empty-stall-lady-1__h8"
+    },
+    {
+      "id": "ch5-empty-stall-lady-1__h8",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "后来……一直没回来？",
+      "next": "ch5-empty-stall-lady-1__h9"
+    },
+    {
+      "id": "ch5-empty-stall-lady-1__h9",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "emptyStallLady",
+      "text": "第七年头上，村里有个人从观里下山，带了个口信。说我男人在观里得了个好差事，入册啦，以后是天边的人了，叫家里别惦记，也别往上找。",
+      "next": "ch5-empty-stall-lady-1__h10"
+    },
+    {
+      "id": "ch5-empty-stall-lady-1__h10",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "emptyStallLady",
+      "text": "入册……连名字都登到神仙本儿上去了，还不许家里人找。我不信这个邪。",
+      "next": "ch5-empty-stall-lady-1__h11"
+    },
+    {
+      "id": "ch5-empty-stall-lady-1__h11",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "她低头咬断线头，把鞋底翻过来看看针脚，声音很轻。",
+      "next": "ch5-empty-stall-lady-1__h12"
+    },
+    {
+      "id": "ch5-empty-stall-lady-1__h12",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "emptyStallLady",
+      "text": "我不挪地方。我把摊子摆在这儿，他要是哪天得了假下来，一进山口就能找着这个「等」字。",
+      "next": "ch5-empty-stall-lady-1__h13"
+    },
+    {
+      "id": "ch5-empty-stall-lady-1__h13",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "晚宁站在旁边，半天没说出话，过了会儿从包袱里拿出半截白粉笔似的画线石，放在她针线笸箩里。",
+      "next": "ch5-empty-stall-lady-1__h14"
+    },
+    {
+      "id": "ch5-empty-stall-lady-1__h14",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "这个画鞋底也清楚。……姐姐，你要保重身体，别熬坏了眼睛。",
+      "next": null
+    },
+    {
+      "id": "ch5-empty-stall-lady-again",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "emptyStallLady",
+      "text": "你们往上走？不麻烦的话就替我瞅一眼，杂役房或者灶棚里有没有个左眉长痦子的男人。……不方便就算了，千万别招惹贵人。",
+      "next": null
+    },
+    {
+      "id": "ch5-lamp-mender-1",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "火盆边一个干瘦老头提着小铜壶往灯柱油碗里添油，嘴里哼着不成调的小曲。",
+      "next": "ch5-lamp-mender-1__h2",
+      "set": {
+        "CH05_mender_told_greed": true
+      }
+    },
+    {
+      "id": "ch5-lamp-mender-1__h2",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampMender",
+      "text": "哎别挤别挤，灯油溅衣裳上洗不掉！",
+      "next": "ch5-lamp-mender-1__h3"
+    },
+    {
+      "id": "ch5-lamp-mender-1__h3",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "老丈，食街那个穿花袍买寿的疯子，您认不认识？",
+      "next": "ch5-lamp-mender-1__h4"
+    },
+    {
+      "id": "ch5-lamp-mender-1__h4",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampMender",
+      "text": "你问老段啊？……他现在还穿那身破锦袍呢？啧。",
+      "next": "ch5-lamp-mender-1__h5"
+    },
+    {
+      "id": "ch5-lamp-mender-1__h5",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampMender",
+      "text": "我跟他打过十几年交道。早先他不是这样，是个挑担卖糖的，冬天手冻得裂口子，糖匣子上还拿棉被裹得严严实实。他自己冻得手流血都舍不得先吃一块糖。",
+      "next": "ch5-lamp-mender-1__h6"
+    },
+    {
+      "id": "ch5-lamp-mender-1__h6",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "那咋变成现在这样？",
+      "next": "ch5-lamp-mender-1__h7"
+    },
+    {
+      "id": "ch5-lamp-mender-1__h7",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampMender",
+      "text": "不是命苦嘛。他有天雨太大，担子上差一包糖交不上主顾家，他急着冒雨去送，叫他那五六岁的小孙女丫丫在家等着。后来孩子心急，拿了伞说要接爷爷——那石桥一发山水就冲垮了，桥那头人就没回来。",
+      "next": "ch5-lamp-mender-1__h8"
+    },
+    {
+      "id": "ch5-lamp-mender-1__h8",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "老头把铜壶放下，叹了口气。",
+      "next": "ch5-lamp-mender-1__h9"
+    },
+    {
+      "id": "ch5-lamp-mender-1__h9",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampMender",
+      "text": "他那天抱着一担糖回来，听说娃出去接他了，人也疯了半截。从那往后他就不信命，非说多活一天就多一分等着的指望，开始买岁。买了六十年……连孙女叫丫丫还是叫芽芽都快记不清喽。",
+      "next": "ch5-gift-lamp-menu"
+    },
+    {
+      "id": "ch5-lamp-mender-calm",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampMender",
+      "text": "哎？我听说老段今儿自己把木牌收起来了？还坐婆婆灯底下喝汤？",
+      "next": "ch5-lamp-mender-calm__h2"
+    },
+    {
+      "id": "ch5-lamp-mender-calm__h2",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "鲁伯愣了半天，拿袖子擦了擦手，笑了。",
+      "next": "ch5-lamp-mender-calm__h3"
+    },
+    {
+      "id": "ch5-lamp-mender-calm__h3",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampMender",
+      "text": "嘿……这老东西，总算把那根扁担放下了。改天我去讨碗他的糖水喝。",
+      "next": null
+    },
+    {
+      "id": "ch5-lamp-mender-again",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampMender",
+      "text": "火要看着，人得吃饭。那老东西要是还转不过弯，你们也别太为难他，他也是个苦命人。",
+      "next": null
+    },
+    {
+      "id": "ch5-paper-kite-1",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "信摊旁边的矮桌上摆着竹篾和白绢，一个文先生正往灯壁上写字，写得一手好小楷。",
+      "next": "ch5-paper-kite-1__h2",
+      "set": {
+        "CH05_kite_talk": true
+      }
+    },
+    {
+      "id": "ch5-paper-kite-1__h2",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "paperKiteMan",
+      "text": "几位要写句啥？生辰、名字、想对谁说的一句话，写在灯壁上，比光搁在心里强。",
+      "next": "ch5-paper-kite-1__h3"
+    },
+    {
+      "id": "ch5-paper-kite-1__h3",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "写在纸鸢上能飞到天都峰顶不？",
+      "next": "ch5-paper-kite-1__h4"
+    },
+    {
+      "id": "ch5-paper-kite-1__h4",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "paperKiteMan",
+      "text": "这儿的风邪乎，纸鸢飞不了那么远，飞半道线就折啦。",
+      "next": "ch5-paper-kite-1__h5"
+    },
+    {
+      "id": "ch5-paper-kite-1__h5",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "哦……我们村里也有个小孩放纸鸢，线放到头，就撞上一道看不见的墙。后来有人替我们去山前求了句话，风已经能往村里吹一点啦！",
+      "next": "ch5-paper-kite-1__h6"
+    },
+    {
+      "id": "ch5-paper-kite-1__h6",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "青芜说着看了小武一眼，文先生没听懂内情，却也跟着笑了。",
+      "next": "ch5-paper-kite-1__h7"
+    },
+    {
+      "id": "ch5-paper-kite-1__h7",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "paperKiteMan",
+      "text": "那这孩子有福气。风筝能不能飞远，得看牵着线的那只手，线别放太急，也别攥太死。",
+      "next": "ch5-paper-kite-1__h8"
+    },
+    {
+      "id": "ch5-paper-kite-1__h8",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "paperKiteMan",
+      "text": "我这儿不收大钱。有人拿半块烧饼请我给他爹写个“寿”字，我也给他写得端端正正。",
+      "next": null
+    },
+    {
+      "id": "ch5-paper-kite-again",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "paperKiteMan",
+      "text": "回去让那个放纸鸢的娃娃把手松一松，线拽太紧，风一急反倒断得快。",
+      "next": null
+    },
+    {
+      "id": "ch5-watchman-1",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "腰挂铜铃的汉子从街口巡过来，拿竹梆子在掌心敲了一下，周围卖货的吆喝声立马小了一半。",
+      "next": "ch5-watchman-1__h2",
+      "set": {
+        "CH05_watchman_rules": true
+      }
+    },
+    {
+      "id": "ch5-watchman-1__h2",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "marketWatchman",
+      "text": "生面孔？听好了，入我的市守我的规矩，别等我摇铃。",
+      "next": "ch5-watchman-1__h3"
+    },
+    {
+      "id": "ch5-watchman-1__h3",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "规矩还不少？说说看。",
+      "next": "ch5-watchman-1__h4"
+    },
+    {
+      "id": "ch5-watchman-1__h4",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "marketWatchman",
+      "text": "头一条，不准当街动刀抢活人的命！上个月有个愣头青当街掐一个卖糕老头的脖子要抢岁牌——嘿，离他三尺远的灯柱火“呼”一下就窜出来了，把他半边眉毛烧没了！这就叫市规认账！",
+      "next": "ch5-watchman-1__h5"
+    },
+    {
+      "id": "ch5-watchman-1__h5",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "marketWatchman",
+      "text": "第二条，不准拿假名画押。前街那个骗子写个假名儿兑人家十年岁，第三天那契纸变成欠条贴他家房梁上了，连他亲娘去擦都擦不下来。",
+      "next": "ch5-watchman-1__h6"
+    },
+    {
+      "id": "ch5-watchman-1__h6",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "marketWatchman",
+      "text": "第三条，铜铃连响三遍就收市。到时候云海合街，谁来都拦不住。仙使来了也不行。",
+      "next": "ch5-watchman-1__h7"
+    },
+    {
+      "id": "ch5-watchman-1__h7",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "仙使来这儿也得守你规矩？",
+      "next": "ch5-watchman-1__h8"
+    },
+    {
+      "id": "ch5-watchman-1__h8",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "marketWatchman",
+      "text": "咋的，不信？你在天上飞我管不着，你落地踩了这条街的木板，就得守这条街的规矩！",
+      "next": null
+    },
+    {
+      "id": "ch5-watchman-again",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "marketWatchman",
+      "text": "别当街伤人，别写假名，铃响赶紧走。记牢了，省得我替你收尸。",
+      "next": null
+    },
+    {
+      "id": "ch5-road-seller-1",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "巷角小摊上没摆岁牌，摆了一堆旧麻绳和破了底的旧布鞋。摊主是个瘦老头，拿块布擦鞋上的泥。",
+      "next": "ch5-road-seller-1__h2",
+      "set": {
+        "CH05_road_seller_talk": true
+      }
+    },
+    {
+      "id": "ch5-road-seller-1__h2",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "roadSeller",
+      "text": "买双鞋不？穿上保你走夜路不崴脚！",
+      "next": "ch5-road-seller-1__h3"
+    },
+    {
+      "id": "ch5-road-seller-1__h3",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "别人穿过的破鞋也卖？",
+      "next": "ch5-road-seller-1__h4"
+    },
+    {
+      "id": "ch5-road-seller-1__h4",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "roadSeller",
+      "text": "这你就不识货喽！这鞋的主人是个走南闯北的客商，鞋子走烂了三双，最后一双扔在这条街上——我把鞋上剩下的那点“没走完的路”收下来卖的！",
+      "next": "ch5-road-seller-1__h5"
+    },
+    {
+      "id": "ch5-road-seller-1__h5",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "买这玩意儿有啥用？",
+      "next": "ch5-road-seller-1__h6"
+    },
+    {
+      "id": "ch5-road-seller-1__h6",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "roadSeller",
+      "text": "买回去穿脚上，有人觉得能沾点走长路的脚力。嗨，说白了就是自己哄自己！那是人家没走完撂下的烂摊子，你穿了还指不定替谁崴脚呢！",
+      "next": "ch5-road-seller-1__h7"
+    },
+    {
+      "id": "ch5-road-seller-1__h7",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "老头说完自己嘿嘿笑，笑得直咳嗽。",
+      "next": "ch5-road-seller-1__h8"
+    },
+    {
+      "id": "ch5-road-seller-1__h8",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "roadSeller",
+      "text": "你要真买我也不拦，反正我不穿，我嫌硌脚。",
+      "next": null
+    },
+    {
+      "id": "ch5-road-seller-again",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "roadSeller",
+      "text": "咋，想通啦想买双鞋？——哎别真脱鞋试啊，味儿大！",
+      "next": null
+    },
+    {
+      "id": "ch5-food-elder-1",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "食街边一张小桌旁，老头独坐，面前一碗清汤连点油星都没有。他舀一勺吹半天，慢慢咽下。",
+      "next": "ch5-food-elder-1__h2",
+      "set": {
+        "CH05_food_elder_talk": true
+      }
+    },
+    {
+      "id": "ch5-food-elder-1__h2",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "foodElder",
+      "text": "坐吧，这儿空。……别点他家的红汤，腥，我年轻那会儿可爱吃，现在吃不出好来。",
+      "next": "ch5-food-elder-1__h3"
+    },
+    {
+      "id": "ch5-food-elder-1__h3",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "老伯一个人？",
+      "next": "ch5-food-elder-1__h4"
+    },
+    {
+      "id": "ch5-food-elder-1__h4",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "foodElder",
+      "text": "一个人二十年了。以前不一个人，以前家里热闹得很，老伴做饭，仨娃抢凳子，吵得我脑仁疼，我就躲外头喝酒，半夜才回。",
+      "next": "ch5-food-elder-1__h5"
+    },
+    {
+      "id": "ch5-food-elder-1__h5",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "foodElder",
+      "text": "后来我来这条街，拿我年轻时候五年换三十年买卖兴隆。真的，那三十年干啥啥成，票子流水似的往家进。",
+      "next": "ch5-food-elder-1__h6"
+    },
+    {
+      "id": "ch5-food-elder-1__h6",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "那您日子该多舒坦。",
+      "next": "ch5-food-elder-1__h7"
+    },
+    {
+      "id": "ch5-food-elder-1__h7",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "foodElder",
+      "text": "舒坦啥呀……头十年我在外头跑，老伴捎信说娃会叫爹了，我说忙完这阵回；第二十年娃成亲，我说等谈成这笔就回。等到第三十年账算平了，我背着包回家——",
+      "next": "ch5-food-elder-1__h8"
+    },
+    {
+      "id": "ch5-food-elder-1__h8",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "老头拿勺子在碗沿上刮了一下，刮出一声轻响。",
+      "next": "ch5-food-elder-1__h9"
+    },
+    {
+      "id": "ch5-food-elder-1__h9",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "foodElder",
+      "text": "家门是锁着的。邻居说，她半年前就走了，走的时候手里还攥着给我做的鞋，问了我地址说给我捎去，鞋样儿写到一半笔没水了。",
+      "next": "ch5-food-elder-1__h10"
+    },
+    {
+      "id": "ch5-food-elder-1__h10",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "foodElder",
+      "text": "我现在还记得她生气时候的样子，可她好好站在灶前笑的样子……我想不起来。那五年里她最好看的时候，全让我卖了。",
+      "next": "ch5-food-elder-1__h11"
+    },
+    {
+      "id": "ch5-food-elder-1__h11",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他舀起最后一勺清汤，喝得很慢，喝完把碗底最后一点汤渣也舔干净了。",
+      "next": null
+    },
+    {
+      "id": "ch5-food-elder-again",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "foodElder",
+      "text": "年轻人，钱啊岁啊，够用就得了。家里的饭趁热吃，别等凉了再热，热三回就不是那味儿了。",
+      "next": null
+    },
+    {
+      "id": "ch5-gift-porter-menu",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "roadPorter",
+      "text": "路记下了吧？……哎，等等，我这儿还有包好东西给你。",
+      "next": null,
+      "choices": [
+        {
+          "id": "take",
+          "label": "收下（老邱的砺锋砂：永久最大攻击+2）",
+          "next": "ch5-gift-porter-take",
+          "when": {
+            "flagEq": {
+              "CH05_gift_porter": false
+            }
+          }
+        },
+        {
+          "id": "got",
+          "label": "那包砺锋砂我们收着呢，谢谢邱大哥。",
+          "next": "ch5-gift-porter-thanks",
+          "when": {
+            "flagEq": {
+              "CH05_gift_porter": true
+            }
+          }
+        },
+        {
+          "id": "byeNew",
+          "label": "还是不用啦，你自己留着吧。",
+          "next": "ch5-bye-1",
+          "when": {
+            "flagEq": {
+              "CH05_gift_porter": false
+            }
+          }
+        },
+        {
+          "id": "byeOld",
+          "label": "好，先聊到这儿，谢啦。",
+          "next": "ch5-bye-1",
+          "when": {
+            "flagEq": {
+              "CH05_gift_porter": true
+            }
+          }
+        },
+        {
+          "id": "chat",
+          "label": "再听一遍五条街怎么走。",
+          "next": "ch5-gift-porter-chat"
+        }
+      ]
+    },
+    {
+      "id": "ch5-gift-porter-take",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "roadPorter",
+      "text": "走上山道的谁没个磕磕碰碰！这两包药砂不值几个钱，固本壮力的好东西。", "aside": "他放下扁担，从腰间布囊里摸出个小纸包，倒出一点暗红的细砂托在掌心",
+      "next": "ch5-gift-porter-take__g2",
+      "when": {
+        "flagNot": "CH05_gift_porter"
+      },
+      "set": {
+        "CH05_gift_porter": true
+      },
+      "permPots": {
+        "edgeSand": 1
+      }
+    },
+    {
+      "id": "ch5-gift-porter-thanks",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "roadPorter",
+      "text": "那砂吃了没？是不是觉得胳膊沉实了不少？别省，好东西吃到肚里才算你的！",
+      "next": "ch5-gift-porter-menu"
+    },
+    {
+      "id": "ch5-gift-porter-chat",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "roadPorter",
+      "text": "再给你念叨一遍：圆月亮门钻进去是无名巷；往北走是灯街；灯街两边，纸街卖字画信纸，食街冒白汽闻得见葱花味。",
+      "next": "ch5-gift-porter-chat__c2"
+    },
+    {
+      "id": "ch5-gift-porter-chat__c2",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "roadPorter",
+      "text": "要上峰顶就顺灯街往北，过天都峰旧碑上石头台阶！",
+      "next": "ch5-gift-porter-menu"
+    },
+    {
+      "id": "ch5-gift-wanderer-menu",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiWanderer",
+      "text": "……哎，你别走呀。我这儿还有个硌牙的破烂给你！",
+      "next": null,
+      "choices": [
+        {
+          "id": "take",
+          "label": "收下老蒲递来的那包黑沙子（砺锋砂）",
+          "next": "ch5-gift-wanderer-take",
+          "when": {
+            "flagEq": {
+              "CH05_gift_wanderer": false
+            }
+          }
+        },
+        {
+          "id": "got",
+          "label": "老蒲，你送的那包药砂我们收下了！",
+          "next": "ch5-gift-wanderer-thanks",
+          "when": {
+            "flagEq": {
+              "CH05_gift_wanderer": true
+            }
+          }
+        },
+        {
+          "id": "byeNew",
+          "label": "还是不用啦，你自己留着吧。",
+          "next": "ch5-bye-1",
+          "when": {
+            "flagEq": {
+              "CH05_gift_wanderer": false
+            }
+          }
+        },
+        {
+          "id": "byeOld",
+          "label": "好，先聊到这儿，谢啦。",
+          "next": "ch5-bye-1",
+          "when": {
+            "flagEq": {
+              "CH05_gift_wanderer": true
+            }
+          }
+        },
+        {
+          "id": "chat",
+          "label": "再陪他坐一会儿，说说话。",
+          "next": "ch5-gift-wanderer-chat"
+        }
+      ]
+    },
+    {
+      "id": "ch5-gift-wanderer-take",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiWanderer",
+      "text": "给。这药治不了我的腿，就剩这一粒没舍得吃，听说止血还成。", "aside": "他在破衣兜里摸了半天，掏出用干净纸包着的一粒回血丹，纸都被焐热了",
+      "next": "ch5-gift-wanderer-take__g2",
+      "when": {
+        "flagNot": "CH05_gift_wanderer"
+      },
+      "set": {
+        "CH05_gift_wanderer": true
+      },
+      "permPots": {
+        "edgeSand": 1
+      }
+    },
+    {
+      "id": "ch5-gift-wanderer-thanks",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiWanderer",
+      "text": "那包“黑沙子”你没扔沟里吧？没扔就好，反正俺咬不动。嘿嘿，给了人用出去才不算糟蹋。",
+      "next": "ch5-gift-wanderer-menu"
+    },
+    {
+      "id": "ch5-gift-wanderer-chat",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiWanderer",
+      "text": "其实忘事儿也没啥不好。就是有时候做梦，梦见有人喊我“蒲……蒲什么来着”，一喊我就醒了。",
+      "next": "ch5-gift-wanderer-chat__c2"
+    },
+    {
+      "id": "ch5-gift-wanderer-chat__c2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "老爷爷你姓蒲。我帮你记着——姓蒲的老爷爷，以后我路过这里喊你蒲伯。",
+      "next": "ch5-gift-wanderer-chat__c3"
+    },
+    {
+      "id": "ch5-gift-wanderer-chat__c3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiWanderer",
+      "text": "哎！这称呼好，脆生！那我下次听见有人喊“蒲伯”，我就答应！",
+      "next": "ch5-gift-wanderer-menu"
+    },
+    {
+      "id": "ch5-gift-tea-a-menu",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "teaGrannyA",
+      "text": "话都说到这份上了，嫂子送你两瓶压箱底的好茶露！",
+      "next": null,
+      "choices": [
+        {
+          "id": "take",
+          "label": "收下（三嫂秘制的凝神露 ×2）",
+          "next": "ch5-gift-tea-a-take",
+          "when": {
+            "flagEq": {
+              "CH05_gift_tea_a": false
+            }
+          }
+        },
+        {
+          "id": "got",
+          "label": "嫂子给的凝神露早喝完啦，提神真管用！",
+          "next": "ch5-gift-tea-a-thanks",
+          "when": {
+            "flagEq": {
+              "CH05_gift_tea_a": true
+            }
+          }
+        },
+        {
+          "id": "byeNew",
+          "label": "还是不用啦，你自己留着吧。",
+          "next": "ch5-bye-1",
+          "when": {
+            "flagEq": {
+              "CH05_gift_tea_a": false
+            }
+          }
+        },
+        {
+          "id": "byeOld",
+          "label": "好，先聊到这儿，谢啦。",
+          "next": "ch5-bye-1",
+          "when": {
+            "flagEq": {
+              "CH05_gift_tea_a": true
+            }
+          }
+        },
+        {
+          "id": "chat",
+          "label": "再听三嫂唠两句街里闲话。",
+          "next": "ch5-gift-tea-a-chat"
+        }
+      ]
+    },
+    {
+      "id": "ch5-gift-tea-a-take",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "teaGrannyA",
+      "text": "两瓶凝神露，都是实打实回法力的好药！不值什么钱，我熬汤顺道做的！", "aside": "她从柜台底下摸出两个粗瓷小瓶，用红布兜着推过来",
+      "next": "ch5-gift-tea-a-take__g2",
+      "when": {
+        "flagNot": "CH05_gift_tea_a"
+      },
+      "set": {
+        "CH05_gift_tea_a": true
+      },
+      "pots": {
+        "mpBig": 2
+      }
+    },
+    {
+      "id": "ch5-gift-tea-a-thanks",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "teaGrannyA",
+      "text": "凝神露喝着够劲儿吧？两口就能把神提起来。喜欢喝路过再进来坐坐，嫂子这儿管够。",
+      "next": "ch5-gift-tea-a-menu"
+    },
+    {
+      "id": "ch5-gift-tea-a-chat",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "teaGrannyA",
+      "text": "跟你们说个新鲜的：昨儿纸街那写信先生接到一封回信，拆开看了两行就哭了。我问写的啥，他说就四个字“勿念，都好”。",
+      "next": "ch5-gift-tea-a-chat__c2"
+    },
+    {
+      "id": "ch5-gift-tea-a-chat__c2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "……四个字，能让人哭，也能让人活。",
+      "next": "ch5-gift-tea-a-menu"
+    },
+    {
+      "id": "ch5-gift-lantern-menu",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "lanternWeaver",
+      "text": "你们进了深山要跟人动手吧？我这两包壮胆的东西给你。",
+      "next": null,
+      "choices": [
+        {
+          "id": "take",
+          "label": "收下（阿篾配的烈骨散、厚土膏各 1）",
+          "next": "ch5-gift-lantern-take",
+          "when": {
+            "flagEq": {
+              "CH05_gift_lantern_weaver": false
+            }
+          }
+        },
+        {
+          "id": "got",
+          "label": "那两包加攻加防的散膏收着呢，谢谢阿篾姐！",
+          "next": "ch5-gift-lantern-thanks",
+          "when": {
+            "flagEq": {
+              "CH05_gift_lantern_weaver": true
+            }
+          }
+        },
+        {
+          "id": "byeNew",
+          "label": "还是不用啦，你自己留着吧。",
+          "next": "ch5-bye-1",
+          "when": {
+            "flagEq": {
+              "CH05_gift_lantern_weaver": false
+            }
+          }
+        },
+        {
+          "id": "byeOld",
+          "label": "好，先聊到这儿，谢啦。",
+          "next": "ch5-bye-1",
+          "when": {
+            "flagEq": {
+              "CH05_gift_lantern_weaver": true
+            }
+          }
+        },
+        {
+          "id": "chat",
+          "label": "再聊聊编灯的竹篾。",
+          "next": "ch5-gift-lantern-chat"
+        }
+      ]
+    },
+    {
+      "id": "ch5-gift-lantern-take",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "lanternWeaver",
+      "text": "这是我们扎灯人自个儿配的壮骨散和厚土膏。熏松针炒料调的，进山前跟人动手时最派得上用场！", "aside": "她从围裙兜里掏出个小牛皮纸包，用麻线扎了个十字结递过来",
+      "next": "ch5-gift-lantern-take__g2",
+      "when": {
+        "flagNot": "CH05_gift_lantern_weaver"
+      },
+      "set": {
+        "CH05_gift_lantern_weaver": true
+      },
+      "buffPots": {
+        "atkPowder": 1,
+        "defOintment": 1
+      }
+    },
+    {
+      "id": "ch5-gift-lantern-thanks",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "lanternWeaver",
+      "text": "那两包药打架前再用，别当零嘴吃了！药效只有几十息，省着点用。",
+      "next": "ch5-gift-lantern-menu"
+    },
+    {
+      "id": "ch5-gift-lantern-chat",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "lanternWeaver",
+      "text": "好灯骨要挑三年生的老竹，太嫩的一烤就裂，太老的又脆。跟人似的，得过过火候。",
+      "next": "ch5-gift-lantern-chat__c2"
+    },
+    {
+      "id": "ch5-gift-lantern-chat__c2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "阿篾姐懂得真多。",
+      "next": "ch5-gift-lantern-chat__c3"
+    },
+    {
+      "id": "ch5-gift-lantern-chat__c3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "lanternWeaver",
+      "text": "混口饭吃呗！",
+      "next": "ch5-gift-lantern-menu"
+    },
+    {
+      "id": "ch5-gift-lamp-menu",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampMender",
+      "text": "老段那档子事啊，说到底也是个苦字。你们是要往上走的人吧？来，这个拿上。",
+      "next": null,
+      "choices": [
+        {
+          "id": "take",
+          "label": "收下（鲁伯压箱底的还魂丹 ×1）",
+          "next": "ch5-gift-lamp-take",
+          "when": {
+            "flagEq": {
+              "CH05_gift_lamp_mender": false
+            }
+          }
+        },
+        {
+          "id": "got",
+          "label": "那粒还魂丹我们收好了，谢谢鲁伯。",
+          "next": "ch5-gift-lamp-thanks",
+          "when": {
+            "flagEq": {
+              "CH05_gift_lamp_mender": true
+            }
+          }
+        },
+        {
+          "id": "byeNew",
+          "label": "还是不用啦，你自己留着吧。",
+          "next": "ch5-bye-1",
+          "when": {
+            "flagEq": {
+              "CH05_gift_lamp_mender": false
+            }
+          }
+        },
+        {
+          "id": "byeOld",
+          "label": "好，先聊到这儿，谢啦。",
+          "next": "ch5-bye-1",
+          "when": {
+            "flagEq": {
+              "CH05_gift_lamp_mender": true
+            }
+          }
+        },
+        {
+          "id": "chat",
+          "label": "再陪鲁伯烤烤火。",
+          "next": "ch5-gift-lamp-chat"
+        }
+      ]
+    },
+    {
+      "id": "ch5-gift-lamp-take",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampMender",
+      "text": "拿着。这是老火匠传到我手里，就剩这一粒还魂丹了。", "aside": "他从贴身内袋摸出个小锦盒，一层层揭开红布，里面是一粒紫润的丹丸",
+      "next": "ch5-gift-lamp-take__g2",
+      "when": {
+        "flagNot": "CH05_gift_lamp_mender"
+      },
+      "set": {
+        "CH05_gift_lamp_mender": true
+      },
+      "pots": {
+        "hpBig": 1
+      }
+    },
+    {
+      "id": "ch5-gift-lamp-thanks",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampMender",
+      "text": "那粒还魂丹贴身收好，不到万不得已别动它。老头子看着你们全须全尾上山，心里高兴。",
+      "next": "ch5-gift-lamp-menu"
+    },
+    {
+      "id": "ch5-gift-lamp-chat",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampMender",
+      "text": "灯芯这东西，火太旺费油，火太小不亮。人跟人过日子也是这个理，别太为难自己。",
+      "next": "ch5-gift-lamp-chat__c2"
+    },
+    {
+      "id": "ch5-gift-lamp-chat__c2",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "……受教了，鲁伯。",
+      "next": "ch5-gift-lamp-menu"
+    },
+    {
+      "id": "ch5-gift-tea-menu",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "nightTeaKeeper",
+      "text": "炉边再暖暖。对了，我还有个固本的小方子给你带一份。",
+      "next": null,
+      "choices": [
+        {
+          "id": "take",
+          "label": "收下（秦伯的固元散：永久最大防御+1）",
+          "next": "ch5-gift-tea-take",
+          "when": {
+            "flagEq": {
+              "CH05_gift_tea_keeper": false
+            }
+          }
+        },
+        {
+          "id": "got",
+          "label": "固元散我们收好了，谢谢老丈。",
+          "next": "ch5-gift-tea-thanks",
+          "when": {
+            "flagEq": {
+              "CH05_gift_tea_keeper": true
+            }
+          }
+        },
+        {
+          "id": "byeNew",
+          "label": "还是不用啦，你自己留着吧。",
+          "next": "ch5-bye-1",
+          "when": {
+            "flagEq": {
+              "CH05_gift_tea_keeper": false
+            }
+          }
+        },
+        {
+          "id": "byeOld",
+          "label": "好，先聊到这儿，谢啦。",
+          "next": "ch5-bye-1",
+          "when": {
+            "flagEq": {
+              "CH05_gift_tea_keeper": true
+            }
+          }
+        },
+        {
+          "id": "chat",
+          "label": "再问问五十年前灯灭的事。",
+          "next": "ch5-gift-tea-chat"
+        }
+      ]
+    },
+    {
+      "id": "ch5-gift-tea-take",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "nightTeaKeeper",
+      "text": "拿着。这是我早年跟山脚一个老药农讨的方子配的，叫固元散，固本培元的实在东西。", "aside": "老头从怀里摸出个拿红纸绳扎好的小纸包，塞进小武手里",
+      "next": "ch5-gift-tea-take__g2",
+      "when": {
+        "flagNot": "CH05_gift_tea_keeper"
+      },
+      "set": {
+        "CH05_gift_tea_keeper": true
+      },
+      "permPots": {
+        "guardPowder": 1
+      }
+    },
+    {
+      "id": "ch5-gift-tea-thanks",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "nightTeaKeeper",
+      "text": "那包固元散找时间吃了吧？放包里又不会自己长腿跑进你肚子里。吃了身上壮实，进山也扛风。",
+      "next": "ch5-gift-tea-menu"
+    },
+    {
+      "id": "ch5-gift-tea-chat",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "nightTeaKeeper",
+      "text": "五十年前的事我真是记不清细枝末节了，就记得那黑雾大得邪乎，狗都不往外跑。",
+      "next": "ch5-gift-tea-chat__c2"
+    },
+    {
+      "id": "ch5-gift-tea-chat__c2",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "nightTeaKeeper",
+      "text": "后来灯又一盏盏点起来，进山的路才又有了人烟。行了行了，老黄历翻多了头疼！",
+      "next": "ch5-gift-tea-menu"
+    },
+    {
+      "id": "ch5-gift-tea-take__g2",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "这……听着就不是寻常地摊货。",
+      "next": "ch5-gift-tea-take__g3",
+      "when": {
+        "flagNot": "CH05_gift_tea_keeper"
+      }
+    },
+    {
+      "id": "ch5-gift-tea-take__g3",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "nightTeaKeeper",
+      "text": "寻常药喝下去管一天，这玩意儿是补根底的！回去打开你包袱找着「固元散」服下去，那点子结实劲儿一辈子跟着你，不会跑。",
+      "next": "ch5-gift-tea-take__g4",
+      "when": {
+        "flagNot": "CH05_gift_tea_keeper"
+      }
+    },
+    {
+      "id": "ch5-gift-tea-take__g4",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "谢谢秦伯，您这份心意太重了。",
+      "next": "ch5-gift-tea-take__g5",
+      "when": {
+        "flagNot": "CH05_gift_tea_keeper"
+      }
+    },
+    {
+      "id": "ch5-gift-tea-take__g5",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "nightTeaKeeper",
+      "text": "重啥，包药就是为了给人吃的。去吧，路上当心！",
+      "next": null,
+      "when": {
+        "flagNot": "CH05_gift_tea_keeper"
+      }
+    },
+    {
+      "id": "ch5-gift-porter-take__g2",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "磨刀用的砂给我干啥？",
+      "next": "ch5-gift-porter-take__g3",
+      "when": {
+        "flagNot": "CH05_gift_porter"
+      }
+    },
+    {
+      "id": "ch5-gift-porter-take__g3",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "roadPorter",
+      "text": "傻小子，这不是磨刀的砂，是药砂！药农拿矿砂配药粉炼的，兑温水服下去，长的是你自个儿的力气，刀更快、出手更狠！",
+      "next": "ch5-gift-porter-take__g4",
+      "when": {
+        "flagNot": "CH05_gift_porter"
+      }
+    },
+    {
+      "id": "ch5-gift-porter-take__g4",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "这么金贵的东西你攒着干啥？",
+      "next": "ch5-gift-porter-take__g5",
+      "when": {
+        "flagNot": "CH05_gift_porter"
+      }
+    },
+    {
+      "id": "ch5-gift-porter-take__g5",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "roadPorter",
+      "text": "我一个挑炭的，吃它没有使扁担的力气多！你们上山去跟仙家打交道，拳头硬一分是一分。拿回去在包袱里找「砺锋砂」吃了它，别放忘了！",
+      "next": null,
+      "when": {
+        "flagNot": "CH05_gift_porter"
+      }
+    },
+    {
+      "id": "ch5-gift-wanderer-take__g2",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小武接过来打开一角——纸包里哪里是沙子，分明是一小撮细密的黑亮药砂：砺锋砂！那摊主把好东西夹在药包里充数，他自己不识货，当沙子送了人。",
+      "next": "ch5-gift-wanderer-take__g3",
+      "when": {
+        "flagNot": "CH05_gift_wanderer"
+      }
+    },
+    {
+      "id": "ch5-gift-wanderer-take__g3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "老蒲，这可不是沙子，这是能涨力气的宝贝药砂。还是你留着……",
+      "next": "ch5-gift-wanderer-take__g4",
+      "when": {
+        "flagNot": "CH05_gift_wanderer"
+      }
+    },
+    {
+      "id": "ch5-gift-wanderer-take__g4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiWanderer",
+      "text": "俺不听俺不听！俺送出去的东西从来不往回拿！俺咬不动，你要嫌，那就丢沟里！", "aside": "他把两只耳朵一捂，脑袋摇得像拨浪鼓",
+      "next": "ch5-gift-wanderer-take__g5",
+      "when": {
+        "flagNot": "CH05_gift_wanderer"
+      }
+    },
+    {
+      "id": "ch5-gift-wanderer-take__g5",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小武推不过，只好把纸包仔细收进怀里。纸包还带着老头身上的热乎气。",
+      "next": "ch5-gift-wanderer-take__g6",
+      "when": {
+        "flagNot": "CH05_gift_wanderer"
+      }
+    },
+    {
+      "id": "ch5-gift-wanderer-take__g6",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "老蒲你自己保重。……小武，回头记得在包袱里把这包「砺锋砂」找出来服了，别真当沙子搁着。",
+      "next": null,
+      "when": {
+        "flagNot": "CH05_gift_wanderer"
+      }
+    },
+    {
+      "id": "ch5-gift-tea-a-take__g2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "这跟外头卖的不一样？",
+      "next": "ch5-gift-tea-a-take__g3",
+      "when": {
+        "flagNot": "CH05_gift_tea_a"
+      }
+    },
+    {
+      "id": "ch5-gift-tea-a-take__g3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "teaGrannyA",
+      "text": "那能一样吗！外头清心露一瓶才回三十五点的法力，嫂子这一瓶凝神露足足回九十！你们熬夜跑腿费神，喝这个最提神！",
+      "next": "ch5-gift-tea-a-take__g4",
+      "when": {
+        "flagNot": "CH05_gift_tea_a"
+      }
+    },
+    {
+      "id": "ch5-gift-tea-a-take__g4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "teaGrannyA",
+      "text": "你们给我讲了外头谷子啥价钱，我还没给谢礼呢！拿好，可别撒了！",
+      "next": null,
+      "when": {
+        "flagNot": "CH05_gift_tea_a"
+      }
+    },
+    {
+      "id": "ch5-gift-lantern-take__g2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "lanternWeaver",
+      "text": "朱纸包的是「烈骨散」，黄纸包的是「厚土膏」——都是现成能服能抹的成药！",
+      "next": "ch5-gift-lantern-take__g3",
+      "when": {
+        "flagNot": "CH05_gift_lantern_weaver"
+      }
+    },
+    {
+      "id": "ch5-gift-lantern-take__g3",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "管什么用？",
+      "next": "ch5-gift-lantern-take__g4",
+      "when": {
+        "flagNot": "CH05_gift_lantern_weaver"
+      }
+    },
+    {
+      "id": "ch5-gift-lantern-take__g4",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "lanternWeaver",
+      "text": "开打之前先用上！短短几十息工夫里，「烈骨散」能让你攻击力涨 15%，出手更狠；「厚土膏」让你皮肉像糊了层厚泥，防御多扛 20%！不过是短效药，药效一过就歇，留着应急最划算！",
+      "next": "ch5-gift-lantern-take__g5",
+      "when": {
+        "flagNot": "CH05_gift_lantern_weaver"
+      }
+    },
+    {
+      "id": "ch5-gift-lantern-take__g5",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "阿篾姐连这个都会配！",
+      "next": "ch5-gift-lantern-take__g6",
+      "when": {
+        "flagNot": "CH05_gift_lantern_weaver"
+      }
+    },
+    {
+      "id": "ch5-gift-lantern-take__g6",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "lanternWeaver",
+      "text": "扎灯熏烟顺手配的，拿好了，打架前别忘了喝！",
+      "next": null,
+      "when": {
+        "flagNot": "CH05_gift_lantern_weaver"
+      }
+    },
+    {
+      "id": "ch5-gift-lamp-take__g2",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "还魂丹……这太贵重了！",
+      "next": "ch5-gift-lamp-take__g3",
+      "when": {
+        "flagNot": "CH05_gift_lamp_mender"
+      }
+    },
+    {
+      "id": "ch5-gift-lamp-take__g3",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampMender",
+      "text": "再贵也是拿来救命的！真到了命悬一线、一口气快接不上的时候灌下去，能把人从鬼门关门口拽回来半步！服下能回四百多点气血，是救命的药，可不是起死回生的仙丹。",
+      "next": "ch5-gift-lamp-take__g4",
+      "when": {
+        "flagNot": "CH05_gift_lamp_mender"
+      }
+    },
+    {
+      "id": "ch5-gift-lamp-take__g4",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "鲁伯，你自己留着防身……",
+      "next": "ch5-gift-lamp-take__g5",
+      "when": {
+        "flagNot": "CH05_gift_lamp_mender"
+      }
+    },
+    {
+      "id": "ch5-gift-lamp-take__g5",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampMender",
+      "text": "我这把老骨头天天坐在火盆边儿上，能有什么鬼门关？你们上山要面对的是什么人物？多揣一粒救命药，就多一分回来的指望！收进包里藏好了！",
+      "next": null,
+      "when": {
+        "flagNot": "CH05_gift_lamp_mender"
+      }
+    }
+  ]
+}

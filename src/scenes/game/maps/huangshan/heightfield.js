@@ -45,15 +45,17 @@ const ROAD_HALF = 1.2;
 const ROAD_FADE = 4.4;
 /** 路面相对原始地形最多能挖 / 填多少米——不限制的话平滑后的路会在山脊处挖出一条峡谷 */
 const ROAD_CUT = 3.5;
+const NOISE_BASE_A = Object.freeze({ seed: 3, octaves: 4 });
+const NOISE_BASE_B = Object.freeze({ seed: 7, octaves: 4 });
 
 /** 不含山路的"原始"地形：起伏 + 环抱的山脊 + 一座主峰 */
 function baseHeight(x, z) {
   const r = Math.hypot(x, z);
   // 谷底的缓坡起伏
-  let h = (fbm2(x * 0.021, z * 0.021, { seed: 3, octaves: 4 }) - 0.5) * 13;
+  let h = (fbm2(x * 0.021, z * 0.021, NOISE_BASE_A) - 0.5) * 13;
   // 四周隆起的山脊：离地图中心越远越高，形成一个环抱的山谷
   const rim = THREE.MathUtils.smoothstep(r, 48, 128);
-  h += ridged2(x * 0.026, z * 0.026, { seed: 7, octaves: 4 }) * 32 * rim;
+  h += ridged2(x * 0.026, z * 0.026, NOISE_BASE_B) * 32 * rim;
   h += rim * rim * 18;
   // 西北方向的主峰
   h += 30 * bump(x, -72, 24) * bump(z, -66, 28);
@@ -178,6 +180,15 @@ export function slopeAt(x, z) {
  */
 let meshSeg = -1;
 let meshCell = 1;
+let regSeg = -1;
+let regHeights = null;
+
+/** Ground 建网格时已算过的 float64 顶点高度（按 ix + iz*(seg+1) 排列，x=-HALF+ix*cell, z=-HALF+iz*cell）注册复用。
+ *  维护约束：若未来把黄山地面改为非规则顶点网格（索引排列不再是规则网格），须同步修改 groundMeshHeight 的索引读取方式。 */
+export function registerGroundHeights(seg, heights) {
+  regSeg = seg;
+  regHeights = heights;
+}
 
 export function groundMeshHeight(x, z) {
   const seg = terrainSegmentCount();
@@ -193,11 +204,20 @@ export function groundMeshHeight(x, z) {
   const iz = Math.min(seg - 1, Math.floor(Math.max(0, fz)));
   const tx = fx - ix;
   const tz = fz - iz;
-  const at = (i, j) => terrainHeight(-HALF + i * cell, -HALF + j * cell);
-  const ha = at(ix, iz);
-  const hb = at(ix, iz + 1);
-  const hc = at(ix + 1, iz + 1);
-  const hd = at(ix + 1, iz);
+  let ha, hb, hc, hd;
+  if (regHeights && regSeg === seg && regHeights.length === (seg + 1) * (seg + 1)) {
+    const stride = seg + 1;
+    ha = regHeights[ix + iz * stride];
+    hb = regHeights[ix + (iz + 1) * stride];
+    hc = regHeights[(ix + 1) + (iz + 1) * stride];
+    hd = regHeights[(ix + 1) + iz * stride];
+  } else {
+    const at = (i, j) => terrainHeight(-HALF + i * cell, -HALF + j * cell);
+    ha = at(ix, iz);
+    hb = at(ix, iz + 1);
+    hc = at(ix + 1, iz + 1);
+    hd = at(ix + 1, iz);
+  }
   if (tx + tz <= 1) return ha * (1 - tx - tz) + hd * tx + hb * tz;
   return hd * (1 - tz) + hb * (1 - tx) + hc * (tx + tz - 1);
 }

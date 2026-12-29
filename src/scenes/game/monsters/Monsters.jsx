@@ -2,15 +2,16 @@ import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { story } from '../story/storyStore';
-import { world } from '../stores/combatStore';
+import { consumeMonsterHitstop, world } from '../stores/combatStore';
 import { applyInstanceAlpha, instanceAlphaAttribute } from '../../../lib/materials/instanceAlpha';
-import { buildMonsterBatches } from './monsterBatch';
+import { buildMonsterBatches, MONSTER_LAYOUT } from './monsterBatch';
 import { isRiggedKind, loadMonsterGlbs } from './monsterGlb';
 import { createRigActor, disposeRigActor, loadMonsterRigs, tickRigActor } from './monsterRig';
 import { MONSTER_KINDS } from './kinds';
+import { attachBossSkinAndWeapon, HuangshanBossAura } from './HuangshanBossExtras';
 import { loadedMap } from '../maps/registry';
 import { ritePackKey, subscribeRite } from '../story/askRite';
-import { bindMonsterPack, unbindMonsterPack } from './pack';
+import { bindMonsterPack, unbindMonsterPack, subscribeMonsterPack, getMonsterPackRev } from './pack';
 import { guardFrame, reportGameError } from '../debug/reportError';
 import { DEATH_FADE, tickMonster } from './sim';
 import { balanceMonsterPack, createWildRespawnState, guardWildRespawns } from './wildBalance';
@@ -119,11 +120,13 @@ function makeInstanced(geometry, material, cap) {
 function buildRenderBatches(pack, glbByKind) {
   const caps = {};
   for (const m of pack) caps[m.kind] = (caps[m.kind] || 0) + 1;
-  const baked = buildMonsterBatches(undefined, glbByKind);
+  // 先筛真正需要旧程序化合批的怪（非骨骼怪且在 MONSTER_LAYOUT 中定义）；当前生产怪表全不满足，直接零烘焙返回
+  const batchKinds = Object.keys(caps).filter((k) => !isRiggedKind(k) && MONSTER_LAYOUT[k]);
   const byKind = {};
   const meshes = [];
-  for (const kind of Object.keys(caps)) {
-    if (isRiggedKind(kind)) continue;
+  if (!batchKinds.length) return { byKind, meshes };
+  const baked = buildMonsterBatches(undefined, glbByKind);
+  for (const kind of batchKinds) {
     const cap = caps[kind];
     byKind[kind] = (baked[kind] || []).map(({ rough, geometry }) => {
       const alpha = instanceAlphaAttribute(cap);
@@ -171,6 +174,7 @@ const MonsterVisual = memo(function MonsterVisual({ state, register, unregister 
 
   return (
     <group ref={group} position={[state.x, state.y, state.z]} scale={spec.scale}>
+      {(state.kind === 'titan' || state.kind === 'wyrm') ? <HuangshanBossAura kind={state.kind} scale={spec.scale} /> : null}
       <group ref={body} />
       <group ref={bar} position={[0, spec.hpY + (spec.boss ? 0.26 : 0), 0]}>
         <mesh ref={fill} material={barMat} scale={[barW, barH, 1]} renderOrder={12} frustumCulled={false}>
@@ -223,9 +227,31 @@ function writeInstances(pack, refs, byKind, counts) {
   }
 }
 
+
+/**
+ * 黄山步道（第四程练级图）专属普通小怪血量与药品掉率（只作用于本图普通小怪，不污染全局 MONSTER_KINDS 与第二章同种怪）：
+ * - 正常同阶段武器（木杖/玄铁短戟/霜华杖）打小怪约 3~5 刀，不会一刀秒；拿血棘魔剑照样一两刀速刷（不设锁血）；
+ * - 普通怪在原有掉落外再独立掷一份丹药补充表（回血丹/回蓝药/凝元丹等），配合 18~26s 自动刷新方便囤药带到后面章节；
+ * - 血棘魔剑仍只归西北山坳彩蛋，普通怪不掉血剑；两只小 Boss 数值与掉落保持不变。
+ */
+export const HUANGSHAN_MOB_HP_MAX = Object.freeze({ pebble: 220, fox: 260, crow: 240, golem: 360 });
+export const HUANGSHAN_EXTRA_DROP = Object.freeze({ hp: 0.4, mp: 0.25, hpMid: 0.22, hpBig: 0.05, mpBig: 0.08 });
+
+export function applyHuangshanGrindPack(pack, mapId) {
+  if (mapId !== 'huangshan' || !Array.isArray(pack)) return pack;
+  return pack.map((m) => {
+    if (!m || MONSTER_KINDS[m.kind]?.boss || !(MONSTER_KINDS[m.kind]?.xp > 0)) return m;
+    const hpMax = HUANGSHAN_MOB_HP_MAX[m.kind];
+    if (!hpMax) return m;
+    return { ...m, hpMax, hp: hpMax, extraDrop: { ...HUANGSHAN_EXTRA_DROP } };
+  });
+}
+
 export default function Monsters({ mapId }) {
   const [riteKey, setRiteKey] = useState(() => ritePackKey());
   useEffect(() => subscribeRite(() => setRiteKey(ritePackKey())), []);
+  const [packRev, setPackRev] = useState(() => getMonsterPackRev());
+  useEffect(() => subscribeMonsterPack(() => setPackRev(getMonsterPackRev())), []);
   const pack = useMemo(() => {
     const map = loadedMap();
     // 怪表由地图自己声明。别的图没准备好时宁可空着，也不能把青石蟹、雾狸拉进来。
@@ -238,8 +264,8 @@ export default function Monsters({ mapId }) {
       return [];
     }
     // 野外均衡：普通小怪加密+补空隙均匀分布并开启自动刷新；Boss 与剧情怪不刷新、不克隆。
-    return balanceMonsterPack(raw, mapId, map);
-  }, [mapId, riteKey]);
+    return applyHuangshanGrindPack(balanceMonsterPack(raw, mapId, map), mapId);
+  }, [mapId, riteKey, packRev]);
   const wildRespawnState = useMemo(() => createWildRespawnState(), [pack]);
 
   useEffect(() => {
@@ -280,14 +306,17 @@ export default function Monsters({ mapId }) {
   const refs = useRef(new Map());
   const actors = useRef(new Map());
   const frame = useRef(0);
+  const rigScanNeeded = useRef(true);
 
   useEffect(() => {
+    rigScanNeeded.current = true;
     const live = actors.current;
     for (const m of pack) {
       const gltf = rigByKind[m.kind];
       const body = refs.current.get(m.id)?.body.current;
       if (!gltf || !body || live.has(m.id)) continue;
       const actor = createRigActor(gltf);
+      attachBossSkinAndWeapon(actor, m.kind);
       body.add(actor.root);
       live.set(m.id, actor);
     }
@@ -297,6 +326,7 @@ export default function Monsters({ mapId }) {
         disposeRigActor(actor);
       }
       live.clear();
+      rigScanNeeded.current = true;
     };
   }, [pack, rigByKind]);
 
@@ -314,6 +344,7 @@ export default function Monsters({ mapId }) {
   const register = useMemo(
     () => (id, r) => {
       refs.current.set(id, r);
+      rigScanNeeded.current = true;
     },
     [],
   );
@@ -326,14 +357,19 @@ export default function Monsters({ mapId }) {
 
   useFrame(
     guardFrame('monsters/Monsters', ({ camera }, dtRaw) => {
-      for (let i = 0; i < pack.length; i++) {
-        const m = pack[i];
-        const r = refs.current.get(m.id);
-        const gltf = rigByKind[m.kind];
-        if (!gltf || !r?.body.current || actors.current.has(m.id)) continue;
-        const actor = createRigActor(gltf);
-        r.body.current.add(actor.root);
-        actors.current.set(m.id, actor);
+      // 稳态所有骨骼 actor 已挂接时不再每帧扫全 pack 做 Map 查询（暂停/对话期间同样静默）
+      if (rigScanNeeded.current) {
+        for (let i = 0; i < pack.length; i++) {
+          const m = pack[i];
+          const r = refs.current.get(m.id);
+          const gltf = rigByKind[m.kind];
+          if (!gltf || !r?.body.current || actors.current.has(m.id)) continue;
+          const actor = createRigActor(gltf);
+          attachBossSkinAndWeapon(actor, m.kind);
+          r.body.current.add(actor.root);
+          actors.current.set(m.id, actor);
+        }
+        rigScanNeeded.current = !pack.every((m) => !rigByKind[m.kind] || actors.current.has(m.id));
       }
       if (world.paused || story.talkId) return;
       frame.current += 1;
@@ -344,14 +380,16 @@ export default function Monsters({ mapId }) {
         const r = refs.current.get(m.id);
         if (!r) continue;
         try {
-          tickMonster(m, r, ctx);
-          tickRigActor(actors.current.get(m.id), m, dt);
+          // 每只怪独立消耗自己的局部顿帧：被顿住的怪 AI/前摇/冷却与骨骼动画同冻，其他怪与任务时钟照常
+          const hs = consumeMonsterHitstop(m, dt);
+          tickMonster(m, r, { dt: hs.dt, dtRaw, camera, frame: ctx.frame, frozen: hs.frozen });
+          tickRigActor(actors.current.get(m.id), m, hs.dt);
         } catch (err) {
           reportGameError(`monsters/tick/${m.kind}:${m.id}`, err);
         }
       }
       guardWildRespawns(pack, dtRaw, wildRespawnState, { map: loadedMap() });
-      writeInstances(pack, refs.current, byKind, counts);
+      if (meshes.length) writeInstances(pack, refs.current, byKind, counts);
     }),
   );
 

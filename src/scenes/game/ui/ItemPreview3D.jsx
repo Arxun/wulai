@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkel } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { makeWeaponMesh } from '../equipment/weaponModels';
+import { ZangmenRigAuraFX } from '../equipment/ZangmenSwordFX';
 import { createPickupInstance, pickupSpec } from '../equipment/pickupModels';
 import { publicUrl } from '../../../lib/publicUrl';
 import { GameIcon } from './gameIcons';
@@ -44,6 +45,44 @@ function SpinGroup({ children, speed = 0.75 }) {
   );
 }
 
+function makeRadialGlowTexture() {
+  if (typeof document === 'undefined') return null;
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  const gr = ctx.createRadialGradient(128, 128, 4, 128, 128, 128);
+  gr.addColorStop(0, 'rgba(255,70,30,0.95)');
+  gr.addColorStop(0.32, 'rgba(255,30,10,0.55)');
+  gr.addColorStop(0.68, 'rgba(180,12,6,0.18)');
+  gr.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = gr; ctx.fillRect(0, 0, 256, 256);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+/** 背包「血狱·葬门」专属 3D 展台氛围：背后猩红余晖光幕 + 侧逆红金勾边光（不过曝剑身黑曜与暗金） */
+function ZangmenPreviewBackdrop() {
+  const glowTex = useMemo(() => makeRadialGlowTexture(), []);
+  const haloRef = useRef(null);
+  useFrame(({ clock }) => {
+    if (haloRef.current) {
+      const s = 2.0 + Math.sin(clock.elapsedTime * 2.4) * 0.12;
+      haloRef.current.scale.set(s, s, 1);
+    }
+  });
+  return (
+    <group>
+      {glowTex ? (
+        <sprite ref={haloRef} position={[0, 0.04, -0.25]} scale={[2.0, 2.0, 1]} renderOrder={-1}>
+          <spriteMaterial map={glowTex} color="#ff3a14" transparent opacity={0.62} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
+        </sprite>
+      ) : null}
+      <pointLight position={[0.85, 0.75, 1.2]} color="#ff2410" intensity={1.5} distance={6} decay={2} />
+      <pointLight position={[-0.85, -0.45, 1.0]} color="#ffb838" intensity={1.1} distance={6} decay={2} />
+    </group>
+  );
+}
+
 function WeaponModelMesh({ id }) {
   const built = useMemo(() => {
     const m = makeWeaponMesh(id);
@@ -53,11 +92,27 @@ function WeaponModelMesh({ id }) {
     const center = box.getCenter(new THREE.Vector3());
     const maxDim = Math.max(size.x, size.y, size.z, 0.001);
     const s = 1.15 / maxDim;
+    if (id === 'zangmen') {
+      m.material.metalness = 0.4;
+      m.material.roughness = 0.3;
+      m.material.emissive.set('#38050c');
+      m.material.emissiveIntensity = 0.55;
+    }
     return { m, s, pos: [-center.x * s, -center.y * s, -center.z * s] };
   }, [id]);
+  useEffect(() => () => {
+    built.m.geometry?.dispose?.();
+    built.m.material?.dispose?.();
+  }, [built]);
   return (
-    <group rotation={[0.12, 0, 0.38]}>
+    <group rotation={id === 'zangmen' ? [0.16, 0, 0.44] : [0.12, 0, 0.38]}>
+      {id === 'zangmen' ? <ZangmenPreviewBackdrop /> : null}
       <primitive object={built.m} scale={built.s} position={built.pos} />
+      {id === 'zangmen' ? (
+        <group scale={built.s} position={built.pos}>
+          <ZangmenRigAuraFX spacious />
+        </group>
+      ) : null}
     </group>
   );
 }
@@ -87,12 +142,21 @@ function PickupGlbMesh({ id }) {
   );
 }
 
+let heroPreviewGltfPromise = null;
+function loadHeroPreviewGltf() {
+  if (!heroPreviewGltfPromise) {
+    heroPreviewGltfPromise = new GLTFLoader().loadAsync(publicUrl('/models/hero/xiaowu-rig.glb?v=run-shoulder-1'));
+  }
+  return heroPreviewGltfPromise;
+}
+
 function HeroModelInner() {
   const [pack, setPack] = useState(null);
   useEffect(() => {
     let alive = true;
-    const loader = new GLTFLoader();
-    loader.load(publicUrl('/models/hero/xiaowu-rig.glb?v=run-shoulder-1'), (gltf) => {
+    let activeMixer = null;
+    let activeRoot = null;
+    loadHeroPreviewGltf().then((gltf) => {
       if (!alive) return;
       const root = cloneSkel(gltf.scene);
       root.updateMatrixWorld(true);
@@ -108,10 +172,16 @@ function HeroModelInner() {
       const mixer = new THREE.AnimationMixer(root);
       const clip = gltf.animations.find((c) => c.name === 'Idle') || gltf.animations[0];
       if (clip) mixer.clipAction(clip).play();
+      activeMixer = mixer;
+      activeRoot = root;
       setPack({ wrap, mixer });
-    });
+    }).catch(() => {});
     return () => {
       alive = false;
+      if (activeMixer) {
+        activeMixer.stopAllAction();
+        if (activeRoot) activeMixer.uncacheRoot(activeRoot);
+      }
     };
   }, []);
   useFrame((_, dt) => {

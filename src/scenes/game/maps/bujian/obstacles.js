@@ -5,7 +5,8 @@ import { pushInside } from '../kit/terrain';
 import { LINKS } from '../links';
 import { canEnterEdge, canLeaveVillage } from '../../story/chapter1';
 import { getDress } from './dress';
-import { edgeOver } from './heightfield';
+import { edgeOver, terrainHeight } from './heightfield';
+import { buildWallAndBuildingCameraObbs } from '../kit/cameraObbs';
 import { CUSTOM_SOLIDS, EXTRA_BUILDINGS, EXTRA_PROPS, HOUSES, SHRINE } from './layout';
 import { BACKSTOP_BOX, EDGE_DOOR_BOX, PERMA_FENCE_BOXES, TRAIL_DOOR_BOX } from './gatePlan';
 
@@ -45,6 +46,20 @@ export function resolvePlayerObstacles(px, pz) {
 
 export function resolveDriveBlockers(px, pz) {
   return { x: px, z: pz, nx: 0, nz: 0, hit: false };
+}
+
+let _camObbs = null;
+/** 相机防穿墙：不见村民宅、祠堂、粮仓库体（与步行碰撞同源房体盒；摊位、缝补摊小件不挡镜头） */
+export function cameraObstacles() {
+  if (!_camObbs) {
+    const buildings = [
+      ...HOUSES.map((h) => ({ x: h.x, z: h.z, yaw: 0, hw: h.w / 2, hd: h.d / 2 })),
+      { x: SHRINE.x, z: SHRINE.z, yaw: 0, hw: SHRINE.w / 2, hd: SHRINE.d / 2 },
+      ...EXTRA_BUILDINGS.map((b) => ({ x: b.x, z: b.z, yaw: b.yaw || 0, hw: b.hw, hd: b.hd })),
+    ];
+    _camObbs = buildWallAndBuildingCameraObbs({ buildings, groundYAt: terrainHeight, buildingHeight: 5.8 });
+  }
+  return _camObbs;
 }
 
 export { HOUSES } from './layout';

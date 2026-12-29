@@ -1134,3 +1134,294 @@
   .mobile-joy__base { width: 116px; height: 116px; }
   .mobile-joy__knob { width: 50px; height: 50px; }
 }
+
+/* ---------- 操作指南（系统菜单 · 指南页） ---------- */
+.paper-guide {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2px 6px 8px 2px;
+  font-family: var(--paper-serif);
+  color: var(--paper-text);
+}
+.paper-guide__intro {
+  font-size: 13px;
+  line-height: 1.7;
+  color: rgba(239, 231, 214, 0.78);
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--paper-gold);
+  background: rgba(231, 194, 122, 0.06);
+  border-radius: 0 8px 8px 0;
+}
+.paper-guide__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 14px;
+}
+.paper-guide__card {
+  background: rgba(18, 16, 14, 0.42);
+  border: 1px solid rgba(231, 194, 122, 0.22);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.paper-guide__title {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--paper-gold);
+  letter-spacing: 0.08em;
+  border-bottom: 1px solid rgba(231, 194, 122, 0.18);
+  padding-bottom: 7px;
+}
+.paper-guide__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.paper-guide__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 1.55;
+}
+.paper-guide__kbd {
+  flex: 0 0 auto;
+  min-width: 92px;
+  text-align: center;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-family: var(--paper-serif);
+  font-weight: 700;
+  color: #f3d998;
+  background: rgba(231, 194, 122, 0.12);
+  border: 1px solid rgba(231, 194, 122, 0.42);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+.paper-guide__desc {
+  flex: 1;
+  font-size: 13px;
+  color: rgba(239, 231, 214, 0.88);
+}
+
+/* ---------- 底部内功技能条（贴于术法栏正上方）与快捷药格 ---------- */
+.inner-buff-bar:not(.is-mobile) {
+  left: 50%;
+  top: auto;
+  bottom: calc(136px + var(--safe-b, 0px));
+  transform: translateX(-50%);
+  align-items: center;
+  gap: 7px;
+}
+.inner-buff-bar:not(.is-mobile) .inner-buff-slot {
+  width: 46px;
+  height: 48px;
+  border-radius: 7px;
+}
+.inner-buff-bar__tag {
+  font-family: "Songti SC", "STSong", serif;
+  font-size: 11px;
+  color: #f3d894;
+  background: rgba(14, 18, 25, 0.8);
+  border: 1px solid rgba(210, 179, 122, 0.32);
+  border-radius: 6px;
+  padding: 6px 8px;
+  white-space: nowrap;
+  letter-spacing: 0.04em;
+}
+.inner-buff-pot {
+  position: relative;
+  width: 46px;
+  height: 48px;
+  padding: 0;
+  border-radius: 7px;
+  border: 1.5px solid rgba(210, 179, 122, 0.4);
+  background: rgba(14, 18, 25, 0.86);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  overflow: hidden;
+}
+.inner-buff-pot:hover { border-color: rgba(240, 214, 155, 0.9); box-shadow: 0 0 10px rgba(255, 210, 120, 0.25); }
+.inner-buff-pot.is-empty { opacity: 0.5; }
+.inner-buff-pot__svg { width: 26px; height: 30px; margin-bottom: 8px; }
+.inner-buff-pot__count {
+  position: absolute;
+  right: 3px;
+  top: 2px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #fff6df;
+  text-shadow: 0 1px 3px #000;
+}
+.inner-buff-bar.is-mobile { /* 手机端维持原左上紧凑条 */ }
+
+/* ---------- 新手出半山居弹窗教学 ---------- */
+.tutorial-modal-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  background: rgba(6, 7, 12, 0.68);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  box-sizing: border-box;
+}
+.tutorial-modal-card {
+  width: min(880px, 94vw);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: linear-gradient(165deg, rgba(26, 23, 20, 0.98), rgba(16, 14, 18, 0.98));
+  border: 1.5px solid rgba(226, 192, 116, 0.58);
+  border-radius: 14px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7), 0 0 0 5px rgba(226, 192, 116, 0.08);
+  padding: 24px 28px 20px;
+  color: #f4ecdc;
+  font-family: "Songti SC", "STSong", serif;
+  box-sizing: border-box;
+}
+.tutorial-modal-kicker {
+  font-size: 13px;
+  color: #e5c274;
+  letter-spacing: 0.24em;
+  margin-bottom: 6px;
+}
+.tutorial-modal-title {
+  margin: 0 0 10px;
+  font-size: 23px;
+  font-weight: 700;
+  color: #f7dfa0;
+  letter-spacing: 0.05em;
+}
+.tutorial-modal-lead {
+  margin: 0 0 16px;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: rgba(244, 236, 220, 0.86);
+  background: rgba(231, 194, 122, 0.08);
+  border-left: 3px solid #e5c274;
+  padding: 9px 12px;
+  border-radius: 0 8px 8px 0;
+}
+.tutorial-modal-lead b { color: #ffe29a; }
+.tutorial-modal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px 13px;
+}
+.tutorial-modal-box {
+  background: rgba(255, 248, 228, 0.04);
+  border: 1px solid rgba(231, 194, 122, 0.22);
+  border-radius: 9px;
+  padding: 11px 13px;
+}
+.tutorial-modal-box h3 {
+  margin: 0 0 7px;
+  font-size: 15px;
+  color: #f3d48c;
+}
+.tutorial-modal-box p {
+  margin: 4px 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: rgba(244, 236, 220, 0.88);
+}
+.tutorial-modal-foot {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.tutorial-modal-hint {
+  font-size: 12.5px;
+  color: rgba(244, 236, 220, 0.65);
+}
+.tutorial-modal-btn {
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding: 10px 28px;
+  border-radius: 9px;
+  color: #1d150b;
+  background: linear-gradient(180deg, #f5d48c, #d9a84e);
+  border: 1px solid #fbe3a8;
+  box-shadow: 0 4px 16px rgba(217, 168, 78, 0.35);
+}
+.tutorial-modal-btn:hover { filter: brightness(1.06); }
+@media (max-width: 680px) {
+  .tutorial-modal-grid { grid-template-columns: 1fr; }
+  .inner-buff-bar__tag { display: none; }
+}
+
+
+/* 技能未习得置灰与解锁条件角标（PC 术法栏、内功栏、手机技能格通用） */
+.inner-buff-slot.is-locked,
+.eteru-hotbar-slot.is-locked {
+  filter: grayscale(0.9) brightness(0.62);
+  border-color: rgba(160, 148, 124, 0.35);
+  cursor: not-allowed;
+}
+.skill-lock-badge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 13px;
+  text-align: center;
+  color: #ffe09a;
+  background: rgba(18, 13, 9, 0.9);
+  letter-spacing: 0.5px;
+  pointer-events: none;
+}
+.eteru-token-badge {
+  position: absolute;
+  top: 1px;
+  right: 4px;
+  z-index: 4;
+  font-size: 10px;
+  font-weight: 800;
+  color: #ffc28c;
+  text-shadow: 0 1px 3px #000;
+  pointer-events: none;
+}
+.eteru-token-badge.is-empty { color: #ff7366; }
+.eteru-hotbar-slot.is-notoken { border-color: rgba(255, 115, 102, 0.6); }
+
+/* 金刚护体 × 锐金诀共鸣金边 */
+@keyframes innerResonanceGlow {
+  0%, 100% { box-shadow: 0 0 8px rgba(255, 214, 102, 0.55), inset 0 0 6px rgba(255, 190, 90, 0.25); }
+  50% { box-shadow: 0 0 16px rgba(255, 224, 120, 0.95), inset 0 0 12px rgba(255, 170, 80, 0.45); }
+}
+.inner-buff-slot.is-resonance {
+  border-color: #ffe082;
+  animation: innerResonanceGlow 1.4s ease-in-out infinite;
+}
+
+/* 手机技能格与术法轮盘未习得态 */
+.mobile-skill-btn.is-locked .mobile-skill-icon {
+  opacity: 0.36;
+  filter: grayscale(1);
+}
+.skill-arc-cd.is-locked {
+  color: #ffd98a;
+  font-size: 11px;
+  font-weight: 800;
+}
+.spell-wheel-item.is-locked {
+  filter: grayscale(0.9) brightness(0.62);
+}

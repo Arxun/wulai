@@ -49,3 +49,16 @@ export function makeMonsterState(id, kind, x, z, yaw = 0) {
     wz: 0,
   };
 }
+
+/* 动态剧情怪表重算通知（供韩戍等只在触发后才进怪表的 Boss 使用；默认不触发，保持 buildMonsters 初始结果不变）。 */
+let packRev = 0;
+const packSubs = new Set();
+export function bumpMonsterPack() {
+  packRev += 1;
+  for (const fn of packSubs) fn();
+}
+export function subscribeMonsterPack(fn) {
+  packSubs.add(fn);
+  return () => packSubs.delete(fn);
+}
+export function getMonsterPackRev() { return packRev; }

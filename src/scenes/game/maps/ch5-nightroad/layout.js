@@ -1,6 +1,7 @@
 import {
   makeRoute, placeOnRoute, routeFrameAt, routeFrameAtZ, railTrimFor, lightOnRoute, yawToFaceRoute,
 } from '../kit/ch5Network';
+import { nightroadExtra, CH5_STORY_SPOTS } from '../ch5UpgradeData';
 
 /** 第五章第一张：夜路 · 云海边缘（山腰小村 / 岔路 / 观云台）。 */
 export const MAP_SIZE = 230;
@@ -233,4 +234,12 @@ export const SCENERY = [
   { id: 'karstPeak', x: 66, z: 96, y: 0.4, yaw: 2.0, scale: 1.8, noShadow: true },
 ];
 
-export const LAND = { north: { x: -2, z: -78, yaw: Math.PI } };
+export const LAND = { north: { x: -2, z: -78, yaw: Math.PI }, south: { x: 13.0, z: 99.0, yaw: 0 } };
+
+/* ---------------- 建模升级新增：落地 GLB 道具、自定义碰撞与剧情锚点 ---------------- */
+const EXTRA = nightroadExtra(ROUTES);
+PROPS.push(...EXTRA.props);
+export const EXTRA_CIRCLES = EXTRA.extraCircles;
+export const EXTRA_OBBS = EXTRA.extraObbs;
+export const MOON_GATES = EXTRA.moonGates;
+export const STORY_SPOTS = CH5_STORY_SPOTS['ch5-nightroad'];

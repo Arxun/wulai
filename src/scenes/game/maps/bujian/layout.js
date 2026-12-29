@@ -14,6 +14,9 @@ function front(id, out) {
 
 const yard = front('west', 1.2);
 
+/** 阿桑（针线摊主人、补鞋支线）立绘与 `asang` 热点位置：站在针线摊（SEWING_STALL）西侧守摊，不与门口「编竹篓的村妇」(-9.0,-1.3) 重叠。 */
+export const ASANG_STAND = { x: -12.55, z: -1.65 };
+
 export const VILLAGE = {
   elder: front('elder', 1.15),
   yard,

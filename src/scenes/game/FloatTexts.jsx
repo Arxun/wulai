@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { floats, world } from './stores/combatStore';
+import { floats, world, FLOAT_MAX_ACTIVE, newestFloats } from './stores/combatStore';
 
 /**
  * 头顶飘字。用一张小 canvas 做成 sprite，冒出来先胀一下再往上飘、淡出。
@@ -14,7 +14,7 @@ import { floats, world } from './stores/combatStore';
  *   taken  怪物打到玩家，红字、带「受击 / 格挡」小标、左右震颤并在原地多停一会
  */
 
-const POOL = 36;
+const POOL = FLOAT_MAX_ACTIVE;
 /** 纹理缓存上限：伤害数字几乎不重复，不封顶会一直涨显存；须大于 POOL，保证在用的不被淘汰 */
 const TEX_CACHE_MAX = 96;
 
@@ -154,10 +154,12 @@ export default function FloatTexts() {
       floats[i].age += dt;
       if (floats[i].age >= floats[i].life) floats.splice(i, 1);
     }
+    // 优先渲染最新的一批（从末尾往前数满 POOL 个），绝不让新伤害排在旧飘字后面被挤出渲染池
+    const visible = newestFloats(floats, POOL);
     for (let i = 0; i < POOL; i++) {
       const spr = refs.current[i];
       if (!spr) continue;
-      const f = floats[i];
+      const f = visible[i];
       if (!f) {
         spr.visible = false;
         continue;
@@ -178,10 +180,11 @@ export default function FloatTexts() {
       const ox = f.ox ?? f.jx ?? 0;
       const oz = f.oz ?? 0;
       spr.visible = true;
+      // 扇形偏移 ox/oz 从出生第一帧就生效（原先乘 t 导致刚出生 t≈0 时三道雷数字叠在同一点）
       spr.position.set(
-        f.x + ox * t + shake,
+        f.x + ox + shake,
         f.y + (f.oy ?? 0) + rise,
-        f.z + oz * t,
+        f.z + oz,
       );
       spr.scale.setScalar(0.58 * pop * st.scale * f.scale);
       spr.material.rotation = st.wobble ? Math.sin(t * 27) * st.wobble * (1 - t) : 0;

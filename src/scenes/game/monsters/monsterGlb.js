@@ -38,7 +38,7 @@ export const MONSTER_RIG = {
   steleBloodFiend: '/models/monsters/bloodFiend.glb?v=blood-1',
   bloodseaLord: '/models/monsters/bloodseaLord.glb?v=lord-1',
   thresholdSovereign: '/models/monsters/thresholdSovereign.glb?v=ch9boss-4',
-  thunderAvatar: '/models/monsters/thunderAvatar.glb?v=ch9boss-4',
+  thunderAvatar: '/models/monsters/thunderAvatar.glb?v=ch9boss-6',
   ch9BossAdd: '/models/monsters/soulDrowned.glb?v=blood-1',
 };
 

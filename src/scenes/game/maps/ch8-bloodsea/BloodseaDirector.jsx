@@ -44,7 +44,7 @@ export default function BloodseaDirector() {
       mod.enterCh8Scene({ drill, mapId: 'ch8-bloodsea' });
       if (drill && !wasEntered) {
         mod.moveCh8Player(0, 9.2, 0, true); // 试玩首次直达主战区观察位，走两步即可叫晚宁开打
-        mod.ch8Toast('已配试玩身板 Lv.60（Q 喝还魂丹）；主战区是晚宁，西北青色灯柱进迷宫支线，东北角残门去退路', 7.0);
+        mod.ch8Toast('已配试玩身板 Lv.60（Q 喝还魂丹）；主战区是晚宁，东北角残门去退路', 7.0);
       } else if (drill) {
         mod.ch8Toast('已落在门内落点；东北角顶层残门通退路逃亡（试玩可直通）', 4.0);
       }

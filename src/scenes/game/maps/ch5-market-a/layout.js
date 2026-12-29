@@ -1,6 +1,7 @@
 import {
   makeRoute, placeOnRoute, routeFrameAt, routeFrameAtZ, lightOnRoute, yawToFaceRoute,
 } from '../kit/ch5Network';
+import { marketAExtra, CH5_STORY_SPOTS } from '../ch5UpgradeData';
 
 /** 第五章第二张：云海夜市入口 · 岁街 · 无名巷（摊开的街区，不是一条直街）。 */
 export const MAP_SIZE = 260;
@@ -297,3 +298,11 @@ export const LAND = {
   south: { x: 0, z: 105, yaw: 0 },
   north: { x: 0, z: -88, yaw: Math.PI },
 };
+
+/* ---------------- 建模升级新增：月洞门、落地道具、额外碰撞与剧情锚点 ---------------- */
+const EXTRA = marketAExtra(ROUTES);
+PROPS.push(...EXTRA.props);
+export const EXTRA_CIRCLES = EXTRA.extraCircles;
+export const EXTRA_OBBS = EXTRA.extraObbs;
+export const MOON_GATES = EXTRA.moonGates;
+export const STORY_SPOTS = CH5_STORY_SPOTS['ch5-market-a'];

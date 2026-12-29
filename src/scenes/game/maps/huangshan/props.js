@@ -1,4 +1,5 @@
 import { HALF, SPAWN, nearestPath, slopeAt, spawnPadFactor, terrainHeight } from './heightfield';
+import { BLOOD_EGG } from './layout';
 import { mulberry32 } from '../../../../lib/math/random';
 
 /**
@@ -17,6 +18,8 @@ export function scatterPoints({ count, seed, height = [-99, 99], maxSlope = 0.5,
     if (y < height[0] || y > height[1]) continue;
     if (slopeAt(x, z) > maxSlope) continue;
     if (nearestPath(x, z).dist < minPath) continue;
+    // 最西北角血剑彩蛋剑龛留 9.5m 无树石净空圈，避免石龛/立牌穿进树干、镜头被挡
+    if (Math.hypot(x - BLOOD_EGG.x, z - BLOOD_EGG.z) < 9.5) continue;
     if (Math.hypot(x - SPAWN[0], z - SPAWN[1]) < 7 || spawnPadFactor(x, z) > 0.15) continue;
     out.push({ x, y, z, rot: rnd() * Math.PI * 2, s: 0.75 + rnd() * 0.55, v: Math.floor(rnd() * 3) });
   }

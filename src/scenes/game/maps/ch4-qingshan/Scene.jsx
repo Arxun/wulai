@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber';
 import { Suspense, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { noteAskFight, returnTingfeng } from '../../story/chapter1';
+import { chapter, noteAskFight, noteAskAftercareWatch, returnTingfeng } from '../../story/chapter1';
 import { rite, tickRite } from '../../story/askRite';
 import { story } from '../../story/storyStore';
 import GridGround from '../kit/GridGround';
@@ -19,7 +19,7 @@ import {
   BORDER_OUT, CLOUD_Y, GRID_X, GRID_Z, HALF, PAD, PAD_Y, groundHeight, terrainHeight,
 } from './heightfield';
 import {
-  ARCHES, ASK, ASK_RADIUS, BUILDINGS, POND, PROPS, SCENERY, WATERFALL,
+  ARCHES, ASK, ASK_RADIUS, BUILDINGS, POND, PROPS, QINGSHAN_DESCEND_LIGHTS, SCENERY, WATERFALL,
 } from './layout';
 
 const BACK = gateOf('ch4-qingshan', 'ch4-tingfeng');
@@ -79,8 +79,44 @@ function WatchRite() {
     if (story.talkId) return;
     tickRite(dt);
     noteAskFight();
+    noteAskAftercareWatch();
   });
   return null;
+}
+
+/** 祈请后留在请山台引玩家自己走回听风台的金色引路光点（从台心铺到南口前，纯视觉无碰撞）。 */
+function DescendGuideLights() {
+  const ref = useRef();
+  const count = QINGSHAN_DESCEND_LIGHTS.length;
+  useFrame((state) => {
+    const mesh = ref.current;
+    if (!mesh) return;
+    const show = chapter.askHeard && !chapter.askDown;
+    mesh.visible = show;
+    if (!show) return;
+    const t = state.clock.elapsedTime;
+    const m = new THREE.Matrix4();
+    const qt = new THREE.Quaternion();
+    const sc = new THREE.Vector3();
+    const pos = new THREE.Vector3();
+    const axis = new THREE.Vector3(0, 1, 0);
+    for (let i = 0; i < count; i++) {
+      const [x, z] = QINGSHAN_DESCEND_LIGHTS[i];
+      const pulse = 0.8 + Math.sin(t * 3.5 - i * 0.6) * 0.22;
+      pos.set(x, terrainHeight(x, z) + 0.09 + Math.sin(t * 2.5 - i) * 0.03, z);
+      qt.setFromAxisAngle(axis, t * 1.2 + i);
+      sc.set(pulse, pulse, pulse);
+      m.compose(pos, qt, sc);
+      mesh.setMatrixAt(i, m);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+  });
+  return (
+    <instancedMesh ref={ref} args={[undefined, undefined, count]} frustumCulled={false}>
+      <octahedronGeometry args={[0.17, 0]} />
+      <meshBasicMaterial color="#ffd36b" transparent opacity={0.88} toneMapped={false} />
+    </instancedMesh>
+  );
 }
 
 export default function QingshanScene() {
@@ -143,6 +179,7 @@ export default function QingshanScene() {
           />
         ))}
       </Suspense>
+      <DescendGuideLights />
     </group>
   );
 }

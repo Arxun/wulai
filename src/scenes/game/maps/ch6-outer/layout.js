@@ -256,8 +256,15 @@ export const COMPANIONS = {
   qingwu: { x: 3.8, z: 64.2, yaw: -2.9 },
 };
 
+/** 巡院师兄：东侧门步道北侧路肩，不占廊、不抢灯龛。 */
+export const PATROL_POS = { x: 54.0, z: 24.5, yaw: 0.165 };
+/** 管库弟子：祭器库北侧院沿。原稿 (-34.5, 39.5) 距实测木马热点仅 1.94m，会抢点击，北移避开。 */
+export const ARCHIVE_POS = { x: -34.2, z: 43.6, yaw: 2.058 };
+
 export const LORE_SPOTS = {
   qinghe: { x: QINGHE_POS.x, z: QINGHE_POS.z },
+  patrolSenior: { x: PATROL_POS.x, z: PATROL_POS.z, yaw: PATROL_POS.yaw },
+  archiveAttendant: { x: ARCHIVE_POS.x, z: ARCHIVE_POS.z, yaw: ARCHIVE_POS.yaw },
   sideDoor: { x: 64.3, z: 26 },
   starSteles: { x: -36.0, z: -14.8 },
   armory: { x: -36.3, z: 34.2 },
@@ -327,6 +334,8 @@ for (const b of TEA_BENCHES) {
 
 // 清和碰撞圆（人能走近说话，不穿人）
 addCircle(QINGHE_POS.x, QINGHE_POS.z, 0.28, 'qinghe');
+addCircle(PATROL_POS.x, PATROL_POS.z, 0.3, 'patrolSenior');
+addCircle(ARCHIVE_POS.x, ARCHIVE_POS.z, 0.3, 'archiveAttendant');
 for (const c of Object.values(COMPANIONS)) addCircle(c.x, c.z, 0.28, 'companion');
 
 // 大铜鼎与功德箱、经卷架、登记案

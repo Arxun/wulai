@@ -336,8 +336,17 @@ describe('第一程 · 半山夜雨', () => {
     done();
     expect(hasRelic('mark')).toBe(true);
     expect(chapter.askCost).toBe(true);
-    await vi.waitFor(() => expect(getMapId()).toBe('ch4-tingfeng'));
-    await vi.waitFor(() => expect(story.talkId).toBeTruthy());
+    // 祈请后不再自动传去听风台：留在请山台，玩家自己走南口回听风台
+    expect(getMapId()).toBe('ch4-qingshan');
+    expect(chapter.askDown).toBe(false);
+    const { returnTingfeng, noteTingfengStoryWatch } = await import('../story/chapter1');
+    chapter.where = 'ch4-qingshan';
+    await returnTingfeng();
+    expect(getMapId()).toBe('ch4-tingfeng');
+    expect(chapter.askDown).toBe(false);
+    expect(noteTingfengStoryWatch(0, -88)).toBe(false); // 北口落点离观景台远，不触发
+    expect(noteTingfengStoryWatch(-9.5, -34)).toBe(true); // 走到 DECK 附近自动触发呼应
+    expect(story.talkId).toBeTruthy();
     while (story.talkId && !currentLine()?.text.includes('跟着我')) advanceTalk();
     expect(currentLine().text).toContain('跟着我');
     done();

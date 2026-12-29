@@ -3,10 +3,14 @@ import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import { publicUrl } from '../../../../lib/publicUrl';
 import { chapter } from '../../story/chapter1';
+import ChestBurstFx from './ChestBurstFx';
+import {
+  WOOD_CHEST_OPEN_X, WOOD_CHEST_DURATION,
+  chestProgressAfter, chestOpenEased, chestBodyPulseScale,
+} from './chestAnim';
 
 const CHEST_URL = publicUrl('/models/props/chest.glb');
 const DRACO_PATH = publicUrl('/draco/gltf/');
-const OPEN_X = -1.88;
 useGLTF.preload(CHEST_URL, DRACO_PATH, false);
 
 function paintChest(root) {
@@ -34,29 +38,75 @@ function findLid(root) {
   return lid;
 }
 
-/** 默认合上。对应 flag 记进 chapter.picked 之后掀盖，只开一次。 */
+/**
+ * 默认合上。对应 flag 记进 chapter.picked 的瞬间：
+ * 0.52s easeOutBack 利落弹盖（首帧立即弹起）+ 箱体微震 + 金光柱与火星迸发 + 箱口常亮暖金内衬。
+ * 进度按 clock.elapsedTime 真实时钟差推进，掉帧不拖成慢动作；全程无音效。
+ */
 export default function Chest({ flag, position, rotation = [0, 0, 0] }) {
   const gltf = useGLTF(CHEST_URL, DRACO_PATH, false);
-  const lid = useRef(null);
-  const open = useRef(chapter.picked[flag] ? 1 : 0);
+  const groupRef = useRef(null);
+  const linerMatRef = useRef(null);
+  const initOpen = chapter.picked[flag] ? 1 : 0;
+  // openedAt 初始为 -999：读档/重进图已经是开着的箱子直接呈开盖常亮态，不重放迸发特效
+  const anim = useRef({ value: initOpen, want: initOpen, from: initOpen, t0: -1, openedAt: initOpen ? -999 : -1 });
+  const fxRef = useRef({ value: initOpen, age: 999 });
+
   const model = useMemo(() => {
     const root = gltf.scene.clone(true);
     paintChest(root);
-    lid.current = findLid(root);
-    if (lid.current) lid.current.rotation.x = chapter.picked[flag] ? OPEN_X : 0;
+    const lid = findLid(root);
+    if (lid) lid.rotation.x = WOOD_CHEST_OPEN_X * chestOpenEased(anim.current.value);
+    root.userData.__chestLidNode = lid || null;
     return root;
-  }, [gltf, flag]);
+  }, [gltf]);
 
-  useFrame((_, dt) => {
-    const node = lid.current;
-    if (!node) return;
+  useFrame(({ clock }) => {
+    const now = clock.elapsedTime;
+    const lid = model?.userData?.__chestLidNode || findLid(model);
     const want = chapter.picked[flag] ? 1 : 0;
-    if (open.current === want && (want === 0 || node.rotation.x === OPEN_X)) return;
-    const step = Math.min(dt, 0.05) / 0.72;
-    if (open.current < want) open.current = Math.min(want, open.current + step);
-    const t = open.current * open.current * (3 - 2 * open.current);
-    node.rotation.x = OPEN_X * t;
+    const st = anim.current;
+    if (want !== st.want) {
+      st.from = st.value;
+      st.t0 = now;
+      st.want = want;
+      if (want === 1) st.openedAt = now;
+    }
+    if (st.t0 >= 0) {
+      const k = chestProgressAfter(now - st.t0, WOOD_CHEST_DURATION);
+      st.value = st.from + (st.want - st.from) * k;
+      if (k >= 1) st.t0 = -1;
+    } else {
+      st.value = st.want;
+    }
+    if (lid) lid.rotation.x = WOOD_CHEST_OPEN_X * chestOpenEased(st.value);
+    if (groupRef.current) {
+      const s = st.t0 >= 0 ? chestBodyPulseScale(st.value) : 1;
+      groupRef.current.scale.set(s, s, s);
+    }
+    if (linerMatRef.current) {
+      linerMatRef.current.emissiveIntensity = 0.05 + 1.45 * st.value;
+    }
+    fxRef.current.value = st.value;
+    fxRef.current.age = st.openedAt > -100 ? now - st.openedAt : 999;
   });
 
-  return <primitive object={model} position={position} rotation={rotation} />;
+  return (
+    <group ref={groupRef} position={position} rotation={rotation}>
+      <primitive object={model} position={[0, 0, 0]} rotation={[0, 0, 0]} />
+      {/* 箱内宝物衬底：合上时被盖挡住，掀开时亮金发光，一眼看出箱子已开 */}
+      <mesh position={[0, 0.335, 0.02]}>
+        <boxGeometry args={[0.57, 0.025, 0.37]} />
+        <meshStandardMaterial
+          ref={linerMatRef}
+          color="#d9a53e"
+          emissive="#b47416"
+          emissiveIntensity={0.05}
+          roughness={0.42}
+          metalness={0.35}
+        />
+      </mesh>
+      <ChestBurstFx animRef={fxRef} mouthY={0.52} color="#ffd16b" scale={0.95} />
+    </group>
+  );
 }

@@ -64,13 +64,19 @@ function jacketColor() {
   };
 }
 
+let _torsoGeoCache = null;
+function cachedTorsoGeo(build) {
+  if (!_torsoGeoCache) _torsoGeoCache = build();
+  return _torsoGeoCache;
+}
+
 export default function Torso() {
   const tex = useMemo(
     () => ({ jacket: fabricTextures('ripstop'), tee: fabricTextures('jersey') }),
     [],
   );
 
-  const geo = useMemo(() => {
+  const geo = useMemo(() => cachedTorsoGeo(() => {
     // ---- 红色冲锋衣：敞开前襟 + 收腰 + 肩线倾斜 ----
     const jacket = makeLoftGeometry({
       keys: JACKET_KEYS,
@@ -167,7 +173,7 @@ export default function Torso() {
     });
 
     return { jacket, tee, collar, hood, hem };
-  }, []);
+  }), []);
 
   const sides = [-1, 1];
   return (

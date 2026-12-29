@@ -7,7 +7,7 @@
  * - EteruSkillFx 按 `code`（'Digit1'..'Digit8' 默认键 / key '1'..'8'）合并这里的参数和视觉特效配置。
  *
  * 伤害公式沿用 combatStore：主伤害 `rollPlayerHit(liveStats().atk * mult, 怪物防御)`（吃暴击），
- * 灼烧坑用 `rollDamage`（不吃暴击，与武来火坑一致）。倍率标尺参考：崩击 2.4×、武来主段 10×。
+ * 灼烧坑用 `rollDamage`（不吃暴击，与武来火坑一致）。倍率标尺参考：崩击 2.4×、武来主段 6.5×、陨石天降主段 16×。
  */
 
 export const ETERU_FALLBACK_DIST = 5; // 范围内无怪时，落点兜底在角色前方 6 米
@@ -24,6 +24,7 @@ export const ETERU_SKILL_DEFS = [
     modeText: '朝向性直线穿透（中距离剑气，沿角色面朝方向，不自动扭头）',
     mp: 10,
     cd: 3,
+    unlock: { type: 'level', level: 2 },
     speed: 1.8,
     visualEnd: 0.646, // 实测预设 duration/speed（含各 stage at 偏移）
     stages: [ { id: 277, at: 0, scale: 1.1, forward: 1.2 } ],
@@ -45,6 +46,7 @@ export const ETERU_SKILL_DEFS = [
     modeText: '自身圆心瞬发（以自身为圆心，不需选点也不转身）',
     mp: 15,
     cd: 7,
+    unlock: { type: 'level', level: 7 },
     speed: 1.8,
     visualEnd: 0.947, // 实测预设 duration/speed（含各 stage at 偏移）
     stages: [ { id: 454, at: 0, scale: 1.0, forward: 0 } ],
@@ -66,6 +68,7 @@ export const ETERU_SKILL_DEFS = [
     modeText: '落点圆范围伤害（锁 10m 内最近怪脚下；10m 内无怪落身前 5m）',
     mp: 22,
     cd: 8,
+    unlock: { type: 'level', level: 12 },
     speed: 2.0,
     visualEnd: 2.3, // 实测预设 duration/speed（含各 stage at 偏移）
     stages: [ { id: 4785, at: 0, scale: 0.66, forward: 0, followTarget: true } ],
@@ -74,10 +77,11 @@ export const ETERU_SKILL_DEFS = [
     damageText: '三段各 1.3× 攻击（单怪同区全吃共 3.9×，吃暴击）',
     rangeText: '锁怪施法距离 10m（超出不锁怪，落身前 5m）；落点圆半径 3.5m（三波同心圆）',
     desc: '召来山巅雷云，朝前方敌群降下三道连环落雷，反复轰击同一片区域。10m 内自动锁定最近怪脚下，罩住不动怪能连吃三道雷。',
+    // mult/at/radius 保持原伤害契约不变；floatLife/floatLabel 仅用于飘字错开寿命与标注段数，方便看清三段各打多少
     waves: [
-      { at: 0.35, mult: 1.3, shape: 'targetCircle', radius: 3.5 },
-      { at: 0.85, mult: 1.3, shape: 'targetCircle', radius: 3.5 },
-      { at: 1.35, mult: 1.3, shape: 'targetCircle', radius: 3.5 },
+      { at: 0.35, mult: 1.3, shape: 'targetCircle', radius: 3.5, floatLife: 2.5, floatLabel: '第1道雷' },
+      { at: 0.85, mult: 1.3, shape: 'targetCircle', radius: 3.5, floatLife: 2.1, floatLabel: '第2道雷' },
+      { at: 1.35, mult: 1.3, shape: 'targetCircle', radius: 3.5, floatLife: 1.8, floatLabel: '第3道雷' },
     ],
   },
   {
@@ -91,6 +95,7 @@ export const ETERU_SKILL_DEFS = [
     modeText: '朝向性前方扇形（中距离重斩，沿角色面朝方向，不自动扭头）',
     mp: 28,
     cd: 10,
+    unlock: { type: 'relic', relic: 'skillLie', how: '开启旧更铺小柜得《裂天剑诀》习得（需先帮石六打完最后一遍更）' },
     speed: 2.4,
     visualEnd: 2.333,
     stages: [ { id: 4721, at: 0, scale: 0.86, forward: 2.5 } ],
@@ -112,6 +117,7 @@ export const ETERU_SKILL_DEFS = [
     modeText: '前两段顺身前交叉风刃（不扭头），第三段锁 9m 内最近怪落点引爆霜环（无怪落身前 4m）',
     mp: 26,
     cd: 9,
+    unlock: { type: 'relic', relic: 'skillShuang', how: '开启碑阵迷宫深处的秘藏石函（其中一只）得《霜岚双诀》习得' },
     speed: 1.8,
     visualEnd: 1.113, // 实测预设 duration/speed（含各 stage at 偏移）
     stages: [
@@ -139,24 +145,26 @@ export const ETERU_SKILL_DEFS = [
     color: '#ff9b5e',
     mode: 'groundAoe',
     modeText: '落点圆范围伤害 + 持续灼烧坑（锁 10m 内最近怪脚下；10m 内无怪落身前 5m）',
-    mp: 40,
-    cd: 18,
+    mp: 12,
+    cd: 60,
+    costMat: 'meteorToken',
+    unlock: { type: 'relic', relic: 'skillYinxing', short: '剧情', how: '第五程夜市主线落幕后参悟《引星诀》习得（首悟附赠 3 枚陨星令）' },
     speed: 2.6,
     visualEnd: 3.308, // 实测预设 duration/speed（含各 stage at 偏移）
     stages: [ { id: 4601, at: 0, scale: 1.8, forward: 0, followTarget: true } ],
     zoom: { out: 0.45, restore: 0.6 },
     targetRange: 10,
     fallbackDist: 5,
-    damageText: '主砸 7.0× 攻击（吃暴击）+ 火坑灼烧 0.8×/秒 × 4 秒（共 3.2×，不吃暴击），合计最高约 10.2×',
+    damageText: '主砸 16.0× 攻击（吃暴击）+ 火坑灼烧 1.0×/秒 × 4 秒（共 4.0×，不吃暴击），合计最高约 20.0×（远胜武来）',
     rangeText: '锁怪施法距离 10m（超出不锁怪，落身前 5m）；主爆炸半径 4.6m；灼烧坑半径 4.0m、持续 4s',
-    desc: '天外陨石拖火砸落，激起大范围冲击并留下灼热焦土持续烫伤敌人。威力直逼大招，释放时镜头会拉远看清全景。',
+    desc: '天外陨石拖火砸落，核心爆点威力约为武来大招的两倍。星力太猛非肉身能连承，每次释放消耗 1 枚「陨星令」（背包合成上限 10 枚、全局最大 15 枚；可用陨星残铁 ×2 在背包材料页合成），调息冷却 60 秒。',
     waves: [
       {
         at: 0.85,
-        mult: 7.0,
+        mult: 16.0,
         shape: 'targetCircle',
         radius: 4.6,
-        dot: { radius: 4.0, duration: 4, dpsMult: 0.8, tick: 0.5 },
+        dot: { radius: 4.0, duration: 4, dpsMult: 1.0, tick: 0.5 },
       },
     ],
   },

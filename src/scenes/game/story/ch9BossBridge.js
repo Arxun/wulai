@@ -2,6 +2,10 @@
  * 第九程门前双局 Boss 懒加载桥（零 three / React，可放首屏转发；真正技能/战斗逻辑在 ch9BossRuntime 动态 chunk）。
  */
 let impl = null;
+let bossFightActiveFlag = false;
+
+export function setCh9BossFightActiveFlag(v) { bossFightActiveFlag = Boolean(v); }
+export function isCh9BossFightActiveFlag() { return bossFightActiveFlag; }
 let loadingPromise = null;
 
 export function registerCh9BossBridge(mod) {

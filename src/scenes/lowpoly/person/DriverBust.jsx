@@ -14,12 +14,13 @@ const NECK = BODY.neckPivot;
 /**
  * 主驾：头 + 躯干 + 双手（无腿、无背包、无武器）。
  */
-export default function DriverBust({ poseRef }) {
+export default function DriverBust({ poseRef, active }) {
   const upper = useRef();
   const head = useRef();
 
   useFrame(
     guardFrame('lowpoly/DriverBust', () => {
+      if (active && !active()) return; // 不可见（未在车上）时姿态不变，无需每帧写旋转
       const pose = poseRef?.current;
       if (!pose) return;
       if (upper.current) upper.current.rotation.set(pose.lean, pose.twist, pose.roll);
@@ -32,7 +33,7 @@ export default function DriverBust({ poseRef }) {
       <group ref={upper}>
         <group position={[-PELVIS[0], -PELVIS[1], -PELVIS[2]]}>
           <Torso />
-          <Arms rig={DRIVER_RIG.arms} poseRef={poseRef} />
+          <Arms rig={DRIVER_RIG.arms} poseRef={poseRef} active={active} />
           <group position={NECK} ref={head}>
             <group position={[-NECK[0], -NECK[1], -NECK[2]]}>
               <Head />

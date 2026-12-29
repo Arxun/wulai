@@ -154,12 +154,14 @@ const SpeedLines = forwardRef(function SpeedLines(_, ref) {
     } else {
       s.hasActive = false;
     }
+    m.visible = s.hasActive;
   });
 
   return (
     <instancedMesh
       ref={mesh}
       args={[geometry, material, COUNT]}
+      visible={false}
       frustumCulled={false}
       castShadow={false}
       receiveShadow={false}

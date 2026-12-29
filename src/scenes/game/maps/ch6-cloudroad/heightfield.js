@@ -1,7 +1,7 @@
 import { normalFrom } from '../normal';
 import { gridAxis, smoothstep } from '../kit/terrain';
 import { valueNoise2 } from '../../../../lib/math/noise';
-import { routeSdf, shapeSdf } from '../kit/ch5Network';
+import { makeEdgeOver } from '../kit/ch5Network';
 import {
   BASE, BORDER_OUT, CLOUD_Y, HALF, MAP_SIZE, NORTH_Z, PADS, PLAZAS, RISE, ROUTES, SOUTH_Z, SPAWN, SPAWN_DIST, SPAWN_PITCH, SPAWN_YAW,
 } from './layout';
@@ -11,22 +11,7 @@ export {
 };
 export const ROUTE_LIST = Object.values(ROUTES);
 
-export function edgeOver(x, z) {
-  let best = 1e9;
-  for (const r of ROUTE_LIST) {
-    const d = routeSdf(r, x, z);
-    if (d < best) best = d;
-  }
-  for (const p of PADS) {
-    const d = shapeSdf(p, x, z);
-    if (d < best) best = d;
-  }
-  for (const p of PLAZAS) {
-    const d = shapeSdf(p, x, z);
-    if (d < best) best = d;
-  }
-  return best;
-}
+export const edgeOver = makeEdgeOver(ROUTE_LIST, PADS, PLAZAS);
 
 /** 山路由南往北缓缓升高，路、石阶与路缘石板共用同一条坡。 */
 export function gradeAt(z) {

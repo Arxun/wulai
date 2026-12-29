@@ -360,7 +360,7 @@ export const MOVES = {
     name: ULT_SKILL_NAME,
     time: 3,
     strike: [1.6 / 3, 2.4 / 3],
-    mult: 10,
+    mult: 6.5,
     range: 13,
     cone: -1,
     hitLock: 2.2,
@@ -371,7 +371,7 @@ export const MOVES = {
     craterR: 6.5,
     craterLife: 5,
     craterTick: 0.5,
-    craterMult: 0.5,
+    craterMult: 0.3,
   },
   whirl: {
     id: 'whirl',

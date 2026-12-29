@@ -66,6 +66,7 @@ export default function MountainAnswerFx({ inst }) {
     mats.ring.dispose();
     batch.motes.mesh.geometry.dispose();
     batch.motes.mesh.material.dispose();
+    batch.motes.mesh.dispose?.();
   }, [decalGeo, decalMat, geo, mats, batch]);
 
   useFrame((state, dt) => {

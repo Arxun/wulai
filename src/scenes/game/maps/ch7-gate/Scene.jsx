@@ -15,7 +15,10 @@ import {
   ceilingHeightAt, mergeParts,
   buildDeadTree,
 } from '../kit/ch7Geometry';
-import { chapter, leaveGateToStreet } from '../../story/chapter1';
+import { chapter, ch7GateCastPositions, leaveGateToStreet } from '../../story/chapter1';
+import { Ch7CinemaWorld } from '../../story/Ch7Cinema';
+import { Ch7HanshuBossStage } from '../../story/Ch7HanshuBoss';
+import { ch7Cinema } from '../../story/ch7CinemaStore';
 import { groundPaint } from './dress';
 import { BASE, GRID_X, GRID_Z, terrainHeight } from './heightfield';
 import {
@@ -46,6 +49,10 @@ function ColdSeamBreath() {
 
 function StoryActors() {
   const backRef = useRef();
+  const trioRef = useRef();
+  const wsStandRef = useRef();
+  const wanStandRef = useRef();
+  const qingStandRef = useRef();
   const [st, setSt] = useState(() => ({
     met: !!chapter.ch7MetWanshu,
     shiliuHere: !!(chapter.ch7ShiliuOpen && chapter.ch7ShiliuP2 && !chapter.ch7ShiliuLast),
@@ -56,6 +63,15 @@ function StoryActors() {
     if (backRef.current) {
       backRef.current.scale.y = 1 + Math.sin(clock.elapsedTime * 1.35) * 0.004;
     }
+    if (trioRef.current) trioRef.current.visible = !ch7Cinema.active;
+    // 姐妹和解后三立绘移步到旧城门门庭（靠大门，不在南边广场）；站位与热点共用 ch7GateCastPositions()
+    const castP = ch7GateCastPositions();
+    const applyP = (ref, p) => {
+      if (ref.current && p) ref.current.position.set(p.x, terrainHeight(p.x, p.z), p.z);
+    };
+    applyP(wsStandRef, castP.wanshu);
+    applyP(wanStandRef, castP.wanning);
+    applyP(qingStandRef, castP.qingwu);
     const nextMet = !!chapter.ch7MetWanshu;
     const nextShiliu = !!(chapter.ch7ShiliuOpen && chapter.ch7ShiliuP2 && !chapter.ch7ShiliuLast);
     const nextScore = !!chapter.ch7GotScore;
@@ -79,17 +95,25 @@ function StoryActors() {
   const wy = terrainHeight(WANSHU_POS.x, WANSHU_POS.z);
   return (
     <group>
-      {!st.met ? (
-        <group ref={backRef} position={[WANSHU_POS.x, wy, WANSHU_POS.z]} rotation={[0, Math.PI, 0]}>
-          <mesh geometry={backGeo} castShadow receiveShadow>
-            <meshStandardMaterial vertexColors roughness={0.96} metalness={0} />
-          </mesh>
+      <group ref={trioRef}>
+        {!st.met ? (
+          <group ref={backRef} position={[WANSHU_POS.x, wy, WANSHU_POS.z]} rotation={[0, Math.PI, 0]}>
+            <mesh geometry={backGeo} castShadow receiveShadow>
+              <meshStandardMaterial vertexColors roughness={0.96} metalness={0} />
+            </mesh>
+          </group>
+        ) : (
+          <group ref={wsStandRef} position={[WANSHU_POS.x, wy, WANSHU_POS.z]}>
+            <Stand url={WANSHU_URL} position={[0, 0, 0]} height={1.7} />
+          </group>
+        )}
+        <group ref={wanStandRef} position={[WANNING_POS.x, terrainHeight(WANNING_POS.x, WANNING_POS.z), WANNING_POS.z]}>
+          <Stand url={WANNING_URL} position={[0, 0, 0]} height={1.68} />
         </group>
-      ) : (
-        <Stand url={WANSHU_URL} position={[WANSHU_POS.x, wy, WANSHU_POS.z]} height={1.7} />
-      )}
-      <Stand url={WANNING_URL} position={[WANNING_POS.x, terrainHeight(WANNING_POS.x, WANNING_POS.z), WANNING_POS.z]} height={1.68} />
-      <Stand url={QINGWU_URL} position={[QINGWU_POS.x, terrainHeight(QINGWU_POS.x, QINGWU_POS.z), QINGWU_POS.z]} height={1.64} />
+        <group ref={qingStandRef} position={[QINGWU_POS.x, terrainHeight(QINGWU_POS.x, QINGWU_POS.z), QINGWU_POS.z]}>
+          <Stand url={QINGWU_URL} position={[0, 0, 0]} height={1.64} />
+        </group>
+      </group>
       {st.shiliuHere ? (
         <group>
           <Stand url={SHILIU_URL} position={[SHILIU_LAST_POS.x, terrainHeight(SHILIU_LAST_POS.x, SHILIU_LAST_POS.z), SHILIU_LAST_POS.z]} height={1.7} />
@@ -196,6 +220,8 @@ export default function GateScene() {
 
       <GhostCrowd ghosts={GHOST_SPOTS} yAt={terrainHeight} />
       <StoryActors />
+      <Suspense fallback={null}><Ch7CinemaWorld /></Suspense>
+      <Ch7HanshuBossStage />
       <WarmLamps lamps={LAMPS.map((l) => ({ ...l, y: l.y != null ? l.y : terrainHeight(l.x, l.z) }))} />
       <ColdSeamBreath />
 

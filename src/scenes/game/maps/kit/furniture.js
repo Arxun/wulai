@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { applyFaceTint, paintByPosition, paintSolid } from '../../../../lib/geometry/vertexColor';
+import { partBox, partCyl, partBall, mergePaintedParts } from './paintedParts';
 
 /**
  * 室内家具。每件是一块带顶点色的硬面网格，原点在地面中心，正面朝 +Z。
@@ -13,33 +14,12 @@ const DARK = '#4a3224';
 const WORN = '#c4a06a';
 const PALE = '#e6c98a';
 
-function box(w, h, d, color, x, y, z) {
-  const geo = new THREE.BoxGeometry(w, h, d).toNonIndexed();
-  geo.translate(x, y, z);
-  paintSolid(geo, color);
-  return geo;
-}
-
-function cyl(rTop, rBot, h, seg, color, x, y, z) {
-  const geo = new THREE.CylinderGeometry(rTop, rBot, h, seg).toNonIndexed();
-  geo.translate(x, y, z);
-  paintSolid(geo, color);
-  return geo;
-}
-
-function ball(r, color, x, y, z) {
-  const geo = new THREE.IcosahedronGeometry(r, 0);
-  const out = geo.index ? geo.toNonIndexed() : geo;
-  out.translate(x, y, z);
-  paintSolid(out, color);
-  return out;
-}
+const box = partBox;
+const cyl = partCyl;
+const ball = partBall;
 
 function build(parts, seed) {
-  const geo = mergeGeometries(parts, false);
-  applyFaceTint(geo, 0.05, seed);
-  geo.computeVertexNormals();
-  return geo;
+  return mergePaintedParts(parts, seed);
 }
 
 function legs(h, insetX, insetZ, t, color) {

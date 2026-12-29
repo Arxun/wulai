@@ -44,9 +44,15 @@ const fingerProfile = (t, theta) => {
   return 1 + joint + waist + flat;
 };
 
+let _handGeoCache = null;
+function cachedHandGeo(build) {
+  if (!_handGeoCache) _handGeoCache = build();
+  return _handGeoCache;
+}
+
 export default function Hand() {
   const tex = useMemo(() => skinTextures({ ruddy: 0.08 }), []);
-  const g = useMemo(() => {
+  const g = useMemo(() => cachedHandGeo(() => {
     const finger = (f, i) => {
       const L = f.len;
       return makeLoftGeometry({
@@ -126,7 +132,7 @@ export default function Hand() {
     });
 
     return { fingers: FINGERS.map(finger), back, thumb };
-  }, []);
+  }), []);
 
   return (
     <group>

@@ -2,7 +2,7 @@
  * 第九程《抉择》门前「双局定命」Boss 战纯逻辑核心（无 React / 无 three，可在 vitest 直接驱动与单测）。
  *
  * 两只独立 Boss（血量均高于血海魔主 28000）：
- * - index 1：幽都魔尊（thresholdSovereign）HP 36000 / def 55 —— 魔界此局尊主本尊，黑红魔躯魔冕，门缝法阵与扇形绝学
+ * - index 1：幽都魔尊（thresholdSovereign）HP 36000 / def 55 —— 黑红魔躯魔冕（只写幽都魔尊名号，不写死魔界尊主身份），门缝法阵与扇形绝学
  * - index 2：执律雷尊（thunderAvatar）HP 48000 / def 65 —— 仙界雷部正神，白玉鎏金人形武神，四雷钉破甲 + 雷池领域 + 天罚光罩绝学
  *
  * 规则口径：
@@ -11,13 +11,14 @@
  * - 血条打空立即锁胜进 'victory' 动画，结束后回调 'win'。本模块不写任何持久化旗标、不自己发经验（由 chapter9 统一结算）。
  * - 玩家用崩击（heavy>0 / move==='skill'）或武来（move==='wulai'）在 Boss 吟唱期间贴身打中它，可打断带 interruptible 的技能/大招。
  */
-import { combat, liveStats, world } from '../stores/combatStore';
+import { combat, liveStats, world, takeHit } from '../stores/combatStore';
+import { canGroundAoeDodge, isPlayerInvulnerable } from '../stores/dodgeStore';
 
 export const SOVEREIGN_CONFIG = {
   index: 1,
   kind: 'thresholdSovereign',
-  name: '幽都魔尊',
-  subtitle: '魔界尊主 · 此局主事人',
+  name: '幽都之主',
+  subtitle: '幽都之主 · 主事魔界此局',
   maxHp: 36000,
   def: 55,
   xp: 15000,
@@ -59,18 +60,18 @@ export const SOVEREIGN_MOVES = {
   },
   sweep: {
     label: '石门横扫', skill: '', clip: 'Combo2', dur: 1.25, cool: 0.75, interruptible: false,
-    events: [{ at: 0.62, type: 'strike', shape: { kind: 'sector', r: 6.6, halfAngle: Math.PI * 0.55 }, dmg: 255, warn: '巨门横扫：后撤或翻滚穿扇形！' }],
+    events: [{ at: 0.62, type: 'strike', shape: { kind: 'sector', r: 6.6, halfAngle: Math.PI * 0.55 }, dmg: 255, warn: '巨门横扫：按「闪」或往侧翼闪出扇形！' }],
   },
   nameHands: {
     label: '万手抓名', skill: '万手抓名', clip: 'Roar', dur: 2.7, cool: 1.4, interruptible: true,
-    castText: '幽都魔尊「万手抓名」——地面连续掌阵，保持移动！',
+    castText: '幽都之主「万手抓名」——地面连续掌阵，保持移动！',
     events: [
       { at: 0.15, type: 'patternZones', pattern: 'graspHands', count: 5 },
     ],
   },
   ringQuake: {
     label: '门环震狱', skill: '门环震狱', clip: 'Slam', dur: 3.1, cool: 1.6, interruptible: false,
-    castText: '幽都魔尊 施放「门环震狱」——三道冲击环外带黑雾，贴身翻滚进内圈！',
+    castText: '幽都之主 施放「门环震狱」——三道冲击环外带黑雾，贴身翻滚进内圈！',
     events: [
       { at: 0.85, type: 'ringWave', delay0: 0.0, r0: 2.2, r1: 5.2, width: 1.6, dmg: 265 },
       { at: 0.85, type: 'ringWave', delay0: 0.45, r0: 4.8, r1: 8.2, width: 1.6, dmg: 285 },
@@ -80,7 +81,7 @@ export const SOVEREIGN_MOVES = {
   },
   summonTide: {
     label: '阈下阴潮召', skill: '阈下阴潮召', clip: 'TideSpray', dur: 2.4, cool: 2.0, interruptible: true,
-    castText: '幽都魔尊 施放「阈下阴潮召」——召唤阴潮助战（清理小怪可回血回蓝）',
+    castText: '幽都之主 施放「阈下阴潮召」——召唤阴潮助战（清理小怪可回血回蓝）',
     events: [
       { at: 0.95, type: 'summon', count: 2 },
       { at: 1.1, type: 'zone', shape: { kind: 'sector', r: 10.0, halfAngle: Math.PI * 0.28 }, delay: 0.75, dmg: 240 },
@@ -88,7 +89,7 @@ export const SOVEREIGN_MOVES = {
   },
   skyGate: {
     label: '夹缝吞天', skill: '夹缝吞天', ult: true, clip: 'Roar', dur: 4.1, cool: 3.0, interruptible: true,
-    castText: '【绝学】幽都魔尊「夹缝吞天」！跑进引魂灯光罩，或用崩击贴身打断！',
+    castText: '【绝学】幽都之主「夹缝吞天」！跑进引魂灯光罩，或用崩击贴身打断！',
     events: [
       { at: 0.05, type: 'setupSafe3' },
       { at: 0.05, type: 'zone', shape: { kind: 'sector', r: 20.0, halfAngle: Math.PI * 0.52 }, delay: 3.2, dmg: 0, isUltZone: true },
@@ -217,6 +218,10 @@ export const ch9BossState = {
   defeatInvuln: 0,
   defeatLine: '',
   onResultPending: false,
+  assistMask: 0, // 位掩码：1=第1局谢孤鸿, 2=第1局青芜, 4=第2局谢孤鸿, 8=第2局青芜
+  freezeT: 0, // 青芜定身剩余秒数（期间 Boss 招式/冷却/预警计时冻结，玩家可自由输出）
+  weakenT: 0, // 降攻持续剩余秒数
+  weakenRatio: 0.9, // 降攻比例（0.9 = Boss 伤害降低 10%）
 };
 
 let targetM = null;
@@ -227,6 +232,90 @@ let resultCb = null;
 let patternCursor = 0;
 let bindCursor = 0;
 let heavyLock = 0;
+let assistUid = 1;
+const assistBubbles = []; // 非阻塞助战台词气泡（最多保留最近 2 条，由 tick 自动倒计时消隐，绝不进 story.talkId）
+
+export const CH9_ASSIST_META = {
+  s1_xie: { key: 's1_xie', bit: 1, who: '谢孤鸿', skill: '借风一剑', color: '#9ff0c8', from: { x: -8.2, z: -0.2 }, line: '腰挺直，剑递出去！老谢借你一剑！' },
+  s1_qing: { key: 's1_qing', bit: 2, who: '青芜', skill: '古器镇秽', color: '#9ff4ff', from: { x: -3.5, z: 5.5 }, line: '借山土定他手脚！小武，别停手！' },
+  s2_xie: { key: 's2_xie', bit: 4, who: '谢孤鸿', skill: '弹剑指雷', color: '#ffd98a', from: { x: -8.2, z: -0.2 }, line: '雷部的排场不小。这点雷火，看我替你拨开！' },
+  s2_qing: { key: 's2_qing', bit: 8, who: '青芜', skill: '厚土锁仙', color: '#9ff4ff', from: { x: -3.5, z: 5.5 }, line: '雷律大过天，可你也踩着山土！借山土一用，定！' },
+};
+
+function triggerAssist(key, extraText = '') {
+  const m = CH9_ASSIST_META[key];
+  if (!m) return;
+  const st = ch9BossState;
+  st.assistMask |= m.bit;
+  st.weakenT = 15;
+  st.weakenRatio = 0.9;
+  const bubbles = {
+    id: assistUid++,
+    key: m.key,
+    who: m.who,
+    skill: m.skill,
+    color: m.color,
+    fromX: m.from.x,
+    fromZ: m.from.z,
+    line: extraText ? `${m.line}${extraText}` : m.line,
+    tLeft: 4.5,
+  };
+  assistBubbles.push(bubbles);
+  while (assistBubbles.length > 2) assistBubbles.shift();
+  emit('assist', { ...bubbles, effect: key.includes('qing') ? 'seal' : (key === 's2_xie' ? 'bolt' : 'sword'), bx: st.x, bz: st.z });
+}
+
+function tryTriggerAssists() {
+  const st = ch9BossState;
+  if (st.stage !== 'fight' || st.freezeT > 0 || st.hp <= 0) return;
+  const hpRatio = st.hp / Math.max(1, st.maxHp);
+  const moveSpec = st.moveKey ? moves()[st.moveKey] : null;
+  if (st.index === 1) {
+    if (!(st.assistMask & 1) && hpRatio <= 0.70 && !(moveSpec && moveSpec.ult)) {
+      // 谢孤鸿 · 借风一剑：削去最大生命 4%（最低保留 1 点血），加 12s 降攻
+      const cut = Math.min(Math.max(0, st.hp - 1), Math.round(st.maxHp * 0.04));
+      st.hp -= cut;
+      if (targetM) { targetM.hp = st.hp; targetM.hurt = 0.5; }
+      st.weakenT = 12;
+      triggerAssist('s1_xie');
+      st.weakenT = 12;
+      pushPulse('ring', st.x, st.z, 3.2, 0.5, '#9ff0c8');
+      return;
+    }
+    if (!(st.assistMask & 2) && (hpRatio <= 0.32 || (st.moveKey === 'skyGate' && st.moveT >= 1.2)) && st.staggerT <= 0) {
+      st.freezeT = 3.5;
+      triggerAssist('s1_qing');
+      return;
+    }
+  } else if (st.index === 2) {
+    if (!(st.assistMask & 4) && hpRatio <= 0.62 && st.staggerT <= 0) {
+      let extra = '';
+      if (st.pinShield) {
+        // 雷钉盾期：四根雷钉各打掉当前生命 30%（不直接打空，留给玩家收），不加削本体血
+        for (let i = 0; i < 4; i++) {
+          if (!st.pins[i].alive) continue;
+          const cut = Math.round(pinHp(i) * 0.30);
+          st.pins[i].hp = Math.max(1, st.pins[i].hp - cut);
+          const pt = pinTargets[i];
+          if (pt) { pt.hp = Math.max(1, (pt.hp || st.pins[i].hp) - cut); pt.hurt = 0.4; }
+        }
+        extra = '（雷钉被震松，快砍！）';
+      } else {
+        const cut = Math.min(Math.max(0, st.hp - 1), Math.round(st.maxHp * 0.03));
+        st.hp -= cut;
+        if (targetM) { targetM.hp = st.hp; targetM.hurt = 0.5; }
+      }
+      triggerAssist('s2_xie', extra);
+      st.weakenT = 15;
+      pushPulse('ring', st.x, st.z, 4.0, 0.55, '#ffd98a');
+      return;
+    }
+    if (!(st.assistMask & 8) && hpRatio <= 0.28 && st.staggerT <= 0) {
+      st.freezeT = 4.0;
+      triggerAssist('s2_qing');
+    }
+  }
+}
 
 export function onCh9BossEvent(fn) {
   // 简单单回调挂载：供导演层/场景特效订阅瞬时事件（破招/天罚闪光等）
@@ -245,8 +334,8 @@ export function setBossTargets({ boss = null, pins = [], adds = [] } = {}) {
   addTargets = adds || [];
   // 修复首战隐形竞态：startBossBattle 触发时若 targetM 尚未绑定（idle 时 activeTarget 为 null），
   // 下一帧 useFrame 才把 targetM 绑到本局 Boss 实体上——绑上的瞬间若战斗已在 intro/fight 中，立即同步点亮实体。
-  if (targetM && (ch9BossState.stage === 'intro' || ch9BossState.stage === 'fight')) {
-    if (changed || !targetM.spawned || targetM.dissolved || targetM.dead) {
+  if (targetM && ch9BossState.hp > 0 && (ch9BossState.stage === 'intro' || ch9BossState.stage === 'fight')) {
+    if (changed || !targetM.spawned || targetM.dissolved || (targetM.dead && targetM.hp > 0)) {
       syncLiveEntityFromState(false);
     }
   }
@@ -383,10 +472,11 @@ function syncLiveEntityFromState(healFull) {
   const C = cfg();
   if (healFull) ch9BossState.hp = C.maxHp;
   ch9BossState.maxHp = C.maxHp;
+  const hpToSet = healFull ? C.maxHp : Math.max(0, ch9BossState.hp);
   targetM.spawned = true;
-  targetM.dead = false;
+  targetM.dead = hpToSet <= 0; // 血量为 0 时不许拉回 1 血复活（修复 Boss 锁血打不死）
   targetM.dissolved = false;
-  targetM.hp = healFull ? C.maxHp : Math.max(1, ch9BossState.hp);
+  targetM.hp = hpToSet;
   targetM.maxHp = C.maxHp;
   targetM.x = ch9BossState.x;
   targetM.z = ch9BossState.z;
@@ -556,7 +646,7 @@ function fireSkillEvent(ev) {
   const C = cfg();
   switch (ev.type) {
     case 'strike': {
-      if (shapeHits(ev.shape, st.x, st.z, st.yaw, px, pz)) damagePlayer(ev.dmg);
+      if (shapeHits(ev.shape, st.x, st.z, st.yaw, px, pz) && !(ev.shape?.kind === 'circle' && canGroundAoeDodge())) damagePlayer(ev.dmg);
       pushPulse(ev.shape.kind === 'circle' ? 'ring' : 'slash', st.x, st.z, ev.shape.r || ev.shape.len || 6, 0.4, '#c94058', st.yaw);
       break;
     }
@@ -664,19 +754,28 @@ function fireSkillEvent(ev) {
 function damagePlayer(dmg) {
   const st = ch9BossState;
   if (st.stage !== 'fight' || st.defeatInvuln > 0) return;
+  if (isPlayerInvulnerable()) return; // 后撤步无敌帧：不掉血也不消耗 defeatInvuln 间隔
+  if (st.weakenT > 0) dmg = Math.max(1, Math.round(dmg * st.weakenRatio));
   st.defeatInvuln = 0.35; // 防止同一帧多预警叠加瞬秒
   if (hooksRef.applyPlayerDamage) {
     const res = hooksRef.applyPlayerDamage(dmg) || {};
     if (res.lethal) enterDefeatChoice();
-  } else {
-    const next = (combat.hp || 100) - dmg;
-    combat.hp = Math.max(1, next);
+    return;
+  }
+  // 走项目标准 takeHit：恢复受击红字飘字(-xx)、受击方向角标(hitAngle)、格挡黄字与减伤、bang 震屏
+  // 备份 buff 以防致命一击时 takeHit 内部死亡清理抹掉玩家磕药/内功增益；随后同帧拦死进入认命面板，不触发 Game Over
+  const buffsBackup = combat.buffs ? { ...combat.buffs } : null;
+  const innerBackup = combat.innerBuffs ? { ...combat.innerBuffs } : null;
+  combat.dead = false;
+  takeHit(dmg, { x: st.x, z: st.z });
+  if ((combat.hp || 0) <= 0 || combat.dead) {
     combat.dead = false;
-    combat.hurt = 0.45;
-    if (next <= 0) {
-      enterDefeatChoice();
-      return;
-    }
+    combat.deathAge = 0;
+    combat.deathStain = null;
+    if (buffsBackup) combat.buffs = buffsBackup;
+    if (innerBackup) combat.innerBuffs = innerBackup;
+    combat.hp = Math.max(1, Math.round(liveStats().maxHp * 0.2));
+    enterDefeatChoice();
   }
 }
 
@@ -693,7 +792,7 @@ function enterDefeatChoice() {
   clearPools();
   hideAdds();
   st.defeatLine = st.index === 1
-    ? '你单膝跪在湿石阶上。幽都魔尊的声音沉沉压下来：「认了吧。点头开门，本座今夜便替她铺路。」'
+    ? '你单膝跪在湿石阶上。幽都之主的声音沉沉压下来：「认了吧。点个头开门，本座今夜便让你接她回来。」'
     : '雷矛停在你身前三寸。执律雷尊俯视着你，冷声道：「归位，或再试一次本神的雷。」';
   emit('defeatChoice', { index: st.index });
 }
@@ -717,6 +816,7 @@ function enterStagger(seconds) {
   st.moveLabel = '';
   st.skillProgress = 0;
   st.cool = 0.6;
+  st.freezeT = 0; // 破甲硬直优先于定身
   st.interruptFlashT = 1.6;
   clearPools();
   st.animClip = 'Idle';
@@ -750,6 +850,10 @@ export function startBossBattle(index, hooks = {}) {
   ch9BossState.moveKey = '';
   ch9BossState.skillName = '';
   ch9BossState.onResultPending = false;
+  ch9BossState.assistMask = 0;
+  ch9BossState.freezeT = 0;
+  ch9BossState.weakenT = 0;
+  assistBubbles.length = 0;
   patternCursor = 0;
   bindCursor = 0;
   heavyLock = 0;
@@ -779,6 +883,10 @@ export function chooseBossDefeat(action) {
     st.phase = 1;
     st.moveLabel = '';
     st.moveDur = 0;
+    st.assistMask = 0;
+    st.freezeT = 0;
+    st.weakenT = 0;
+    assistBubbles.length = 0;
     st.cursor = 0;
     st.ultCool = 10;
     clearPools();
@@ -824,6 +932,14 @@ export function abortBossBattle() {
   return true;
 }
 
+/** 仅 drill 试玩：一键把 Boss 战切入「认命/再战/退出」面板，方便测试三键而不必站着挨打 */
+export function forceCh9DrillDefeatChoice() {
+  if (!ch9BossState.drill || ch9BossState.stage !== 'fight') return false;
+  ch9BossState.defeatInvuln = 0;
+  enterDefeatChoice();
+  return true;
+}
+
 export function resetCh9BossRuntime() {
   cleanupFightEntities();
   if (targetM) { targetM.guarded = false; targetM.dead = true; targetM.dissolved = true; targetM.spawned = false; }
@@ -832,6 +948,9 @@ export function resetCh9BossRuntime() {
   addTargets = [];
   ch9BossState.stage = 'idle';
   ch9BossState.index = 0;
+  ch9BossState.freezeT = 0;
+  ch9BossState.weakenT = 0;
+  assistBubbles.length = 0;
   ch9BossState.skillName = '';
   ch9BossState.moveKey = '';
   resultCb = null;
@@ -846,8 +965,12 @@ function pinHp(i) {
 /** 主推进：由场景导演每帧调用；ctx 可传 { paused }（对话时完全冻结伤害与计时） */
 export function tickCh9Boss(dt, ctx = {}) {
   const st = ch9BossState;
-  if (st.stage === 'idle' || st.stage === 'done') return;
+  if (st.stage === 'idle' || st.stage === 'done') { if (assistBubbles.length) assistBubbles.length = 0; return; }
   if (ctx.paused || hooksRef.paused?.()) return;
+  for (let i = assistBubbles.length - 1; i >= 0; i--) {
+    assistBubbles[i].tLeft -= Math.min(0.1, Math.max(0, dt || 0));
+    if (assistBubbles[i].tLeft <= 0) assistBubbles.splice(i, 1);
+  }
   const step = Math.max(0, Math.min(0.1, dt || 0));
   st.t += step;
 
@@ -972,6 +1095,24 @@ export function tickCh9Boss(dt, ctx = {}) {
     return;
   }
 
+  // 助战降攻计时递减（定身期间也递减但定身主要冻结敌方出招）
+  if (st.weakenT > 0) st.weakenT = Math.max(0, st.weakenT - step);
+  if (st.freezeT > 0) {
+    st.freezeT = Math.max(0, st.freezeT - step);
+    st.animSpeed = 1;
+    st.moving = false;
+    if (targetM) {
+      targetM.x = st.x; targetM.z = st.z; targetM.yaw = st.yaw;
+      targetM.moving = false; targetM.guarded = Boolean(st.pinShield);
+      targetM.animSpeed = 1;
+      // 不改 animClip / swingId，Let ANIM_ONCE 播完最后一帧自然定格或 Idle 呼吸
+    }
+    return; // 定身期间：Boss 招式计时、冷却、场地预警计时全部冻结；光罩保持开启；玩家可自由输出
+  }
+
+  // 触发本轮未触发过的侠义轻助战（血量阶段驱动，非弹窗、不打断操作）
+  tryTriggerAssists();
+
   // 崩击/武来贴身破招：吟唱技能带 interruptible 时，玩家重击落在 Boss 身上触发打断
   const moveSpec = st.moveKey ? moves()[st.moveKey] : null;
   const playerHeavy = (world.heavy > 0 || world.move === 'wulai') && (world.striking || st.interruptFlashT <= 0);
@@ -1011,7 +1152,8 @@ export function tickCh9Boss(dt, ctx = {}) {
       if (t.t >= t.delay) {
         t.fired = true;
         t.fadeLeft = t.fadeDur;
-        if (t.dmg > 0 && telegraphHits(t, px, pz)) {
+        const groundAoe = t.kind === 'circle' || t.kind === 'ring';
+        if (t.dmg > 0 && !(groundAoe && canGroundAoeDodge()) && telegraphHits(t, px, pz)) {
           damagePlayer(t.dmg);
           if (st.stage !== 'fight') return;
         }
@@ -1030,7 +1172,7 @@ export function tickCh9Boss(dt, ctx = {}) {
     f.tickT -= step;
     if (f.tickT <= 0) {
       f.tickT = f.tickEvery;
-      if (Math.hypot(px - f.x, pz - f.z) <= f.r) {
+      if (Math.hypot(px - f.x, pz - f.z) <= f.r && !canGroundAoeDodge()) {
         damagePlayer(f.dmg);
         if (st.stage !== 'fight') return;
       }
@@ -1139,7 +1281,27 @@ export function readCh9BossHud() {
     pinsAliveCount: st.pinsAliveCount,
     staggerT: st.staggerT,
     interruptFlashT: st.interruptFlashT,
+    freezeT: st.freezeT,
+    weakenT: st.weakenT,
+    assistBubbles: assistBubbles.slice(-2).map((b) => ({ id: b.id, who: b.who, skill: b.skill, color: b.color, line: b.line })),
     defeatLine: st.defeatLine,
     ultFlashT: st.ultFlashT,
+    drill: Boolean(st.drill),
+    assistHint: readAssistHint(st),
   };
+}
+
+function readAssistHint(st) {
+  if (st.stage !== 'fight') return '';
+  const pct = Math.round((st.hp / Math.max(1, st.maxHp)) * 100);
+  if (st.index === 1) {
+    const a1 = Boolean(st.assistMask & 1), a2 = Boolean(st.assistMask & 2);
+    if (!a1) return `当前血量 ${pct}% · 轻助战预告：降到 70% 谢孤鸿飞剑削血助战`;
+    if (!a2) return `当前血量 ${pct}% · 下一助战：降到 32% 青芜定身 3.5 秒`;
+    return '本场轻助战已全部触发（点「再战」可重新触发）';
+  }
+  const b1 = Boolean(st.assistMask & 4), b2 = Boolean(st.assistMask & 8);
+  if (!b1) return `当前血量 ${pct}% · 轻助战预告：降到 62% 谢孤鸿震雷助战`;
+  if (!b2) return `当前血量 ${pct}% · 下一助战：降到 28% 青芜定身 4 秒`;
+  return '本场轻助战已全部触发（点「再战」可重新触发）';
 }

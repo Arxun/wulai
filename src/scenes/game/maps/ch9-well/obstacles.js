@@ -1,8 +1,9 @@
 import { pushCircleOBBs } from '../push';
 import { pushInside } from '../kit/terrain';
 import { pushCirclesRaw } from '../kit/ch7LayoutTools';
-import { OBSTACLES } from './layout';
-import { edgeOver } from './heightfield';
+import { OBSTACLES, WALL_BOXES, MOON_WALL_BOXES } from './layout';
+import { edgeOver, terrainHeight } from './heightfield';
+import { buildWallAndBuildingCameraObbs } from '../kit/cameraObbs';
 import { getCh9NpcColliders } from '../../story/chapter9RuntimeData';
 
 const OBBS = OBSTACLES.boxes.filter((b) => b.hw != null);
@@ -19,4 +20,17 @@ export function resolvePlayerObstacles(px, pz) {
 
 export function resolveDriveBlockers(px, pz) {
   return { x: px, z: pz, nx: 0, nz: 0, hit: false };
+}
+
+let _camObbs = null;
+/** 相机防穿墙：观后井台 2.65m 高真院墙（自带 h 自动采用真实高度）与月洞墙砖垛 */
+export function cameraObstacles() {
+  if (!_camObbs) {
+    _camObbs = buildWallAndBuildingCameraObbs({
+      walls: [...WALL_BOXES, ...MOON_WALL_BOXES],
+      groundYAt: terrainHeight,
+      wallHeight: 2.7,
+    });
+  }
+  return _camObbs;
 }

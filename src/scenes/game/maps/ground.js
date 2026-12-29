@@ -61,3 +61,11 @@ export function resolveDriveBlockers(x, z, yaw) {
   if (map?.resolveDriveBlockers) return map.resolveDriveBlockers(x, z, yaw);
   return { x, z, nx: 0, nz: 0, hit: false };
 }
+
+const NO_CAMERA_OBSTACLES = Object.freeze([]);
+
+/** 相机防穿墙实心盒列表（没有声明的地图返回共享只读空数组，不改变旧图镜头行为） */
+export function cameraObstacles() {
+  const map = loadedMap();
+  return map?.cameraObstacles ? map.cameraObstacles() : NO_CAMERA_OBSTACLES;
+}

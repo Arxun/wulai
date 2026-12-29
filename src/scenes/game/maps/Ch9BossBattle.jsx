@@ -10,11 +10,12 @@ import { createRoot } from 'react-dom/client';
 import * as THREE from 'three';
 import { story } from '../story/storyStore';
 import { combat } from '../stores/combatStore';
+import { battleSay, clearBattleSay } from '../stores/battleSayStore';
 import { setAttackRestraint } from '../skills';
 import { FxLight } from '../fx/FxLight';
 import { getMonsterPack } from '../monsters/pack';
 import { loadMonsterRig } from '../monsters/monsterRig';
-import { registerCh9BossBridge, resetCh9BossBridge } from '../story/ch9BossBridge';
+import { registerCh9BossBridge, resetCh9BossBridge, setCh9BossFightActiveFlag } from '../story/ch9BossBridge';
 import * as rt from '../story/ch9BossRuntime';
 import { terrainHeight } from './ch9-pine/heightfield';
 
@@ -121,6 +122,11 @@ export default function Ch9BossBattle() {
   const safeRefs = useRef([]);
   const pulseRefs = useRef([]);
   const channelRef = useRef();
+  const bindGroupRef = useRef();
+  const bindInnerRef = useRef();
+  const assistFlyRefs = useRef([]);
+  const assistBurstRefs = useRef([]);
+  const assistFxRef = useRef(Array.from({ length: 6 }, () => ({ on: false, kind: 'sword', t: 0, dur: 1.3, fromX: 0, fromZ: 0, bx: 0, bz: 0, color: '#9ff0c8' })));
 
   useEffect(() => {
     // 注册运行时到懒加载桥（chapter9 表态菜单的 startCh9BossBattle 立即同步可用）
@@ -128,11 +134,31 @@ export default function Ch9BossBattle() {
     // 挂载即预热两只本尊 Boss 的 GLB（loadMonsterRig 内部按 kind 缓存去重），避免首次开打还在等整包 Promise.all
     loadMonsterRig('thresholdSovereign').catch((e) => console.warn('[ch9-boss] 预热魔尊模型失败', e));
     loadMonsterRig('thunderAvatar').catch((e) => console.warn('[ch9-boss] 预热雷尊模型失败', e));
+    const unsubAssist = rt.onCh9BossEvent((evName, data) => {
+      if (evName !== 'assist' || !data) return;
+      const pool = assistFxRef.current;
+      const slot = pool.find((s) => !s.on) || pool[0];
+      slot.on = true; slot.kind = data.effect || 'sword'; slot.t = 0; slot.dur = 1.25;
+      slot.fromX = data.fromX; slot.fromZ = data.fromZ; slot.bx = data.bx; slot.bz = data.bz;
+      slot.color = data.color || '#9ff0c8';
+      // 助战角色台词改走底部非阻塞窄字幕（原左下「侠义助战」气泡已移除，不压摇杆不挡画面）
+      if (data.line) {
+        battleSay(data.who || '', data.line, {
+          priority: 2,
+          duration: 4.2,
+          key: `ch9-assist-${data.id ?? `${data.who}-${data.line}`}`,
+          blocked: Boolean(story.talkId) || combat.dead,
+        });
+      }
+    });
     setAttackRestraint(() => {
       const s = rt.ch9BossState.stage;
       return s === 'intro' || s === 'defeatChoice' || s === 'victory';
     });
     return () => {
+      unsubAssist();
+      clearBattleSay();
+      setCh9BossFightActiveFlag(false);
       setAttackRestraint(null);
       resetCh9BossBridge(); // 内部已隐藏 targetM 并清空引用
     };
@@ -142,9 +168,25 @@ export default function Ch9BossBattle() {
     if (typeof document === 'undefined') return undefined;
     const host = document.createElement('div');
     host.id = 'ch9-boss-hud-host';
-    document.body.appendChild(host);
+    // 挂进游戏显示容器（移动端在 MobileViewRotator 旋转框内），使 HUD 与摇杆/技能/对话框同坐标系
+    const parent = document.querySelector('.mobile-game-frame') || document.querySelector('.page .frame') || document.body;
+    const inFrame = parent !== document.body;
+    Object.assign(host.style, {
+      position: inFrame ? 'absolute' : 'fixed',
+      inset: '0',
+      width: '100%',
+      height: '100%',
+      pointerEvents: 'none',
+      zIndex: '45',
+      overflow: 'hidden',
+    });
+    parent.appendChild(host);
     const root = createRoot(host);
-    const renderNow = () => root.render(<Ch9BossHudView hud={rt.readCh9BossHud()} />);
+    // 血条只画常态细条/出招吟唱/雷钉/紧急状态；助战预告原文带实时血量百分比会导致计时不断重置常挂，已彻底移出血条
+    const renderNow = () => {
+      const h = rt.readCh9BossHud();
+      root.render(<Ch9BossHudView hud={h} posMode={inFrame ? 'absolute' : 'fixed'} />);
+    };
     renderNow();
     const id = setInterval(renderNow, 60);
     return () => {
@@ -155,6 +197,8 @@ export default function Ch9BossBattle() {
   }, []);
 
   useFrame((_, dtRaw) => {
+    const st0 = rt.ch9BossState;
+    setCh9BossFightActiveFlag(st0.stage !== 'idle' && st0.stage !== 'done');
     const pack = getMonsterPack();
     const dt = Math.min(dtRaw, 0.1);
     let boss1 = null, boss2 = null;
@@ -266,6 +310,60 @@ export default function Ch9BossBattle() {
       m.material.opacity = (1 - u) * 0.65;
     }
 
+    // 助战飞行剑气/金丸与命中爆环（池化更新，不分配对象）
+    const poolFx = assistFxRef.current;
+    for (let i = 0; i < assistFlyRefs.current.length; i++) {
+      const fly = assistFlyRefs.current[i];
+      const burst = assistBurstRefs.current[i];
+      const fx = poolFx[i];
+      if (!fx || !fly || !burst) continue;
+      if (!fx.on) { fly.visible = false; burst.visible = false; continue; }
+      fx.t += dt;
+      if (fx.t >= fx.dur) {
+        fx.on = false; fly.visible = false; burst.visible = false;
+        continue;
+      }
+      const travelT = 0.42;
+      if (fx.t < travelT) {
+        fly.visible = true; burst.visible = false;
+        const u = fx.t / travelT;
+        const x = fx.fromX + (fx.bx - fx.fromX) * u;
+        const z = fx.fromZ + (fx.bz - fx.fromZ) * u;
+        const y = terrainHeight(fx.bx, fx.bz) + 1.5 + Math.sin(u * Math.PI) * 2.2;
+        fly.position.set(x, y, z);
+        fly.rotation.z += dt * 18;
+        fly.rotation.y = Math.atan2(fx.bx - fx.fromX, fx.bz - fx.fromZ);
+        const s = fx.kind === 'seal' ? 0.45 : 0.95;
+        fly.scale.set(s, s, s);
+      } else {
+        fly.visible = false; burst.visible = true;
+        const u = Math.min(1, (fx.t - travelT) / (fx.dur - travelT));
+        const by = terrainHeight(fx.bx, fx.bz) + 2.0;
+        burst.position.set(fx.bx, by, fx.bz);
+        const s = (0.6 + u * 3.6) * (fx.kind === 'seal' ? 0.9 : 1.15);
+        burst.scale.set(s, s, s);
+        burst.children[0].material.opacity = (1 - u) * 0.9;
+        burst.children[1].material.opacity = (1 - u) * 0.85;
+        burst.children[2].material.opacity = (1 - u) * 0.85;
+      }
+    }
+
+    // 青芜定身法阵：freezeT 持续期间一直围绕 Boss 展示
+    if (bindGroupRef.current) {
+      const on = st.stage === 'fight' && st.freezeT > 0;
+      bindGroupRef.current.visible = on;
+      if (on) {
+        const bx = st.x, bz = st.z;
+        bindGroupRef.current.position.set(bx, terrainHeight(bx, bz) + 0.08, bz);
+        const tNow = performance.now() * 0.001;
+        bindGroupRef.current.children[0].rotation.z = tNow * 1.8;
+        bindGroupRef.current.rotation.y = tNow * 0.9;
+        if (bindInnerRef.current) bindInnerRef.current.rotation.z = -tNow * 3.0;
+        const alpha = 0.65 + Math.sin(tNow * 14) * 0.2;
+        bindGroupRef.current.children[0].material.opacity = alpha;
+      }
+    }
+
     // Boss 吟唱脚底法环
     if (channelRef.current) {
       const on = st.stage === 'fight' && Boolean(st.skillName);
@@ -275,7 +373,7 @@ export default function Ch9BossBattle() {
         channelRef.current.position.set(st.x, terrainHeight(st.x, st.z) + 0.08, st.z);
         const r = (st.index === 2 ? 3.6 : 2.8) + Math.sin(tNow * 9) * 0.2;
         channelRef.current.scale.set(r, r, 1);
-        channelRef.current.material.color.set(st.index === 2 ? '#6fd8ff' : '#b03a78');
+        channelRef.current.material.color.set(st.freezeT > 0 ? '#6ef4ff' : (st.index === 2 ? '#6fd8ff' : '#b03a78'));
         channelRef.current.material.opacity = 0.55;
       }
     }
@@ -338,6 +436,54 @@ export default function Ch9BossBattle() {
 
       {[0, 1, 2, 3].map((i) => <PinCrystal key={`pin-${i}`} index={i} />)}
 
+      {/* 轻助战：6 槽池化飞行剑气/雷丸 + 命中爆环 */}
+      {Array.from({ length: 6 }, (_, i) => {
+        const col = i === 0 ? '#9ff0c8' : i === 2 ? '#ffd98a' : '#9ff4ff';
+        return (
+          <group key={`afx-${i}`}>
+            <mesh ref={(el) => { assistFlyRefs.current[i] = el; }} visible={false}>
+              <ringGeometry args={[0.45, 1.0, 20, 1, 0, Math.PI * 1.15]} />
+              <meshBasicMaterial color={col} transparent opacity={0.92} side={THREE.DoubleSide} toneMapped={false} depthWrite={false} />
+            </mesh>
+            <group ref={(el) => { assistBurstRefs.current[i] = el; }} visible={false}>
+              <mesh rotation={[-Math.PI / 2, 0, 0]}>
+                <ringGeometry args={[0.78, 1.0, 36]} />
+                <meshBasicMaterial color={col} transparent opacity={0.9} side={THREE.DoubleSide} toneMapped={false} depthWrite={false} />
+              </mesh>
+              <mesh rotation={[0, 0, 0.6]}>
+                <boxGeometry args={[2.2, 0.09, 0.09]} />
+                <meshBasicMaterial color="#ffffff" transparent opacity={0.85} toneMapped={false} depthWrite={false} />
+              </mesh>
+              <mesh rotation={[0, 0, -0.6]}>
+                <boxGeometry args={[2.2, 0.09, 0.09]} />
+                <meshBasicMaterial color="#ffffff" transparent opacity={0.85} toneMapped={false} depthWrite={false} />
+              </mesh>
+            </group>
+          </group>
+        );
+      })}
+
+      {/* 青芜定身法阵：双层旋转青金法环 + 四道交叉镇身光柱 */}
+      <group ref={bindGroupRef} visible={false}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={8}>
+          <ringGeometry args={[2.2, 2.65, 48]} />
+          <meshBasicMaterial color="#6ef4ff" transparent opacity={0.8} side={THREE.DoubleSide} toneMapped={false} depthWrite={false} />
+        </mesh>
+        <mesh ref={bindInnerRef} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]} renderOrder={8}>
+          <ringGeometry args={[1.35, 1.6, 8]} />
+          <meshBasicMaterial color="#ffe6a3" transparent opacity={0.85} side={THREE.DoubleSide} toneMapped={false} depthWrite={false} />
+        </mesh>
+        {[0, 1, 2, 3].map((k) => {
+          const ang = (k / 4) * Math.PI * 2 + Math.PI * 0.25;
+          return (
+            <mesh key={`chain-${k}`} position={[Math.sin(ang) * 1.2, 1.45, Math.cos(ang) * 1.2]} rotation={[Math.cos(ang) * 0.55, 0, -Math.sin(ang) * 0.55]}>
+              <cylinderGeometry args={[0.045, 0.09, 2.9, 6]} />
+              <meshBasicMaterial color="#9ff8ff" transparent opacity={0.72} toneMapped={false} depthWrite={false} />
+            </mesh>
+          );
+        })}
+      </group>
+
       <mesh ref={channelRef} rotation={[-Math.PI / 2, 0, 0]} visible={false} renderOrder={6}>
         <ringGeometry args={[0.86, 1, 48]} />
         <meshBasicMaterial color="#b03a78" transparent opacity={0.55} depthWrite={false} side={THREE.DoubleSide} fog={false} />
@@ -349,7 +495,7 @@ export default function Ch9BossBattle() {
 // ---------------------------------------------------------------------------
 // 纯 DOM Boss HUD（独立 createRoot，返回 null 由 Ch9BossBattle 的 useEffect 挂载）
 // ---------------------------------------------------------------------------
-function Ch9BossHudView({ hud }) {
+export function Ch9BossHudView({ hud, posMode = 'fixed' }) {
   if (!hud || !hud.active) return null;
   const serif = '"Songti SC", "STSong", serif';
   const accent = hud.index === 1 ? '#d98ca8' : '#9fd8ff';
@@ -359,25 +505,25 @@ function Ch9BossHudView({ hud }) {
     const isSov = hud.index === 1;
     return (
       <div style={{
-        position: 'fixed', left: '50%', top: '54%', transform: 'translate(-50%,-50%)',
-        width: 'min(490px, 90vw)', zIndex: 80, pointerEvents: 'auto',
-        background: 'rgba(20,15,24,0.96)', border: '1.5px solid rgba(220,182,112,0.7)',
-        borderRadius: 14, padding: '20px 22px', color: '#f4ecdc', fontFamily: serif,
-        boxShadow: '0 12px 40px rgba(0,0,0,0.65)',
+        position: posMode, left: '50%', top: '50%', transform: 'translate(-50%,-50%)',
+        width: 'min(430px, 70%)', maxHeight: '88%', overflowY: 'auto', boxSizing: 'border-box', zIndex: 80, pointerEvents: 'auto',
+        background: 'rgba(20,15,24,0.96)', border: '1px solid rgba(220,182,112,0.7)',
+        borderRadius: 11, padding: '12px 16px', color: '#f4ecdc', fontFamily: serif,
+        boxShadow: '0 12px 32px rgba(0,0,0,0.6)',
       }}>
-        <div style={{ fontSize: 20, fontWeight: 700, color: '#e9c37a', marginBottom: 10 }}>
-          {isSov ? '魔相威压 · 这一局你没能拗过幽都魔尊' : '雷律加身 · 这一局你没能压过执律雷尊'}
+        <div style={{ fontSize: 16, fontWeight: 700, color: '#e9c37a', marginBottom: 5 }}>
+          {isSov ? '魔相威压 · 这一局你没能拗过幽都之主' : '雷律加身 · 这一局你没能压过执律雷尊'}
         </div>
-        <div style={{ fontSize: 15, lineHeight: 1.75, color: '#ddd2c2', marginBottom: 12 }}>{hud.defeatLine}</div>
-        <div style={{ fontSize: 13, lineHeight: 1.65, color: '#b9ad9b', marginBottom: 16 }}>
-          认命即按「{isSov ? '接受魔界的方案' : '接受陆沉的方案'}」记录今夜路线（可继续走完本程，不会卡关）；再战则原地满状态重打本局，随时能翻回来。
+        <div style={{ fontSize: 12.5, lineHeight: 1.5, color: '#ddd2c2', marginBottom: 6 }}>{hud.defeatLine}</div>
+        <div style={{ fontSize: 11.5, lineHeight: 1.45, color: '#b9ad9b', marginBottom: 10 }}>
+          认命即按「{isSov ? '接受魔界的方案' : '接受陆沉的方案'}」记录今夜路线（不会卡关）；再战则原地满状态重打本局。
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <button
             type="button"
             onClick={() => rt.chooseBossDefeat('retry')}
             style={{
-              cursor: 'pointer', padding: '11px 14px', borderRadius: 9, fontFamily: serif, fontSize: 16, fontWeight: 700,
+              cursor: 'pointer', padding: '8px 12px', borderRadius: 7, fontFamily: serif, fontSize: 14, fontWeight: 700,
               border: '1px solid #f0c978', background: 'rgba(212,160,70,0.24)', color: '#ffe4a3',
             }}
           >
@@ -387,7 +533,7 @@ function Ch9BossHudView({ hud }) {
             type="button"
             onClick={() => rt.chooseBossDefeat('yield')}
             style={{
-              cursor: 'pointer', padding: '10px 14px', borderRadius: 9, fontFamily: serif, fontSize: 15,
+              cursor: 'pointer', padding: '7px 12px', borderRadius: 7, fontFamily: serif, fontSize: 13,
               border: '1px solid rgba(210,92,110,0.65)', background: 'rgba(110,24,40,0.4)', color: '#f6c9cf',
             }}
           >
@@ -397,7 +543,7 @@ function Ch9BossHudView({ hud }) {
             type="button"
             onClick={() => rt.chooseBossDefeat('quit')}
             style={{
-              cursor: 'pointer', padding: '6px', border: 'none', background: 'transparent', color: '#a99f91', fontFamily: serif, fontSize: 13,
+              cursor: 'pointer', padding: '4px', border: 'none', background: 'transparent', color: '#a99f91', fontFamily: serif, fontSize: 11.5,
             }}
           >
             先退出回夜坐，找同伴商量一下
@@ -408,85 +554,115 @@ function Ch9BossHudView({ hud }) {
   }
 
   const hpW = `${(hud.hpPct * 100).toFixed(2)}%`;
+  const statusLine = hud.freezeT > 0
+    ? `青玉镇身中 ${hud.freezeT.toFixed(1)}s——全力输出！`
+    : hud.staggerT > 0
+      ? `破甲虚弱 ${hud.staggerT.toFixed(1)}s——全力输出！`
+      : hud.interruptFlashT > 0
+        ? '破招成功！敌方被打断'
+        : hud.moveLabel && !hud.skillName
+          ? `招式 · ${hud.moveLabel}`
+          : hud.weakenT > 0
+            ? `敌方攻势受挫（-10%，剩 ${Math.ceil(hud.weakenT)}s）`
+            : '';
+  const lineStyle = {
+    marginTop: 3, fontSize: 11, lineHeight: 1.3, color: '#c8d8dc',
+    whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+  };
+  const urgentColor = hud.freezeT > 0 || hud.staggerT > 0 || hud.interruptFlashT > 0 ? '#8ef7c0' : '#ffb0b8';
+
   return (
     <>
+      {/* 贴顶细血条：常态仅 40px 左右高，不遮挡中央视野 */}
       <div style={{
-        position: 'fixed', top: 12, left: '50%', transform: 'translateX(-50%)',
-        width: 'min(510px, 80vw)', zIndex: 46, pointerEvents: 'none',
-        fontFamily: serif, color: '#f6efe2', textAlign: 'center',
+        position: posMode, top: 8, left: '50%', transform: 'translateX(-50%)',
+        width: 'min(500px, 54%)', zIndex: 46, pointerEvents: 'none',
+        fontFamily: serif, color: '#f6efe2', textAlign: 'center', boxSizing: 'border-box',
       }}>
         <div style={{
-          background: 'rgba(15,13,22,0.86)', border: `1px solid ${accent}66`, borderRadius: 12,
-          padding: '9px 14px 10px', boxShadow: '0 6px 22px rgba(0,0,0,0.45)',
+          background: 'rgba(12, 10, 18, 0.76)', border: `1px solid ${accent}55`, borderRadius: 8,
+          padding: '5px 11px 6px', boxSizing: 'border-box', boxShadow: '0 3px 12px rgba(0,0,0,0.32)',
         }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', fontSize: 12, color: '#c7bcae' }}>
-            <span>{hud.subtitle}</span>
-            <span>第 {hud.phase} 段 · {hud.hp} / {hud.maxHp}</span>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, marginBottom: 4 }}>
+            <div style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <span style={{ fontSize: 14, fontWeight: 700, color: hud.index === 1 ? '#f0c2d4' : '#d6ecff', letterSpacing: 1.5 }}>{hud.name}</span>
+              {hud.subtitle ? <span style={{ fontSize: 10.5, color: '#a99f92', marginLeft: 6 }}>{hud.subtitle}</span> : null}
+            </div>
+            <span style={{ fontSize: 11, color: '#d8ccb8', flex: 'none', fontVariantNumeric: 'tabular-nums' }}>
+              第 {hud.phase} 段 · {hud.hp} / {hud.maxHp}
+            </span>
           </div>
-          <div style={{ fontSize: 19, fontWeight: 700, color: hud.index === 1 ? '#f0c2d4' : '#d6ecff', letterSpacing: 4, margin: '2px 0 6px' }}>
-            {hud.name}
-          </div>
-          <div style={{ height: 13, borderRadius: 7, background: '#191420', border: '1px solid rgba(255,255,255,0.18)', overflow: 'hidden' }}>
+          <div style={{ position: 'relative', height: 8, borderRadius: 4, background: '#191420', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.14)' }}>
             <div style={{ width: hpW, height: '100%', background: hpColor, transition: 'width 0.12s linear' }} />
+            {/* 70% 轻助战刻度参考线 */}
+            <div style={{ position: 'absolute', left: '30%', top: 0, bottom: 0, width: 1, background: 'rgba(184,232,212,0.45)' }} />
           </div>
 
           {hud.skillName ? (
-            <div style={{ marginTop: 8, textAlign: 'left', background: hud.isUlt ? 'rgba(110,12,32,0.45)' : 'rgba(48,34,80,0.45)', borderRadius: 7, padding: '5px 8px' }}>
-              <div style={{ fontSize: 14, fontWeight: 700, color: hud.isUlt ? '#ff8da0' : '#ffe09c' }}>
-                {hud.isUlt ? '【绝学吟唱】' : '【技能施放】'}{hud.skillName}
+            <div style={{ marginTop: 4, textAlign: 'left', background: hud.isUlt ? 'rgba(110,12,32,0.42)' : 'rgba(48,34,80,0.42)', borderRadius: 5, padding: '4px 7px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 6 }}>
+                <span style={{ fontSize: 12, fontWeight: 700, color: hud.isUlt ? '#ff8da0' : '#ffe09c' }}>
+                  {hud.isUlt ? '【绝学】' : '【招式】'}{hud.skillName}
+                </span>
+                {hud.interruptible ? <span style={{ fontSize: 10.5, color: '#9ff0ff', flex: 'none' }}>崩击K / 武来R 可破招</span> : null}
               </div>
-              <div style={{ height: 5, background: '#1d1826', borderRadius: 3, margin: '4px 0', overflow: 'hidden' }}>
+              <div style={{ height: 4, background: '#1d1826', borderRadius: 2, margin: '3px 0 2px', overflow: 'hidden' }}>
                 <div style={{ width: `${(hud.castProgress * 100).toFixed(1)}%`, height: '100%', background: hud.isUlt ? '#ff5470' : '#ffd166' }} />
               </div>
-              <div style={{ fontSize: 12, color: '#f2e2d2' }}>{hud.castText}</div>
-              {hud.interruptible ? (
-                <div style={{ fontSize: 11, color: '#9ff0ff', marginTop: 2 }}>贴身用「崩击（K）」或「武来（R）」打中他，可以直接破招打断！</div>
-              ) : null}
+              {hud.castText ? <div style={{ ...lineStyle, marginTop: 1, fontSize: 10.5, color: '#f2e2d2' }}>{hud.castText}</div> : null}
             </div>
           ) : null}
 
           {hud.pinShield ? (
-            <div style={{ marginTop: 7, display: 'flex', gap: 6, alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: 12, color: '#ffd98a' }}>雷钉护体·先砍四钉：</span>
+            <div style={{ marginTop: 4, display: 'flex', gap: 6, alignItems: 'center', justifyContent: 'space-between' }}>
+              <span style={{ fontSize: 10.5, color: '#ffd98a', flex: 'none' }}>雷钉护体·先破钉</span>
               {hud.pins.map((p, i) => (
-                <div key={i} style={{ flex: 1, height: 7, background: '#241e2c', borderRadius: 3, overflow: 'hidden' }}>
+                <div key={i} style={{ flex: 1, height: 5, background: '#241e2c', borderRadius: 3, overflow: 'hidden' }}>
                   <div style={{ width: `${p.alive ? Math.max(0, (p.hp / p.maxHp) * 100) : 0}%`, height: '100%', background: '#d9b35e' }} />
                 </div>
               ))}
             </div>
           ) : null}
 
-          <div style={{ fontSize: 12, marginTop: 6, minHeight: 16, color: hud.staggerT > 0 || hud.interruptFlashT > 0 ? '#8ef7c0' : '#c2b6a6' }}>
-            {hud.staggerT > 0
-              ? `破甲虚弱！还剩 ${hud.staggerT.toFixed(1)} 秒——全力输出！`
-              : hud.interruptFlashT > 0
-                ? '破招成功！他被迫停下了施法'
-                : hud.moveLabel && !hud.skillName
-                  ? `招式 · ${hud.moveLabel}`
-                  : hud.stage === 'intro'
-                  ? '强敌本尊降临，稳住脚步……'
-                  : '躲开地面红区预警；Boss 战失败可认命也可无限重试'}
-          </div>
+          {statusLine ? (
+            <div style={{ ...lineStyle, color: statusLine.includes('输出') || statusLine.includes('破招') ? '#8ef7c0' : urgentColor }}>{statusLine}</div>
+          ) : null}
         </div>
       </div>
+
+      {/* 左下「侠义助战」旧气泡已移除：谢孤鸿/青芜助战台词统一在底部 BattleSay 窄字幕播出（assistant 数据保留在 hud 供逻辑读取） */}
 
       {(hud.stage === 'fight' || hud.stage === 'intro') ? (
         <button
           type="button"
           onClick={() => rt.chooseBossDefeat('quit')}
           style={{
-            position: 'fixed', top: 14, right: 14, zIndex: 47, pointerEvents: 'auto', cursor: 'pointer',
-            background: 'rgba(22,18,28,0.8)', color: '#d8ccb8', border: '1px solid rgba(216,204,184,0.4)',
-            borderRadius: 8, padding: '6px 11px', fontFamily: serif, fontSize: 12,
+            position: posMode, top: 46, right: 10, zIndex: 47, pointerEvents: 'auto', cursor: 'pointer',
+            background: 'rgba(22,18,28,0.78)', color: '#d8ccb8', border: '1px solid rgba(216,204,184,0.35)',
+            borderRadius: 6, padding: '3px 8px', fontFamily: serif, fontSize: 11,
           }}
         >
           退出本场回夜坐
         </button>
       ) : null}
 
+      {hud.drill && hud.stage === 'fight' ? (
+        <button
+          type="button"
+          onClick={() => rt.forceCh9DrillDefeatChoice()}
+          style={{
+            position: posMode, top: 72, right: 10, zIndex: 47, pointerEvents: 'auto', cursor: 'pointer',
+            background: 'rgba(60,24,40,0.8)', color: '#ffd1da', border: '1px solid rgba(255,140,165,0.4)',
+            borderRadius: 6, padding: '3px 7px', fontFamily: serif, fontSize: 10.5,
+          }}
+        >
+          【试玩】看认命面板
+        </button>
+      ) : null}
+
       {hud.ultFlashT > 0.02 ? (
         <div style={{
-          position: 'fixed', inset: 0, zIndex: 60, pointerEvents: 'none',
+          position: posMode, inset: 0, zIndex: 60, pointerEvents: 'none',
           background: hud.index === 2 ? '#dff6ff' : '#4d0a1e',
           opacity: Math.min(0.5, hud.ultFlashT * 0.5),
         }} />

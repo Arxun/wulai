@@ -9,12 +9,13 @@ import {
   subscribeCutscene,
 } from './cutsceneStore';
 import { previewCutsceneById } from './script';
+import { avatarThumb } from './thumbAssetUrls';
 
 /**
  * PPT 式 CG 图卡播放器（纯画面无音频）：
  * - 横版大图慢速推拉摇移（Ken Burns），切图 opacity 交叉淡入（透明度动画与位移缩放在 CSS 中叠加互不干扰）；
  * - 同一张图下可连续翻多句字幕（带原剧本说话人、头像与高亮），字幕翻完再切图；
- * - 点击/触屏、空格/回车翻页，右上角按钮或 Esc 跳过过场（跳过照样执行剧情回调，不会卡住）；
+ * - 鼠标点击/触屏、F 键（或回车备选）翻页，空格不翻页回归跳跃；右上角按钮或 Esc 跳过过场（跳过照样执行剧情回调）；
  * - 开发预览：URL 带 `?cg=<cgId>`（如 `?drill=1&map=bujian&cg=ch3-xie-flashback`）预览版式与分镜提示占位卡。
  */
 
@@ -60,7 +61,7 @@ export default function Cutscene({ mobile = false }) {
   useEffect(() => {
     if (!view.active) return undefined;
     const onKey = (e) => {
-      if (e.code === 'Space' || e.code === 'Enter') {
+      if (e.code === 'KeyF' || e.code === 'Enter' || e.code === 'NumpadEnter') {
         e.preventDefault();
         e.stopPropagation();
         advanceCutscene();
@@ -145,7 +146,7 @@ export default function Cutscene({ mobile = false }) {
       </div>
 
       <div className="cg-cutscene__caption">
-        {view.line.portrait ? <img className="cg-cutscene__face" src={view.line.portrait} alt="" /> : null}
+        {view.line.portrait ? <img className="cg-cutscene__face" src={avatarThumb(view.line.portrait)} alt="" /> : null}
         <div className="cg-cutscene__body">
           {view.line.name ? <div className="cg-cutscene__name">{view.line.name}</div> : null}
           <div className="cg-cutscene__text">
@@ -158,7 +159,7 @@ export default function Cutscene({ mobile = false }) {
             )}
           </div>
           <div className="cg-cutscene__meta">
-            <span>{mobile ? '点击继续' : '点击、空格或回车继续'}</span>
+            <span>{mobile ? '点击继续' : '点击或按 F 继续'}</span>
             <span>
               图 {view.slideIndex + 1}/{view.slideCount}
               {view.lineCount > 1 ? ` · 句 ${view.lineIndex + 1}/${view.lineCount}` : ''}

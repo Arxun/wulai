@@ -374,7 +374,24 @@ describe('第八程 · 晚宁·本能剑 机制与收势拦截', () => {
     expect(m.turnSlash).toMatchObject({ windup: 0.8, reach: 2.6, damage: 230 });
     expect(BLOODSEA_CONFIG.total).toBe(4400);
     expect(BLOODSEA_CONFIG.thresholds).toEqual({ p1: 1452, mid: 2200, p3: 2904 });
-    expect(BLOODSEA_CONFIG.confirmSpeed).toBe(3); // 用户 2026-12-24：缩圈/回返确认进度加快 3 倍
+    expect(BLOODSEA_CONFIG.confirmSpeed).toBe(5); // 用户 2026-12-28：回返确认再加快到 5 倍（阈值 4400 不变）
+    expect(BLOODSEA_CONFIG.qingFallbackSeconds).toBe(12); // 无契 50% 兜底干等 22s→12s
+  });
+
+  it('回返确认提速实测：安全收势 3 秒自然增长约 390 点（×5 倍率生效），未误改总量阈值', () => {
+    startBloodseaRite({ pact: false });
+    // 站在晚宁远处安全湿石、不按攻击、不被剑锋命中（60 步 × 0.05s = 整 3 秒，自然增长 26*5*3 = 390）
+    for (let i = 0; i < 60; i++) {
+      tickBloodsea(0.05, {
+        player: { x: 0, z: 14 },
+        playerSafe: true,
+        isWalkable: isWanWalkable,
+        applyPlayerDamage: () => ({ dealt: 0, lethal: false }),
+      });
+    }
+    expect(BLOODSEA_CONFIG.risePerSec[1] * BLOODSEA_CONFIG.confirmSpeed).toBe(130);
+    expect(rite.confirm).toBeGreaterThanOrEqual(360);
+    expect(rite.confirm).toBeLessThan(BLOODSEA_CONFIG.thresholds.p1);
   });
 
   it('攻击收势钩子：机制战时 J/K/E/R 全部返回 false，不扣蓝、不进 CD、不触发招式伤害', () => {
@@ -504,7 +521,7 @@ describe('第八程 · 晚宁·本能剑 机制与收势拦截', () => {
 
   function dtStep() { return 0.05; }
 
-  it('无契多确认保底：即使玩家一直原地发呆不后撤，22s 后也不会锁死', () => {
+  it('无契多确认保底：即使玩家一直原地发呆不后撤，12s 兜底后也不会锁死', () => {
     startBloodseaRite({ pact: false });
     rite.phase = 2;
     rite.confirm = 2200;

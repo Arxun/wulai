@@ -127,12 +127,16 @@ const sleeveColor = (t, theta, cuffStart = 1) => {
   return c;
 };
 
+const _armGeoCache = new WeakMap();
+
 function Arm({ joints, jointRef }) {
   const { shoulder, elbow, wrist, radii, handRot, stick, seed } = joints;
   const tex = useMemo(() => fabricTextures('ripstop'), []);
   const skin = useMemo(() => skinTextures({ ruddy: 0.06 }), []);
 
   const g = useMemo(() => {
+    const cached = _armGeoCache.get(joints);
+    if (cached) return cached;
     const cuffEnd = extend(elbow, wrist, 0.05);
     return {
       upper: pivotGeometry(
@@ -215,7 +219,8 @@ function Arm({ joints, jointRef }) {
       }),
       hand: extend(elbow, wrist, 0.073),
     };
-  }, [shoulder, elbow, wrist, radii, seed]);
+  }, [joints, shoulder, elbow, wrist, radii, seed]);
+  if (!_armGeoCache.has(joints)) _armGeoCache.set(joints, g);
 
   const rest = useMemo(
     () => ({
@@ -267,9 +272,10 @@ function Arm({ joints, jointRef }) {
   );
 }
 
-export default function Arms({ rig, poseRef }) {
+export default function Arms({ rig, poseRef, active }) {
   const joints = useRef([]);
   useFrame(() => {
+    if (active && !active()) return; // 不可见（如未上车时的司机）时跳过 IK/关节空转；未传 active 保持原行为
     const pose = poseRef?.current;
     if (!pose) return;
     const spec = weaponSpec();

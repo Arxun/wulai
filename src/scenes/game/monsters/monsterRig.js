@@ -64,10 +64,11 @@ function paintRig(root) {
 export function loadMonsterRig(kind) {
   const path = MONSTER_RIG[kind];
   if (!path) return Promise.resolve(null);
-  if (!cache.has(kind)) {
-    cache.set(kind, loader.loadAsync(publicUrl(path)));
+  // 按 URL 缓存而非 kind：不同 kind 别名指向同一 GLB 时（如 bloodFiend/steleBloodFiend）不重复请求与解析几何
+  if (!cache.has(path)) {
+    cache.set(path, loader.loadAsync(publicUrl(path)));
   }
-  return cache.get(kind);
+  return cache.get(path);
 }
 
 export async function loadMonsterRigs(kinds) {
@@ -84,6 +85,18 @@ export async function loadMonsterRigs(kinds) {
 export function createRigActor(gltf) {
   const root = clone(gltf.scene);
   paintRig(root);
+  // 初始化一次性预收集材质条目（顺序与原 root.traverse 完全一致），运行期不再每帧遍历骨骼节点树
+  const matList = [];
+  root.traverse((node) => {
+    if (!node.material) return;
+    matList.push({
+      mat: node.material,
+      baseColor: node.userData.baseColor || null,
+      baseEmissive: node.userData.baseEmissive || null,
+      baseTransparent: node.userData.baseTransparent ?? false,
+      baseDepthWrite: node.userData.baseDepthWrite ?? true,
+    });
+  });
   const mixer = new THREE.AnimationMixer(root);
   const actions = {};
   for (const clip of gltf.animations) {
@@ -91,7 +104,7 @@ export function createRigActor(gltf) {
     action.enabled = true;
     actions[clip.name] = action;
   }
-  return { root, mixer, actions, clip: '', swingId: 0 };
+  return { root, mixer, actions, clip: '', swingId: 0, matList, lastMatKey: null };
 }
 
 export function disposeRigActor(actor) {
@@ -99,11 +112,16 @@ export function disposeRigActor(actor) {
   actor.mixer.stopAllAction();
   actor.mixer.uncacheRoot(actor.root);
   actor.root.traverse((node) => {
-    if (node.isMesh || node.isSkinnedMesh) node.material?.dispose();
+    if (node.isMesh || node.isSkinnedMesh) {
+      node.material?.dispose();
+      if (node.skeleton) node.skeleton.dispose();
+      // 只释放 Boss 自有挂剑（标记 __hsOwnWeapon）的几何；GLB 共享几何绝不 dispose
+      if (node.isMesh && node.userData?.__hsOwnWeapon) node.geometry?.dispose();
+    }
   });
 }
 
-function fadeTo(actor, name, { once = false, restart = false } = {}) {
+function fadeTo(actor, name, once = false, restart = false) {
   const next = actor.actions[name] || actor.actions.Idle;
   if (!next) return;
   if (!restart && actor.clip === name) return;
@@ -123,14 +141,14 @@ export function tickRigActor(actor, m, dt) {
   if (!actor) return;
   if (m.animClip && actor.actions[m.animClip]) {
     // 多招式 Boss 等外部 AI 指定动作名：m.swingId 递增触发重播，循环动作持续播；支持 m.animSpeed 调速
-    fadeTo(actor, m.animClip, { once: ANIM_ONCE_CLIPS.has(m.animClip), restart: m.swingId !== actor.swingId });
+    fadeTo(actor, m.animClip, ANIM_ONCE_CLIPS.has(m.animClip), m.swingId !== actor.swingId);
     actor.swingId = m.swingId;
     const act = actor.actions[m.animClip];
     if (act) act.timeScale = m.animSpeed || 1;
   } else if (m.dead) {
     fadeTo(actor, 'Idle');
   } else if (m.swing > 0) {
-    fadeTo(actor, 'Attack', { once: true, restart: actor.swingId !== m.swingId });
+    fadeTo(actor, 'Attack', true, actor.swingId !== m.swingId);
     actor.swingId = m.swingId;
   } else if (m.moving) {
     fadeTo(actor, 'Walk');
@@ -141,20 +159,27 @@ export function tickRigActor(actor, m, dt) {
   actor.mixer.update(dt);
   const dead = Boolean(m.dead);
   const fade = dead ? Math.max(0.15, (m.fade || 0) / 3) : 1;
-  actor.root.traverse((node) => {
-    const mat = node.material;
-    if (!mat) return;
-    if (node.userData.baseColor) mat.color.copy(dead ? DEAD : node.userData.baseColor);
-    else mat.color.copy(dead ? DEAD : LIVE);
-    if (node.userData.baseEmissive) mat.emissive.copy(dead ? BLACK : node.userData.baseEmissive);
-    if (fade < 0.999) {
-      mat.transparent = true;
-      mat.opacity = fade;
-      mat.depthWrite = false;
-    } else {
-      mat.transparent = node.userData.baseTransparent ?? false;
-      mat.opacity = 1;
-      mat.depthWrite = node.userData.baseDepthWrite ?? true;
+  // 存活怪材质状态恒为常亮：只有首次或死亡淡出数值变化时才批量写材质，平时零遍历、零闭包、零属性写入
+  const matKey = dead ? fade : -1;
+  if (actor.lastMatKey !== matKey) {
+    actor.lastMatKey = matKey;
+    const list = actor.matList || [];
+    for (let i = 0; i < list.length; i++) {
+      const e = list[i];
+      const mat = e.mat;
+      if (!mat) continue;
+      if (e.baseColor) mat.color.copy(dead ? DEAD : e.baseColor);
+      else mat.color.copy(dead ? DEAD : LIVE);
+      if (e.baseEmissive) mat.emissive.copy(dead ? BLACK : e.baseEmissive);
+      if (fade < 0.999) {
+        mat.transparent = true;
+        mat.opacity = fade;
+        mat.depthWrite = false;
+      } else {
+        mat.transparent = e.baseTransparent;
+        mat.opacity = 1;
+        mat.depthWrite = e.baseDepthWrite;
+      }
     }
-  });
+  }
 }

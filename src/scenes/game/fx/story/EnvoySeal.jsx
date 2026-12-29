@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { FxLight } from '../FxLight';
 import { endStoryFx } from '../storyFxStore';
 import { makeFxBatch } from '../../skills/fx/fxBatch';
+import { additiveMaterial as addMat } from '../../skills/fx/additiveMaterial';
 
 /**
  * 法印撞胸：一块金印从仙使那边飞来，砸在谢孤鸿胸口，然后散开。
@@ -15,17 +16,6 @@ import { makeFxBatch } from '../../skills/fx/fxBatch';
 const { clamp } = THREE.MathUtils;
 const Z_AXIS = new THREE.Vector3(0, 0, 1);
 const MOTES = 12;
-
-function addMat(color, opacity = 0) {
-  return new THREE.MeshBasicMaterial({
-    color,
-    transparent: true,
-    opacity,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-  });
-}
 
 export default function EnvoySeal({ inst }) {
   const seal = useRef();
@@ -64,6 +54,7 @@ export default function EnvoySeal({ inst }) {
       for (const m of Object.values(mat)) m.dispose();
       batch.motes.mesh.geometry.dispose();
       batch.motes.mesh.material.dispose();
+      batch.motes.mesh.dispose?.();
     },
     [geo, mat, batch],
   );

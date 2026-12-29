@@ -3,6 +3,10 @@ import { DEFAULT_MAP_ID, MAPS, enterMap, getMapId } from '../maps/registry';
 import { MATS, RELIC_ORDER, applyMats, applyRelics, matSnapshot, relicSnapshot } from '../story/relics';
 import { hasSu7, setSu7Owned } from '../story/ride';
 import { applyChapter, chapter, snapshotChapter } from '../story/chapter1';
+import { closeTalkForce, setDialogueInputGuard } from '../story/storyStore';
+import { abortCutscene } from '../story/cutsceneStore';
+import { forceStopFlightOverlay } from '../story/escortFlightOverlayStore';
+import { isStoryPresentationBusy } from '../story/storyBusy';
 import { syncProgressAccessories } from '../story/accessoryRewards';
 import { syncCarFromPlayer, vehicle } from '../vehicles/runtime';
 import { resetMoves } from '../../../lib/animation/combatMoves';
@@ -35,8 +39,11 @@ export const SAVE_SLOTS = SAVE_PAGE_SIZE * SAVE_PAGES;
 const SKILL_IDS = ['attack', 'skill', 'whirl', 'wulai'];
 
 function browserStorage() {
-  if (typeof localStorage === 'undefined') return null;
-  return localStorage;
+  try {
+    return typeof localStorage === 'undefined' ? null : localStorage;
+  } catch {
+    return null;
+  }
 }
 
 function emptyBook() {
@@ -58,8 +65,8 @@ export function normalizeSlot(raw) {
   const stats = statsAt(level);
   const owned = {};
   const srcOwned = raw.owned && typeof raw.owned === 'object' ? raw.owned : {};
-  for (const id of WEAPON_ORDER) {
-    if (srcOwned[id]) owned[id] = true;
+  for (const id of Object.keys(WEAPONS)) {
+    if (Object.hasOwn(WEAPONS, id) && srcOwned[id]) owned[id] = true;
   }
   if (!Object.keys(owned).length) owned.wood = true;
   let weapon = typeof raw.weapon === 'string' ? raw.weapon : 'wood';
@@ -120,7 +127,8 @@ export function normalizeSlot(raw) {
   const srcMats = raw.mats && typeof raw.mats === 'object' ? raw.mats : {};
   for (const id of Object.keys(MATS)) {
     const n = Math.round(num(srcMats[id], 0));
-    if (n > 0) mats[id] = n;
+    const cap = MATS[id]?.cap || 0;
+    if (n > 0) mats[id] = cap > 0 ? Math.min(cap, n) : n;
   }
   return {
     savedAt: num(raw.savedAt, Date.now()),
@@ -160,21 +168,37 @@ export function normalizeSlot(raw) {
   };
 }
 
+// 缓存键：storage 对象（WeakMap 隔离测试 mock）+ 存储内原始字符串 raw；raw 未变跳过 JSON.parse 与 100 次 normalizeSlot
+const _bookCache = new WeakMap();
+
+function wrapCachedSlots(slotsArr) {
+  // 每次返回新的外层 slots 数组，保证 saveToSlot 的 book.slots[index] = slot 不会改坏缓存数组本身
+  return { version: 1, slots: slotsArr.slice() };
+}
+
 export function readBook(storage = browserStorage()) {
   if (!storage) return emptyBook();
   try {
-    const data = JSON.parse(storage.getItem(SAVE_KEY) || 'null');
+    const raw = storage.getItem(SAVE_KEY) || 'null';
+    const hit = _bookCache.get(storage);
+    if (hit && hit.raw === raw) return wrapCachedSlots(hit.slots);
+    const data = JSON.parse(raw);
     const book = emptyBook();
-    if (!data || data.version !== 1 || !Array.isArray(data.slots)) return book;
-    for (let i = 0; i < SAVE_SLOTS; i++) book.slots[i] = normalizeSlot(data.slots[i]);
-    return book;
+    if (data && data.version === 1 && Array.isArray(data.slots)) {
+      for (let i = 0; i < SAVE_SLOTS; i++) book.slots[i] = normalizeSlot(data.slots[i]);
+    }
+    _bookCache.set(storage, { raw, slots: book.slots.slice() });
+    return wrapCachedSlots(book.slots);
   } catch {
     return emptyBook();
   }
 }
 
 function writeBook(book, storage) {
-  storage.setItem(SAVE_KEY, JSON.stringify(book));
+  const raw = JSON.stringify(book);
+  // 先写本地存储：只有 setItem 真正成功（未抛 quota 错误）才更新缓存，绝不缓存假档
+  storage.setItem(SAVE_KEY, raw);
+  try { _bookCache.set(storage, { raw, slots: book.slots.slice() }); } catch { /* 忽略非对象缓存键 */ }
 }
 
 /** 画面上这个人。菜单暂停后帧循环不再跑，模块里那份记录也可能已经被清掉 */
@@ -242,6 +266,14 @@ export async function applySave(slot) {
   const data = normalizeSlot(slot);
   const s = livePlayer();
   if (!data || !s) return false;
+  // 读档兜底清场：静默停掉所有对话、CG、飞行覆盖层与道人出场序列（不执行旧档 after/onDone 闭包），并重置瞬态立牌与输入锁
+  const { cancelDaozhiEscortSequence } = await import('../story/daozhiEscortSequence');
+  cancelDaozhiEscortSequence();
+  forceStopFlightOverlay();
+  abortCutscene();
+  closeTalkForce();
+  setDialogueInputGuard(null);
+  chapter.ch5DaozhiPresent = false;
   combat.level = data.level;
   combat.xp = data.xp;
   combat.hp = data.hp;
@@ -300,7 +332,8 @@ export async function applySave(slot) {
   s.camYaw = data.camYaw;
   s.camPitch = data.camPitch;
   s.camDist = data.camDist;
-  s.camEyeY = y + (data.inCar ? 1.15 : 1.3);
+  const canRestoreInCar = data.inCar && data.su7 && (data.map === 'huangshan' || data.map === 'ch8-steps');
+  s.camEyeY = y + (canRestoreInCar ? 1.15 : 1.3);
   s.camSnap = true;
   s.vy = 0;
   s.air = false;
@@ -310,7 +343,7 @@ export async function applySave(slot) {
   s.steer = 0;
   vehicle.driveSpeed = 0;
   setSu7Owned(data.su7);
-  if (data.inCar) {
+  if (canRestoreInCar) {
     vehicle.inCar = true;
     syncCarFromPlayer(s);
   } else {
@@ -328,6 +361,7 @@ export async function applySave(slot) {
 
 export function saveToSlot(index, storage = browserStorage()) {
   if (!storage || index < 0 || index >= SAVE_SLOTS) return { ok: false, reason: '档位不对' };
+  if (isStoryPresentationBusy()) return { ok: false, reason: '剧情对话或过场播放中，看完这段再存档。' };
   const slot = captureSave();
   if (!slot) return { ok: false, reason: '人物还没就绪' };
   const book = readBook(storage);
@@ -345,6 +379,7 @@ export function saveToSlot(index, storage = browserStorage()) {
 
 export async function loadSlot(index, storage = browserStorage()) {
   if (!storage || index < 0 || index >= SAVE_SLOTS) return { ok: false, reason: '档位不对' };
+  if (isStoryPresentationBusy()) return { ok: false, reason: '剧情对话或过场播放中，看完这段再读档。' };
   const slot = readBook(storage).slots[index];
   if (!slot) return { ok: false, reason: '这是空档' };
   if (!(await applySave(slot))) return { ok: false, reason: '人物还没就绪' };

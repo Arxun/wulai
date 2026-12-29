@@ -19,6 +19,8 @@ import { gateOf } from '../links';
 import { getMeadow, groundPaint } from './dress';
 import { BRIDGE, CREEK, GRID_X, GRID_Z, bridgeEnds, forkPathDist, groundHeight, mainPathDist, stepPoses, terrainHeight } from './heightfield';
 import FarVillage from './FarVillage';
+import XieSparStage from './XieSparStage';
+import { isXieVisualHold } from '../../story/xieSparDuel';
 
 /** 松林底下暗，草色压一档。 */
 const SHADE_GREEN = ['#3c4a36', '#4d5f40', '#62714a'];
@@ -201,7 +203,7 @@ function Along() {
       const y = terrainHeight(group.position.x, group.position.z);
       group.position.y += (y - group.position.y) * 0.2;
     }
-    if (xie.current) xie.current.visible = !chapter.xieGone;
+    if (xie.current) xie.current.visible = !chapter.xieGone && !(chapter.xieSpar > 0) && !isXieVisualHold();
   });
   return (
     <group>
@@ -276,6 +278,9 @@ export default function SongjieScene() {
       <Along />
       <DeepMist />
       <WatchSong />
+      <Suspense fallback={null}>
+        <XieSparStage />
+      </Suspense>
       <MapGate {...GATE_ROAD} onEnter={returnRoad} />
       <MapGate {...GATE_VILLAGE} onEnter={leaveSong} />
     </group>

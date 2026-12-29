@@ -1,4 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useFrame } from '@react-three/fiber';
+import ChestBurstFx from '../kit/ChestBurstFx';
+import { MAZE_CHEST_OPEN_X, MAZE_CHEST_DURATION, chestProgressAfter, chestOpenEased, chestBodyPulseScale } from '../kit/chestAnim';
 import * as THREE from 'three';
 import { StaticGeo } from '../kit/Ch7Scenery';
 import { mergeParts, coloredGeo, boxPart, beamBetween, cylPart } from '../kit/ch7Geometry';
@@ -16,6 +19,8 @@ import { CHESTS, RUBBINGS, MONOLITH, EXIT_GATE, SOUTH_GATE } from './layout';
 import { buildBonesPack } from '../ch8BonesPack';
 import { InstancedPack } from '../kit/Ch7Scenery';
 import { CH8_MODELS } from '../ch8-bloodsea/ch8Models';
+import BloodSealGates from './BloodSealGates';
+import ZangmenTomb from './ZangmenTomb';
 
 /**
  * 精细残碑墙：沿每段碰撞墙 OBB 用宽窄一致交叠的残碑拼成连续墙（无镂空），
@@ -166,10 +171,48 @@ function buildExitGateGeo() {
 }
 
 /** 秘藏石函（盒体 + 可开合盖，已开启后盖子转开露出内衬）。 */
-function ChestModel({ x, z, opened }) {
+function ChestModel({ x, z, chestId, opened }) {
   const y = terrainHeight(x, z);
+  const isOpenNow = () => Boolean(chestId ? getCh8().mazeChests?.[chestId] : opened);
+  const groupRef = useRef();
+  const hingeRef = useRef();
+  const linerMatRef = useRef();
+  // 仅 mount 时给初始角度（useMemo 固定引用，React 之后绝不覆写 rotation，杜绝「瞬跳开→跳回关→再慢开」闪跳）
+  const initialHingeRot = useMemo(() => [MAZE_CHEST_OPEN_X * chestOpenEased(isOpenNow() ? 1 : 0), 0, 0], []); // eslint-disable-line react-hooks/exhaustive-deps
+  const anim = useRef({ value: isOpenNow() ? 1 : 0, want: isOpenNow() ? 1 : 0, from: isOpenNow() ? 1 : 0, t0: -1, openedAt: isOpenNow() ? -999 : -1 });
+  const fxRef = useRef({ value: isOpenNow() ? 1 : 0, age: 999 });
+
+  useFrame(({ clock }) => {
+    const h = hingeRef.current;
+    if (!h) return;
+    const now = clock.elapsedTime;
+    const want = isOpenNow() ? 1 : 0;
+    const st = anim.current;
+    if (want !== st.want) {
+      st.from = st.value;
+      st.t0 = now;
+      st.want = want;
+      if (want === 1) st.openedAt = now;
+    }
+    if (st.t0 >= 0) {
+      const k = chestProgressAfter(now - st.t0, MAZE_CHEST_DURATION);
+      st.value = st.from + (st.want - st.from) * k;
+      if (k >= 1) st.t0 = -1;
+    } else {
+      st.value = st.want;
+    }
+    h.rotation.x = MAZE_CHEST_OPEN_X * chestOpenEased(st.value);
+    if (groupRef.current) {
+      const sc = st.t0 >= 0 ? chestBodyPulseScale(st.value) : 1;
+      groupRef.current.scale.set(sc, sc, sc);
+    }
+    if (linerMatRef.current) linerMatRef.current.emissiveIntensity = 0.08 + 1.5 * st.value;
+    fxRef.current.value = st.value;
+    fxRef.current.age = st.openedAt > -100 ? now - st.openedAt : 999;
+  });
+
   return (
-    <group position={[x, y, z]} rotation={[0, (x + z) * 0.1, 0]}>
+    <group ref={groupRef} position={[x, y, z]} rotation={[0, (x + z) * 0.1, 0]}>
       {/* 底座石座 */}
       <mesh position={[0, 0.06, 0]}>
         <boxGeometry args={[0.86, 0.12, 0.62]} />
@@ -185,20 +228,23 @@ function ChestModel({ x, z, opened }) {
         <boxGeometry args={[0.79, 0.08, 0.57]} />
         <meshStandardMaterial color="#6a1d2a" roughness={0.7} />
       </mesh>
-      {/* 盖子（绕后侧铰链开合） */}
-      <group position={[0, 0.54, 0.27]} rotation={[-(opened ? 1.15 : 0), 0, 0]}>
-        <mesh position={[0, 0.09, -0.27]} castShadow>
+      {/* 内衬丝绸与内藏金册（常显：合盖时被盖子完全遮住，掀开后露出并亮起） */}
+      <mesh position={[0, 0.525, 0]}>
+        <boxGeometry args={[0.66, 0.02, 0.44]} />
+        <meshStandardMaterial color="#8a2836" emissive="#4a0d18" emissiveIntensity={0.25} roughness={0.88} />
+      </mesh>
+      <mesh position={[0, 0.545, 0]}>
+        <boxGeometry args={[0.36, 0.03, 0.22]} />
+        <meshStandardMaterial ref={linerMatRef} color="#d9a848" emissive="#b47416" emissiveIntensity={0.08} roughness={0.42} metalness={0.35} />
+      </mesh>
+      {/* 盖子（后侧铰链 z=-0.27，盖面向前 +0.27 延伸，负角向上向外翻开；transform 由 useFrame 独占驱动） */}
+      <group ref={hingeRef} position={[0, 0.54, -0.27]} rotation={initialHingeRot}>
+        <mesh position={[0, 0.09, 0.27]} castShadow>
           <boxGeometry args={[0.8, 0.18, 0.58]} />
           <meshStandardMaterial color="#5a3a46" roughness={0.68} flatShading />
         </mesh>
       </group>
-      {/* 开盖后露出的内衬微光暗红丝绸面（不是神光，只是软布色） */}
-      {opened ? (
-        <mesh position={[0, 0.53, 0]}>
-          <boxGeometry args={[0.66, 0.02, 0.44]} />
-          <meshStandardMaterial color="#8a2836" roughness={0.9} />
-        </mesh>
-      ) : null}
+      <ChestBurstFx animRef={fxRef} mouthY={0.58} color="#ffcf6e" scale={1.05} />
     </group>
   );
 }
@@ -218,7 +264,7 @@ function MazeInteractiveProps() {
       <StaticGeo geometry={monoGeo} roughness={0.74} />
       <StaticGeo geometry={exitGeo} roughness={0.72} />
       {CHESTS.map((c) => (
-        <ChestModel key={c.id} x={c.x} z={c.z} opened={Boolean(openedMap[c.id])} />
+        <ChestModel key={c.id} x={c.x} z={c.z} chestId={c.id} opened={Boolean(openedMap[c.id])} />
       ))}
       {RUBBINGS.map((r) => {
         const y = terrainHeight(r.x, r.z);
@@ -286,6 +332,8 @@ export default function Scene() {
       <InstancedPack items={boneItems} models={CH8_MODELS} />
       <ColdBeam from={[0, 34, -4]} to={[0, 0.4, -6]} topR={3.2} botR={9.5} opacity={0.055} />
       <MazeInteractiveProps />
+      <BloodSealGates />
+      <ZangmenTomb />
       <MazeDirectorSlot />
     </group>
   );

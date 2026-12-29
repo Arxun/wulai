@@ -71,6 +71,11 @@ export function syncCarFromPlayer(playerState) {
   vehicle.driveSpeed = Math.hypot(playerState.vel.x, playerState.vel.z);
 }
 
+let _su7PlacementMounted = false;
+export function setSu7PlacementMounted(v) { _su7PlacementMounted = Boolean(v); }
+/** 场景里当前是否真实挂载了 SU7 停车模型（不含车内态，车内另有分支直接算） */
+export function isSu7PlacementMounted() { return _su7PlacementMounted; }
+
 /** 每帧把车姿收到坡面上。停着的车贴稳之后就不再重算 */
 export function applyCarGroundFit(dt) {
   if (!vehicle.inCar && vehicle.fitStable
@@ -133,7 +138,30 @@ export function distToCarCenter(px, pz) {
   return Math.hypot(px - vehicle.carX, pz - vehicle.carZ);
 }
 
+export function isSu7AllowedMap(id = getMapId()) {
+  return id === 'huangshan' || id === 'ch8-steps';
+}
+
+/** 直接把车摆到指定位置并重置贴地缓存（剧情发奖原地交车、未领支线时的落点摆放用） */
+export function placeSu7At(x, z, yaw) {
+  vehicle.carX = x;
+  vehicle.carZ = z;
+  vehicle.carYaw = yaw;
+  vehicle.carPitch = NaN;
+  vehicle.carRoll = NaN;
+  vehicle.carGroundY = NaN;
+  vehicle.driveSpeed = 0;
+  vehicle.fitStable = false;
+  vehicle.fitX = NaN;
+  vehicle.fitZ = NaN;
+  vehicle.fitYaw = NaN;
+}
+
 export function updateCarProximity(px, pz) {
+  if (!isSu7AllowedMap()) {
+    vehicle.near = false; // 非可停车地图上永不亮「按 F 上车」，杜绝跨图坐标残留引发幽灵车
+    return;
+  }
   vehicle.near = distToCarCenter(px, pz) <= CAR_INTERACT_DIST;
 }
 
@@ -221,7 +249,7 @@ export function summonVehicleForPlayer(px, pz, yaw) {
     combat.toastAge = 1.4;
     return false;
   }
-  if (getMapId() !== 'huangshan' && getMapId() !== 'ch8-steps') {
+  if (!isSu7AllowedMap()) {
     combat.toast = '这地方停不了车';
     combat.toastAge = 1.4;
     return false;
@@ -243,8 +271,8 @@ export function toggleSu7Entry(px, pz, playerState) {
     exitSu7(playerState);
     return true;
   }
-  // 未拥有 SU7 时即使路过停车位坐标（near=true）也不能上幽灵车。
-  if (!hasSu7() || !vehicle.near) return false;
+  // 未拥有 SU7 或在禁停地图上时，即使 near=true 也不能上幽灵车（车内按 F 下车不受限，在上面已放行）。
+  if (!hasSu7() || !vehicle.near || !isSu7AllowedMap()) return false;
   enterSu7(playerState);
   return true;
 }

@@ -25,7 +25,7 @@ describe('不见村双出口与黄山步道接入第四章', () => {
 
     expect(LINKS.huangshan.leave.map((g) => g.to).sort()).toEqual(['bujian', 'ch4-luanshi']);
     expect(LINKS['ch4-luanshi'].leave.map((g) => g.to).sort()).toEqual(['ch4-tingfeng', 'huangshan']);
-    expect(LINKS['ch4-tingfeng'].leave.map((g) => g.to).sort()).toEqual(['ch4-luanshi', 'ch4-qingshan']);
+    expect(LINKS['ch4-tingfeng'].leave.map((g) => g.to).sort()).toEqual(['ch4-luanshi', 'ch4-qingshan', 'ch5-nightroad']); // 听风台侧台另开下山口去第五程夜路（askDown 后放行）
 
     // 两块北口石碑不叠在一起，且触发盒互不相交
     const gEdge = LINKS.bujian.leave.find((g) => g.to === 'bujian-edge');
@@ -218,7 +218,7 @@ describe('第三、四章 PPT 式 CG 过场系统', () => {
   it('CG 分镜表字段完整；凡绑定 lineIds 的场次，字幕句序列与原剧本链完全一致（一句不漏、顺序一致）', async () => {
     const { CUTSCENES, cutsceneReady, cutsceneReadiness } = await import('../story/cutscenes');
     const { scriptChainIds } = await import('../story/script');
-    expect(Object.keys(CUTSCENES).length).toBe(3);
+    expect(Object.keys(CUTSCENES).length).toBe(14);
     for (const def of Object.values(CUTSCENES)) {
       expect(def.slots.length, def.id).toBeGreaterThan(0);
       for (const s of def.slots) {
@@ -234,7 +234,13 @@ describe('第三、四章 PPT 式 CG 过场系统', () => {
       expect(cutsceneReady(def.id, def.slots.map((s) => s.file))).toBe(true);
       expect(cutsceneReady(def.id)).toBe(true);
     }
-    expect(Object.keys(CUTSCENES).sort()).toEqual(['ch3-xie-flashback', 'ch4-first-outside', 'ch4-memory-taken']);
+    expect(Object.keys(CUTSCENES).sort()).toEqual([
+      'ch10-cg-e1-qingwu-taken', 'ch10-cg-e2-cut-thread', 'ch10-cg-e2-luchen-thunder',
+      'ch10-cg-e3-gate-breach', 'ch10-cg-e3-wanning-sword', 'ch10-cg-e4-dinner-call',
+      'ch10-cg-e4-hands-home', 'ch10-cg-e4-sisters-lamp',
+      'ch3-xie-flashback', 'ch4-first-outside', 'ch4-memory-taken',
+      'ch5-daozhi-flight', 'ch5-daozhi-rescue', 'ch6-gate-riddle',
+    ]);
     // 磁盘文件与启用槽位严格一致：无未引用的废弃图片残留
     const { existsSync, readdirSync } = await import('node:fs');
     const { join } = await import('node:path');
@@ -549,19 +555,54 @@ describe('第三、四章剧情端到端连贯性模拟（只走公开交互接�
     expect(activeSeconds, `祈请净耗时 ${activeSeconds.toFixed(2)}s 必须 ≤20s`).toBeLessThanOrEqual(20);
     expect(chapter.askHeard).toBe(true);
 
-    // 后续「允 → 抵押 → 周伯出村 → 青芜问 → 远空仙魔 → 回听风台」整串回调跑完
+    // 后续「允 → 抵押 → 周伯出村 → 青芜问 → 远空仙魔」整串回调跑完：应留在请山台不自动传送
     for (let guard = 0; guard < 40; guard++) {
       await drain();
-      if (!rite.on && reg.getMapId() === 'ch4-tingfeng' && chapter.askDown) break;
+      if (!rite.on && !ss.story.talkId && chapter.askCost && reg.getMapId() === 'ch4-qingshan') break;
       await new Promise((r) => setTimeout(r, 30));
     }
-    expect(reg.getMapId()).toBe('ch4-tingfeng');
+    expect(reg.getMapId()).toBe('ch4-qingshan');
     expect(chapter.askCost).toBe(true);
+    expect(chapter.askHeard).toBe(true);
+    expect(chapter.askDown).toBe(false);
+
+    // 玩家自己从请山台南口走回听风台北口（走真实 MapGate onEnter 函数 returnTingfeng）
+    await ch1.returnTingfeng();
+    expect(reg.getMapId()).toBe('ch4-tingfeng');
+    expect(chapter.where).toBe('ch4-tingfeng');
+    expect(chapter.askDown).toBe(false);
+    // 沿引路光点真实碰撞步行到 DECK，途中由接近触发自动播放 ch4-down
+    const { ASK_DOWN_GUIDE_LIGHTS } = await import('../maps/ch4-tingfeng/layout');
+    const { resolvePlayerObstacles } = await import('../maps/ch4-tingfeng/obstacles');
+    let px = 0, pz = -88, autoFired = false;
+    outer: for (const [tx, tz] of ASK_DOWN_GUIDE_LIGHTS) {
+      for (let step = 0; step < 300; step++) {
+        if (ch1.noteTingfengStoryWatch(px, pz)) { autoFired = true; break outer; }
+        const dx = tx - px, dz = tz - pz, d = Math.hypot(dx, dz);
+        if (d < 0.3) break;
+        const st = Math.min(0.35, d);
+        const r = resolvePlayerObstacles(px + (dx / d) * st, pz + (dz / d) * st);
+        px = r.x; pz = r.z;
+      }
+    }
+    expect(autoFired).toBe(true);
+    expect(ss.story.scriptId).toBe('ch4-down');
+    await drain();
+    // 新流程：听风台下山剧情完毕自动触发道人御剑接引至第5章夜路，无需玩家走到门牌
+    for (let g = 0; g < 80 && (ss.story.talkId || reg.getMapId() !== 'ch5-nightroad'); g++) {
+      while (ss.story.talkId && !ss.story.choices) ss.advanceTalk();
+      await new Promise((r) => setTimeout(r, 15));
+    }
+    await drain();
     expect(chapter.askDown).toBe(true);
     expect(hasRelic('mark')).toBe(true);
+    expect(reg.getMapId()).toBe('ch5-nightroad');
+    expect(chapter.CH05_escort_met).toBe(true);
+    expect(hasRelic('soulPill')).toBe(true);
 
-    // —— 走回不见村：验证从第四章回来也不会被北口门锁卡死 ——
-    chapter.where = 'ch4-tingfeng';
+    // —— 从第5章夜路走回听风台再回不见村：验证往返门与第四章回程不被卡死 ——
+    await ch1.leaveNightroadToTingfeng();
+    expect(reg.getMapId()).toBe('ch4-tingfeng');
     await ch1.returnLuanshi();
     expect(reg.getMapId()).toBe('ch4-luanshi');
     await ch1.returnFromLuanshi();
@@ -636,6 +677,156 @@ describe('剧情试玩直达入口 startStoryEntry', () => {
     expect(plateForMap('huangshan')?.id).toBe('ch4');
     for (let g = 0; ss.story.talkId && g++ < 40;) ss.advanceTalk();
     expect(ch1.chapter.askFront).toBe(true);
+    ss.closeTalkForce();
+  });
+});
+
+
+describe('第四章听风台：上山埋种 → 下山走回同处呼应', () => {
+  it('听风台观景台台缘地形连续无 14m 断崖环，两座桥端与台面高度不受损', async () => {
+    const hf = await import('../maps/ch4-tingfeng/heightfield');
+    // 18.4m 原断崖环位置：groundHeight 在圆周相邻 0.05m 内不得有突变（桥体边缘跳过 groundHeight 无跳变本就连续）
+    let maxJump = 0;
+    for (let deg = 0; deg < 360; deg += 1) {
+      const a = (deg * Math.PI) / 180;
+      const h1 = hf.groundHeight(hf.DECK.x + Math.cos(a) * 18.35, hf.DECK.z + Math.sin(a) * 18.35);
+      const h2 = hf.groundHeight(hf.DECK.x + Math.cos(a) * 18.45, hf.DECK.z + Math.sin(a) * 18.45);
+      maxJump = Math.max(maxJump, Math.abs(h2 - h1));
+    }
+    // 原断崖环跳变达 14.12m；圈内局部会擦过山脊自带 riseCliff 岩脚台阶（~1.5m），故以 2.5m 断言断崖消失
+    expect(maxJump).toBeLessThan(2.5);
+    // 台面中心仍是原高度 21.64，两座沟桥端点高度仍与台面和主脊一致
+    expect(hf.terrainHeight(hf.DECK.x, hf.DECK.z)).toBeCloseTo(21.644, 2);
+    expect(hf.terrainHeight(-10.4, -32.8)).toBeGreaterThan(21.0);
+  });
+
+  it('上山路过听风台：南北落点不误触，走近观景台触发一次 ch4-tingfeng-seed，埋伸手试风/记风记路/代价伏笔', async () => {
+    const ss = await import('../story/storyStore');
+    const ch1 = await import('../story/chapter1');
+    const reg = await import('../maps/registry');
+    ss.resetStory();
+    ss.closeTalkForce();
+    ch1.resetChapterForTest?.();
+    const c = ch1.chapter;
+    c.started = true; c.cleared = true; c.climbed = true; c.where = 'ch4-tingfeng'; c.beat = 'envoy';
+    c.askHeard = false; c.askCost = false; c.askDown = false; c.askTingfengSeed = false; c.askVow = false;
+    await reg.enterMap('ch4-tingfeng', { place: 'south' });
+    expect(ch1.noteTingfengStoryWatch(0, 88)).toBe(false); // 南口落点不触发
+    expect(ch1.noteTingfengStoryWatch(0, -88)).toBe(false); // 北口落点不触发
+    // 上山主路进圈点
+    expect(ch1.noteTingfengStoryWatch(-3.5, -25.5)).toBe(true);
+    expect(ss.story.scriptId).toBe('ch4-tingfeng-seed');
+    expect(c.askTingfengSeed).toBe(true);
+    const texts = [];
+    for (let g = 0; ss.story.talkId && g++ < 40; g++) { texts.push(ss.currentLine()?.text || ''); ss.advanceTalk(); }
+    const all = texts.join('\n');
+    expect(all).toContain('伸出袖口'); // 伸手试风动作（呼应下山「没有再伸手」）
+    expect(all).toContain('太阳会被云挡住，风不会'); // 下山逐字呼应句
+    expect(all).toContain('山只记人'); // 断碑代价预示
+    expect(all).toContain('你记风，我记路'); // 晚宁情感线约定
+    expect(all).toContain('跟着我');
+    expect(ss.story.talkId).toBe('');
+    // 对话播完后再次站在圈里也不重播
+    expect(ch1.noteTingfengStoryWatch(-11.6, -38)).toBe(false);
+    ss.closeTalkForce();
+  });
+
+  it('下山呼应版 ch4-down 对没做风口支线（sideWind=false）的玩家也完整播放前两句与所有呼应句，立绘引路且不压门', async () => {
+    const ss = await import('../story/storyStore');
+    const ch1 = await import('../story/chapter1');
+    const reg = await import('../maps/registry');
+    const { ASK_DOWN_GUIDE_LIGHTS } = await import('../maps/ch4-tingfeng/layout');
+    const { QINGSHAN_DESCEND_LIGHTS } = await import('../maps/ch4-qingshan/layout');
+    const { resolvePlayerObstacles } = await import('../maps/ch4-tingfeng/obstacles');
+    const { gateInside } = await import('../maps/MapGate.jsx').catch(() => import('../maps/gateInside.js')).catch(() => ({}));
+
+    // 1) 请山台引路点：全部碰撞可站，且不在南口 backTingfeng (0,103) stele 触发盒内（默认半宽1.2、半深1.05）
+    for (const [x, z] of QINGSHAN_DESCEND_LIGHTS) {
+      expect(Math.abs(x - 0) < 1.2 && Math.abs(z - 103) < 1.05).toBe(false);
+    }
+    // 晚宁青芜引路立绘也在触发盒外
+    const c = ch1.chapter;
+    c.where = 'ch4-qingshan'; c.askHeard = true; c.askDown = false;
+    const qv = ch1.chapterView();
+    expect(qv.wanPose.key).toBe('descend');
+    expect(Math.abs(qv.wanPose.x) < 1.2 && Math.abs(qv.wanPose.z - 103) < 1.05).toBe(false);
+
+    // 2) 听风台 14 颗引路点自身全部零碰撞挤压
+    for (const [x, z] of ASK_DOWN_GUIDE_LIGHTS) {
+      const r = resolvePlayerObstacles(x, z);
+      expect(Math.hypot(r.x - x, r.z - z)).toBeLessThan(0.05);
+    }
+
+    // 3) 未做风口支线 sideWind=false，回到听风台走近自动触发
+    ss.resetStory();
+    ss.closeTalkForce();
+    reg.setMapId('ch4-tingfeng');
+    c.where = 'ch4-tingfeng'; c.askHeard = true; c.askCost = true; c.askDown = false; c.sideWind = false; c.beat = 'ask';
+    expect(ch1.noteTingfengStoryWatch(0, -88)).toBe(false); // 远距离不触发
+    expect(ch1.noteTingfengStoryWatch(-9.5, -34)).toBe(true); // 走进无遮挡观景台触发圈
+    expect(ss.story.scriptId).toBe('ch4-down');
+    const texts = [];
+    // 只采 ch4-down 本段台词：播完会自动接道人引子（ch4-daozhi-arrive），此处 closeTalkForce 截断防异步切图串场
+    for (let g = 0; ss.story.talkId && (ss.story.scriptId || '').startsWith('ch4-down') && g++ < 40; g++) {
+      texts.push(ss.currentLine()?.text || '');
+      ss.advanceTalk();
+    }
+    ss.closeTalkForce();
+    const all = texts.join('\n');
+    expect(texts[0]).toContain('没有再伸手');
+    expect(texts[1]).toContain('以前……我在这里能听见风从哪边来'); // 解开 sideWind 限制，第二句必播
+    expect(all).toContain('太阳会被云挡住，风不会');
+    expect(all).toContain('那就跟着我');
+    expect(all).toContain('风还照吹，路也还在前头');
+    expect(all).toContain('第四程到这里');
+    expect(c.askDown).toBe(true);
+    expect(c.beat).toBe('ask');
+    ss.closeTalkForce();
+  });
+});
+
+describe('听风台剧情试玩直达档位', () => {
+  it('tingfeng-seed 落在圈外沿可自然走进触发；tingfeng-return 落在北口铺引路光点且走近自动触发呼应', async () => {
+    const ch1 = await import('../story/chapter1');
+    const ss = await import('../story/storyStore');
+    const reg = await import('../maps/registry');
+    const { resolvePlayerObstacles } = await import('../maps/ch4-tingfeng/obstacles');
+
+    ss.resetStory(); ss.closeTalkForce();
+    await ch1.startStoryEntry('tingfeng-seed');
+    expect(reg.getMapId()).toBe('ch4-tingfeng');
+    expect(ch1.chapter.where).toBe('ch4-tingfeng');
+    expect(ch1.chapter.askTingfengSeed).toBe(false);
+    // 落点本身不触发，往 DECK 方向走几步进入圈内触发
+    expect(ch1.noteTingfengStoryWatch(-2, -23)).toBe(false);
+    expect(ch1.noteTingfengStoryWatch(-4, -26)).toBe(true);
+    expect(ss.story.scriptId).toBe('ch4-tingfeng-seed');
+    ss.closeTalkForce();
+
+    ss.resetStory(); ss.closeTalkForce();
+    await ch1.startStoryEntry('tingfeng-return');
+    expect(reg.getMapId()).toBe('ch4-tingfeng');
+    expect(ch1.chapter.askHeard).toBe(true);
+    expect(ch1.chapter.askDown).toBe(false);
+    const vp = (await import('../stores/gameSession')).peekPlayerState()?.pos;
+    void vp; // node 环境无 Player，立绘由 castStage 跟随后置于可站位
+    expect(ch1.chapterView().wanPose).toBeTruthy(); // 晚宁已在场跟随（非死坐标）
+    // 沿光点真实步行模拟直到触发
+    const { ASK_DOWN_GUIDE_LIGHTS } = await import('../maps/ch4-tingfeng/layout');
+    let px = 0, pz = -88, fired = false;
+    outer: for (const [tx, tz] of ASK_DOWN_GUIDE_LIGHTS) {
+      for (let k = 0; k < 300; k++) {
+        if (ch1.noteTingfengStoryWatch(px, pz)) { fired = true; break outer; }
+        const dx = tx - px, dz = tz - pz, d = Math.hypot(dx, dz);
+        if (d < 0.3) break;
+        const r = resolvePlayerObstacles(px + (dx / d) * 0.35, pz + (dz / d) * 0.35);
+        px = r.x; pz = r.z;
+      }
+    }
+    expect(fired).toBe(true);
+    expect(ss.story.scriptId).toBe('ch4-down');
+    for (let g = 0; ss.story.talkId && (ss.story.scriptId || '').startsWith('ch4-down') && g++ < 40;) ss.advanceTalk();
+    expect(ch1.chapter.askDown).toBe(true);
     ss.closeTalkForce();
   });
 });

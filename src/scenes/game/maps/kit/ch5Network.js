@@ -127,6 +127,26 @@ export function ellipseSdf(c, x, z) {
   return (r - 1) * Math.min(c.rx, c.rz);
 }
 
+/** 台地边缘距离工厂：路线 SDF -> 台地 PADS SDF -> 广场 PLAZAS SDF 依次取最小值（循环顺序与原 4 份内联实现一致）。 */
+export function makeEdgeOver(routeList, pads, plazas) {
+  return function edgeOver(x, z) {
+    let best = 1e9;
+    for (const r of routeList) {
+      const d = routeSdf(r, x, z);
+      if (d < best) best = d;
+    }
+    for (const p of pads) {
+      const d = shapeSdf(p, x, z);
+      if (d < best) best = d;
+    }
+    for (const p of plazas) {
+      const d = shapeSdf(p, x, z);
+      if (d < best) best = d;
+    }
+    return best;
+  };
+}
+
 /** 沿路摆东西：side=-1/+1 是路的左侧/右侧，inset 是从路边往里收多少米。 */
 export function placeOnRoute(route, { t, z, side = 1, inset = 1.5 }) {
   const f = z != null ? routeFrameAtZ(route, z) : routeFrameAt(route, t ?? 0);

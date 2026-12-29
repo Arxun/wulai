@@ -235,7 +235,8 @@ export default function Loot() {
   const [list, setList] = useState([]);
   useEffect(() => {
     spawnMapStarterLoot();
-    const id = setInterval(() => setList(loot.slice()), 120);
+    // 地面无掉落且列表已为空时复用 prev 引用，避免 R3F 组件 120ms 一次空重渲染；有掉落时保持原刷新频率
+    const id = setInterval(() => setList((prev) => (loot.length === 0 && prev.length === 0 ? prev : loot.slice())), 120);
     return () => clearInterval(id);
   }, []);
   return (

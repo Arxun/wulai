@@ -8,9 +8,12 @@ import { fbm2 } from '../../../../lib/math/noise';
 import { hash3 } from '../../../../lib/math/random';
 import { getGamePerf } from '../../config/perf';
 import { propMesh } from '../kit/props';
-import { BORDER_OUT, HALF, MAP_SIZE, nearestPath, roadFactor, spawnPadFactor, terrainHeight } from './heightfield';
+import { BORDER_OUT, HALF, MAP_SIZE, nearestPath, registerGroundHeights, roadFactor, spawnPadFactor, terrainHeight } from './heightfield';
 import { RIDGE } from './layout';
 import MapGate from '../MapGate';
+import BloodSwordEgg from './BloodSwordEgg';
+import QiManualChest from './QiManualChest';
+import Su7CrashRut from './Su7CrashRut';
 import { gateOf } from '../links';
 import { leaveHuangshan, returnVillage } from '../../story/chapter1';
 import Ch4Cast from '../kit/Ch4Cast';
@@ -217,13 +220,16 @@ function Ground() {
     g.rotateX(-Math.PI / 2);
     const pos = g.attributes.position;
     const grid = SEG + 1;
-    const heights = new Float32Array(pos.count);
+    const heights = new Float64Array(pos.count);
     const eps = MAP_SIZE / SEG;
     for (let i = 0; i < pos.count; i++) {
-      const h = terrainHeight(pos.getX(i), pos.getZ(i));
+      const ix = i % grid;
+      const iz = (i / grid) | 0;
+      const h = terrainHeight(-HALF + ix * eps, -HALF + iz * eps);
       heights[i] = h;
       pos.setY(i, h);
     }
+    registerGroundHeights(SEG, heights);
     const colors = new Float32Array(pos.count * 3);
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i);
@@ -334,6 +340,9 @@ export default function GameTerrain() {
       <MapGate {...GATE_VILLAGE} onEnter={returnVillage} />
       <MapGate {...GATE_LUANSHI} onEnter={leaveHuangshan} />
       <Ch4Cast />
+      <BloodSwordEgg />
+      <QiManualChest />
+      <Su7CrashRut />
     </group>
   );
 }

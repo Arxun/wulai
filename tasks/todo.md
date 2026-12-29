@@ -29,3 +29,21 @@
     - 第七章两处直通门：`ch7-stair` 北拱门 `halfW 2.9 / halfD 1.4`、`ch7-street` 北门 `halfW 2.3 / halfD 1.2`（原先默认 `0.72` 偏侧穿门不触发）。
     - `MapGate.jsx` 导出纯函数 `gateInside` 并让 `sign/stele` 也支持可选 `halfW/halfD`（缺省默认值不变，向后兼容）；ch8 门为剧情封印门未改其封印规则。
   - 新增 `__tests__/exit-gates-audit.test.js`（4 条跨章节锁：落点安全、多车道全触发、零绕过、参数兼容）。全量 `vitest run` 35 文件 376 条全过，`npm run build` 通过；浏览器真按 W 6 组跨章穿门全过、零报错、无音频。
+
+# 第五章深化与市井扩容（当前进行）
+
+- [x] 清理第五章细纲与游戏内残余「失向/归途方向」旧口径
+- [x] 扩充 CH05 旗标注册（自动入 FLAG_KEYS 与自动存档）
+- [x] 新增 13 位有专属剧情的外乡 NPC 站位（已过碰撞/门洞/落点验证）与立牌布局（不撞不见村残魂立绘）
+- [x] 常态夜市怪物隐藏蛰伏（保留 spawns 数量满足 monsterRig），异动/空影战时才显形
+- [x] 编写 ch5.json 完整剧本（主线全流程、赎岁契 A/B、半魂问价、两条支线双分支、13 位新 NPC、同伴话题、环境旁白）并过 checkScript
+- [x] 编写 ch5Events.js 状态驱动机制（护岁异动真打小妖、空影战锁链锁血/反噬/失败无惩罚重试、状态驱动自动剧情触发）
+- [x] Ch5EventStage / Ch5EventHud / Hotspots / GameHud 挂载与 chapter1 spots/interact/Scene 门控接线（chapter.where 踩门同步）
+- [x] 编写第五章生图需求交付文档（我不生图，交用户生图后切换专属立牌头像；可选 CG 清单）
+- [x] 新增 ch5StoryDeep.test.js 覆盖全流程/双分支/支线/机制战/碰撞锚点；全量 vitest 与 build 验证
+
+
+- Review（第五章深化）：ch5.json 803 句通过 checkScript；新增 13 位外乡市井 NPC（立牌名牌+专属故事链）与同伴谈心菜单；护岁异动（5 妖持久驱散+散岁抢回）与贪寿客空影战（3 锁链 hpLock 锁血+本体市规反噬+失败无惩罚重试）由 ch5Events 状态驱动；修正旧 Ch5Cast 重复立牌与三图 spots 只有门牌的空洞根因；立牌按 url 合批后 draw calls 90–130、浏览器实测零 404、点气泡与选项分支实测通过。生图严格交由用户（见 `第五章新增NPC立绘与CG生图需求.md`）。
+
+- [x] 第五章台词去 AI 味人话化重写（ch5.json 全链文本精修 + 道人赠丹过场口语化 + 合并并行七日封关/定局仙印规则）
+- [x] 接入用户做好的 14 套专属立绘与头像（13 新 NPC + 道人），PIL 实测 alpha 参数入 CH5_CUSTOM_STAND_META，SPEAKERS 头像全切专属；道人过场临时立牌随对话开闭；阿葵与温伯站位避柱微调；浏览器逐张验收通过

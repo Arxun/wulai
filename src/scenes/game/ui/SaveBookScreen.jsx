@@ -45,7 +45,8 @@ export default function SaveBookScreen({ onClose }) {
       setNote(res.reason);
       return;
     }
-    refresh();
+    // saveToSlot 已返回新 slot，局部更新该行即可，不再 readBook() 全量重读 100 格
+    setSlots((prev) => { const next = prev.slice(); next[index] = res.slot; return next; });
     setNote(res.overwrite ? `已覆盖存档 ${index + 1}。` : `已保存到存档 ${index + 1}。`);
   };
 

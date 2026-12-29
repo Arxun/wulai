@@ -1,4 +1,4 @@
-import { Suspense, useLayoutEffect, useMemo, useRef } from 'react';
+import { useEffect, Suspense, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { RIDGE_URL, useRidgeGeometry } from './ridgeModels';
 
@@ -35,6 +35,7 @@ function peakItems(half, border, seed) {
 
 function Peaks({ half, border, y, seed = 3 }) {
   const geometry = useRidgeGeometry(RIDGE_URL.peak);
+  useEffect(() => () => geometry?.dispose(), [geometry]);
   const items = useMemo(() => peakItems(half, border, seed), [half, border, seed]);
   const mesh = useRef();
   useLayoutEffect(() => {

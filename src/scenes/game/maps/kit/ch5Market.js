@@ -169,30 +169,40 @@ export function buildBoardwalk(points, {
     const nz = tx;
     const wa = a[2];
     const wb = b[2];
-    const cols = Math.max(2, Math.round(((wa + wb) * 1.0) / plank));
     const ya = yAt(a[0], a[1]) + surface;
     const yb = yAt(b[0], b[1]) + surface;
     const [anx, anz] = jointNormals[i];
     const [bnx, bnz] = jointNormals[i + 1];
     const am = joints[i].miter;
     const bm = joints[i + 1].miter;
-    for (let k = 0; k < cols; k++) {
-      const u0 = -1 + (2 * k) / cols;
-      const u1 = -1 + (2 * (k + 1)) / cols;
-      const p0 = [a[0] + anx * wa * am * u0, ya, a[1] + anz * wa * am * u0];
-      const p1 = [a[0] + anx * wa * am * u1, ya, a[1] + anz * wa * am * u1];
-      const p2 = [b[0] + bnx * wb * bm * u1, yb, b[1] + bnz * wb * bm * u1];
-      const p3 = [b[0] + bnx * wb * bm * u0, yb, b[1] + bnz * wb * bm * u0];
+    // 1) 深木色垫层整板（在板缝下 3cm，露出深色缝隙，不用受光随机色差）
+    const uy = -0.028;
+    const q0 = [a[0] - anx * wa * am, ya + uy, a[1] - anz * wa * am];
+    const q1 = [a[0] + anx * wa * am, ya + uy, a[1] + anz * wa * am];
+    const q2 = [b[0] + bnx * wb * bm, yb + uy, b[1] + bnz * wb * bm];
+    const q3 = [b[0] - bnx * wb * bm, yb + uy, b[1] - bnz * wb * bm];
+    c.set('#2e231a');
+    for (const tri of [q0, q1, q2, q0, q2, q3]) {
+      pos.push(tri[0], tri[1], tri[2]);
+      col.push(c.r, c.g, c.b);
+    }
+    uv.push(0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1);
+    // 2) 横铺木板（沿路方向逐条排板，3cm 板缝 + 3.4cm 板厚，整条板统一色差不再对角劈色）
+    const pitch = plank ? plank * 0.52 : 0.38;
+    const nPlanks = Math.max(2, Math.round(len / pitch));
+    const deckYaw = Math.atan2(dx, dz);
+    for (let k = 0; k < nPlanks; k++) {
+      const u = (k + 0.5) / nPlanks;
+      const cx = a[0] + dx * u;
+      const cz = a[1] + dz * u;
+      const mm = am + (bm - am) * u;
+      const wWidth = Math.max(0.5, 2 * (wa + (wb - wa) * u) * mm - 0.04);
+      const pd = Math.max(0.08, (len / nPlanks) - 0.035);
+      const yTop = ya + (yb - ya) * u + 0.006;
+      const kh = hash01(i * 17 + k, k * 31 + seed, seed + 7);
       const base = palette[(i + k) % palette.length];
-      const kLight = 0.82 + hash01(i * 3 + 1, k * 7 + 3, seed) * 0.34;
-      c.set(base).multiplyScalar(kLight);
-      for (const tri of [p0, p1, p2, p0, p2, p3]) {
-        pos.push(tri[0], tri[1], tri[2]);
-        col.push(c.r, c.g, c.b);
-      }
-      const ua = (k / cols) * (wa + wb);
-      const ub = ((k + 1) / cols) * (wa + wb);
-      uv.push(0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 0);
+      c.set(base).multiplyScalar(0.9 + kh * 0.2);
+      parts.push(boxPart(wWidth, 0.034, pd, c.getHex(), cx, yTop - 0.017, cz, { ry: deckYaw }));
     }
     // 两侧边梁
     const beamLen = len;
@@ -264,8 +274,10 @@ export function buildBoardwalk(points, {
       parts.push(boxPart(0.12, railH + 0.18, 0.12, MARKET_COLORS.woodDark, x, y + (railH + 0.18) / 2 - 0.02, z));
     }
   }
-  return mergePainted(parts, seed, 0.075);
+  return mergePainted(parts, seed, 0);
 }
+
+const c2 = new THREE.Color();
 
 /** 椭圆木台（云海边栈台、小广场）。沿 Z 一行行铺板，按椭圆裁边。 */
 export function buildPlatform({ x, z, rx, rz, y, seed = 1, row = 0.4 }) {
@@ -276,8 +288,9 @@ export function buildPlatform({ x, z, rx, rz, y, seed = 1, row = 0.4 }) {
     const dz = t * rz;
     const half = rx * Math.sqrt(Math.max(0, 1 - (dz / rz) ** 2)) - 0.06;
     if (half < 0.18) continue;
-    const col = i % 3 === 0 ? MARKET_COLORS.plankB : i % 2 ? MARKET_COLORS.plankC : MARKET_COLORS.plankA;
-    parts.push(boxPart(half * 2, 0.075, row - 0.035, col, x, y + 0.045, z + dz));
+    const base = i % 3 === 0 ? MARKET_COLORS.plankB : i % 2 ? MARKET_COLORS.plankC : MARKET_COLORS.plankA;
+    c2.set(base).multiplyScalar(0.92 + hash01(i, seed, 3) * 0.16);
+    parts.push(boxPart(half * 2, 0.075, row - 0.035, c2.getHex(), x, y + 0.045, z + dz));
   }
   // 外圈梁
   const rimSeg = 18;
@@ -293,7 +306,7 @@ export function buildPlatform({ x, z, rx, rz, y, seed = 1, row = 0.4 }) {
     const len = Math.hypot(x1 - x0, z1 - z0);
     parts.push(boxPart(0.16, 0.22, len + 0.05, MARKET_COLORS.woodDark, mx, y - 0.1, mz, { ry: Math.atan2(x1 - x0, z1 - z0) }));
   }
-  return mergePainted(parts, seed, 0.06);
+  return mergePainted(parts, seed, 0.012);
 }
 
 /** 矩形木台（入口 / 街口小平台）。yaw 绕 Y 旋转。 */
@@ -306,10 +319,11 @@ export function buildRectDeck({ x, z, w, d, y, yaw = 0, seed = 1 }) {
     const lz = ((i + 0.5) / n - 0.5) * d;
     const px = x + s * lz;
     const pz = z + c * lz;
-    const col = i % 2 ? MARKET_COLORS.plankB : MARKET_COLORS.plankA;
-    parts.push(boxPart(w, 0.075, d / n - 0.03, col, px, y + 0.045, pz, { ry: yaw }));
+    const base = i % 2 ? MARKET_COLORS.plankB : MARKET_COLORS.plankA;
+    c2.set(base).multiplyScalar(0.92 + hash01(i, seed, 9) * 0.16);
+    parts.push(boxPart(w, 0.075, d / n - 0.03, c2.getHex(), px, y + 0.045, pz, { ry: yaw }));
   }
-  return mergePainted(parts, seed, 0.065);
+  return mergePainted(parts, seed, 0.012);
 }
 
 /** 椭圆台边上的矮木栏（留一个入口缺口）。角度从 +X 起算。 */
@@ -370,9 +384,12 @@ function stallGoods(kind, parts) {
     parts.push(cylPart(0.11, 0.09, 0.2, 7, C.ceramic, -0.9, top + 0.1, 0.55));
     parts.push(boxPart(0.42, 0.05, 0.26, C.paperDim, 0.35, top + 0.03, 0.55));
   } else if (kind === 'sui') {
-    for (let i = 0; i < 6; i++) {
-      const x = -1.05 + i * 0.4;
-      parts.push(boxPart(0.045, 0.46 + (i % 3) * 0.08, 0.045, i % 2 ? C.woodPale : C.paperDim, x, 1.12, 0.56 + (i % 2) * 0.12, { rz: (i % 2 ? -1 : 1) * 0.12 }));
+    // 后排两只小木签匣（不与前排放置的「三岁/七岁…」木牌穿插）
+    for (const bx of [-0.82, 0.12]) {
+      parts.push(boxPart(0.38, 0.13, 0.22, C.woodDark, bx, top + 0.065, 0.32));
+      for (let j = 0; j < 5; j++) {
+        parts.push(boxPart(0.022, 0.15 + (j % 2) * 0.04, 0.022, j % 2 ? C.woodPale : C.paperDim, bx - 0.12 + j * 0.06, top + 0.16, 0.32, { rz: (j - 2) * 0.05 }));
+      }
     }
     for (let i = 0; i < 3; i++) parts.push(boxPart(0.34, 0.025, 0.24, C.paper, 0.55 + (i % 2) * 0.15, top + 0.03 + i * 0.03, 0.48 + (i % 2) * 0.1, { ry: (i - 1) * 0.25 }));
     parts.push(ballPart(0.16, C.ceramicDark, -1.03, 0.93, 0.52));

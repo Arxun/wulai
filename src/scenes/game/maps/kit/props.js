@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { applyFaceTint, paintSolid } from '../../../../lib/geometry/vertexColor';
+import { partBox, partCyl, partBall, partLeanCone, mergePaintedParts } from './paintedParts';
 
 /**
  * 场景小件。一件一个网格，原点在地面，正面朝 +Z。
@@ -13,19 +14,8 @@ const LEAF = '#3f6a32';
 const PALE = '#d8d4cc';
 const TOP = '#8d6244';
 
-function box(w, h, d, color, x, y, z) {
-  const geo = new THREE.BoxGeometry(w, h, d).toNonIndexed();
-  geo.translate(x, y, z);
-  paintSolid(geo, color);
-  return geo;
-}
-
-function cyl(rTop, rBot, h, seg, color, x, y, z) {
-  const geo = new THREE.CylinderGeometry(rTop, rBot, h, seg).toNonIndexed();
-  geo.translate(x, y, z);
-  paintSolid(geo, color);
-  return geo;
-}
+const box = partBox;
+const cyl = partCyl;
 
 function cone(r, h, color, x, y, z) {
   const geo = new THREE.ConeGeometry(r, h, 5).toNonIndexed();
@@ -34,30 +24,13 @@ function cone(r, h, color, x, y, z) {
   return geo;
 }
 
-function ball(r, color, x, y, z) {
-  const geo = new THREE.IcosahedronGeometry(r, 0);
-  const out = geo.index ? geo.toNonIndexed() : geo;
-  out.translate(x, y, z);
-  paintSolid(out, color);
-  return out;
-}
+const ball = partBall;
 
 function build(parts, seed) {
-  const geo = mergeGeometries(parts, false);
-  applyFaceTint(geo, 0.06, seed);
-  geo.computeVertexNormals();
-  return geo;
+  return mergePaintedParts(parts, seed, 0.06);
 }
 
-function leanCone(r, h, color, yaw, lean, x, y, z) {
-  const geo = new THREE.ConeGeometry(r, h, 4).toNonIndexed();
-  geo.translate(0, h / 2, 0);
-  geo.rotateZ(lean);
-  geo.rotateY(yaw);
-  geo.translate(x, y, z);
-  paintSolid(geo, color);
-  return geo;
-}
+const leanCone = partLeanCone;
 
 function birch() {
   return build(

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useGameMobile } from '../../lib/hooks/useGameMobile';
 import { publicUrl } from '../../lib/publicUrl';
-import { readBook } from '../game/stores/saveStore';
+import { loadMemoryRows } from './loadMemorySlots';
 import { preloadGame } from './preloadGame';
 import Opening from './Opening';
 import './HomeScreen.css';
@@ -12,10 +12,16 @@ function formatWhen(ms) {
   return `${d.getFullYear()}/${p(d.getMonth() + 1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
-function Memories({ onPick, onClose }) {
-  const filled = readBook().slots
-    .map((row, index) => (row ? { row, index } : null))
-    .filter(Boolean);
+export function Memories({ onPick, onClose }) {
+  const [filled, setFilled] = useState(null);
+
+  useEffect(() => {
+    let alive = true;
+    loadMemoryRows().then((rows) => {
+      if (alive) setFilled(rows);
+    });
+    return () => { alive = false; };
+  }, []);
 
   return (
     <div className="home__veil" onClick={onClose}>
@@ -27,7 +33,9 @@ function Memories({ onPick, onClose }) {
         onClick={(e) => e.stopPropagation()}
       >
         <h2>旧的回忆</h2>
-        {filled.length === 0 ? (
+        {filled === null ? (
+          <p className="home__empty">读取中…</p>
+        ) : filled.length === 0 ? (
           <p className="home__empty">还没有留下回忆。</p>
         ) : (
           <ul className="home__saves">

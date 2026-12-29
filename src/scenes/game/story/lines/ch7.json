@@ -57,7 +57,7 @@
       "scene": "ch7",
       "kind": "aside",
       "speaker": "xiaowu",
-      "text": "我分不清东南西北。这里每条街都长得像回头路。",
+      "text": "手心的山印越往里越烫。心口缺了半条魂的那道口子也跟着一阵一阵发紧……它就在这城深处。",
       "next": "ch7-stair-arrive-8"
     },
     {
@@ -65,7 +65,7 @@
       "scene": "ch7",
       "kind": "say",
       "speaker": "wanning",
-      "text": "先往里走。那边有灯。",
+      "text": "先往里走。那边有灯，灯下面……像有人在哼调子。",
       "next": "ch7-stair-arrive-9"
     },
     {
@@ -73,7 +73,7 @@
       "scene": "ch7",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "你认路？",
+      "text": "你也听见那调子了？",
       "next": "ch7-stair-arrive-10"
     },
     {
@@ -81,7 +81,7 @@
       "scene": "ch7",
       "kind": "say",
       "speaker": "wanning",
-      "text": "不认得。可那边的灯是亮的。",
+      "text": "像小时候……先过去看看。",
       "next": "ch7-stair-arrive-11"
     },
     {
@@ -270,109 +270,219 @@
       "kind": "say",
       "speaker": "wanning",
       "text": "你该做的事，就是把自己的名字改了，走到这下面来，连一句都不跟我说？",
-      "next": "ch7-roster-letter"
+      "next": "ch7-arg-1"
     },
     {
-      "id": "ch7-roster-letter",
+      "id": "ch7-arg-1",
       "scene": "ch7",
       "kind": "say",
       "speaker": "wanshu",
-      "text": "你在观里看到了？",
-      "next": "ch7-roster-letter-2",
-      "when": {
-        "relic": "letter"
-      }
+      "text": "告诉你，你会怎样？第二天寅时，抢在我前头去送这张帖、把自己的名字写上去的人就是你。",
+      "next": "ch7-arg-2"
     },
     {
-      "id": "ch7-roster-letter-2",
+      "id": "ch7-arg-2",
       "scene": "ch7",
       "kind": "say",
       "speaker": "wanning",
-      "text": "名册副页。旧纸槽的暗格里。上面写着我的名字，旁边盖着你的名字和你的印。",
-      "next": "ch7-roster-letter-3",
-      "when": {
-        "relic": "letter"
-      }
+      "text": "我知道你是为我好。可你为什么不告诉我？我宁愿和你一起想办法，也不想被你瞒着、让你一个人在这里撑！",
+      "next": "ch7-arg-3"
     },
     {
-      "id": "ch7-roster-letter-3",
+      "id": "ch7-arg-3",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你把我当什么了？一个只能被护在店里、连一句实话都不配听，最后连姐姐是怎么没的都只能瞎猜的人吗？",
+      "next": "ch7-arg-4"
+    },
+    {
+      "id": "ch7-arg-4",
       "scene": "ch7",
       "kind": "say",
       "speaker": "wanshu",
-      "text": "那我就不再说一遍了。这一角是我自己撕下来的，留在这里的。我怕你以后不信我没关系。总得留个能查的东西。",
-      "next": "ch7-roster-plain",
+      "text": "……我怕的就是这个。我怕我那天夜里一回头看你一眼，就狠不下心走了。",
+      "next": "ch7-arg-5"
+    },
+    {
+      "id": "ch7-arg-5",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "我把信按进灶缝的时候，手一直在抖。站在门外听你翻了个身，我站了半炷香，还是没敢敲门。",
+      "next": "ch7-arg-6"
+    },
+    {
+      "id": "ch7-arg-6",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "我不是嫌你不懂事。我是怕看着你的眼睛……你要问我一句「凭什么替你去」，我答不上来。",
+      "next": "ch7-arg-7"
+    },
+    {
+      "id": "ch7-arg-7",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "可心疼人不是这么个疼法！你在门底守着的这些天，我在半山居守着那盏灯——我跟你一样疼，连你为什么疼都不知道！",
+      "next": "ch7-arg-8"
+    },
+    {
+      "id": "ch7-arg-8",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "姐，以后别再替我决定我的事，也别把你自己一个人扔出去扛。要扛咱们一起扛，要疼咱们一起疼。",
+      "next": "ch7-arg-9"
+    },
+    {
+      "id": "ch7-arg-9",
+      "scene": "ch7",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "晚姝看着她，看了很久。门底街上那些站着睡去的亡魂一动不动，只有她哼了一半的那支调子停在心里。",
+      "next": "ch7-arg-10"
+    },
+    {
+      "id": "ch7-arg-10",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "……以前总以为，把难处全揽过来，就是当姐姐的本事。",
+      "next": "ch7-arg-11"
+    },
+    {
+      "id": "ch7-arg-11",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "宁宁，姐跟你认错。替你进来这一趟，姐不后悔；可连句实话都没当面跟你讲，让你瞎跑了这么远，是姐的错。",
+      "next": "ch7-arg-12"
+    },
+    {
+      "id": "ch7-arg-12",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "这句我收下了。守门的事，咱们回去再慢慢想办法，我不逼你今晚就走。可你得应我一件事：往后有什么话，先当面跟我说，别总一个人憋着。",
+      "next": "ch7-arg-13"
+    },
+    {
+      "id": "ch7-arg-13",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "好。我答应你。往后有什么难处，先跟宁宁说。",
+      "next": "ch7-roster-b-letter"
+    },
+    {
+      "id": "ch7-roster-b-letter",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "名册副页……我在观里旧纸槽的暗格里见过的。上面写着我的名字，旁边盖着你的名字和你的印。",
+      "next": "ch7-roster-b-letter-2",
       "when": {
         "relic": "letter"
       }
     },
     {
-      "id": "ch7-roster-plain",
+      "id": "ch7-roster-b-letter-2",
       "scene": "ch7",
-      "kind": "narr",
-      "speaker": "narr",
-      "text": "晚姝从旧白衣内侧摸出一角折了又折的纸。灯下能看见“本轮祭名：晚宁”几个字，旁边有一道新墨盖上去的“晚姝”，边缘压着一枚小小的私印。",
-      "next": "ch7-roster-plain-2",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "原来我撕下那一角藏在纸槽里的凭据，还是被自家人翻出来了。也好，省得它烂在石缝里没人知道。",
+      "next": "ch7-roster-b-took",
       "when": {
-        "relicNot": "letter"
+        "relic": "letter"
       }
     },
     {
-      "id": "ch7-roster-plain-2",
+      "id": "ch7-roster-b-took",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你撕下藏在旧纸槽暗格的那页祭名单子，我从观里带出来了。我的名字被划掉，旁边是你的新墨和私印。",
+      "next": "ch7-roster-b-took-2",
+      "when": {
+        "relicNot": "letter",
+        "flag": "ch6FoundRegisterPage"
+      }
+    },
+    {
+      "id": "ch7-roster-b-took-2",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "你已经亲眼见过也好。纸上的字是我写的，名字是我自己盖上去的，姐一句都不抵赖。",
+      "next": "ch7-roster-b-keep",
+      "when": {
+        "relicNot": "letter",
+        "flag": "ch6FoundRegisterPage"
+      }
+    },
+    {
+      "id": "ch7-roster-b-keep",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "这页纸当时被我撕成两角：一角塞进观里旧纸槽留个查证，另一角我自己揣着，怕连这点凭据都留不下。你看——",
+      "next": "ch7-roster-b-keep-2",
+      "when": {
+        "relicNot": "letter",
+        "flagNot": "ch6FoundRegisterPage"
+      }
+    },
+    {
+      "id": "ch7-roster-b-keep-2",
+      "scene": "ch7",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "灯下能看清那一角纸上写着：本轮祭名：晚宁；旁边是浓墨覆盖的晚姝二字，压着一枚小小的私印。",
+      "next": "ch7-roster-b-keep-3",
+      "when": {
+        "relicNot": "letter",
+        "flagNot": "ch6FoundRegisterPage"
+      }
+    },
+    {
+      "id": "ch7-roster-b-keep-3",
       "scene": "ch7",
       "kind": "say",
       "speaker": "wanning",
       "text": "你改的？",
-      "next": "ch7-roster-plain-3",
+      "next": "ch7-roster-b-keep-4",
       "when": {
-        "relicNot": "letter"
+        "relicNot": "letter",
+        "flagNot": "ch6FoundRegisterPage"
       }
     },
     {
-      "id": "ch7-roster-plain-3",
+      "id": "ch7-roster-b-keep-4",
       "scene": "ch7",
       "kind": "say",
       "speaker": "wanshu",
-      "text": "我改的。名册上写的不是送帖的我，是守在店里、每天点灯的你。",
-      "next": "ch7-roster-plain-4",
+      "text": "我改的。名册上原本写的，是守在店里每天点灯的你，不是我这个送帖的。名册没落山印时只是提名，我趁那时候填上自己的名字，再亲自站到门前——山认的是站在门前的人。",
+      "next": "ch7-reunite-keep",
       "when": {
-        "relicNot": "letter"
+        "relicNot": "letter",
+        "flagNot": "ch6FoundRegisterPage"
       }
     },
     {
-      "id": "ch7-roster-plain-4",
-      "scene": "ch7",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "那你就把自己写上去了？",
-      "next": "ch7-roster-plain-5",
-      "when": {
-        "relicNot": "letter"
-      }
-    },
-    {
-      "id": "ch7-roster-plain-5",
-      "scene": "ch7",
-      "kind": "say",
-      "speaker": "wanshu",
-      "text": "名册还没落山印，只是提名。我趁那时候把自己的名字覆上去，然后自己走下来，站在门前。山认的是站在门前的人，不是纸上那点墨。",
-      "next": "ch7-roster-merge",
-      "when": {
-        "relicNot": "letter"
-      }
-    },
-    {
-      "id": "ch7-roster-merge",
+      "id": "ch7-reunite-keep",
       "scene": "ch7",
       "kind": "narr",
       "speaker": "narr",
-      "text": "她把那一角名册纸放进晚宁手里，纸边粗糙，私印的压痕还在。",
+      "text": "晚宁把那张写着两个人名字的名册纸贴身收拢在手心，另一只手伸过去，轻轻握住姐姐冰凉的手指。纸和话都在明处了，谁也没有再瞒谁。",
       "next": "ch7-wanshu-meet-end",
-      "give": [
-        "roster"
-      ],
       "set": {
         "ch7SistersTalked": true
-      }
+      },
+      "give": [
+        "roster"
+      ]
     },
     {
       "id": "ch7-wanshu-meet-end",
@@ -508,7 +618,7 @@
       "scene": "ch7",
       "kind": "say",
       "speaker": "qingwu",
-      "text": "这地方还留着一点饭香。很淡。像是在说不用再送第二遍。"
+      "text": "这地方还留着一点饭香。很淡，闻着心里暖了一下。"
     },
     {
       "id": "ch7-rice-send",
@@ -913,7 +1023,7 @@
       "scene": "ch7",
       "kind": "say",
       "speaker": "shiliu",
-      "text": "灯也灭了。更铺里还有油，可我这腿……来回一趟太久。三处更点，敲完了，最后在城楼/旧城门前收梆。",
+      "text": "灯也灭了。更铺里还有油，可我这腿……来回一趟太久。三处更点，敲完了，最后在旧城门收梆。",
       "next": "ch7-shiliu-intro-7"
     },
     {
@@ -960,7 +1070,7 @@
       "scene": "ch7",
       "kind": "narr",
       "speaker": "narr",
-      "text": "更铺桌上摊着一本更簿，竖行写着更点次序：铺前、斜巷、旧城门内侧。最后一页只写了“最后一遍”，没有写时辰。你添上灯油，点亮更灯。",
+      "text": "更铺桌上摊着一本更簿，竖行写着更点次序：铺前、斜巷、旧城门内侧。最后一页只写了“最后一遍”，没有写时辰。小武添上灯油，点亮更灯。",
       "next": "ch7-shiliu-lamp-2",
       "set": {
         "ch7ShiliuLamp": true

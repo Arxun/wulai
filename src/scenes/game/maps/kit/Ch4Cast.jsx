@@ -1,35 +1,23 @@
-import { useFrame } from '@react-three/fiber';
-import { useState } from 'react';
 import { publicUrl } from '../../../../lib/publicUrl';
-import Stand from '../../story/Stand';
-import { chapterView } from '../../story/chapter1';
-import { terrainHeight } from '../ground';
+import { chapterViewForFrame } from '../../story/castViewFrame';
+import { DynamicCastStand } from '../../story/CastStands';
 
+const WAN = publicUrl('/portraits/wanning/wanning-stand.png');
+const QING = publicUrl('/portraits/qingwu/qingwu-stand.png');
 const ENVOY = publicUrl('/portraits/envoy/envoy-stand.png');
+const DAZHI = publicUrl('/portraits/daozhi/daozhi-stand.png');
 
-function feet(x, z) {
-  return [x, terrainHeight(x, z), z];
-}
-
-/** 第四程三张图上的晚宁、青芜，请山台上再加远观的仙使。 */
+/** 第四程三张图上的晚宁、青芜（位置由 chapterView/castStage 实时跟随驱动），请山台上再加仙使。 */
 export default function Ch4Cast() {
-  const [view, setView] = useState(() => chapterView());
-  useFrame(() => {
-    const next = chapterView();
-    setView((prev) => (
-      prev.wanPose?.key === next.wanPose?.key
-      && prev.qingPose?.key === next.qingPose?.key
-      && prev.envoy === next.envoy
-      && prev.wanPose?.x === next.wanPose?.x
-        ? prev
-        : next
-    ));
-  });
   return (
     <group>
-      {view.wanPose ? <Stand url={view.wanPose.url} position={feet(view.wanPose.x, view.wanPose.z)} /> : null}
-      {view.qingPose ? <Stand url={view.qingPose.url} position={feet(view.qingPose.x, view.qingPose.z)} /> : null}
-      {view.envoy && view.envoyPose ? <Stand url={ENVOY} position={feet(view.envoyPose.x, view.envoyPose.z)} /> : null}
+      <DynamicCastStand url={WAN} getPose={(t) => chapterViewForFrame(t)?.wanPose || null} />
+      <DynamicCastStand url={QING} getPose={(t) => chapterViewForFrame(t)?.qingPose || null} />
+      <DynamicCastStand url={ENVOY} getPose={(t) => {
+        const v = chapterViewForFrame(t);
+        return v?.envoy && v?.envoyPose ? v.envoyPose : null;
+      }} />
+      <DynamicCastStand url={DAZHI} height={1.78} getPose={(t) => chapterViewForFrame(t)?.daozhiPose || null} />
     </group>
   );
 }

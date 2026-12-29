@@ -1,5 +1,5 @@
 import { useFrame } from '@react-three/fiber';
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 
 /**
@@ -24,6 +24,7 @@ export function NightSky({ seed = 1 }) {
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     return geo;
   }, [seed]);
+  useEffect(() => () => stars.dispose(), [stars]);
   const moonX = -56 + (seed % 3) * 8;
   return (
     <group>

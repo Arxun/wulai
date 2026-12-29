@@ -159,6 +159,8 @@ export const TEA_SET_BOXES = [
 ];
 
 export const LUCHEN_POS = { x: -15.4, z: -5.85, yaw: 0.5 };
+/** 核档执事：戒律廊旧纸槽北侧弯段外沿，不挡暗格、不挤茶寮。 */
+export const REGISTRY_POS = { x: -23.0, z: 1.5, yaw: -1.45 };
 
 /* ---------------- 戒律廊分段与碰撞 ---------------- */
 function corridorSegments() {
@@ -239,6 +241,7 @@ export const LORE_SPOTS = {
   commandment: { x: cmdSeg.x, z: cmdSeg.z },
   paperSlot: { x: slotSeg.x, z: slotSeg.z },
   luchen: { x: LUCHEN_POS.x, z: LUCHEN_POS.z },
+  registryDeacon: { x: REGISTRY_POS.x, z: REGISTRY_POS.z, yaw: REGISTRY_POS.yaw },
   oilRack: { x: oilX, z: oilZ },
   ritual: { x: 0, z: 17.8 },
   sealedHall: { x: 20, z: 15.2 },
@@ -282,6 +285,7 @@ for (const s of SEAL_BARRIERS) PROP_ITEMS.push(item(s.model, s.x, s.z, s.yaw, s.
 for (const r of COURT_RAILS) PROP_ITEMS.push(item(r.model, r.x, r.z, r.yaw, r.scale, r.tint));
 for (const l of STONE_LAMPS) addCircle(l.x, l.z, 1.12 * l.scale, 'stoneLamp');
 addCircle(LUCHEN_POS.x, LUCHEN_POS.z, 0.3, 'luchen');
+addCircle(REGISTRY_POS.x, REGISTRY_POS.z, 0.3, 'registryDeacon');
 for (const c of Object.values(COMPANIONS)) addCircle(c.x, c.z, 0.28, 'companion');
 
 // 茶寮经卷架、柴火堆、陶罐与廊外水缸

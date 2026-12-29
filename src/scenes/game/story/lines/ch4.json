@@ -175,7 +175,7 @@
       "scene": "huangshan",
       "kind": "narr",
       "speaker": "narr",
-      "text": "箭头还指着下山的小路。小武认得这条路，却说不出哪边才是回去的方向。"
+      "text": "旧石柱上的箭头还指着下山的小路。小武认得上面的字，掌心山印却一阵一阵发烫——被收走的那半条魂，正顺着上山的路往深处沉。"
     },
     {
       "id": "ch4-wind1",
@@ -244,6 +244,109 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "两块石头仍对在一起。山不救人。山只记人。"
+    },
+    {
+      "id": "ch4-tingfeng-seed",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "转过沟桥，山脊往西探出一块平石，三面临空。云海在台沿底下慢慢走，崖边老松的针被风梳向一边。",
+      "next": "ch4-tingfeng-seed-2"
+    },
+    {
+      "id": "ch4-tingfeng-seed-2",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "这里敞亮。风也干净，不像村里那样缠人。",
+      "next": "ch4-tingfeng-seed-3"
+    },
+    {
+      "id": "ch4-tingfeng-seed-3",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你又要抬手。",
+      "next": "ch4-tingfeng-seed-4"
+    },
+    {
+      "id": "ch4-tingfeng-seed-4",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小武把手伸出袖口，指尖在南风里停了停。风从南边上来，带着一点水汽。",
+      "next": "ch4-tingfeng-seed-5"
+    },
+    {
+      "id": "ch4-tingfeng-seed-5",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "南边风湿。记住了这个潮气，半山居就在南边，走到哪儿都错不了。",
+      "next": "ch4-tingfeng-seed-6"
+    },
+    {
+      "id": "ch4-tingfeng-seed-6",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "不用看太阳，也不用看路碑？",
+      "next": "ch4-tingfeng-seed-7"
+    },
+    {
+      "id": "ch4-tingfeng-seed-7",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "太阳会被云挡住，风不会。",
+      "next": "ch4-tingfeng-seed-8"
+    },
+    {
+      "id": "ch4-tingfeng-seed-8",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "北边山脊收窄，更高处隐约有一圈磨平的白石台。风从那边过来，穿过岩缝，低低地响，像有人在很远的地方叹了口气。",
+      "next": "ch4-tingfeng-seed-9"
+    },
+    {
+      "id": "ch4-tingfeng-seed-9",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "断碑上写「山不救人」，下一句是「山只记人」。山下老人说，跟山开口，它应了你一件事，就要从你身上记走一样抵账。",
+      "next": "ch4-tingfeng-seed-10"
+    },
+    {
+      "id": "ch4-tingfeng-seed-10",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "记走……自己身上的东西？",
+      "next": "ch4-tingfeng-seed-11"
+    },
+    {
+      "id": "ch4-tingfeng-seed-11",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "谁知道呢。也许是你平时最不当回事、没了又最不方便的那样。",
+      "next": "ch4-tingfeng-seed-12"
+    },
+    {
+      "id": "ch4-tingfeng-seed-12",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "那也不能让它收重了。我认得风，也认得路。到了山上问完，我带你们下来。",
+      "next": "ch4-tingfeng-seed-13"
+    },
+    {
+      "id": "ch4-tingfeng-seed-13",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "你这句我记住了。以后你记风，我记路——要是哪天风不跟你说话了，你就听我的，跟着我。"
     },
     {
       "id": "ch4-deck",
@@ -350,7 +453,7 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "站住，把这个念头收回去。白岑要的不是接你回家，是抽走你身上的本源。这条命不能这么白送。",
+      "text": "站住，把这个念头收回去！白岑嘴上说是接你回家，真到了门前就是要抽你身上的本源。你这条命，不能就这么给他。",
       "next": "ch4-front-8"
     },
     {
@@ -358,7 +461,7 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "qingwu",
-      "text": "可你们拦着我，也不能看着他们一辈子困在门里……我不想选。能不能不让我在「丢掉我自己」和「看着他们受苦」之间挑？",
+      "text": "可你们拦着我，也不能看着他们一辈子困在门里……我不想选。交出命去我就没了，不交他们就得在门里熬一辈子——为什么偏叫我挑这个？",
       "next": "ch4-front-9"
     },
     {
@@ -374,7 +477,7 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "wanning",
-      "text": "听见没有？你的牺牲换不来他们的自由。我们也不要你拿命去填这条路。",
+      "text": "听见没有？你填进去一条命，也换不回他们的活路。我们不让你这么换。",
       "next": "ch4-front-11"
     },
     {
@@ -398,7 +501,7 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "一起走。不是谁替谁做决定，是我们把话带到山前，让村里人自己选以后的路。",
+      "text": "一起走。咱们把话带到山前，该怎么办，让村里人自个儿拿主意。",
       "next": "ch4-front-14"
     },
     {
@@ -421,7 +524,7 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "群山在上。我不求你替他们活。也不求你替他们死。",
+      "text": "群山在上。我不求富贵，也不求长生。",
       "next": "ch4-vow-3"
     },
     {
@@ -466,7 +569,7 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "envoy",
-      "text": "你说想清楚了，其实只是嘴上想清楚。旧约一纪将尽，山若再为你破例，这笔账会记在所有人头上。",
+      "text": "嘴上说说倒轻巧。旧约一纪将尽，山若为你破这一回例，这笔账最后算到谁头上，你想过没有？",
       "next": "ch4-vow-8"
     },
     {
@@ -713,7 +816,7 @@
       "scene": "huangshan",
       "kind": "narr",
       "speaker": "narr",
-      "text": "小武没有觉得疼。他只是忽然不知道风从哪里来了。路还在，半山居也还在。他认得下山的路，只是不知道哪边才是回去的方向。",
+      "text": "起初小武没有觉得疼——那一瞬太快，像有人从他胸口轻轻拿走了一半的重量，四周风声全退远了。紧接着他低头看见，自己掌心浮起一道陌生的淡色山纹。",
       "give": [
         "mark"
       ],
@@ -724,7 +827,7 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "wanning",
-      "text": "你在看什么？",
+      "text": "小武？你怎么了——你的手心怎么亮了？喂，你别吓我，看着我！",
       "next": "ch4-cost-3"
     },
     {
@@ -732,7 +835,7 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "我知道这是下山的路。但我不知道……该往哪边走。",
+      "text": "疼……！像有只手伸进心口，把半条魂硬生生往外拽……晚宁，我腿软……拉不住它……",
       "next": "ch4-cost-4"
     },
     {
@@ -740,7 +843,7 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "wanning",
-      "text": "你不是记得吗？刚才在听风台，你说南边风湿，半山居在那边。",
+      "text": "我抓着你，我不松手！你撑住——看着我，别闭眼！",
       "next": "ch4-cost-5"
     },
     {
@@ -748,7 +851,7 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "风……我感觉不到它从哪边来了。",
+      "text": "那些光……拉不住。冷，骨头缝里都冷……像半条命被山收走了。",
       "next": "ch4-cost-6"
     },
     {
@@ -756,7 +859,7 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "我记得半山居在哪。记得门前山道，记得松间石阶。只是那一下认方向的感觉，没有了。",
+      "text": "满山都是岔路……我看不见它往哪座山去了。心口这道口子一直在疼，风一灌进来就抽着疼。",
       "next": "ch4-cost-7"
     },
     {
@@ -764,14 +867,14 @@
       "scene": "huangshan",
       "kind": "narr",
       "speaker": "narr",
-      "text": "抵押已收。不可追回。"
+      "text": "山里的回音散了。半条魂押在山里，要不回来了。"
     },
     {
       "id": "ch4-village",
       "scene": "huangshan",
       "kind": "narr",
       "speaker": "narr",
-      "text": "山下，老村长第一次缓缓走出村口。他没有崩解。再走两步，脚下出现极淡的红纹，他停住，退回村口内侧，却没有转身回屋，只站在那里往远处看。这是一道缝，还不是救赎。",
+      "text": "山下，老村长第一次慢慢迈出了村口。他没有崩解。再走两步，脚下浮起极淡的红纹，他停住，退回村口内侧，却没有转身回屋，只站在那里往远处看。门槛外头，到底让他站住了。",
       "next": "ch4-village-2"
     },
     {
@@ -825,28 +928,30 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "wanning",
-      "text": "天都观。走吧。不管那是什么，先下山。听风台还在来路上。"
+      "text": "天都观。走吧。不管那是什么，先退回听风台把气喘匀，再往峰顶去。"
     },
     {
       "id": "ch4-down",
       "scene": "huangshan",
       "kind": "narr",
       "speaker": "narr",
-      "text": "风还是从南边来。崖边松针还是朝一个方向伏。小武只是站着，没有再伸手。",
-      "next": "ch4-down-wind",
-      "when": {
-        "flag": "sideWind"
-      }
+      "text": "风还是从南边来。崖边松针照旧朝一边伏，上山时小武在这里伸过手试风，这一回他只是站着，没有再伸手——他正按着自己的心口。",
+      "next": "ch4-down-wind"
     },
     {
       "id": "ch4-down-wind",
       "scene": "huangshan",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "以前……我在这里能听见风从哪边来。",
-      "when": {
-        "flag": "sideWind"
-      },
+      "text": "以前……我在这里能听见风从哪边来。现在风一贴过来，心口那道被撕开的口子就一抽一抽地疼。",
+      "next": "ch4-down-hand"
+    },
+    {
+      "id": "ch4-down-hand",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "从请山台回到听风台，他扶着晚宁的胳膊歇了两回才撑住。这会儿他把腰直起来，掌心山应印记烫得像炭——每提一口气，心口空掉的那一半还是往里灌冷风。",
       "next": "ch4-down-2"
     },
     {
@@ -854,7 +959,7 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "wanning",
-      "text": "你不认路吗？",
+      "text": "从刚才起你就一直按着心口……请山的代价，是收走了你什么？",
       "next": "ch4-down-3"
     },
     {
@@ -862,7 +967,26 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "认得。只是……不知道哪边是回去的方向。我知道半山居在那边。可风告诉我往哪走的那一下……没有了。",
+      "text": "还是疼……半条魂被山收走，不像皮外伤那样结疤。光靠我硬撑，走不到天都峰顶，更找不回它。",
+      "next": "ch4-down-vents"
+    },
+    {
+      "id": "ch4-down-vents",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "半条魂……山应一声，就收人半条命根子做押？它凭什么！",
+      "when": {
+        "flag": "sideWind"
+      },
+      "next": "ch4-down-word"
+    },
+    {
+      "id": "ch4-down-word",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "它收得起，总有该还的时候。上山的时候我还说，太阳会被云挡住，风不会——山拿走的，我迟早回来讨。",
       "next": "ch4-down-4"
     },
     {
@@ -870,7 +994,15 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "wanning",
-      "text": "那就跟着我。我认得下山的路。我带你走。",
+      "text": "那就跟着我。先去天都峰——查名册要去天都观，你被收走的那半条魂，也往山上深处去查。别一个人扛着，我陪你找。",
+      "next": "ch4-down-promise"
+    },
+    {
+      "id": "ch4-down-promise",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "风还照吹，路也还在前头。还有我——你的半条魂，我们一起想办法补回来。",
       "next": "ch4-down-5"
     },
     {
@@ -878,7 +1010,7 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "好。",
+      "text": "好。往天都峰去。",
       "next": "ch4-down-6"
     },
     {
@@ -886,14 +1018,39 @@
       "scene": "huangshan",
       "kind": "narr",
       "speaker": "narr",
-      "text": "他没有拒绝。第四程到这里。云海夜市还在更前面，这条山脊先走完了。"
+      "text": "他把这半条魂的账记在心里，山应印记在掌心微亮。第四程到这里。往天都峰的路，还在云更深处。",
+      "next": "ch4-down-xie-1"
+    },
+    {
+      "id": "ch4-down-xie-1",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "晚宁临走前又朝来路望了一眼。隔着几重山脊，看不见不见村的界碑，只看得见山腰很低的一片旧雾。",
+      "next": "ch4-down-xie-2"
+    },
+    {
+      "id": "ch4-down-xie-2",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "老秦托人捎话来——谢孤鸿伤重走不了远路，留在不见村界碑外养伤。他亲眼看着老村长迈过门槛，就在碑外坐着守那道刚松开的缝，防仙使回头。",
+      "next": "ch4-down-xie-3"
+    },
+    {
+      "id": "ch4-down-xie-3",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "他留在那儿，比跟我们上天都峰有用。下头有他看着，上面的事，由我们去办。",
+      "next": null
     },
     {
       "id": "ch4-down-again",
       "scene": "huangshan",
       "kind": "narr",
       "speaker": "narr",
-      "text": "听风台的风还在。小武认得路，仍跟着晚宁走。"
+      "text": "听风台的风还在。小武按着心口那道未合的裂口缓了口气，仍跟着晚宁往天都峰方向走。"
     },
     {
       "id": "peak-look",
@@ -901,6 +1058,14 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "请山台就在前面。先走到台前，再决定要不要站上台心。"
+    },
+    {
+      "id": "ch4-peak-after",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "请山台沉在云海上面，台心那圈浅凹还在原处。小武掌心山印微微发烫——答应山的话已经应下了，先把被收走的那半条魂找回来。",
+      "next": null
     },
     {
       "id": "ch4-trail-intro",
@@ -932,6 +1097,102 @@
       "kind": "aside",
       "speaker": "narr",
       "text": "沿路标与崖边旧石刻往前走到底，就是通往请山台的乱石坡；回南口的石碑可以返回不见村。",
+      "next": null
+    },
+    {
+      "id": "ch4-daozhi-arrive-1",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "话音没落，观景台外的云海忽然往两边翻卷。一道青白剑光贴着雾面斜掠上来，绕听风台飞了半圈，稳稳停在栈道外沿的空处，剑风把崖边松针吹得一阵乱响。",
+      "next": "ch4-daozhi-arrive-2"
+    },
+    {
+      "id": "ch4-daozhi-arrive-2",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "剑上跳下来个三十七八岁的道人，青灰蓝道袍，外罩深青鹤氅，脚一沾地就把长剑收回鞘里。他先看了一眼小武按在心口的手，又朝北面云深的地方扫了一眼。",
+      "next": "ch4-daozhi-arrive-3"
+    },
+    {
+      "id": "ch4-daozhi-arrive-3",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "道长是哪座观里的？这听风台离地几重山，平时连采药人都少上来……",
+      "next": "ch4-daozhi-arrive-4"
+    },
+    {
+      "id": "ch4-daozhi-arrive-4",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "daozhi",
+      "text": "（道人亮了亮腰间一块乌木腰牌，声音放得不低）天都观外堂办事的。名号到了落脚处再细报——你们方才在山上把山应印记拍亮，那股山气冲得半边云都发烫，我在外围云里巡灯帖过引，法盘当场就震了。",
+      "next": "ch4-daozhi-arrive-5"
+    },
+    {
+      "id": "ch4-daozhi-arrive-5",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "你那时就在云底下？那你是不是也听见了，山收了我什么……",
+      "next": "ch4-daozhi-arrive-6"
+    },
+    {
+      "id": "ch4-daozhi-arrive-6",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "daozhi",
+      "text": "（道人目光在他掌心发烫的山印上一停）你们从山上下来那会儿，我驾剑在云外绕了一圈，见你一路扶着心口走。缺了什么贫道不问透——只知道你魂上有亏、心口那道印太扎眼，光靠两条腿，撑不到天都峰顶。",
+      "next": "ch4-daozhi-arrive-7"
+    },
+    {
+      "id": "ch4-daozhi-arrive-7",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "道长看得准。他这半条魂不能就这么搁着，我姐姐也被扣在观里，我们必须上天都峰查名册、把他们的事弄清楚！",
+      "next": "ch4-daozhi-arrive-8"
+    },
+    {
+      "id": "ch4-daozhi-arrive-8",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "daozhi",
+      "text": "自己去撞观门不行。（道人摇头，指了指东南面的上峰山道）南面上山的明路今天查得紧，专查灯帖和外客。你们带着一身山应印气机上观门口报到，先被扣下问话的是你们。",
+      "next": "ch4-daozhi-arrive-9"
+    },
+    {
+      "id": "ch4-daozhi-arrive-9",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "daozhi",
+      "text": "贫道御剑贴云底送你们一程——绕开巡山的岗哨，不落天都观山门，直落天都峰西坡底下一条临云的湿木栈道。你们下了栈道往北走几步，就是云海夜市的入口牌坊。",
+      "next": "ch4-daozhi-arrive-10"
+    },
+    {
+      "id": "ch4-daozhi-arrive-10",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "daozhi",
+      "text": "那夜市不挂观里的灯笼，接待的都是跑阴路、掌眼倒消息的人。查名册上的门道、打听魂去了哪儿，去那儿比跪在观门口有用。站过来些，上了剑就别乱动。",
+      "next": "ch4-daozhi-arrive-11"
+    },
+    {
+      "id": "ch4-daozhi-arrive-11",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "（小武低头看了眼掌心发烫的山印，撑直腰点了点头）好。肯给我们指一条能问话的活路，就比在这儿干耗强。晚宁，青芜，跟紧。",
+      "next": "ch4-daozhi-arrive-12"
+    },
+    {
+      "id": "ch4-daozhi-arrive-12",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "道人不再多言，反手拍开剑鞘，青白长剑嗡然浮起，在三人面前横展成一道宽脊，剑身四周拢起一层淡青剑芒。“踩剑，站稳，扶住旁边人的肩——起剑了。”",
       "next": null
     }
   ]

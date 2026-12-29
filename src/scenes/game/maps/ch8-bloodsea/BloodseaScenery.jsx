@@ -6,11 +6,9 @@ import { FxLight } from '../../fx/FxLight';
 import { InstancedPack, StaticGeo, GhostCrowd } from '../kit/Ch7Scenery';
 import { mergeParts, coloredGeo, boxPart, beamBetween } from '../kit/ch7Geometry';
 import { CH8_MODELS } from './ch8Models';
-import { buildCh8Pack, buildMazeEntranceMarkers } from './ch8Placements';
-import { LINKS } from '../links';
+import { buildCh8Pack } from './ch8Placements';
 import {
   buildStairTreadsGeometry, buildRiftRimGeometry, buildQingwuRockGeometry, buildCavernCeilingGeometry, mergeColored,
-  buildMazeEntranceGeometries,
 } from './ch8Geometry';
 import { RIFT_HOLE, QINGWU_ROCK, HALF, walkSdf } from './layout';
 import { terrainHeight } from './heightfield';
@@ -205,11 +203,6 @@ function buildRimRuinsGeometry() {
 
 export default function BloodseaScenery() {
   const pack = useMemo(() => buildCh8Pack(terrainHeight), []);
-  const entranceData = useMemo(() => {
-    const bLink = LINKS['ch8-bloodsea']?.leave.find((g) => g.to === 'ch8-stele-maze') || { x: -48.5, z: -41.5, yaw: Math.PI * 0.25 };
-    const markers = buildMazeEntranceMarkers(bLink, bLink.yaw ?? 0);
-    return { markers, ...buildMazeEntranceGeometries(markers) };
-  }, []);
   const geos = useMemo(() => {
     const pit = buildRiftPitGeometries();
     return {
@@ -253,10 +246,6 @@ export default function BloodseaScenery() {
       <StaticGeo geometry={geos.riftRim} roughness={0.68} />
       <StaticGeo geometry={geos.qingRock} roughness={0.62} />
       <StaticGeo geometry={geos.rimRuins} roughness={0.7} />
-      <StaticGeo geometry={entranceData.bodyGeo} roughness={0.64} metalness={0.04} castShadow={false} />
-      <mesh geometry={entranceData.glowGeo}>
-        <meshBasicMaterial vertexColors fog />
-      </mesh>
       <StaticGeo geometry={geos.pitWall} roughness={0.85} castShadow={false} />
       <mesh geometry={geos.pitBottom}>
         <meshBasicMaterial vertexColors fog />
@@ -267,10 +256,6 @@ export default function BloodseaScenery() {
       {/* 裂口暗红潮光与晚宁前方潮面反光（都走常驻 FxLight 池，绝不新增裸 pointLight） */}
       <FxLight color="#c82438" intensity={1.7} distance={10} decay={2} position={[RIFT_HOLE.x, terrainHeight(RIFT_HOLE.x, 33) + 1.1, RIFT_HOLE.z]} />
       <FxLight color="#a81e30" intensity={1.25} distance={13} decay={2} position={[0, 0.7, -11.5]} />
-      {/* 支线石门 B 两侧冷青鬼火灯（全走 FxLight 池）：与暗红潮海形成冷暖对比，让偏僻入口在拐弯处可辨认 */}
-      {entranceData.markers.lanterns.map((l, i) => (
-        <FxLight key={`mazeLantern${i}`} color="#5be6d0" intensity={2.5} distance={19} decay={2} position={[l.x, 3.1, l.z]} />
-      ))}
 
       <GhostCrowd ghosts={ghosts} />
     </group>

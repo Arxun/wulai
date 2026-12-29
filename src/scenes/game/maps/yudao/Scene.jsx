@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { MONSTER_KINDS } from '../../monsters/kinds';
 import Stand from '../../story/Stand';
 import { chapter, chapterView, leaveRoad, leaveToEast, leaveToWest, noteBoss, noteGuestGuard, noteRoad, returnInn } from '../../story/chapter1';
+import { DynamicCastStand } from '../../story/CastStands';
 import { hasRelic } from '../../story/relics';
 import { world } from '../../stores/combatStore';
 import { FxLight } from '../../fx/FxLight';
@@ -96,18 +97,7 @@ function RoadFind() {
 }
 
 function Watcher() {
-  const [pose, setPose] = useState(() => chapterView().wanPose);
-  useFrame(() => {
-    const next = chapterView().wanPose;
-    setPose((prev) => {
-      if (!next && !prev) return prev;
-      if (prev && next && prev.key === next.key) return prev;
-      return next;
-    });
-  });
-  if (!pose) return null;
-  const y = terrainHeight(pose.x, pose.z);
-  return <Stand url={pose.url} position={[pose.x, y, pose.z]} yaw={pose.yaw} />;
+  return <DynamicCastStand url={publicUrl('/portraits/wanning/wanning-stand.png')} poseField="wanPose" />;
 }
 
 /** 南口檐外和北头石阶尽头各铺一段青石板，中间打怪的那一截还是土路。 */

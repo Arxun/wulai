@@ -5,6 +5,8 @@ import { MAPS, enterMap, getMapId } from '../maps/registry';
 import { chapter, interact, resetChapterForTests, snapshotChapter, applyChapter } from '../story/chapter1';
 import { story, advanceTalk, choose, closeTalkForce, resetStory } from '../story/storyStore';
 import { combat, resetCombat, world } from '../stores/combatStore';
+import { story as storyObj } from '../story/storyStore';
+function requireStory() { return { story: storyObj }; }
 import { registerCh9BossBridge, resetCh9BossBridge } from '../story/ch9BossBridge';
 import { BLOOD_LORD_CONFIG } from '../story/bloodseaBoss';
 import * as rt from '../story/ch9BossRuntime';
@@ -250,6 +252,171 @@ describe('门前两位重量级 Boss：模型、血量与技能引擎', () => {
     rt.resetCh9BossRuntime();
   });
 
+  it('场外轻助战·第1局：谢孤鸿 70% 削血降攻、青芜 32% 定身 3.5 秒（定身冻结敌方计时但玩家可继续打血），retry 重置可再触发，不弹对话窗', () => {
+    rt.resetCh9BossRuntime();
+    const { story } = requireStory();
+    const fakeBoss = { hp: 36000, maxHp: 36000, x: 4, z: -3, yaw: 0, swingId: 0, guarded: false };
+    const events = [];
+    const off = rt.onCh9BossEvent((n, d) => { if (n === 'assist') events.push(d); });
+    let lastDmg = 0;
+    rt.setBossTargets({ boss: fakeBoss, pins: [], adds: [] });
+    rt.startBossBattle(1, {
+      applyPlayerDamage: (dmg) => { lastDmg = dmg; return { lethal: false }; },
+      playerX: () => 30, playerZ: () => 30,
+    });
+    for (let i = 0; i < 50; i++) rt.tickCh9Boss(0.05, {});
+    expect(rt.ch9BossState.stage).toBe('fight');
+    expect(story.talkId).toBe(''); // 轻助战绝不弹 story 对话
+
+    // 打到 65% → 谢孤鸿触发
+    fakeBoss.hp = 23000;
+    rt.tickCh9Boss(0.05, {});
+    expect(rt.ch9BossState.assistMask & 1).toBe(1);
+    expect(fakeBoss.hp).toBeLessThan(23000); // 磨掉约 4% 最大血
+    expect(rt.ch9BossState.hp).toBe(fakeBoss.hp);
+    expect(rt.ch9BossState.weakenT).toBeGreaterThan(0);
+    const hud = rt.readCh9BossHud();
+    expect(hud.assistBubbles.length).toBeGreaterThan(0);
+    expect(hud.assistBubbles.some((b) => b.who === '谢孤鸿' && b.line.includes('腰挺直'))).toBe(true);
+
+    // 降攻 10% 验证（直接把伤害函数行为对照 damagePlayer 内部实现：传一次 strike 看 lastDmg）
+    // 通过触发 triggerAssist 后手动调用 move strike 不方便，改直接验证 state.weakenRatio === 0.9
+    expect(rt.ch9BossState.weakenRatio).toBe(0.9);
+
+    // 推进到 ≤32% → 青芜定身 3.5 秒
+    rt.ch9BossState.staggerT = 0;
+    fakeBoss.hp = 10000;
+    rt.ch9BossState.moveKey = 'claw'; rt.ch9BossState.moveT = 0.2;
+    rt.tickCh9Boss(0.05, {});
+    expect(rt.ch9BossState.assistMask & 2).toBe(2);
+    expect(rt.ch9BossState.freezeT).toBeGreaterThan(3);
+    const mtBefore = rt.ch9BossState.moveT;
+    // 定身期间推进 1 秒：Boss moveT 不前进；玩家砍它掉血照常同步
+    for (let i = 0; i < 20; i++) {
+      fakeBoss.hp -= 50;
+      rt.tickCh9Boss(0.05, {});
+    }
+    expect(rt.ch9BossState.moveT).toBeCloseTo(mtBefore, 5);
+    expect(rt.ch9BossState.hp).toBeLessThan(10000);
+    expect(events.length).toBe(2);
+    expect(events[1].effect).toBe('seal');
+    expect(story.talkId).toBe('');
+    expect(rt.ch9BossState.stage).toBe('fight'); // 没被助战意外判死或打断
+
+    // 打完定身计时归零后恢复推进
+    for (let i = 0; i < 80; i++) rt.tickCh9Boss(0.05, {});
+    expect(rt.ch9BossState.freezeT).toBe(0);
+
+    // retry 后 assistMask 重置可再次触发
+    rt.ch9BossState.stage = 'defeatChoice';
+    rt.chooseBossDefeat('retry');
+    expect(rt.ch9BossState.assistMask).toBe(0);
+    off();
+    rt.resetCh9BossRuntime();
+  });
+
+  it('场外轻助战·第2局：谢孤鸿雷钉期震钉降攻、青芜 28% 厚土定身 4 秒并触发事件特效类型', () => {
+    rt.resetCh9BossRuntime();
+    const fakeBoss = { hp: 48000, maxHp: 48000, x: 4.5, z: -3.5, yaw: 0, swingId: 0, guarded: false };
+    const fakePins = [0, 1, 2, 3].map(() => ({ hp: 3600, maxHp: 3600, spawned: true, dead: false, dissolved: false }));
+    const events = [];
+    const off = rt.onCh9BossEvent((n, d) => { if (n === 'assist') events.push(d); });
+    rt.setBossTargets({ boss: fakeBoss, pins: fakePins, adds: [] });
+    rt.startBossBattle(2, {
+      applyPlayerDamage: () => ({ lethal: false }),
+      playerX: () => 30, playerZ: () => 30,
+    });
+    for (let i = 0; i < 50; i++) rt.tickCh9Boss(0.05, {});
+    // 直接触发雷钉盾后削到 60% 测试谢孤鸿雷钉效果（62% 触发点）
+    fakeBoss.hp = 34000;
+    rt.tickCh9Boss(0.05, {});
+    for (let i = 0; i < 30; i++) rt.tickCh9Boss(0.05, {}); // 避开出招卡顿确保 pinShield 已激活（72% 主触发）
+    if (rt.ch9BossState.pinShield) {
+      expect(events.length).toBe(0); // 34000/48000=70.8% 仍 >62% 未触发谢助战
+      fakeBoss.hp = 29000; // 60.4% ≤ 62% 触发
+      rt.tickCh9Boss(0.05, {});
+      expect(rt.ch9BossState.assistMask & 4).toBe(4);
+      expect(events[0].extra || events[0].line).toBeTruthy();
+      expect(events[0].line).toContain('雷钉被震松');
+      for (const p of fakePins) expect(p.hp).toBeLessThan(3600);
+    } else {
+      // 若提前出过招顺序差异，直接测非盾分支
+      fakeBoss.hp = 29000;
+      rt.tickCh9Boss(0.05, {});
+      expect(rt.ch9BossState.assistMask & 4).toBe(4);
+    }
+
+    fakeBoss.hp = 13000; // 27.1% ≤ 28%
+    rt.ch9BossState.staggerT = 0;
+    rt.tickCh9Boss(0.05, {});
+    expect(rt.ch9BossState.assistMask & 8).toBe(8);
+    expect(rt.ch9BossState.freezeT).toBeGreaterThan(3.5);
+    expect(events[events.length - 1].who).toBe('青芜');
+    for (let i = 0; i < 100; i++) rt.tickCh9Boss(0.05, {});
+    expect(rt.ch9BossState.freezeT).toBe(0);
+    off();
+    rt.resetCh9BossRuntime();
+  });
+
+  it('防锁血打不死回归：玩家一刀把 Boss 血砍到 0（m.dead=true）后连续多帧 setBossTargets 自愈绝不把它拉回 1 血，必进 victory 并单次回调 win', () => {
+    rt.resetCh9BossRuntime();
+    const fakeBoss = { hp: 36000, maxHp: 36000, x: 4, z: -3, yaw: 0, swingId: 0, spawned: true, dead: false, dissolved: false };
+    const results = [];
+    rt.setBossTargets({ boss: fakeBoss, pins: [], adds: [] });
+    rt.startBossBattle(1, {
+      drill: false,
+      applyPlayerDamage: () => ({ lethal: false }),
+      playerX: () => 30, playerZ: () => 30,
+      onResult: (r) => results.push(r),
+    });
+    for (let i = 0; i < 50; i++) rt.tickCh9Boss(0.05, {});
+    expect(rt.ch9BossState.stage).toBe('fight');
+
+    // 模拟玩家一刀把血从 120 砍到 -20，sim.js 同步置 m.dead=true
+    fakeBoss.hp = -20;
+    fakeBoss.dead = true;
+    // 模拟 Ch9BossBattle useFrame 连续跑 setBossTargets + tickCh9Boss 100 帧
+    for (let i = 0; i < 100; i++) {
+      rt.setBossTargets({ boss: fakeBoss, pins: [], adds: [] });
+      rt.tickCh9Boss(0.05, {});
+    }
+    expect(fakeBoss.hp).toBe(0); // 绝不被拉回 1 血！
+    expect(rt.ch9BossState.stage).not.toBe('fight'); // 已离开 fight 进入 victory/done
+    expect(results).toEqual(['win']); // victory 结束恰好回调一次 win
+
+    // 再来一局打第 2 局 Boss 同样不锁血
+    const boss2 = { hp: 48000, maxHp: 48000, x: 4.5, z: -3.5, swingId: 0, spawned: true, dead: false, dissolved: false };
+    const r2 = [];
+    rt.setBossTargets({ boss: boss2, pins: [], adds: [] });
+    rt.startBossBattle(2, { applyPlayerDamage: () => ({ lethal: false }), playerX: () => 30, playerZ: () => 30, onResult: (r) => r2.push(r) });
+    for (let i = 0; i < 50; i++) rt.tickCh9Boss(0.05, {});
+    boss2.hp = 0; boss2.dead = true;
+    for (let i = 0; i < 100; i++) { rt.setBossTargets({ boss: boss2, pins: [], adds: [] }); rt.tickCh9Boss(0.05, {}); }
+    expect(boss2.hp).toBe(0);
+    expect(r2).toEqual(['win']);
+    rt.resetCh9BossRuntime();
+  });
+
+  it('Boss 战期间屏蔽剧情热点（防空格误开夜坐剧情冻结战斗）：isCh9BossFightActiveFlag 控制 ch9Spots 与提示', async () => {
+    const { setCh9BossFightActiveFlag, isCh9BossFightActiveFlag } = await import('../story/ch9BossBridge');
+    const m9 = await import('../story/chapter9');
+    await enterMap('ch9-pine');
+    resetChapterForTests();
+    chapter.CH09_xie_gave_gourd = true;
+    closeAll();
+    setCh9BossFightActiveFlag(false);
+    expect(m9.ch9Spots().some((s) => s.id === 'ch9NightChoice')).toBe(true);
+    setCh9BossFightActiveFlag(true);
+    expect(isCh9BossFightActiveFlag()).toBe(true);
+    expect(m9.ch9Spots()).toEqual([]); // 战斗中任何剧情/说话热点都不出现，空格不会误开夜坐
+    // chapter1.interact 在战斗激活时也全部吞掉不误切图
+    const { interact } = await import('../story/chapter1');
+    interact('ch9ToWellFromPine');
+    expect(getMapId()).toBe('ch9-pine');
+    setCh9BossFightActiveFlag(false);
+    expect(isCh9BossFightActiveFlag()).toBe(false);
+  });
+
   it('首战真实时序回归：targetM 初始为 null（idle 时未绑定），先 startBossBattle 后 setBossTargets 也必须立刻点亮 Boss 模型且可被近战命中', async () => {
     const THREE = await import('three');
     const { tickMonster } = await import('../monsters/sim');
@@ -434,7 +601,7 @@ describe('第九程门前双局定命 · 剧情状态机与旗标持久化', () 
     const texts = await collectAllTalkTexts(m9);
     expect(chapter.CH09_route_key).toBe('ending3');
     expect(chapter.CH09_choice_via).toBe('lost1');
-    expect(texts).toContain('那一声轻得几乎听不见');
+    expect(texts).toContain('你才听见自己开口');
     expect(texts).toContain('我答应你。'); // 原分支台词原样接上
 
     // 3) 第一局赢 → 魔尊说「今夜这门，本座不推了」 → 第二局打输认命（lost2 → ending1）

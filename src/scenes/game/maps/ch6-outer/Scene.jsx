@@ -23,6 +23,8 @@ import {
   buildRockCluster, buildStoneGroove, buildTerraceRetainingWall, buildWhiteStoneGate,
 } from '../kit/ch6Detail';
 import { InscriptionBatch, SmallFlame, StarDiscDecal, useChapterFlags } from '../kit/Ch6Scenery';
+import { Ch6NpcStands } from '../kit/Ch6NpcStands';
+import * as OUTER_LAYOUT from './layout';
 import { groundPaint } from './dress';
 import { BASE, CLOUD_Y, GRID_X, GRID_Z, ROUTE_LIST, terrainHeight } from './heightfield';
 import {
@@ -158,6 +160,7 @@ export default function OuterScene() {
         <BlenderBamboo items={bambooProps} />
         <StoryStand url={WANNING_URL} x={-3.6} y={terrainHeight(-3.6, 65.5)} z={65.5} height={1.68} yaw={2.95} />
         <StoryStand url={QINGWU_URL} x={3.8} y={terrainHeight(3.8, 64.2)} z={64.2} height={1.64} yaw={-2.95} />
+        <Ch6NpcStands mapId="ch6-outer" L={OUTER_LAYOUT} yAt={terrainHeight} />
       </Suspense>
 
       <WarmLamps lamps={warmLamps} />

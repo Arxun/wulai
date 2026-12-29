@@ -21,6 +21,7 @@ import {
 import { combat, world, resetCombat, liveStats } from '../stores/combatStore';
 import { resetStory, story } from '../story/storyStore';
 import { setEteruKeyCode, resetEteruKeyCodes, getEteruKeyCodes } from '../skills/keybinds';
+import { giveRelic, giveMat, resetRelics, applyMats } from '../story/relics';
 
 function makeMockDeps(initialMonsters = []) {
   const state = {
@@ -60,7 +61,15 @@ function makeMockDeps(initialMonsters = []) {
 beforeEach(() => {
   resetCombat();
   resetStory();
+  resetRelics();
+  applyMats({});
   clearAllEteruRuntime();
+  // 正式解锁规则下的释放测试：给到足够等级、对应术法秘籍与陨星令媒介
+  combat.level = 20;
+  giveRelic('skillYinxing');
+  giveRelic('skillLie');
+  giveRelic('skillShuang');
+  giveMat('meteorToken', 10);
   world.paused = false;
   world.x = 0; world.z = 0; world.yaw = 0;
   world.cast = null;
@@ -71,6 +80,8 @@ afterEach(() => {
   clearAllEteruRuntime();
   resetCombat();
   resetStory();
+  resetRelics();
+  applyMats({});
   world.paused = false;
   resetEteruKeyCodes();
 });
@@ -79,8 +90,8 @@ describe('8 个 Eteru 术法参数表（标准平衡档）', () => {
   it('8 个术法键/码/蓝耗/冷却齐全，参数文案与描述完整，各伤害波时点落在视觉时长内', () => {
     expect(ETERU_SKILL_DEFS.length).toBe(6);
     expect(ETERU_SKILL_DEFS.map((d) => d.key)).toEqual(['1', '2', '3', '4', '5', '6']);
-    expect(ETERU_SKILL_DEFS.map((d) => d.mp)).toEqual([10, 15, 22, 28, 26, 40]);
-    expect(ETERU_SKILL_DEFS.map((d) => d.cd)).toEqual([3, 7, 8, 10, 9, 18]);
+    expect(ETERU_SKILL_DEFS.map((d) => d.mp)).toEqual([10, 15, 22, 28, 26, 12]);
+    expect(ETERU_SKILL_DEFS.map((d) => d.cd)).toEqual([3, 7, 8, 10, 9, 60]);
     for (const d of ETERU_SKILL_DEFS) {
       expect(d.damageText).toBeTruthy();
       expect(d.rangeText).toBeTruthy();

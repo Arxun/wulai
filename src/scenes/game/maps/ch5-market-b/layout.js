@@ -1,6 +1,7 @@
 import {
   makeRoute, placeOnRoute, routeFrameAt, routeFrameAtZ, lightOnRoute, yawToFaceRoute,
 } from '../kit/ch5Network';
+import { marketBExtra, CH5_STORY_SPOTS } from '../ch5UpgradeData';
 
 /** 第五章第三张：云海夜市后段 · 灯街 / 纸街 / 食街 / 云海边栈台 / 出口。 */
 export const MAP_SIZE = 260;
@@ -291,3 +292,11 @@ export const SCENERY = [
 ];
 
 export const LAND = { south: { x: 0, z: 105, yaw: 0 } };
+
+/* ---------------- 建模升级新增：落地汤锅/卷轴架、宫灯柱与独桌碰撞、剧情锚点 ---------------- */
+const EXTRA = marketBExtra(ROUTES);
+PROPS.push(...EXTRA.props);
+export const EXTRA_CIRCLES = EXTRA.extraCircles;
+export const EXTRA_OBBS = EXTRA.extraObbs;
+export const MOON_GATES = EXTRA.moonGates;
+export const STORY_SPOTS = CH5_STORY_SPOTS['ch5-market-b'];

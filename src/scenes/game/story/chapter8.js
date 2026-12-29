@@ -3,7 +3,9 @@ import { urlParam } from '../../../lib/hooks/useUrlParams';
 import {
   combat, fx, gainXp, grantArmor, grantWeapon, liveStats, rollDamage, takeHit, world,
 } from '../stores/combatStore';
+import { isPlayerInvulnerable } from '../stores/dodgeStore';
 import { enterMap, getMapId } from '../maps/registry';
+import { LINKS } from '../maps/links';
 import { playLines, story } from './storyStore';
 import { playStoryFade } from './storyFade';
 import { yawFacingAway } from '../maps/place';
@@ -91,14 +93,14 @@ function confirmHintText() {
   if (!rite.on || rite.finished || lord.stage !== 'idle') return '';
   if (rite.failTimer > 0) return '红潮回卷中，稍候回到本阶段起点……';
   if (rite.phase === 2 && rite.qing && rite.qing.active && !rite.qing.done) {
-    return '青芜：往后退半步，站着别动、别按剑，让她看清你！';
+    return '青芜：往后退半步，收剑站着别动，让她看清你！';
   }
   if (rite.phase === 3 && !rite.protectDone) return '潮头涌上来了！护住自己，看她替你斩这一剑';
   if (rite.clock - rite.lastAttackAttemptAt < (BLOODSEA_CONFIG.attackQuietSeconds || 1.8)) {
-    return '收住剑、别再按攻击——松开剑意确认值才会涨';
+    return '收住剑、别再攻击——停手之后回返确认值才会涨';
   }
   if (Math.hypot(world.x - rite.x, world.z - rite.z) < (BLOODSEA_CONFIG.minApproachDist || 1.65)) {
-    return '别离她太近！往后退开一步，确认值才会继续涨';
+    return '别离她太近！往后退开一步，回返确认值才会继续涨';
   }
   if (rite.phase === 3) return '剑锋慢下来了，保持两步左右距离收势，陪她走完最后这段';
   return '闪开剑锋、不逼近不还手，回返确认正在快速上涨';
@@ -333,6 +335,18 @@ export function ch8Spots() {
     z: p.retreat.z,
     reach: 3.0,
   });
+  // 迷宫彩蛋隐秘入口（原石门已撤，改为手动交互热点；与 Boss 战克制同一套顶部 return 守卫）
+  const mazeLink = (LINKS['ch8-bloodsea']?.leave || []).find((g) => g.to === 'ch8-stele-maze');
+  if (mazeLink) {
+    list.push({
+      id: mazeLink.hotspot.id,
+      label: mazeLink.hotspot.label || '残石堆里一道窄石缝',
+      x: mazeLink.x,
+      z: mazeLink.z,
+      reach: 3.2,
+      priority: 1,
+    });
+  }
   return list;
 }
 
@@ -357,6 +371,7 @@ function placePlayerAt(x, z, faceYaw = Math.PI, snapCam = false) {
 
 /** 伤害结算：按项目 rollDamage(atk, def) 公式；HP 归零不触发全局死亡，回报 lethal 由 rite 走红潮回检查点。 */
 function applyInstinctDamage(rawDmg, fromPos) {
+  if (isPlayerInvulnerable()) return { dealt: 0, lethal: false };
   const def = liveStats().def || 0;
   const rolled = Math.max(1, Math.round(rollDamage(rawDmg, def)));
   // 预演格挡减伤（takeHit 内部对 world.lock 减半）判断是否会归零
@@ -483,6 +498,7 @@ function handleFightFinish() {
 }
 
 function applyBossDamage(rawDmg, fromPos) {
+  if (isPlayerInvulnerable()) return { dealt: 0, lethal: false };
   const def = liveStats().def || 0;
   const rolled = Math.max(1, Math.round(rollDamage(rawDmg, def)));
   const guarded = Boolean(world.lock || world.move === 'wulai');
@@ -606,7 +622,7 @@ function handleLordSequenceEvent(ev, data) {
       line('xiaowu', '晚宁——！跟我走！'),
       line('narr', '你抬脚要往浅水里冲。她看着你，往后退了半步，横在胸前的剑没有放下。'),
       line('wanning', '……别过来。'),
-      line('qingwu', '小武，你清醒点！她是活人，这血海泡的是记性、不是命，她在水里不会有事——可你是肉身，你跟她不一样！'),
+      line('qingwu', '小武，你清醒点！她是活人，在这血海里泡的是记性、不是命，人不会有事！可你是肉身，再这么耗下去你先没命！'),
       line('qingwu', '你被卷下去，连她的名字都会忘掉！石台我按不住了，先跟我回古井找陆沉！'),
       line('wanshu', '先上来！石台要塌了！先保住命，再去问陆沉——！', null, '门楼上方，她的声音几乎被潮声吞没'),
       line('narr', '青芜一把扣住你的手腕，抓得死紧，拽着你往东北角旧门阶退。'),

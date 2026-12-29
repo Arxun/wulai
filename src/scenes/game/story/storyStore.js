@@ -162,11 +162,15 @@ export function advanceTalk() {
 
 export function choose(id) {
   if (inputGuard?.()) return false;
-  if (!story.choices?.some((c) => c.id === id)) return false;
-  if (customChoose && customChoose(id)) return true;
+  // 合并桶按钮除自身 id 外带有 choiceIds（桶内被合并的原选项 id）：外部按原选项 id 点选时同样路由到该桶
+  const hit = story.choices?.find((c) => c.id === id)
+    || story.choices?.find((c) => Array.isArray(c.choiceIds) && c.choiceIds.includes(id));
+  if (!hit) return false;
+  const targetId = hit.id;
+  if (customChoose && customChoose(targetId)) return true;
   story.choices = null;
   touch();
-  onChoose?.(id);
+  onChoose?.(targetId);
   return true;
 }
 

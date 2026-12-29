@@ -51,6 +51,7 @@ export default function SealShatterFx({ inst }) {
     flashMat.dispose();
     batch.motes.mesh.geometry.dispose();
     batch.motes.mesh.material.dispose();
+    batch.motes.mesh.dispose?.();
   }, [geo, shardMats, flashMat, batch]);
 
   useFrame((_, dt) => {

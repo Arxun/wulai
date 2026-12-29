@@ -53,3 +53,58 @@ https://polyfork.dev/kit/nature-forest-kit-f29d6a
 - `wooden-bench.glb` ← Wooden Bench（`wooden-bench-02e2c8`）
 
 其余第五章夜景、街面、土院、摊位、灯串、纸串、木栈、灯牌、出口石阶等为项目内程序化低模（`src/scenes/game/maps/kit/ch5Market.js`、`MarketKit.jsx`、`ch5Network.js`），沿用项目自有的刻面顶点色风格。
+
+---
+
+## 2026-12-25 第五章建模升级新增（同批 Polyfork 目录，GLB 网格按 CC BY 4.0）
+
+索引与来源仓库：[lucas-martinic/polyfork-catalog](https://github.com/lucas-martinic/polyfork-catalog)（`catalog.json` 登记的 `glb` 地址下载），网格文件按 CC BY 4.0 提供，保留出处与许可说明。
+
+### Medieval Japan
+https://polyfork.dev/kit/medieval-japan-cb01ad
+
+- `paper-umbrella.glb` ← Bangasa Paper Umbrella（`bangasa-paper-umbrella-402f7b`）
+
+### Dungeon & Crypt
+https://polyfork.dev/kit/dungeon-crypt-c27d93
+
+- `soup-cauldron.glb` ← Cauldron On Coals（`cauldron-on-coals-ddbab6`）
+- `scroll-rack.glb` ← Scroll Rack（`scroll-rack-f465dd`）
+
+### Three Kingdoms Settlements
+https://polyfork.dev/kit/three-kingdoms-settlements-a-1e817b
+
+- `hemp-sack.glb` ← Hemp Grain Sack（`hemp-grain-sack-f91edc`）
+
+### Medieval Village Kit
+https://polyfork.dev/kit/medieval-village-kit-ca0b43
+
+- `market-crate.glb` ← Wooden Crate（`wooden-crate-b9c96a`）
+
+### Mythic Character Vault
+https://polyfork.dev/kit/the-ultimate-rpg-character-a066e1
+
+- `standing-brazier.glb` ← Iron Standing Brazier（`iron-standing-brazier-89d117`）
+
+### Mythic Menagerie
+https://polyfork.dev/kit/create-a-60-asset-eef19e
+
+- `stone-moon-gate.glb` ← Stone Moon Gate（`stone-moon-gate-dcd09f`）
+
+### Mind's Canvas
+https://polyfork.dev/kit/create-a-60-asset-7641fe
+
+- `paper-scroll.glb` ← Scroll（`scroll-7ddac1`）
+
+### 原始模型外接盒尺寸（未缩放，单位 m，宽×高×深，yMin 已对齐为 0）
+
+| 文件 | 宽 W | 高 H | 深 D | 备注 |
+| --- | --- | --- | --- | --- |
+| `paper-umbrella.glb` | 1.0 | 0.87 | 1.0 | 伞面直径 1m，含伞柄，奶油纸面配暗红伞骨 |
+| `soup-cauldron.glb` | 1.33 | 1.672 | 1.292 | 炭火支架上的大铁锅，用于热汤摊/食街大灶 |
+| `hemp-sack.glb` | 0.704 | 0.911 | 0.516 | 三国麻袋，粮食/米面货袋 |
+| `market-crate.glb` | 0.9 | 0.605 | 0.66 | 带框条木箱，收摊货箱 |
+| `standing-brazier.glb` | 0.673 | 1.59 | 0.672 | 三足落地火盆带炭火，常用 scale 0.62–0.75 |
+| `stone-moon-gate.glb` | 3.0 | 3.115 | 0.5 | 石月亮门：外宽 3m，y≈1m 处门洞净宽 2.0m，两侧柱厚 0.5m（柱心局部 lx=±1.25m） |
+| `paper-scroll.glb` | 0.567 | 0.115 | 0.712 | 纸卷/字卷，摆柜台面用 yOffset 抬高 |
+| `scroll-rack.glb` | 1.5 | 1.8 | 0.5 | 木架格，纸街信卷/卷轴架 |

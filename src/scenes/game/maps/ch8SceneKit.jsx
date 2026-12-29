@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
+import { standTextureUrl } from '../story/thumbAssetUrls';
 import { useFrame } from '@react-three/fiber';
 import { useTexture } from '@react-three/drei';
 import * as THREE from 'three';
@@ -61,7 +62,7 @@ export function Ch8OuterScenery({ packParams, withCeiling = true, ceilingScale =
 
 /** 立绘朝镜头组件（带可配置冷色 tint 与高度，立绘脚下无阴影圈可选）。 */
 export function Ch8Stand({ url, position, height = 1.72, tint = '#ffffff', shadow = true }) {
-  const map = useTexture(publicUrl(url));
+  const map = useTexture(standTextureUrl(publicUrl(url)));
   useEffect(() => {
     map.colorSpace = THREE.SRGBColorSpace;
     map.needsUpdate = true;

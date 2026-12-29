@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { combat } from './stores/combatStore';
 
 const LINE = '胜败乃兵家常事，请大侠重新来过';
 
 /** 死亡全屏文案（渐变字，3s 内淡入再淡出） */
-export default function DeathQuote() {
+function DeathQuote() {
   const [dead, setDead] = useState(combat.dead);
   const [key, setKey] = useState(0);
 
@@ -24,3 +24,5 @@ export default function DeathQuote() {
     </div>
   );
 }
+
+export default memo(DeathQuote);

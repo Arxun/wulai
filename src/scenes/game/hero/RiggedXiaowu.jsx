@@ -1,19 +1,33 @@
 import { useGLTF } from '@react-three/drei';
-import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useId, useMemo, useRef } from 'react';
+import { createPortal, useFrame, useThree } from '@react-three/fiber';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { AnimationMixer, LoopRepeat, MeshBasicMaterial } from 'three';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { moveProgress } from '../../../lib/animation/combatMoves';
 import { normalizeModel } from '../../../lib/three/normalizeModel';
 import { publicUrl } from '../../../lib/publicUrl';
 import { makeWeaponMesh } from '../equipment/weaponModels';
+import { ZangmenRigAuraFX } from '../equipment/ZangmenSwordFX';
 import { runWhenIdle } from '../lib/runWhenIdle';
-import { combat, world } from '../stores/combatStore';
+import { combat, fx, world } from '../stores/combatStore';
 import { vehicle } from '../vehicles/runtime';
 import { makeWeaponPreviewFx } from '../../lowpoly/weaponPreviewFx';
 import { attackClipPhase, gaitCycleMeters, playbackFor, weaponFxPhase } from './rigPlayback';
 
 const MODEL = publicUrl('/models/hero/xiaowu-rig.glb?v=run-shoulder-1');
+// 离线另存的画质/减面候选副本（原 GLB 未动）：默认仍用 MODEL，仅 URL 带 ?heroGlb=opt1024 或 ?heroGlb=lod60 时切对比
+const HERO_MODEL_CANDIDATES = {
+  opt1024: publicUrl('/models/hero/xiaowu-rig.opt1024.glb'),
+  lod60: publicUrl('/models/hero/xiaowu-rig.lod60.glb'),
+};
+function resolveHeroModelUrl() {
+  try {
+    const key = new URLSearchParams(window.location.search).get('heroGlb');
+    return HERO_MODEL_CANDIDATES[key] || MODEL;
+  } catch {
+    return MODEL;
+  }
+}
 // 双手握的时候把武器绕握柄转四分之一圈，刃口朝着挥出去的方向，不是拿刀面拍人。
 const EDGE_TURN = -Math.PI / 2;
 
@@ -27,12 +41,15 @@ function chainVisible(obj) {
 }
 
 export default function RiggedXiaowu({ ghost = false }) {
-  const gltf = useGLTF(MODEL, false);
+  const modelUrl = useMemo(resolveHeroModelUrl, []);
+  const gltf = useGLTF(modelUrl, false);
   const getThree = useThree((state) => state.get);
   const lightKey = useId();
   const outer = useRef();
   const fx = useRef(null);
   const shown = useRef({ id: '', anchor: null, mesh: null });
+  const [rigFxMesh, setRigFxMesh] = useState(null);
+  const rigFxRef = useRef(null);
   const playState = useRef({ clip: '', action: null });
   const sample = useRef({ ready: false, x: 0, z: 0, phase: 0, death: 0 });
   const compact = useRef(null);
@@ -118,6 +135,13 @@ export default function RiggedXiaowu({ ghost = false }) {
       mesh.material = ghostMat;
       mesh.castShadow = false;
     }
+    if (id === 'zangmen' && !ghostMat) {
+      // 血狱·葬门本体金属黑曜质感与暗红刃光底色（叠加 weaponPreviewFx 的 zangmen 刀光丝）
+      mesh.material.metalness = 0.4;
+      mesh.material.roughness = 0.3;
+      mesh.material.emissive.set('#38050c');
+      mesh.material.emissiveIntensity = 0.55;
+    }
     mesh.scale.setScalar(1 / actor.root.scale.x);
     if (anchor === actor.sword) mesh.position.y = .012;
     anchor.add(mesh);
@@ -148,7 +172,8 @@ export default function RiggedXiaowu({ ghost = false }) {
     // 法相平时藏着，但手里的武器要先挂好：着色器预热时它得在场，不然第一次放大招才编译。
     if (ghost) mountWeapon(combat.weapon || '', actor.sword)?.rotation.set(0, EDGE_TURN, 0);
     if (!chainVisible(node)) return;
-    const dt = Math.min(raw, .05);
+    // 主角局部顿帧期间骨骼与刀光一并定帧（dt=0 时下方步幅分母已有 1/120 保护），解冻后从原相位继续
+    const dt = !ghost && !vehicle.inCar && fx.stop > 0 ? 0 : Math.min(raw, .05);
     const parent = node.parent;
     const remembered = sample.current;
     let step = 0;
@@ -229,6 +254,8 @@ export default function RiggedXiaowu({ ghost = false }) {
     const anchor = plan.anchor === 'carry' ? actor.carry : plan.anchor === 'twoHand' ? actor.sword : null;
     const mesh = mountWeapon(weapon, anchor);
     if (mesh) mesh.rotation.set(0, anchor === actor.sword ? EDGE_TURN : 0, 0);
+    const wantRigFx = !ghost && weapon === 'zangmen' && plan.anchor ? mesh : null;
+    if (rigFxRef.current !== wantRigFx) { rigFxRef.current = wantRigFx; setRigFxMesh(wantRigFx); }
     const effect = fx.current;
     if (!effect) return;
     effect.equip(plan.anchor ? weapon : '', mesh);
@@ -245,6 +272,7 @@ export default function RiggedXiaowu({ ghost = false }) {
   return (
     <group ref={outer}>
       <primitive object={actor.root} />
+      {rigFxMesh && !ghost ? createPortal(<ZangmenRigAuraFX />, rigFxMesh) : null}
     </group>
   );
 }
