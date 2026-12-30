@@ -54,6 +54,15 @@ export default function MobileSlotPicker({ kind, poolId, potId, onChanged }) {
     );
   }
 
+  if (poolId === 'attack') {
+    return (
+      <div className="paper-keybox paper-mobile-place" aria-label="手机普攻位置说明">
+        <div className="paper-place-title">普攻固定位置</div>
+        <p className="paper-tip">「普攻」固定为手机右下角的大圆钮，不占用周围技能 1～8 的槽位。周围 4 个技能格请摆放武功、内功或术法（弧顶切换键可翻页看 5～8）。</p>
+      </div>
+    );
+  }
+
   const slots = getMobileSkillSlots();
   const curIdx = slots.indexOf(poolId);
   const defName = MOBILE_SKILL_BY_POOL_ID[poolId]?.name || '';
@@ -61,7 +70,7 @@ export default function MobileSlotPicker({ kind, poolId, potId, onChanged }) {
     <div className="paper-keybox paper-mobile-place" aria-label="手机技能摆放位置">
       <div className="paper-place-title">手机技能摆放位置</div>
       <p className="paper-tip">
-        右下大圆钮固定是普攻；周围 8 个圆形技能键（1～4 内圈贴近普攻、5～8 外圈）全部同屏常驻：没学会的技能显示暗色「未」占位，学会后自动在默认格点亮。点此把「{defName}」放到技能 1～8 任意位置（已在别的格会自动互换）。
+        右下大圆钮固定是普攻；周围 4 个技能键配弧顶切换键：按「1-4 / 5-8」切换键在两页间翻页（1～4 页显示技能 1～4，5～8 页显示技能 5～8）。点此把「{defName}」放到技能 1～8 任意位置（已在别的格会自动互换）。
       </p>
       <div className="paper-place-btns paper-place-btns--eight">
         {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {

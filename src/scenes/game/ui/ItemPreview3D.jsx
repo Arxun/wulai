@@ -1,14 +1,15 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { HERO_RIG_MODEL } from '../../../config/assets';
 import { clone as cloneSkel } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { makeWeaponMesh } from '../equipment/weaponModels';
 import { ZangmenRigAuraFX } from '../equipment/ZangmenSwordFX';
 import { createPickupInstance, pickupSpec } from '../equipment/pickupModels';
 import { publicUrl } from '../../../lib/publicUrl';
+import { avatarThumb } from '../story/thumbAssetUrls';
+import { preferFlat2DPreview } from '../../../lib/three/capGltfTextures';
 import { GameIcon } from './gameIcons';
 
 /** 3D 预览出错时优雅回退成图标卡片，绝不让菜单白屏。 */
@@ -144,52 +145,39 @@ function PickupGlbMesh({ id }) {
   );
 }
 
-let heroPreviewGltfPromise = null;
-function loadHeroPreviewGltf() {
-  if (!heroPreviewGltfPromise) {
-    heroPreviewGltfPromise = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(HERO_RIG_MODEL);
-  }
-  return heroPreviewGltfPromise;
-}
+function HeroModelInner({ onReady }) {
+  // 与主场景 RiggedXiaowu 完全相同的 useGLTF 参数：命中同一个 suspend-react / drei 缓存。
+  // 主场景模型已下载过时这里同步命中内存，零网络重复下载；同时报告就绪以隐去 2D 兜底立绘。
+  const gltf = useGLTF(HERO_RIG_MODEL, false, true);
+  const pack = useMemo(() => {
+    const root = cloneSkel(gltf.scene);
+    root.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(root);
+    const size = box.getSize(new THREE.Vector3());
+    const s = 1.62 / Math.max(0.01, size.y);
+    const wrap = new THREE.Group();
+    wrap.add(root);
+    root.scale.setScalar(s);
+    root.position.y = -box.min.y * s;
+    root.position.x = -(box.min.x + box.max.x) * 0.5 * s;
+    root.position.z = -(box.min.z + box.max.z) * 0.5 * s;
+    const mixer = new THREE.AnimationMixer(root);
+    const clip = gltf.animations.find((c) => c.name === 'Idle') || gltf.animations[0];
+    if (clip) mixer.clipAction(clip).play();
+    return { wrap, mixer };
+  }, [gltf]);
 
-function HeroModelInner() {
-  const [pack, setPack] = useState(null);
   useEffect(() => {
-    let alive = true;
-    let activeMixer = null;
-    let activeRoot = null;
-    loadHeroPreviewGltf().then((gltf) => {
-      if (!alive) return;
-      const root = cloneSkel(gltf.scene);
-      root.updateMatrixWorld(true);
-      const box = new THREE.Box3().setFromObject(root);
-      const size = box.getSize(new THREE.Vector3());
-      const s = 1.62 / Math.max(0.01, size.y);
-      const wrap = new THREE.Group();
-      wrap.add(root);
-      root.scale.setScalar(s);
-      root.position.y = -box.min.y * s;
-      root.position.x = -(box.min.x + box.max.x) * 0.5 * s;
-      root.position.z = -(box.min.z + box.max.z) * 0.5 * s;
-      const mixer = new THREE.AnimationMixer(root);
-      const clip = gltf.animations.find((c) => c.name === 'Idle') || gltf.animations[0];
-      if (clip) mixer.clipAction(clip).play();
-      activeMixer = mixer;
-      activeRoot = root;
-      setPack({ wrap, mixer });
-    }).catch(() => {});
+    onReady?.();
     return () => {
-      alive = false;
-      if (activeMixer) {
-        activeMixer.stopAllAction();
-        if (activeRoot) activeMixer.uncacheRoot(activeRoot);
-      }
+      pack.mixer.stopAllAction();
+      pack.mixer.uncacheRoot(pack.wrap);
     };
-  }, []);
+  }, [pack, onReady]);
+
   useFrame((_, dt) => {
-    if (pack?.mixer) pack.mixer.update(dt);
+    pack.mixer.update(dt);
   });
-  if (!pack) return null;
   return (
     <group rotation={[0, -0.32, 0]}>
       <primitive object={pack.wrap} dispose={null} />
@@ -207,6 +195,8 @@ const stageLights = (
 );
 
 export function ItemModelPreview({ kind, id, iconName, color }) {
+  const [glLost, setGlLost] = useState(false);
+  const lightCtx = preferFlat2DPreview();
   const iconFallback = (
     <div className="paper-icon-stage" style={{ '--item-c': color || '#c8a86b' }}>
       <GameIcon name={iconName} className="paper-icon-stage__svg" />
@@ -215,15 +205,18 @@ export function ItemModelPreview({ kind, id, iconName, color }) {
 
   const canWeapon = kind === 'weapon';
   const canGlb = Boolean(pickupSpec(id));
-  if (!canWeapon && !canGlb) return iconFallback;
+  if (!canWeapon && !canGlb || glLost) return iconFallback;
 
   return (
     <div className="item-3d-stage">
       <PreviewBoundary fallback={iconFallback}>
         <Canvas
-          dpr={[1, 1.5]}
+          dpr={lightCtx ? 1 : [1, 1.5]}
           camera={{ position: [0, 0.12, 3.05], fov: 30 }}
-          gl={{ alpha: true, antialias: true }}
+          gl={{ alpha: true, antialias: !lightCtx, powerPreference: lightCtx ? 'low-power' : 'default' }}
+          onCreated={({ gl }) => {
+            gl.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault?.(); setGlLost(true); }, { once: true });
+          }}
           style={{ background: 'transparent', width: '100%', height: '100%' }}
         >
           <LookAt y={0} />
@@ -248,21 +241,49 @@ export function ItemModelPreview({ kind, id, iconName, color }) {
   );
 }
 
-/** 左栏纸娃娃小武 Idle 预览（脚底在舞台 y=-0.8，中心落在相机平视点 y≈0.0 附近）。 */
+/** 左栏纸娃娃小武预览：手机/微信直接用轻量透明立绘卡（不新开 WebGL 上下文）；PC 用共享缓存的 3D 模型（加载前同样立绘兜底）。 */
 export function CharacterPaperDoll() {
+  const flat2d = useMemo(() => preferFlat2DPreview(), []);
+  const [ready, setReady] = useState(false);
+  const [srcIdx, setSrcIdx] = useState(0);
+  const standSrcs = [
+    publicUrl('/portrait-stands/xiaowu/stand.webp'),
+    publicUrl('/portraits/xiaowu/stand.png'),
+    avatarThumb(publicUrl('/portraits/xiaowu/stand.jpg')),
+  ];
+  const src = standSrcs[Math.min(srcIdx, standSrcs.length - 1)];
+  const standImg = (
+    <img
+      className="char-paper-stand-instant"
+      src={src}
+      alt=""
+      style={{ opacity: !flat2d && ready ? 0 : 1, height: flat2d ? '100%' : '94%' }}
+      onError={() => setSrcIdx((i) => Math.min(i + 1, standSrcs.length - 1))}
+    />
+  );
+  if (flat2d) {
+    return (
+      <div className="char-paper-stage is-flat-2d" aria-hidden="true">
+        {standImg}
+      </div>
+    );
+  }
   return (
     <div className="char-paper-stage" aria-hidden="true">
-      <PreviewBoundary fallback={<div className="char-paper-fallback" />}>
+      {standImg}
+      <PreviewBoundary fallback={null}>
         <Canvas
-          dpr={[1, 1.5]}
+          dpr={[1, 1.25]}
           camera={{ position: [0, 0.0, 3.2], fov: 30 }}
-          gl={{ alpha: true, antialias: true }}
-          style={{ background: 'transparent', width: '100%', height: '100%' }}
+          gl={{ alpha: true, antialias: true, powerPreference: 'low-power' }}
+          style={{ background: 'transparent', width: '100%', height: '100%', position: 'relative', zIndex: 1 }}
         >
           <LookAt y={0} />
           {stageLights}
           <group position={[0, -0.82, 0]}>
-            <HeroModelInner />
+            <Suspense fallback={null}>
+              <HeroModelInner onReady={() => setReady(true)} />
+            </Suspense>
           </group>
         </Canvas>
       </PreviewBoundary>

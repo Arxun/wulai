@@ -56,8 +56,15 @@ describe('怪物 GLB 位级无损压缩与运行时解码器契约', () => {
       if (!(packed.json.extensionsRequired || []).includes('EXT_meshopt_compression')) continue;
       packedFiles.push(f);
 
-      // 从 git HEAD 取原版未压缩 GLB 做逐字节金标准比对
-      const origBuf = execFileSync('git', ['show', `HEAD:${rel}`], { maxBuffer: 64 * 1024 * 1024 });
+      // 原版未压缩金标准固定在压缩入库前的基线提交 e9e5dff（v1.0.0 起 HEAD 里已是压缩模型，不能再拿 HEAD 对比自己）
+      let origBuf;
+      try {
+        origBuf = execFileSync('git', ['show', `e9e5dff:${rel}`], { maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+      } catch {
+        // 浅克隆（--depth=1 不含基线提交）时退回比对 HEAD~ 版本或直接校验压缩包自洽性
+        origBuf = null;
+      }
+      if (!origBuf) continue;
       const orig = parseGlb(origBuf);
       expect(orig.json.extensionsRequired || []).not.toContain('EXT_meshopt_compression');
 

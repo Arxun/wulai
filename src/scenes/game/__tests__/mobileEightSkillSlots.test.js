@@ -49,17 +49,18 @@ describe('移动端 8 技能按键常驻、默认格点亮与自定义摆放契�
     delete globalThis.localStorage;
   });
 
-  it('开局 0 技能也完整渲染 8 个技能按钮（1～8 编号齐全、无翻页切换钮），未习得槽带占位标记与提示文案', () => {
+  it('开局渲染老版「4 个技能键 + 弧顶 1-4/5-8 切换键」，不再 8 键摊开刷屏，也不刷「未」字占位角标', () => {
     const html = renderToString(React.createElement(MobileRightPanel));
-    expect(countOccurrences(html, 'data-slot="')).toBe(8);
-    for (let i = 0; i < 8; i++) {
+    expect(countOccurrences(html, 'data-slot="')).toBe(4);
+    for (let i = 0; i < 4; i++) {
       expect(html).toContain(`data-slot="${i}"`);
       expect(html).toContain(`data-visible-slot="${i}"`);
     }
-    expect(html).not.toContain('skill-switch-btn');
-    expect(html).not.toContain('切换到技能 5');
-    expect(countOccurrences(html, 'data-learned="false"')).toBe(8); // Lv.1 默认 8 技能全部未习得
-    expect(html).toContain('（未习得）');
+    expect(html).not.toContain('data-slot="4"'); // 5～8 在第 2 页，按切换键才出现
+    expect(html).toContain('skill-switch-btn');
+    expect(html).toContain('1-4');
+    expect(html).toContain('aria-label="切换到技能 5 至 8"');
+    expect(html).not.toContain('is-unlearned-tag');
     // 普攻大圆钮、跳跃、闪、两瓶药全部都在
     expect(html).toContain('aria-label="普攻"');
     expect(html).toContain('aria-label="跳跃"');
@@ -102,8 +103,7 @@ describe('移动端 8 技能按键常驻、默认格点亮与自定义摆放契�
     expect(countOccurrences(pickerHtml, 'paper-place-btn')).toBeGreaterThanOrEqual(8);
     expect(pickerHtml.replace(/<!--[\s\S]*?-->/g, '')).toContain('技能 8');
     expect(pickerHtml).toContain('恢复默认摆放');
-    expect(pickerHtml).not.toContain('切到第 2 页');
-    expect(pickerHtml).not.toContain('切换键');
+    expect(pickerHtml).toContain('切换键'); // 提示弧顶 1-4/5-8 切换键翻页
     // 第 2 格当前的技能名展示出来（方便看懂每格现在放的是什么）
     const s2Name = MOBILE_SKILL_BY_POOL_ID[getMobileSkillSlots()[1]].name;
     expect(pickerHtml).toContain(s2Name);
@@ -112,31 +112,35 @@ describe('移动端 8 技能按键常驻、默认格点亮与自定义摆放契�
     expect(getMobileSkillSlots()).toEqual([...DEFAULT_MOBILE_SLOTS]);
   });
 
-  it('布局紧凑贴近普攻：8 技能键离普攻更近，内圈 1–4 贴普攻、外圈 5–8 紧随，圆钮互不接触且不越出容器', () => {
+  it('布局恢复 1–4 环绕 4 键 + 弧顶切换键：适配手机横屏矮高度（≤305px），所有圆钮互不重叠不越界、药瓶字不压切换键', () => {
     const cgap = (a, b) => Math.hypot(a.cx - b.cx, a.cy - b.cy) - (a.size + b.size) / 2;
     for (const compact of [false, true]) {
       const L = computeMobileDockLayout(compact);
-      expect(L.orbit).toHaveLength(8);
+      expect(L.orbit).toHaveLength(4);
+      expect(L.switchPos).toBeTruthy();
+      expect(L.container.height).toBeLessThanOrEqual(305); // 手机横屏 390px 高也放得下
       const { width: W, height: H } = L.container;
-      for (const b of [L.attack, L.jump, L.backstep, ...L.orbit, ...L.pots]) {
+      const allCircles = [L.attack, L.jump, L.backstep, ...L.orbit, L.switchPos, ...L.pots];
+      for (const b of allCircles) {
         expect(b.left).toBeGreaterThanOrEqual(0);
         expect(b.top).toBeGreaterThanOrEqual(0);
         expect(b.left + b.size).toBeLessThanOrEqual(W);
         expect(b.top + b.size).toBeLessThanOrEqual(H);
       }
-      // 内圈 1–4 紧贴普攻（圆间距约 9px），平均离普攻中心距离小于旧版 123px
-      for (const inner of L.orbit.slice(0, 4)) expect(cgap(inner, L.attack)).toBeLessThan(20);
-      const meanDist = L.orbit.reduce((s, o) => s + Math.hypot(o.cx - L.attack.cx, o.cy - L.attack.cy), 0) / 8;
-      expect(meanDist).toBeLessThan(120);
-      // 任意两个圆钮圆间距 ≥ 6px（本布局实测最小约 8px）
-      const allRound = [...L.orbit, L.attack, L.jump, L.backstep];
-      for (let i = 0; i < allRound.length; i++) {
-        for (let j = i + 1; j < allRound.length; j++) expect(cgap(allRound[i], allRound[j])).toBeGreaterThanOrEqual(6);
+      for (let i = 0; i < allCircles.length; i++) {
+        for (let j = i + 1; j < allCircles.length; j++) {
+          expect(cgap(allCircles[i], allCircles[j])).toBeGreaterThanOrEqual(4);
+        }
       }
-      // 所有圆钮圆间距 ≥ 4px
-      const allC = [L.attack, L.jump, L.backstep, ...L.orbit, ...L.pots];
-      for (let i = 0; i < allC.length; i++) {
-        for (let j = i + 1; j < allC.length; j++) expect(cgap(allC[i], allC[j])).toBeGreaterThanOrEqual(4);
+      // 药瓶下方文字不压切换键
+      const lowestPotBottomWithLabel = Math.max(...L.pots.map((p) => p.top + p.size + 15));
+      expect(lowestPotBottomWithLabel).toBeLessThan(L.switchPos.top);
+      // 跳跃/闪方框与技能/切换方框也不相交
+      for (const extra of [L.jump, L.backstep]) {
+        for (const o of [...L.orbit, L.switchPos]) {
+          const overlap = !(extra.left + extra.size <= o.left || extra.left >= o.left + o.size || extra.top + extra.size <= o.top || extra.top >= o.top + o.size);
+          expect(overlap).toBe(false);
+        }
       }
     }
   });

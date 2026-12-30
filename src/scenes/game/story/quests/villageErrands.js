@@ -35,12 +35,35 @@ export function createVillageErrandsApi(deps) {
     else deps.playScript('zhou-wait-1');
   }
 
-  // 纯搬迁自 chapter1.js：talkZhoubo（逻辑原样，外部引用经 deps 透传）
+  /** 门牌支线谢礼「霜华杖」（替代原驱雾散）：开播即幂等发放并落 picked 标记，防玩家中途关掉感谢台词丢奖。 */
+  function grantDoorPlatesFrost() {
+    const ch = deps.chapter;
+    if (!ch.picked) ch.picked = {};
+    if (ch.picked.doorPlatesFrostGranted) return false;
+    ch.picked.doorPlatesFrostGranted = true;
+    if (deps.combat.owned.frost) {
+      if (deps.gainXp) deps.gainXp(2400);
+      deps.combat.toast = '周伯的谢礼：你已有「霜华杖」，折算修为 +2400';
+      deps.combat.toastAge = 4.8;
+      return true;
+    }
+    if (deps.grantWeapon) deps.grantWeapon('frost');
+    // 比当前手持武器强时顺手装备，绝不顶掉玩家更好的兵器
+    const curAtk = deps.liveStats ? deps.liveStats().weaponAtk : 0;
+    if (curAtk < 48 && deps.equipWeapon) deps.equipWeapon('frost');
+    deps.combat.toast = `门牌支线谢礼：获得「霜华杖」（攻 48）${deps.combat.weapon === 'frost' ? ' · 已装备' : ' · 已放入背包'}`;
+    deps.combat.toastAge = 5.2;
+    return true;
+  }
+
   function talkZhoubo() {
     if (!deps.chapter.metDoor) deps.playScript('door-1');
-    else if (deps.chapter.sideDoors === 'open' && deps.chapter.picked.plateChen && deps.chapter.picked.plateMan && deps.chapter.picked.plateZhou) deps.playScript('door-plates-done-0');
-    else if (deps.chapter.sideDoors === 'open') deps.playScript('door-plates-wait');
+    else if (deps.chapter.sideDoors === 'open' && deps.chapter.picked.plateChen && deps.chapter.picked.plateMan && deps.chapter.picked.plateZhou) {
+      grantDoorPlatesFrost();
+      deps.playScript('door-plates-done-0');
+    } else if (deps.chapter.sideDoors === 'open') deps.playScript('door-plates-wait');
     else if (deps.chapter.sideDoors === 'done') {
+      grantDoorPlatesFrost(); // 老档已 done 但未领过霜华杖者补发一次；已领过因标记幂等空操作
       deps.playLines([
         deps.ch7Bubble('narr', '旁白', '', '门槛内侧，老村长周伯正用袖口慢慢擦着一块旧门牌的木边。听见脚步声，他抬起头，浑浊的眼里有了点亮光。'),
         deps.ch7Bubble('elder', '老村长', deps.ELDER_FACE, '后生，那三块门牌我天天看一遍。门前有了姓氏，夜里回来的人才找得着自家门槛——这份情，村里人记着。'),

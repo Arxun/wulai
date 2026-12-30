@@ -518,6 +518,19 @@ export function applyCh8DrillBuild() {
 }
 
 /** 试招页：跳过序言和开场对白，人可以马上走、马上出招。`?drill=1`，可选 `?map=yudao`。 */
+/** URL 直达（?story=xxx 或 ?drill=1&map=xxx）首帧就应进入的目标地图，避免先挂半山居拉一整套模型再切走抢带宽。 */
+export function initialBootMapId() {
+  try {
+    const storyEntry = urlParam.string('story');
+    if (storyEntry && Object.prototype.hasOwnProperty.call(STORY_ENTRY_MAP, storyEntry)) return STORY_ENTRY_MAP[storyEntry];
+    if (urlParam.bool('drill')) {
+      const id = urlParam.string('map');
+      if (id && MAPS_DRILL.has(id)) return id;
+    }
+  } catch { /* 非浏览器环境忽略 */ }
+  return '';
+}
+
 export function prepareDrill(mapId = '') {
   chapter.started = true;
   chapter.beat = 'road';
@@ -1057,7 +1070,11 @@ function drinkSoup() {
   chapter.soup = true;
   const stats = liveStats();
   combat.hp = Math.min(stats.maxHp, combat.hp + 30);
-  playScript('inn-soup');
+  // 喝汤是独立短剧情（喝完即关回自由态），姐姐身世长谈与同行抉择由之后找晚宁谈心触发，不与喝汤硬绑成一长串
+  playScript('inn-soup', () => {
+    combat.toast = '喝完热汤，身上暖了。去找晚宁聊聊她姐姐的事吧（走近她或点提示）。';
+    combat.toastAge = 5.5;
+  });
 }
 
 function lookEarring() {
@@ -1170,7 +1187,11 @@ export function interact(id) {
   if (id === 'wanning') {
     if ((chapter.where === 'ch7-gate' || getMapId() === 'ch7-gate') && tryPlayWanshuNotesEcho()) return;
     if (chapter.where === 'bujian') {
-      if (chapter.beat === 'rite' || chapter.beat === 'envoy') playScript('village-wan-envoy');
+      // 晚宁提示严格按谢孤鸿是否已登场分阶段：beat=rite（含三符拆完但未走近触发 envoy-7）时谢还没在村口挡住仙使，
+      // 不提「谢孤鸿用身子卡住村口」和「请山台」；envoy-9 落下 beat=envoy 后才播原台词。
+      if (chapter.beat === 'envoy') playScript('village-wan-envoy');
+      else if (chapter.beat === 'rite' && chapter.seals >= 3) playScript('village-wan-seals-done');
+      else if (chapter.beat === 'rite') playScript('village-wan-rite');
       else if (chapter.metQing && chapter.metDoor && !chapter.metTruth) playScript('village-truth-1');
       else if (chapter.metTruth) playScript('village-hold');
       else playScript('village-wan');
@@ -1180,8 +1201,14 @@ export function interact(id) {
       talkSongWan();
       return;
     }
-    if (chapter.beat === 'look') playScript('inn-wan-look');
-    else if (chapter.beat === 'pack') playScript(chapter.fork === 'alone' ? 'inn-wan-pack-alone' : 'inn-wan-pack-together');
+    if (chapter.beat === 'look') {
+      // 喝过汤后找晚宁说话才进入姐姐上山的谈心与同行抉择；未喝汤时她仍提醒先喝汤
+      if (chapter.soup) playScript('inn-after-1');
+      else playScript('inn-wan-look');
+    } else if (chapter.beat === 'sister') {
+      // 若曾停在同行抉择菜单后中断，点晚宁可回到该抉择菜单继续选，不卡死
+      playScript('inn-sister-3');
+    } else if (chapter.beat === 'pack') playScript(chapter.fork === 'alone' ? 'inn-wan-pack-alone' : 'inn-wan-pack-together');
     else if (chapter.beat === 'ready') playScript(chapter.fork === 'together' ? 'inn-wan-ready-together' : 'inn-wan-ready-gone');
     else if (chapter.beat === 'road') playScript(chapter.cleared ? 'road-clear' : 'road-wan');
     else if (chapter.beat === 'clear') playScript('road-clear');
@@ -4082,27 +4109,37 @@ function baseSpots() {
   }
   if (chapter.where !== 'banshan') return [];
   const list = [];
-  if (chapter.beat === 'look' && !chapter.soup) list.push({ id: 'soup', label: '热汤', x: 3.35, z: 3.15 });
+  if (chapter.beat === 'look' && !chapter.soup) list.push({ id: 'soup', label: '热汤', x: 3.35, z: 3.15, reach: 4.2 });
   if (chapter.beat === 'look' || chapter.beat === 'pack' || chapter.beat === 'ready') {
-    list.push({ id: 'wanning', label: '晚宁', x: chapter.beat === 'pack' ? -0.9 : chapter.beat === 'ready' && chapter.fork === 'together' ? 0 : -0.7, z: chapter.beat === 'pack' ? -3.5 : chapter.beat === 'ready' && chapter.fork === 'together' ? 5.2 : 2.0 });
+    const readyTalk = chapter.beat === 'look' && chapter.soup;
+    list.push({
+      id: 'wanning',
+      label: readyTalk ? '晚宁（聊聊她姐姐的事）' : '晚宁',
+      x: chapter.beat === 'pack' ? -0.9 : chapter.beat === 'ready' && chapter.fork === 'together' ? 0 : -0.7,
+      z: chapter.beat === 'pack' ? -3.5 : chapter.beat === 'ready' && chapter.fork === 'together' ? 5.2 : 2.0,
+      ...(readyTalk ? { reach: 3.4 } : {}),
+    });
   }
   if (chapter.beat === 'look' || chapter.beat === 'pack') {
     list.push({ id: 'earring', label: '柜台', x: 0.9, z: 2.05 });
     list.push({ id: 'doorbed', label: '卧房', x: -0.2, z: -3.9 });
     list.push({ id: 'window', label: '木窗', x: -5.0, z: 0.2 });
-    list.push({ id: 'cloth', label: '旧布', x: 4.6, z: -1.6 });
+    // 旧布只在 look 自由探索阶段显示；pack 收拾阶段不挂在灶台旁抢拿信提示，保证灶台只出拿信这一个剧情
+    if (chapter.beat === 'look') list.push({ id: 'cloth', label: '旧布', x: 4.6, z: -1.6 });
     list.push({ id: 'ledger', label: '账本', x: -0.8, z: 1.5 });
   }
   if (chapter.beat === 'look') {
     list.push({ id: 'innLook', label: '堂屋', x: 1.8, z: 0.9 });
-    list.push({ id: 'stovefire', label: '灶火', x: 3.55, z: -2.3 });
+    list.push({ id: 'stovefire', label: '灶火', x: 3.55, z: -2.3, reach: 3.4 });
   }
+  // pack 阶段灶台只保留一个「拿信」主线入口（不再另摆只说一句废话的「汤罐」或「柴堆」让玩家猜点哪个），范围扩大至 4.2m
+  if (chapter.beat === 'pack' && !chapter.letter) {
+    list.push({ id: 'letter', label: '灶台缝里藏着的信', x: 3.9, z: -2.35, reach: 4.2 });
+  }
+  // 堂屋等她：交互范围扩大到 6.5m（配合堂屋等待圈跨入自动触发，新手在堂屋一眼可见提示按钮）
   if (chapter.beat === 'pack') {
-    list.push({ id: 'stovefire', label: '汤罐', x: 3.55, z: -2.3 });
-    list.push({ id: 'woodpile', label: '柴堆', x: -4.2, z: -3.2 });
+    list.push({ id: 'wait', label: chapter.fork === 'alone' ? '在堂屋等到寅时' : '在堂屋等她（等到寅时）', x: 1.2, z: 3.2, reach: 6.5 });
   }
-  if (chapter.beat === 'pack' && !chapter.letter) list.push({ id: 'letter', label: '灶台缝', x: 4.15, z: -2.4 });
-  if (chapter.beat === 'pack') list.push({ id: 'wait', label: chapter.fork === 'alone' ? '等到寅时' : '在堂屋等她', x: 1.2, z: 3.2 });
   if (canLeaveInn()) list.push({ id: 'exit', label: '往门前山道', ...hotspotOf('banshan', 'exit') });
   else list.push({ id: 'rain', label: '屋外', x: 0, z: 6.7 });
   const bKey = `banshan|${chapter.beat}|${chapter.fork}|${chapter.soup ? 1 : 0}|${chapter.letter ? 1 : 0}|${canLeaveInn() ? 1 : 0}`;
@@ -4495,10 +4532,57 @@ export function noteSong(pack, dt = 0.016) {
 
 let wander = 0;
 let wanderLast = null;
+let innPackAutoArmed = false; // 堂屋等她跨入自动触发闩锁：先出大圈再进圈触发，防刚选完分支原地连播下一串
+let innWanTalkAutoArmed = false; // 喝完汤找晚宁谈心的跨入闩锁：避免喝汤关窗瞬间原地连弹姐姐长谈
 
 export function noteInnWander(x, z) {
   if (urlParam.bool('drill')) return;
-  if (chapter.where !== 'banshan' || chapter.beat !== 'look' || chapter.innWander || story.talkId) {
+  if (chapter.where !== 'banshan') {
+    innPackAutoArmed = false;
+    innWanTalkAutoArmed = false;
+    wanderLast = { x, z };
+    return;
+  }
+
+  // 半山居主线自动触发：喝汤（look 未喝汤）与堂屋等她（pack）在大范围内走近即触发；喝完汤找晚宁谈心单独触发不合并
+  if (!story.talkId && !world.paused && !combat.dead && !ch7Cinema.active) {
+    if (chapter.beat === 'look' && !chapter.soup) {
+      innWanTalkAutoArmed = false;
+      if (Math.hypot(x - 3.35, z - 3.15) <= 4.2) {
+        drinkSoup();
+        wanderLast = { x, z };
+        return;
+      }
+    } else if (chapter.beat === 'look' && chapter.soup) {
+      // 晚宁谈心触发圈中心在柜台前 (-0.7, 2.0)：先离开 3.4m 圈外一次，再走入 2.6m 圈内自动开启谈心
+      const dWan = Math.hypot(x - (-0.7), z - 2.0);
+      if (dWan > 3.4) innWanTalkAutoArmed = true;
+      if (innWanTalkAutoArmed && dWan <= 2.6) {
+        innWanTalkAutoArmed = false;
+        playScript('inn-after-1');
+        wanderLast = { x, z };
+        return;
+      }
+    } else {
+      innWanTalkAutoArmed = false;
+    }
+    if (chapter.beat === 'pack') {
+      const dWait = Math.hypot(x - 1.2, z - 3.2);
+      if (dWait > 5.6) innPackAutoArmed = true;
+      if (innPackAutoArmed && dWait <= 4.8) {
+        innPackAutoArmed = false;
+        finishPack();
+        wanderLast = { x, z };
+        return;
+      }
+    } else {
+      innPackAutoArmed = false;
+    }
+  } else {
+    innPackAutoArmed = false;
+  }
+
+  if (chapter.beat !== 'look' || chapter.innWander || story.talkId) {
     wanderLast = { x, z };
     return;
   }
@@ -4902,7 +4986,7 @@ let _villageErrandsApiInstance = null;
 function getVillageErrandsApi() {
   if (!_villageErrandsApiInstance) {
     _villageErrandsApiInstance = createVillageErrandsApi({
-      ELDER_FACE, ZHOU_FACE, ch7Bubble, chapter, combat, playLines, playScript
+      ELDER_FACE, ZHOU_FACE, ch7Bubble, chapter, combat, playLines, playScript, grantWeapon, equipWeapon, gainXp, liveStats
     });
   }
   return _villageErrandsApiInstance;

@@ -183,3 +183,118 @@
 .abuff--poison .abuff__time,
 .abuff--poison .abuff__time small { color: #9bf08a; }
 .abuff--poison .abuff__name { color: #b8f5a8; }
+
+/* 移动端与矮横屏：buff 栏紧凑化（小号图标、两行压一行、细进度条），大幅缩减左上角遮挡面积 */
+.mobile-game .hud-left .abuffs {
+  width: 168px;
+  padding: 4px 6px 5px;
+}
+
+.mobile-game .hud-left .abuffs .abuffs__head {
+  gap: 4px;
+  margin-bottom: 3px;
+  font-size: 10px;
+  letter-spacing: 0.3px;
+  line-height: 12px;
+}
+
+.mobile-game .hud-left .abuffs .abuffs__seal {
+  width: 12px;
+  height: 12px;
+  font-size: 8px;
+}
+
+.mobile-game .hud-left .abuffs .abuffs__list {
+  gap: 4px;
+}
+
+.mobile-game .hud-left .abuffs .abuff {
+  gap: 5px;
+}
+
+.mobile-game .hud-left .abuffs .abuff__icon {
+  flex-basis: 16px;
+  width: 16px;
+  height: 16px;
+}
+
+.mobile-game .hud-left .abuffs .abuff__body {
+  gap: 2px;
+}
+
+.mobile-game .hud-left .abuffs .abuff__name {
+  font-size: 10px;
+  line-height: 12px;
+}
+
+.mobile-game .hud-left .abuffs .abuff__effect {
+  font-size: 9px;
+  line-height: 12px;
+}
+
+.mobile-game .hud-left .abuffs .abuff__time {
+  font-size: 11px;
+  line-height: 12px;
+}
+
+.mobile-game .hud-left .abuffs .abuff__bar {
+  height: 2px;
+}
+
+@media (max-height: 680px) {
+  .hud-left .abuffs {
+    width: 172px;
+    padding: 4px 6px 5px;
+  }
+
+  .hud-left .abuffs .abuffs__head {
+    gap: 4px;
+    margin-bottom: 3px;
+    font-size: 10px;
+    letter-spacing: 0.3px;
+    line-height: 12px;
+  }
+
+  .hud-left .abuffs .abuffs__seal {
+    width: 12px;
+    height: 12px;
+    font-size: 8px;
+  }
+
+  .hud-left .abuffs .abuffs__list {
+    gap: 4px;
+  }
+
+  .hud-left .abuffs .abuff {
+    gap: 5px;
+  }
+
+  .hud-left .abuffs .abuff__icon {
+    flex-basis: 16px;
+    width: 16px;
+    height: 16px;
+  }
+
+  .hud-left .abuffs .abuff__body {
+    gap: 2px;
+  }
+
+  .hud-left .abuffs .abuff__name {
+    font-size: 10px;
+    line-height: 12px;
+  }
+
+  .hud-left .abuffs .abuff__effect {
+    font-size: 9px;
+    line-height: 12px;
+  }
+
+  .hud-left .abuffs .abuff__time {
+    font-size: 11px;
+    line-height: 12px;
+  }
+
+  .hud-left .abuffs .abuff__bar {
+    height: 2px;
+  }
+}

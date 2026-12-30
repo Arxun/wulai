@@ -297,8 +297,8 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame, frozen = false 
             t.fade = DEATH_FADE;
             t.respawn = bossRespawnDelay(tSpec);
             gainXp(tSpec.xp || 0);
-            if (tSpec.drop) rollDrops(tSpec.drop, t.x, t.z);
-            if (t.extraDrop) rollDrops(t.extraDrop, t.x, t.z);
+            if (tSpec.drop) rollDrops(tSpec.drop, t.x, t.z, getMapId());
+            if (t.extraDrop) rollDrops(t.extraDrop, t.x, t.z, getMapId());
             if (tSpec.storyDrop) rollStoryMats(tSpec.storyDrop);
             rollMeteorIronDrop(t, tSpec);
           }
@@ -342,8 +342,8 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame, frozen = false 
         m.fade = DEATH_FADE;
         m.respawn = bossRespawnDelay(spec);
         gainXp(spec.xp);
-        rollDrops(spec.drop, m.x, m.z);
-        if (m.extraDrop) rollDrops(m.extraDrop, m.x, m.z);
+        rollDrops(spec.drop, m.x, m.z, getMapId());
+        if (m.extraDrop) rollDrops(m.extraDrop, m.x, m.z, getMapId());
         rollStoryMats(spec.storyDrop);
         rollMeteorIronDrop(m, spec);
         return;
@@ -369,8 +369,8 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame, frozen = false 
         m.fade = DEATH_FADE;
         m.respawn = bossRespawnDelay(spec);
         gainXp(spec.xp);
-        rollDrops(spec.drop, m.x, m.z);
-        if (m.extraDrop) rollDrops(m.extraDrop, m.x, m.z);
+        rollDrops(spec.drop, m.x, m.z, getMapId());
+        if (m.extraDrop) rollDrops(m.extraDrop, m.x, m.z, getMapId());
         rollStoryMats(spec.storyDrop);
         rollMeteorIronDrop(m, spec);
         return;

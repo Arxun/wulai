@@ -14,8 +14,8 @@
       "scene": "song",
       "kind": "say",
       "speaker": "wanning",
-      "text": "雨停了，雾却比夜里还沉。姐姐走的时候，也是看不见路吗？",
-      "next": "song-tog-3"
+      "text": "姐姐走的时候，也是这么大的雾吗？",
+      "next": "song-enter-1"
     },
     {
       "id": "song-tog-3",
@@ -55,7 +55,7 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "松林石阶入口，小武独自追进雾里。走到拐角前，他听见前头传来木棍点地的轻响。晚宁正握着一根削尖的探路木棍，试探着往雾里迈步。听见脚步声，她猛地转身横起木棍；看清来人是小武，她愣了一下，随即冷下脸。",
-      "next": "song-alone-2"
+      "next": "song-alone-4"
     },
     {
       "id": "song-alone-2",
@@ -78,11 +78,11 @@
       "scene": "song",
       "kind": "say",
       "speaker": "wanning",
-      "text": "谁要你管。既然来了，自己看清脚下。别踩滑摔进沟里。",
+      "text": "谁要你管。既然来了，看清脚下，别拖后腿。",
       "set": {
         "caught": true
       },
-      "next": "song-alone-5"
+      "next": "song-enter-1"
     },
     {
       "id": "song-alone-5",
@@ -114,7 +114,7 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "雾在脚边打旋；远处松林里偶尔传来像叹息、又像风穿过树洞的声音。",
-      "next": "song-enter-2"
+      "next": "song-enter-5"
     },
     {
       "id": "song-enter-2",
@@ -145,11 +145,11 @@
       "scene": "song",
       "kind": "say",
       "speaker": "wanning",
-      "text": "对，尤其是有人叫你名字的时候。今早出门前我提过一回，进了这片林子更得当心。",
+      "text": "雾会拿人声喊你名字。今早出门前说过的——听见什么也别应。",
       "when": {
         "fork": "together"
       },
-      "next": "song-enter-6"
+      "next": "fix1-ch2-song-enter-5-alone"
     },
     {
       "id": "song-enter-6",
@@ -167,11 +167,11 @@
       "scene": "song",
       "kind": "say",
       "speaker": "wanning",
-      "text": "你倒警觉。这山里迷雾困人，最爱拿熟人的声音在外头喊你。",
+      "text": "雾最会拿熟人的声音在外头喊人。听见什么也别应，自己看清脚下。",
       "when": {
         "fork": "alone"
       },
-      "next": "fix1-ch2-song-enter-6-alone"
+      "next": "song-enter-8"
     },
     {
       "id": "fix1-ch2-song-enter-6-alone",
@@ -334,7 +334,7 @@
       "kind": "say",
       "speaker": "wanning",
       "text": "这些东西只是残风带着走。别被它们撞到就行。",
-      "next": "song-beasts-3"
+      "next": null
     },
     {
       "id": "song-beasts-3",
@@ -350,7 +350,7 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "风影散去，松叶落了一地。前面的石阶重新显出来。",
-      "next": "song-beasts-5"
+      "next": null
     },
     {
       "id": "song-beasts-5",
@@ -366,7 +366,7 @@
       "kind": "say",
       "speaker": "wanning",
       "text": "这种藤喜雾。斩它的枝，别让它缠住脚。",
-      "next": "song-beasts-7"
+      "next": null
     },
     {
       "id": "song-beasts-7",
@@ -374,7 +374,7 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "一段倒木下，朽木色的甲虫群受惊爬出，复眼泛着微弱磷光。它们个头不大，聚在一起像一层会动的黑壳。甲虫群爬过湿苔，发出密集的沙沙声。被击中时壳裂出一点磷光，很快熄灭。",
-      "next": "song-beasts-8"
+      "next": "song-beasts-9"
     },
     {
       "id": "song-beasts-8",

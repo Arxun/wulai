@@ -53,7 +53,7 @@ function Dialogue({ mobile = false }) {
         className={`talk${mobile ? ' talk--mobile' : ''}`}
         onClick={choices ? undefined : () => advanceTalk()}
       >
-        {view.talk.portrait ? <img className="talk__face" src={avatarThumb(view.talk.portrait)} alt="" /> : null}
+        {view.talk.portrait ? <img className="talk__face" src={avatarThumb(view.talk.portrait)} alt="" loading="eager" decoding="async" onError={(e) => { const el = e.currentTarget; if (!el.dataset.fbk) { el.dataset.fbk = '1'; el.src = view.talk.portrait; } }} /> : null}
         <span className="talk__body">
           {view.talk.name ? <span className="talk__name">{view.talk.name}</span> : null}
           <span className="talk__text">

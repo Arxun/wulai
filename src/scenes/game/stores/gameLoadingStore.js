@@ -58,7 +58,8 @@ function paintBootSplash() {
   const root = document.getElementById('boot-splash');
   if (!root) return;
   if (!state.show || state.phase === 'hidden') {
-    root.remove();
+    // 首页背景大图尚未加载完成时由 HomeScreen 暂时 hold 住开屏，避免首页先闪一片黑底
+    if (!root.dataset.homeHold) root.remove();
     return;
   }
   const fill = root.querySelector('[data-fill]');
@@ -95,7 +96,18 @@ function armCriticalFallback() {
   if (criticalFallbackTimer) return;
   criticalFallbackTimer = setTimeout(() => {
     criticalFallbackTimer = null;
-    markGameLoadCriticalReady();
+    if (painted || state.criticalReady) {
+      markGameLoadCriticalReady();
+      return;
+    }
+    // 首帧一直没画出来（微信弱网下地图/人物模型没下完）：绝不撤遮罩露出黑屏，继续等待 ReportFirstFrame
+    state = {
+      ...state,
+      statusHint: '网络较慢，模型仍在下载中（画面出来自动进入）…',
+      progress: Math.max(state.progress, 92),
+    };
+    emit();
+    armCriticalFallback();
   }, CRITICAL_FALLBACK_MS);
 }
 
@@ -183,7 +195,17 @@ export function noteGameLoadStage(stage) {
 /** 用户点遮罩或等不及时立即进图 */
 export function dismissGameLoadOverlay() {
   if (state.phase !== 'loading' || !state.show) return;
-  markGameLoadCriticalReady();
+  // 首帧已经画出来过（局中切图盖章节牌）时点了就立即进；首次进图背后还是空画布时绝不撤遮罩露黑屏
+  if (painted || state.criticalReady) {
+    markGameLoadCriticalReady();
+    return;
+  }
+  state = {
+    ...state,
+    progress: Math.max(state.progress, 88),
+    statusHint: '首次进图模型较大，正在加急加载，画面一出立即进入…',
+  };
+  emit();
 }
 
 /** 离开武来或强制结束 */

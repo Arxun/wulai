@@ -4,6 +4,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { publicUrl } from '../../../lib/publicUrl';
 import { MONSTER_RIG } from './monsterGlb';
+import { capGltfTextures, textureMaxSizeForDevice } from '../../../lib/three/capGltfTextures';
 
 // 怪物 GLB 已做位级无损 Meshopt 压缩（部分 PNG 贴图做无损 WebP）：统一挂载内嵌 WASM 的 MeshoptDecoder
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -68,7 +69,10 @@ export function loadMonsterRig(kind) {
   if (!path) return Promise.resolve(null);
   // 按 URL 缓存而非 kind：不同 kind 别名指向同一 GLB 时（如 bloodFiend/steleBloodFiend）不重复请求与解析几何
   if (!cache.has(path)) {
-    cache.set(path, loader.loadAsync(publicUrl(path)));
+    cache.set(path, loader.loadAsync(publicUrl(path)).then((gltf) => {
+      if (gltf?.scene) capGltfTextures(gltf.scene, textureMaxSizeForDevice());
+      return gltf;
+    }));
   }
   return cache.get(path);
 }

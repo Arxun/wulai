@@ -1,5 +1,6 @@
 import { publicUrl } from '../../lib/publicUrl';
 import { runWhenIdle } from '../game/lib/runWhenIdle';
+import { standTextureUrl } from '../game/story/thumbAssetUrls';
 
 /**
  * 人还在首页时，趁空闲把进游戏要下载的脚本和开场用到的图先放进缓存。
@@ -42,10 +43,16 @@ export function mapsToWarm(slots, known) {
   return ids;
 }
 
+function resolveImageUrl(path) {
+  // -stand.png 原图动辄 600KB~1.2MB，实际 3D 立牌渲染用的是 30KB 左右的 WebP 派生图；预热直接暖 WebP
+  return publicUrl(standTextureUrl(path));
+}
+
 function warmImage(path) {
   const img = new Image();
   img.decoding = 'async';
-  img.src = publicUrl(path);
+  img.crossOrigin = 'anonymous'; // 与 Three TextureLoader 的 CORS 模式一致，命中同一缓存
+  img.src = resolveImageUrl(path);
 }
 
 function prefetchImage(path) {
@@ -53,7 +60,8 @@ function prefetchImage(path) {
   const link = document.createElement('link');
   link.rel = 'prefetch';
   link.as = 'image';
-  link.href = publicUrl(path);
+  link.href = resolveImageUrl(path);
+  link.crossOrigin = 'anonymous'; // 缺它会导致浏览器预取为非 CORS 请求，Three 加载时完全复用不上、白下一遍
   link.fetchPriority = 'low';
   document.head.appendChild(link);
 }

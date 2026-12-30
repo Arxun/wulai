@@ -5,6 +5,7 @@ import { AnimationMixer, LoopRepeat, MeshBasicMaterial } from 'three';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { moveProgress } from '../../../lib/animation/combatMoves';
 import { normalizeModel } from '../../../lib/three/normalizeModel';
+import { capGltfTextures, textureMaxSizeForDevice } from '../../../lib/three/capGltfTextures';
 import { publicUrl } from '../../../lib/publicUrl';
 import { HERO_RIG_MODEL } from '../../../config/assets';
 import { makeWeaponMesh } from '../equipment/weaponModels';
@@ -64,6 +65,8 @@ export default function RiggedXiaowu({ ghost = false }) {
   }) : null), [ghost]);
 
   const actor = useMemo(() => {
+    // 主角原模型内嵌 4096×4096 贴图（显存近 90MB），上传前先按设备封顶（手机/微信 1024²，仅占 ~5MB 显存）
+    capGltfTextures(gltf.scene, textureMaxSizeForDevice());
     const root = clone(gltf.scene);
     normalizeModel(root, 1.78);
     root.traverse((obj) => {

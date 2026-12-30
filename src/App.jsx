@@ -8,6 +8,10 @@ import { DEFAULT_MODE, MODES, resolveLowPolyHero } from './config/modes';
 import { resolveRigWeapon, rigWeaponSlot, RIG_PREVIEW_WEAPONS } from './config/rigPreviewWeapons';
 import { beginGameLoad, noteGameLoadStage, resetGameLoad } from './scenes/game/stores/gameLoadingStore';
 import HomeScreen from './scenes/home/HomeScreen';
+import GameLoadingOverlay from './scenes/game/GameLoadingOverlay';
+import MobileViewRotator from './scenes/game/mobile/MobileViewRotator';
+import MobileGameFrame from './scenes/game/mobile/MobileGameFrame';
+import MobileRotateFab from './scenes/game/mobile/MobileRotateFab';
 import { isGamePerfMobile, setGamePerfMobile } from './scenes/game/config/perf';
 import { applyGpuAccelDomClass } from './scenes/game/lib/gpuAccel';
 import { useGameMobile } from './lib/hooks/useGameMobile';
@@ -21,11 +25,8 @@ import './scenes/game/ui/activeBuffBar.css';
 
 const ModeCanvas = lazy(() => import('./ModeCanvas'));
 const GameModeUi = lazy(() => import('./scenes/game/GameModeUi'));
-const MobileGameFrame = lazy(() => import('./scenes/game/mobile/MobileGameFrame'));
 const MonsterGallery = lazy(() => import('./scenes/game/monsters/MonsterGallery'));
 const ItemGallery = lazy(() => import('./scenes/game/equipment/ItemGallery'));
-const MobileRotateFab = lazy(() => import('./scenes/game/mobile/MobileRotateFab'));
-const MobileViewRotator = lazy(() => import('./scenes/game/mobile/MobileViewRotator'));
 const lowPolyHero = resolveLowPolyHero(urlParam.string('hero'));
 
 const RIG_ACTIONS = {
@@ -112,10 +113,17 @@ export default function App() {
     ));
   };
 
-  useEffect(() => {
+  // 首帧绘制前同步开启加载遮罩，杜绝「点了跳过/开始 → lazy 容器未就位 → 先黑一帧」真空期
+  useLayoutEffect(() => {
     if (isGame && playing) {
       applyGpuAccelDomClass();
       beginGameLoad();
+    }
+  }, [isGame, playing]);
+
+  useEffect(() => {
+    if (isGame && playing) {
+      applyGpuAccelDomClass();
       // 场景模块到齐后再拉车，避免和首屏脚本抢连接
       void import('./scenes/game/GameCanvasInner').then(() => {
         noteGameLoadStage('chunk');
@@ -209,21 +217,20 @@ export default function App() {
       */}
 
       <div className={`frame${isGame ? ' wide' : ''}${mobileGame ? ' mobile-frame' : ''}`}>
+        {isGame && <GameLoadingOverlay />}
         {mobileGame ? (
-          <Suspense fallback={null}>
-            <MobileGameFrame enabled>
-              <Suspense fallback={null}>
-                <ModeCanvas
-                  mode={mode}
-                  autoRotate={autoRotate}
-                  controlsRef={controlsRef}
-                  canvasKey={canvasKey}
-                  mobileLayoutSync
-                />
-              </Suspense>
-              {gameUi}
-            </MobileGameFrame>
-          </Suspense>
+          <MobileGameFrame enabled>
+            <Suspense fallback={null}>
+              <ModeCanvas
+                mode={mode}
+                autoRotate={autoRotate}
+                controlsRef={controlsRef}
+                canvasKey={canvasKey}
+                mobileLayoutSync
+              />
+            </Suspense>
+            {gameUi}
+          </MobileGameFrame>
         ) : (
           <>
             <Suspense fallback={null}>
@@ -284,12 +291,10 @@ export default function App() {
   return (
     <div ref={pageRef} className={`page${urlParam.string('ui') === '0' ? ' noui' : ''}${mobileGame ? ' mobile-game' : ''}`}>
       {mobileGame ? (
-        <Suspense fallback={null}>
-          <MobileViewRotator enabled layout={mobileViewLayout}>
-            <MobileRotateFab onRotate={() => setViewRotation((d) => (d + 90) % 360)} />
-            {body}
-          </MobileViewRotator>
-        </Suspense>
+        <MobileViewRotator enabled layout={mobileViewLayout}>
+          <MobileRotateFab onRotate={() => setViewRotation((d) => (d + 90) % 360)} />
+          {body}
+        </MobileViewRotator>
       ) : (
         body
       )}

@@ -219,3 +219,187 @@ describe('跨图分身独立身份、世界 NPC 旗标持久化与第七章门�
     ss.closeTalkForce();
   });
 });
+
+describe('不见村晚宁在拆仙符阶段不提前剧透谢孤鸿到场契约（2026-12-30 实机反馈）', () => {
+  afterEach(async () => {
+    const ss = await import('../story/storyStore');
+    const ch1 = await import('../story/chapter1');
+    ss.closeTalkForce();
+    ch1.resetChapterForTests();
+  });
+
+  it('beat=rite 拆符中/三符拆完未触发 envoy-7 时，晚宁不提谢孤鸿卡村口和请山台；进入 beat=envoy 后才播原句', async () => {
+    const ch1 = await import('../story/chapter1');
+    const ss = await import('../story/storyStore');
+    const { world } = await import('../stores/combatStore');
+    const { checkScript } = await import('../story/script');
+    expect(checkScript()).toEqual([]);
+    world.paused = false;
+
+    const askWan = () => {
+      ss.closeTalkForce();
+      ch1.chapter.where = 'bujian';
+      ch1.interact('wanning');
+      expect(ss.story.talkId).toBeTruthy();
+      const texts = [];
+      let n = 0;
+      while (ss.story.talkId && !ss.story.choices && n++ < 20) {
+        texts.push(ss.story.text);
+        ss.advanceTalk();
+      }
+      return { ids: texts.length ? ss.story.scriptId : '', texts: texts.join('\n') };
+    };
+
+    // 1) 准备出村拆三符（seals=0，beat=rite）：谢还没来不见村
+    ch1.chapter.beat = 'rite';
+    ch1.chapter.seals = 0;
+    ss.closeTalkForce();
+    ch1.chapter.where = 'bujian';
+    ch1.interact('wanning');
+    expect(ss.story.scriptId).toBe('village-wan-rite');
+    const r0 = askWan().texts;
+    expect(r0).not.toContain('谢孤鸿');
+    expect(r0).not.toContain('请山台');
+    expect(r0).toContain('往村界外');
+
+    // 2) 拆到一半（seals=2）：同样不提谢已卡村口
+    ss.closeTalkForce();
+    ch1.chapter.seals = 2;
+    ch1.chapter.where = 'bujian';
+    ch1.interact('wanning');
+    const r2 = [];
+    let g = 0;
+    while (ss.story.talkId && g++ < 10) { r2.push(ss.story.text); ss.advanceTalk(); }
+    expect(r2.join('')).not.toContain('谢孤鸿');
+    expect(r2.join('')).not.toContain('请山台');
+
+    // 3) 三符拆完已回村、尚未走近触发 envoy-7（seals=3，beat 仍为 rite）：谢仍未完成卡村口动作
+    ss.closeTalkForce();
+    ch1.chapter.seals = 3;
+    ch1.chapter.where = 'bujian';
+    ch1.interact('wanning');
+    expect(ss.story.scriptId).toBe('village-wan-seals-done');
+    const r3 = [];
+    g = 0;
+    while (ss.story.talkId && g++ < 10) { r3.push(ss.story.text); ss.advanceTalk(); }
+    expect(r3.join('')).not.toContain('谢孤鸿');
+    expect(r3.join('')).not.toContain('请山台');
+    expect(r3.join('')).toContain('村口');
+
+    // 4) envoy-9 后 beat=envoy：谢确实用身子卡住村口并提过请山台，原台词保留
+    ss.closeTalkForce();
+    ch1.chapter.beat = 'envoy';
+    ch1.chapter.where = 'bujian';
+    ch1.interact('wanning');
+    expect(ss.story.scriptId).toBe('village-wan-envoy');
+    expect(ss.story.text).toContain('谢孤鸿用身子卡住了村口');
+    expect(ss.story.text).toContain('请山台');
+    ss.closeTalkForce();
+  });
+});
+
+describe('门牌支线奖励霜华杖与前两章武器掉落封顶契约（2026-12-30 用户拍板）', () => {
+  afterEach(async () => {
+    const ss = await import('../story/storyStore');
+    const ch1 = await import('../story/chapter1');
+    const { resetRelics } = await import('../story/relics');
+    ss.closeTalkForce();
+    ch1.resetChapterForTests();
+    resetRelics();
+  });
+
+  it('三块门牌奖励霜华杖（不再给驱雾散）：开播即发防跳对话丢奖、重聊不重复刷、已持有折算修为且只折算一次', async () => {
+    const ch1 = await import('../story/chapter1');
+    const ss = await import('../story/storyStore');
+    const { combat, resetCombat, grantWeapon } = await import('../stores/combatStore');
+    const { resetRelics, relicCount } = await import('../story/relics');
+    const { world } = await import('../stores/combatStore');
+    world.paused = false;
+    resetRelics();
+    resetCombat();
+
+    ch1.chapter.where = 'bujian';
+    ch1.chapter.metDoor = true;
+    ch1.chapter.sideDoors = 'open';
+    ch1.chapter.picked.plateChen = true;
+    ch1.chapter.picked.plateMan = true;
+    ch1.chapter.picked.plateZhou = true;
+    const mistBefore = relicCount('mistPack');
+
+    ch1.interact('threshold');
+    // 不等感谢台词播完立刻强退：武器也已到手、旗标已落、没发驱雾散
+    expect(combat.owned.frost).toBe(true);
+    expect(chapterOr(ch1).sideDoors).toBe('done');
+    expect(relicCount('mistPack')).toBe(mistBefore);
+    expect(ch1.chapter.picked.doorPlatesFrostGranted).toBe(true);
+    ss.closeTalkForce();
+
+    // 复聊多次不再发奖也不刷修为
+    const xpBefore = combat.xp, lvBefore = combat.level;
+    for (let k = 0; k < 3; k++) {
+      ch1.interact('threshold');
+      let g = 0;
+      while (ss.story.talkId && g++ < 20) ss.advanceTalk();
+      ss.closeTalkForce();
+    }
+    expect(combat.xp).toBe(xpBefore);
+    expect(combat.level).toBe(lvBefore);
+    expect(relicCount('mistPack')).toBe(mistBefore);
+
+    // 已持有霜华杖的玩家交差：折算一次修为 +2400，重复交差不重复折算
+    resetRelics();
+    resetCombat();
+    grantWeapon('frost');
+    ch1.resetChapterForTests();
+    ch1.chapter.where = 'bujian';
+    ch1.chapter.metDoor = true;
+    ch1.chapter.sideDoors = 'open';
+    Object.assign(ch1.chapter.picked, { plateChen: true, plateMan: true, plateZhou: true });
+    ch1.interact('threshold');
+    expect(combat.toast).toContain('折算修为');
+    expect(combat.toast).toContain('2400');
+    ss.closeTalkForce();
+    const lv1 = combat.level, xp1 = combat.xp;
+    ch1.interact('threshold');
+    let g = 0;
+    while (ss.story.talkId && g++ < 20) ss.advanceTalk();
+    expect(combat.level).toBe(lv1);
+    expect(combat.xp).toBe(xp1);
+  });
+
+  function chapterOr(ch1) { return ch1.chapter; }
+
+  it('前两章怪物掉落武器最高只到玄铁短戟（iron），药水等非武器掉落不受影响，第三章起不误伤', async () => {
+    const { rollDrops, loot, resetCombat, WEAPONS, isEarlyWeaponCapMap } = await import('../stores/combatStore');
+    const { MONSTER_KINDS } = await import('../monsters/kinds');
+    resetCombat();
+
+    // 前两章 5 张地图：即使塞入全 1 概率的高档武器表，也只掉出 wood/iron
+    for (const mapId of ['banshan', 'yudao', 'yudao-east', 'yudao-west', 'songjie']) {
+      expect(isEarlyWeaponCapMap(mapId)).toBe(true);
+      loot.length = 0;
+      rollDrops({ frost: 1, ember: 1, storm: 1, iron: 1, hp: 1 }, 0, 0, mapId);
+      const ids = loot.map((l) => l.id);
+      const weaponDrops = ids.filter((id) => WEAPONS[id]);
+      expect(weaponDrops.length).toBeGreaterThan(0);
+      expect(weaponDrops.every((id) => id === 'iron' || id === 'wood')).toBe(true);
+      expect(ids).toContain('hp'); // 药水照常掉
+    }
+
+    // 第三章地图（不见村/界外）不触发封顶
+    expect(isEarlyWeaponCapMap('bujian')).toBe(false);
+    expect(isEarlyWeaponCapMap('bujian-edge')).toBe(false);
+    loot.length = 0;
+    rollDrops({ frost: 1 }, 0, 0, 'bujian-edge');
+    expect(loot.some((l) => l.id === 'frost')).toBe(true);
+    loot.length = 0;
+
+    // 数据表本身对齐：前两章全部刷怪种类 drop 表内武器最高 iron（kinds.js 不藏超档武器）
+    const earlyKinds = ['moss', 'mite', 'wraith', 'woodborer', 'pineWraith', 'mistVine'];
+    for (const k of earlyKinds) {
+      const table = MONSTER_KINDS[k]?.drop || {};
+      const wepKeys = Object.keys(table).filter((id) => WEAPONS[id]);
+      expect(wepKeys.every((id) => id === 'wood' || id === 'iron'), `${k} 掉落表含超档武器 ${wepKeys}`).toBe(true);
+    }
+  });
+});

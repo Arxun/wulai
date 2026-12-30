@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { INNER_BUFF_SKILLS } from './buffSkillDefs';
+import { innerUnlockStatus } from '../skillUnlocks';
 import {
   ensureInnerBuffVisualModule,
   getInnerBuffVisuals,
@@ -16,10 +18,13 @@ export default function InnerBuffBridge() {
     const unsub = subscribeInnerBuffVisuals(setVisuals);
     // 不在挂载即解析 1.35MB 特效包以免抢进图主线程；延后空闲预取备着，首次放内功时 requestInnerBuff 内 ensure 也会立即加载
     let idleHandle = null;
-    const timer = setTimeout(() => {
-      if (typeof requestIdleCallback === 'function') idleHandle = requestIdleCallback(() => ensureInnerBuffVisualModule(), { timeout: 2000 });
+    // 未习得任何内功增益时不预拉 1.8MB 特效包（省 ~500KB gzip 下载与解析，避开开局模型/立牌抢网）；
+    // 首次释放内功时 buffSkillRuntime 内 ensureInnerBuffVisualModule 会立即按需加载。
+    const anyInnerLearned = INNER_BUFF_SKILLS.some((d) => innerUnlockStatus(d.id).ok);
+    const timer = anyInnerLearned ? setTimeout(() => {
+      if (typeof requestIdleCallback === 'function') idleHandle = requestIdleCallback(() => ensureInnerBuffVisualModule(), { timeout: 3000 });
       else ensureInnerBuffVisualModule();
-    }, 4000);
+    }, 8000) : null;
     return () => {
       clearTimeout(timer);
       if (idleHandle != null && typeof cancelIdleCallback === 'function') cancelIdleCallback(idleHandle);

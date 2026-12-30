@@ -26,7 +26,7 @@ export default function GameLoadingOverlay() {
   const label = plateSrc
     ? (plateIndex || '正在进入')
     : (phase === 'enter' ? '进入山中…' : '正在加载场景…');
-  const sub = statusHint || (phase === 'loading' ? '画面出来即可进入 · 点击跳过' : '');
+  const sub = statusHint || (phase === 'loading' ? '画面出来即可进入' : '');
 
   return (
     <div

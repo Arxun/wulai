@@ -15,7 +15,7 @@ import { Player } from './hero';
 import PlayerDebuffVisuals from './hero/PlayerDebuffVisuals';
 import SightCutout from './hero/SightCutoutLayer';
 import BackstepFx from './fx/BackstepFx';
-import { enterMap, getMapId, loadedMap, subscribeMap, takePlaceRequest } from './maps/registry';
+import { enterMap, getMapId, loadedMap, setMapId as setRegistryMapId, subscribeMap, takePlaceRequest } from './maps/registry';
 import { resolveLand, yawFacingAway } from './maps/place';
 import { isSu7AllowedMap, parkVehicleOnMap, vehicle } from './vehicles/runtime';
 import { WulaiCrater } from './skills/fx';
@@ -37,7 +37,7 @@ import { peekPlayerState } from './stores/gameSession';
 import { bootHoldsInn, releaseInn, takeBootIndex } from './stores/boot';
 import { loadSlot } from './stores/saveStore';
 import { markGameLoadCriticalReady } from './stores/gameLoadingStore';
-import { noteLoadedPlace, startInn } from './story/chapter1';
+import { initialBootMapId, noteLoadedPlace, startInn } from './story/chapter1';
 
 /** 主场景真正画出一帧再关进图遮罩（挂上组件时画面还是空的）。镜头还没落到跟随位时继续盖着。 */
 function ReportFirstFrame() {
@@ -121,8 +121,18 @@ function GameSceneInner() {
       clearPlayerDebuffs();
       setMapId(id);
     });
-    enterMap(getMapId());
-    return unsub;
+    const bootMap = initialBootMapId();
+    let alive = true;
+    if (bootMap) {
+      // URL 直达目标图（如观星台 story=starplate）：首帧就锁定目标图并直接加载，绝不先挂半山居白下一套模型
+      setRegistryMapId(bootMap);
+      enterMap(bootMap).then(() => {
+        if (alive) startInn(); // 走原生入口预设补齐剧情状态/摆位（模块已加载，不会二次下载地图）
+      }).catch(() => {});
+    } else {
+      enterMap(getMapId());
+    }
+    return () => { alive = false; unsub(); };
   }, []);
 
   const map = mapId ? loadedMap() : null;

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import CombatHud from './CombatHud';
 import ActiveBuffBar from './ui/ActiveBuffBar';
 import MapHudHeader from './MapHudHeader';
+import MainGoalTracker from './ui/MainGoalTracker';
 import { combat, fx, world } from './stores/combatStore';
 import { drift, BOOST_TIME, NITRO_COST, NITRO_MAX } from './stores/driftStore';
 import DeathQuote from './DeathQuote';
@@ -228,6 +229,7 @@ export default function GameHud({ mobileActive = false }) {
         <CombatHud mobileCompact={mobileActive} onOpenMenu={openMenu} />
         <ActiveBuffBar />
       </div>
+      <MainGoalTracker />
       {menuOpen && <SystemMenu pc={!mobileActive} onClose={closeMenu} />}
       <TutorialModal />
       <SkillProgressionWatcher />

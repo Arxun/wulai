@@ -353,6 +353,22 @@
       ]
     },
     {
+      "id": "village-wan-rite",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "那仙使还在村口站着，村界外三处仙符的光丝都牵着青芜呢。先从村边「往村界外（仙符）」出去，把发亮的符印拆了——别跟他硬碰。全拆完顺着金色光点回村，再看看他还想做什么。",
+      "next": null
+    },
+    {
+      "id": "village-wan-seals-done",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "三处仙符都拆了，仙使还没走，法印还悬在村口呢。咱们往村口走近些看看——不知道他还想耍什么花样。",
+      "next": null
+    },
+    {
       "id": "envoy-1",
       "scene": "village",
       "kind": "narr",
@@ -743,9 +759,6 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "三块旧门牌摆在门槛上，泥擦干净了。老村长一块一块摸过去，念出上面的姓。",
-      "give": [
-        "mistPack"
-      ],
       "next": "door-plates-done-1",
       "set": {
         "sideDoors": "done"
@@ -764,7 +777,7 @@
       "scene": "village",
       "kind": "say",
       "speaker": "elder",
-      "text": "这包驱雾散你们拿着。山上雾大，拿水化开撒出去，雾就能散开一片——前头山路滑，比什么石头都管用。",
+      "text": "老朽腿脚出不去，屋里这根霜华杖也压箱底多年了——早年一个走山货的客商落在村里的，杖头总凝着层不化的寒气。你们拿去防身，正合用。",
       "next": "door-plates-done-3"
     },
     {
@@ -772,7 +785,7 @@
       "scene": "village",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "我们记下了。"
+      "text": "多谢周伯，这根杖我们收下了。"
     },
     {
       "id": "qing-met-4",

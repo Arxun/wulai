@@ -22,6 +22,9 @@ describe('第一程 · 半山夜雨', () => {
     while (story.talkId) advanceTalk();
     interact('soup');
     expect(chapter.soup).toBe(true);
+    // 喝汤为独立短剧情，播完关闭回自由态后，再找晚宁说话进入姐姐长谈与同行抉择
+    while (story.talkId) advanceTalk();
+    interact('wanning');
     while (story.talkId && !currentLine().text.includes('晚姝')) advanceTalk();
     expect(currentLine().text).toContain('晚姝');
     while (story.talkId && !currentLine().choices) advanceTalk();

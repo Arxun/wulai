@@ -6,7 +6,6 @@ import { hasSu7, subscribeRide } from './story/ride';
 import { SU7_CORNER } from './maps/huangshan/layout';
 import { chapter } from './story/chapter1';
 import { placeSu7At } from './vehicles/runtime';
-import { getGameLoadingState, subscribeGameLoading } from './stores/gameLoadingStore';
 
 const GameEnvironment = lazy(() => import('./GameEnvironment'));
 const Su7Block = lazy(() => import('./vehicles/su7/Su7Deferred'));
@@ -25,41 +24,31 @@ export default function IdleDeferredLoad() {
   useEffect(() => subscribeMap((id) => setCurMapId(id)), []);
   useEffect(() => subscribeRide(() => setOwned(hasSu7())), []);
 
+  // 只在真正会出现 SU7 的地图（黄山步道、领车后的旧门阶）才预取车模与组件，
+  // 且推迟约 2.2s 让当前图的立牌、主角、地形模型优先下完，绝不在每张图开局都抢跑 SU7 抢带宽。
+  const needCar = curMapId === 'huangshan' || (curMapId === 'ch8-steps' && owned);
   useEffect(() => {
+    if (!needCar) return undefined;
     let cancelled = false;
-    // 挂载即先行发起 SU7 模型/AO 的网络下载（prefetchSu7 内部幂等），不等 loading 遮罩关闭，
-    // 确保赶在 Monsters 批量拉怪模（黄山图含 8.5MB wyrm.glb）之前先把车模推进缓存。
-    try { prefetchSu7(); } catch (_) { /* 预取失败不阻断 */ }
-
-    const start = () => {
-      if (cancelled || started.current) return;
-      started.current = true;
-      // SU7 预取只发起网络下载 + Worker Draco 解码（1.1MB），不占主线程，进图立刻开始暖缓存；
-      // 正式挂载 Su7Block 与 PMREM 环境光仍走下方闲时分档，避开首帧。
-      try { prefetchSu7(); } catch (_) { /* 预取失败由正式挂载流程自行兜底 */ }
+    const timer = setTimeout(() => {
+      if (cancelled) return;
+      try { prefetchSu7(); } catch (_) { /* 预取失败不阻断 */ }
       void (async () => {
-        await runWhenIdle(() => {}, { timeout: 180 });
-        if (cancelled) return;
+        await runWhenIdle(() => {}, { timeout: 400 });
+        if (cancelled || started.current) return;
+        started.current = true;
         setTier(1);
-        await runWhenIdle(() => {}, { timeout: 420 });
+        await runWhenIdle(() => {}, { timeout: 600 });
         if (cancelled) return;
         setTier(2);
       })();
-    };
-
-    const st = getGameLoadingState();
-    if (st.phase === 'hidden' || st.phase === 'enter') start();
-
-    const unsub = subscribeGameLoading(() => {
-      const s = getGameLoadingState();
-      if (s.phase === 'enter' || s.phase === 'hidden') start();
-    });
+    }, 2200);
 
     return () => {
       cancelled = true;
-      unsub();
+      clearTimeout(timer);
     };
-  }, []);
+  }, [needCar, curMapId]);
 
   // 未领走支线车前，让黄山上的车落在林谷角落而非出生台车位（parkVehicleOnMap 进图会摆车位，本 effect 在其后覆盖为角落）
   useEffect(() => {
@@ -68,10 +57,16 @@ export default function IdleDeferredLoad() {
   }, [curMapId, owned, tier]);
 
   const showCar = (curMapId === 'huangshan' && tier >= 1) || (owned && curMapId === 'ch8-steps' && tier >= 1);
+  const [envReady, setEnvReady] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setEnvReady(true), needCar ? 2200 : 1400);
+    return () => clearTimeout(t);
+  }, [needCar]);
+  const showEnv = envReady;
 
   return (
     <>
-      {tier >= 1 && (
+      {showEnv && (
         <Suspense fallback={null}>
           <GameEnvironment />
         </Suspense>

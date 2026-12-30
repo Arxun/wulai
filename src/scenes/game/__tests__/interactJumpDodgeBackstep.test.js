@@ -203,7 +203,7 @@ describe('后撤步（瞬移闪避）计时、距离、方向与冷却契约', (
     expect(tryStartBackstep(1, 0)).toBe(true);
   });
 
-  it('手机「闪」圆钮渲染与药瓶结构保留；8 技能槽未习得保留占位、习得后原位点亮；桌面闪按钮挂载于 GameHud', () => {
+  it('手机「闪」圆钮渲染与药瓶结构保留；1-4/5-8 切页首屏 4 槽未习得低调占位、习得后原位点亮；桌面闪按钮挂载于 GameHud', () => {
     const oldLv = combat.level;
     try {
       resetRelics();
@@ -212,9 +212,10 @@ describe('后撤步（瞬移闪避）计时、距离、方向与冷却契约', (
       expect(lockedHtml).toContain('mobile-backstep-btn');
       expect(lockedHtml).toContain('aria-label="闪避"');
       expect(lockedHtml).toContain('>闪</span>');
-      // 用户拍板 2026-12-30：8 个技能按键始终保留，开局没技能时显示暗色占位
+      // 恢复老版 1-4 / 5-8 切页：首屏只显示技能 1～4（暗色低调占位，不刷「未」字），5～8 切到第 2 页显示
       expect(lockedHtml).toMatch(/<button[^>]*data-slot="0"[^>]*data-learned="false"/);
-      expect(lockedHtml).toContain('data-slot="7"');
+      expect(lockedHtml).not.toContain('data-slot="7"');
+      expect(lockedHtml).toContain('data-testid="mobile-skill-switch"');
       expect(lockedHtml).toContain('dock-arc-pot__btn');
 
       combat.level = 5;

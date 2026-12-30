@@ -448,7 +448,7 @@ export default function SkillBindScreen({ pc }) {
         <p className="paper-skill-intro">
           {pc
             ? '外功招式与内功增益同属武功；内功默认 T / G / B / C，可在右侧自行改键。'
-            : '外功、内功与术法说明。右下大圆钮固定为普攻；周围 8 个技能键全部同屏保留（1～4 内圈贴普攻、5～8 外圈），未习得显示暗色占位、学会后自动在默认格点亮；在右侧把已学技能指定到技能 1～8 任意格。'}
+            : '外功、内功与术法说明。右下大圆钮固定为普攻；周围 4 个技能键配合弧顶「1-4 / 5-8」切换键在两页间翻页；在右侧把已学技能指定到技能 1～8 任意槽位（切到对应页即可释放）。'}
         </p>
         {visibleRows.map((r) => {
           const on = !selectedInner && r.keyId === cur.keyId;

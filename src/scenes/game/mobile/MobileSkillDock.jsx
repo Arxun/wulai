@@ -6,6 +6,7 @@ import { isPoolSkillLearned } from '../skills/skillUnlocks';
 import { beginMobileHold, endMobileHold, isPrimaryPointer, emitMobilePress } from './mobileInputStore';
 import {
   MOBILE_SKILL_BY_POOL_ID,
+  DEFAULT_MOBILE_SLOTS,
   getMobileSkillSlots,
   getMobilePotionSlots,
   readMobileDockSnapshot,
@@ -26,14 +27,26 @@ function sameDockSnap(a, b) {
   return true;
 }
 
+/** 切换键图标：双向箭头（纯图形一眼看懂「换一组」）。 */
+function SwitchGlyph() {
+  return (
+    <svg viewBox="0 0 48 48" width="21" height="21" aria-hidden="true" className="switch-glyph">
+      <path d="M10 17h24l-6-6 3.2-3.2L41 18.5l-9.8 10.7L28 26l6-6H10z" fill="currentColor" />
+      <path d="M38 31H14l6 6-3.2 3.2L7 29.5l9.8-10.7L20 22l-6 6h24z" fill="currentColor" opacity="0.85" transform="translate(0,-1)" />
+    </svg>
+  );
+}
+
 /**
- * 手机右下战斗区（纯释放，无编辑按钮——摆放位置在系统菜单「技能」页选中已学技能后指定到技能 1～8）：
+ * 手机右下战斗区（恢复老版「1–4 / 5–8」切换轮盘样式）：
  * - 右下：加大版独立大普攻圆钮（固定普攻）；
- * - 8 个圆形技能键全部同屏常驻保留（技能 1～4 内圈紧贴普攻、5～8 外圈紧随），不再分两页：
- *   开局没学的技能保留格子显示暗色占位「未」（点击只提示未习得，绝不释放）；学会后在默认格自动点亮；
- * - 跳跃与「闪」在左侧竖排独立保留；两个药品快捷键在最上方并排。
+ * - 环绕弧线 5 个圆钮：前 4 个显示当前页技能（第 1 页角标 1–4，第 2 页角标 5–8）；
+ *   第 5 个位于弧顶（最高处）为「切换键」，带双向箭头与 1-4 / 5-8 字样，点击在两组间切换；
+ * - 未习得技能在对应页低调暗显（不再刷一排大字「未」占位，点击静默不弹剧透提示）；
+ * - 跳跃（长按连跳保持）与「闪」在左侧竖排独立保留；两个药品快捷键在切换键上方并排。
  */
 export default function MobileSkillDock({ wulaiLocked = false, onTrigger = null }) {
+  const [page, setPage] = useState(0); // 0: 技能 1–4；1: 技能 5–8
   const [slots, setSlots] = useState(() => getMobileSkillSlots());
   const [potSlots, setPotSlots] = useState(() => getMobilePotionSlots());
   const [snap, setSnap] = useState(() => readMobileDockSnapshot(slots, potSlots, { wulaiLocked }));
@@ -55,7 +68,6 @@ export default function MobileSkillDock({ wulaiLocked = false, onTrigger = null 
 
   const jumpPointers = useRef(new Set());
 
-  // 卸载（对话弹出 / 上车切面板）时，只释放本组件确实按住过的跳跃指针；没按过绝不空发 release 触发原地跳
   useEffect(() => () => {
     for (const id of jumpPointers.current) endMobileHold('Space', id);
     jumpPointers.current.clear();
@@ -108,12 +120,12 @@ export default function MobileSkillDock({ wulaiLocked = false, onTrigger = null 
     onLostPointerCapture: releaseJump,
   };
 
-  // 全部 8 个技能槽一次性映射到 8 个环绕位（内圈 1–4、外圈 5–8），未习得也保留按钮
-  const activeSlots = [0, 1, 2, 3, 4, 5, 6, 7].map((globalIdx) => ({
-    globalIdx,
-    poolId: slots[globalIdx] || 'attack',
-    pos: layout.orbit[globalIdx],
-  }));
+  const activeSlots = [0, 1, 2, 3].map((i) => {
+    const globalIdx = page * 4 + i;
+    const rawPoolId = slots[globalIdx];
+    const safePoolId = rawPoolId && rawPoolId !== 'attack' ? rawPoolId : DEFAULT_MOBILE_SLOTS[globalIdx];
+    return { globalIdx, pos: layout.orbit[i], poolId: safePoolId };
+  });
 
   return (
     <div
@@ -154,7 +166,7 @@ export default function MobileSkillDock({ wulaiLocked = false, onTrigger = null 
         <GameIcon name="uiJump" className="mobile-skill-icon" />
       </button>
 
-      {/* 闪（瞬移闪避）圆钮：放在跳跃键正上方空白位（坐标由布局统一计算），瞬发触发「闪」 */}
+      {/* 闪（瞬移闪避）：在跳跃键正上方 */}
       <button
         type="button"
         className={`mobile-backstep-btn${bsCd > 0.05 ? ' is-cd' : ''}`}
@@ -176,7 +188,7 @@ export default function MobileSkillDock({ wulaiLocked = false, onTrigger = null 
         {bsCd > 0.05 ? <span className="mobile-backstep-btn__cd">{bsCd.toFixed(1)}</span> : <span className="mobile-backstep-btn__glyph">闪</span>}
       </button>
 
-      {/* 全部 8 个技能键常驻同屏（内圈 1–4、外圈 5–8）；未习得显示暗色占位，学会后原位点亮 */}
+      {/* 当前页的 4 个技能键（技能 1–4 或 技能 5–8） */}
       {activeSlots.map(({ globalIdx, poolId, pos }) => {
         const meta = MOBILE_SKILL_BY_POOL_ID[poolId] || MOBILE_SKILL_BY_POOL_ID.attack;
         const runtime = snap.slots?.[globalIdx]?.meta?.id === poolId ? snap.slots[globalIdx] : null;
@@ -193,37 +205,50 @@ export default function MobileSkillDock({ wulaiLocked = false, onTrigger = null 
             type="button"
             data-slot={globalIdx}
             data-learned={learned ? 'true' : 'false'}
-            data-visible-slot={globalIdx}
-            className={`mobile-skills__btn mobile-skills__btn--orbit mobile-skill-btn skill-arc-btn${onCd ? ' mobile-skills__btn--cd' : ''}${lowMp && learned && !onCd ? ' mobile-skill-btn--lowmp' : ''}${active > 0 && learned ? ' is-buff-active' : ''}${learned && locked ? ' is-locked' : ''}${learned ? '' : ' is-unlearned'}`}
+            data-visible-slot={globalIdx % 4}
+            className={`mobile-skills__btn mobile-skills__btn--orbit mobile-skill-btn skill-arc-btn${onCd ? ' mobile-skills__btn--cd' : ''}${lowMp && learned && !onCd ? ' mobile-skill-btn--lowmp' : ''}${active > 0 && learned ? ' is-buff-active' : ''}${learned ? '' : ' is-unlearned'}`}
             style={{ left: pos.left, top: pos.top, width: pos.size, height: pos.size, '--slot-c': meta.color }}
             aria-label={learned ? `技能${globalIdx + 1} ${meta.name}` : `技能${globalIdx + 1} ${meta.name}（未习得）`}
             disabled={snap.dead}
             onPointerDown={(e) => {
               e.preventDefault();
               if (!isPrimaryPointer(e) || snap.dead) return;
-              if (!isPoolSkillLearned(poolId)) {
-                combat.toast = `「${meta.name}」尚未习得`;
-                combat.toastAge = 1.3;
-                return;
-              }
+              if (!isPoolSkillLearned(poolId)) return; // 未习得静默，不弹提示不空放
               triggerPool(poolId);
             }}
           >
             <span className="skill-arc-index">{globalIdx + 1}</span>
             <GameIcon name={meta.icon} color={active > 0 && learned ? meta.color : undefined} className="mobile-skill-icon" />
             {learned && cdFrac > 0 && active <= 0 && <span className="mobile-cd-sweep" style={{ '--cd-frac': cdFrac }} />}
-            {!learned ? (
-              <span className="mobile-skills__cd skill-arc-cd is-unlearned-tag">未</span>
-            ) : active > 0 ? (
-              <span className="mobile-skills__cd skill-arc-cd is-active">{Math.ceil(active)}</span>
-            ) : onCd ? (
-              <span className="mobile-skills__cd skill-arc-cd">{Math.ceil(cd)}</span>
-            ) : locked ? (
-              <span className="mobile-skills__cd skill-arc-cd is-locked">锁</span>
+            {learned ? (
+              active > 0 ? (
+                <span className="mobile-skills__cd skill-arc-cd is-active">{Math.ceil(active)}</span>
+              ) : onCd ? (
+                <span className="mobile-skills__cd skill-arc-cd">{locked ? '锁' : Math.ceil(cd)}</span>
+              ) : null
             ) : null}
           </button>
         );
       })}
+
+      {/* 环绕第 5 个（弧顶最高处）：切换键，在技能 1–4 与技能 5–8 两组间切换 */}
+      <button
+        type="button"
+        className={`skill-switch-btn${page === 1 ? ' is-alt' : ''}`}
+        data-testid="mobile-skill-switch"
+        style={{ left: layout.switchPos.left, top: layout.switchPos.top, width: layout.switchPos.size, height: layout.switchPos.size }}
+        aria-label={page === 0 ? '切换到技能 5 至 8' : '切换回技能 1 至 4'}
+        title={page === 0 ? '切换显示技能 5～8' : '切换显示技能 1～4'}
+        onPointerDown={(e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          e.preventDefault();
+          e.stopPropagation();
+          setPage((p) => (p === 0 ? 1 : 0));
+        }}
+      >
+        <SwitchGlyph />
+        <span className="skill-switch-range">{page === 0 ? '1-4' : '5-8'}</span>
+      </button>
 
       {/* 右下：加大版独立大普攻圆按钮 */}
       <button
@@ -239,4 +264,3 @@ export default function MobileSkillDock({ wulaiLocked = false, onTrigger = null 
     </div>
   );
 }
-

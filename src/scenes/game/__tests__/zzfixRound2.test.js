@@ -364,6 +364,6 @@ describe('二次扫尾：文案润色、回家暗线三处钩子与跨章回响'
     expect(rumors.length).toBeLessThanOrEqual(14);
     const rt = rumors.map((r) => `${r.title}\n${r.text}`).join('\n');
     expect(rt).toContain('按山里日晷计日');
-    expect(rt).toContain('赠驱雾散 1 包');
+    expect(rt).toContain('赠武器「霜华杖」');
   });
 });

@@ -270,37 +270,34 @@ describe('手机自定义技能格（1–8）与双药品快捷键', () => {
     assignPotionToSlot(1, 'mp');
     expect(getMobilePotionSlots()).toEqual(['hp', 'mp']);
 
-    // 布局几何契约（用户拍板 2026-12-30）：8 技能键同屏常驻、更贴近普攻；跳跃/闪在左侧，双药瓶最上方；所有圆钮圆间距 ≥4px 且全部在容器内
+    // 布局几何契约（恢复 1–4 / 5–8 切换轮盘）：环绕 4 个技能位 + 弧顶 1 个切换位，左侧跳跃/闪，上方双药瓶；圆间距 ≥4px 不越界
     for (const compact of [false, true]) {
       const L = computeMobileDockLayout(compact);
       const { width: W, height: H } = L.container;
       expect(L.attack.size).toBeGreaterThanOrEqual(94);
-      expect(L.orbit.length).toBe(8);
+      expect(L.orbit.length).toBe(4);
+      expect(L.switchPos).toBeTruthy();
       expect(L.backstep).toBeTruthy();
-      // 内圈 4 个（技能 1–4）从左下绕到普攻正上方，且比旧版更贴近普攻（内圈圆与普攻圆间隙 < 20px，实测约 9px）
       for (let i = 0; i < 3; i++) expect(L.orbit[i].top).toBeGreaterThan(L.orbit[i + 1].top);
       const circleGap = (a, b) => Math.hypot(a.cx - b.cx, a.cy - b.cy) - (a.size + b.size) / 2;
-      for (let i = 0; i < 4; i++) expect(circleGap(L.orbit[i], L.attack)).toBeLessThan(20);
-      const lowestPotBottomWithLabel = Math.max(...L.pots.map(p => p.top + p.size + 14));
-      const highestOrbitTop = Math.min(...L.orbit.map(o => o.top));
-      expect(lowestPotBottomWithLabel).toBeLessThan(highestOrbitTop);
+      const lowestPotBottomWithLabel = Math.max(...L.pots.map(p => p.top + p.size + 15));
+      expect(lowestPotBottomWithLabel).toBeLessThan(L.switchPos.top);
 
-      const boxes = [L.attack, L.jump, L.backstep, ...L.orbit, ...L.pots];
-      for (let i = 0; i < boxes.length; i++) {
-        const B = boxes[i];
+      const circles = [L.attack, L.jump, L.backstep, ...L.orbit, L.switchPos, ...L.pots];
+      for (let i = 0; i < circles.length; i++) {
+        const B = circles[i];
         expect(B.left).toBeGreaterThanOrEqual(0);
         expect(B.top).toBeGreaterThanOrEqual(0);
         expect(B.left + B.size).toBeLessThanOrEqual(W);
         expect(B.top + B.size).toBeLessThanOrEqual(H);
       }
-      for (let a = 0; a < boxes.length; a++) {
-        for (let b = a + 1; b < boxes.length; b++) {
-          expect(circleGap(boxes[a], boxes[b]), `compact=${compact} circles ${a},${b} touch/overlap`).toBeGreaterThanOrEqual(4);
+      for (let a = 0; a < circles.length; a++) {
+        for (let b = a + 1; b < circles.length; b++) {
+          expect(circleGap(circles[a], circles[b]), `compact=${compact} circles ${a},${b} touch/overlap`).toBeGreaterThanOrEqual(4);
         }
       }
-      // 跳跃/闪与任意技能格连外接方框都不相交（边缘干净不挤角）
       for (const extra of [L.jump, L.backstep]) {
-        for (const o of L.orbit) {
+        for (const o of [...L.orbit, L.switchPos]) {
           const overlap = !(extra.left + extra.size <= o.left || extra.left >= o.left + o.size || extra.top + extra.size <= o.top || extra.top >= o.top + o.size);
           expect(overlap).toBe(false);
         }
@@ -332,20 +329,21 @@ describe('手机自定义技能格（1–8）与双药品快捷键', () => {
 });
 
 describe('手机与内功 UI 的 SSR 渲染契约', () => {
-  it('MobileRightPanel 8 个技能槽开局全保留（未习得显示占位）；习得后原位点亮并正常显示冷却扇形，且无翻页切换键与字母 E 标签', () => {
+  it('MobileRightPanel 恢复老版 4 技能键 + 1-4/5-8 切换键（未习得低调暗显不刷未字）；习得后原位点亮并正常显示冷却扇形', () => {
     const oldLv = combat.level;
     combat.whirlCd = 3;
     try {
       resetRelics();
       combat.level = 1;
-      // 开局没技能：8 个技能键全部在 DOM 里，未习得槽带 data-learned="false" 与 is-unlearned 占位样式
       const lockedHtml = renderToString(React.createElement(MobileRightPanel));
-      for (let i = 0; i < 8; i++) expect(lockedHtml).toContain(`data-slot="${i}"`);
-      expect(lockedHtml).toContain('回旋斩'); // 默认槽位名称保留占位
+      for (let i = 0; i < 4; i++) expect(lockedHtml).toContain(`data-slot="${i}"`);
+      expect(lockedHtml).not.toContain('data-slot="4"'); // 5～8 在第 2 页
+      expect(lockedHtml).toContain('回旋斩');
       expect(lockedHtml).toContain('is-unlearned');
-      expect(lockedHtml).not.toContain('skill-switch-btn'); // 不再分页切换
+      expect(lockedHtml).toContain('skill-switch-btn');
+      expect(lockedHtml).toContain('1-4');
+      expect(lockedHtml).not.toContain('is-unlearned-tag');
 
-      // 已习得后：崩击/回旋斩槽位点亮为 data-learned="true"，冷却扇形正常渲染
       combat.level = 20;
       giveRelic('skillBeng');
       giveRelic('skillWhirl');
@@ -353,7 +351,7 @@ describe('手机与内功 UI 的 SSR 渲染契约', () => {
       expect(html).toContain('mobile-combat-cluster--dock');
       expect(html).toMatch(/<button[^>]*data-slot="0"[^>]*data-learned="true"/);
       expect(html).toContain('data-slot="3"');
-      expect(html).toContain('data-slot="7"');
+      expect(html).not.toContain('data-slot="7"');
       expect(html).toContain('mobile-cd-sweep');
       expect(html).toContain('mobile-skill-icon');
       expect(html).toContain('dock-arc-pot__btn');

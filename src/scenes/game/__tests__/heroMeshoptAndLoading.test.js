@@ -85,7 +85,9 @@ describe('首屏与加载性能优化契约：零失真压缩与防主线程炸�
     const rigHeroSrc = fs.readFileSync('src/scenes/lowpoly/RigHero.jsx', 'utf8');
     expect(rigHeroSrc).toContain('const MODEL = HERO_RIG_MODEL;');
     const itemPrevSrc = fs.readFileSync('src/scenes/game/ui/ItemPreview3D.jsx', 'utf8');
-    expect(itemPrevSrc).toContain('setMeshoptDecoder(MeshoptDecoder).loadAsync(HERO_RIG_MODEL)');
+    // 纸娃娃改用与主场景共享缓存的 useGLTF(HERO_RIG_MODEL, false, true)：第 3 参 useMeshopt=true 由 drei 自动挂 MeshoptDecoder，不再另起裸 loader 重复下载
+    expect(itemPrevSrc).toContain('useGLTF(HERO_RIG_MODEL, false, true)');
+    expect(itemPrevSrc).not.toContain('new GLTFLoader()');
   });
 
   it('Player 给 RiggedXiaowu 独立局部 Suspense，主角模型下载不再挂起整张地图与 IdleDeferredLoad', () => {

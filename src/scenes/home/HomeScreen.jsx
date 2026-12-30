@@ -64,13 +64,46 @@ export default function HomeScreen({ onNew, onLoad }) {
 
   useEffect(() => {
     preloadGame({ mobile: mobile.active });
+    return () => {
+      const s = document.getElementById('boot-splash');
+      if (s) { delete s.dataset.homeHold; s.remove(); }
+    };
   }, [mobile.active]);
 
   return (
     <div className={`home${memories ? ' home--open' : ''}`}>
       <picture>
         <source media="(max-width: 700px)" srcSet={publicUrl('/home/wulai-home-tall.jpg')} />
-        <img className="home__bg" src={publicUrl('/home/wulai-home.jpg')} alt="" decoding="async" fetchPriority="high" />
+        <img
+          className="home__bg"
+          src={publicUrl('/home/wulai-home.jpg')}
+          alt=""
+          decoding="async"
+          fetchpriority="high"
+          ref={(el) => {
+            // 首页背景大图就绪前留住静态开屏 #boot-splash，避免先露深色底屏让人以为黑屏
+            if (!el) return;
+            const splash = document.getElementById('boot-splash');
+            if (!splash) return;
+            splash.dataset.homeHold = '1';
+            let done = false;
+            const release = () => {
+              if (done) return;
+              done = true;
+              delete splash.dataset.homeHold;
+              splash.style.transition = 'opacity 0.35s ease';
+              splash.style.opacity = '0';
+              setTimeout(() => { splash.remove(); }, 380);
+            };
+            if (el.complete) {
+              setTimeout(release, 120);
+            } else {
+              el.addEventListener('load', release, { once: true });
+              el.addEventListener('error', release, { once: true });
+              setTimeout(release, 2600);
+            }
+          }}
+        />
       </picture>
       <div className="home__mist" />
       <div className="home__rain" />

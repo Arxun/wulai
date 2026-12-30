@@ -1760,8 +1760,8 @@ html.sysmenu-open .mobile-rotate-fab {
   align-items: center;
   justify-content: center;
   pointer-events: auto;
-  cursor: pointer;
-  background: #0a0c10;
+  cursor: default;
+  background: radial-gradient(ellipse 85% 65% at 50% 38%, #3a4a5e 0%, #1e2836 58%, #141b26 100%);
 }
 
 .game-load--leave {

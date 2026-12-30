@@ -1,12 +1,6 @@
 import GameHud from './GameHud';
-import GameLoadingOverlay from './GameLoadingOverlay';
 
-/** 武来 DOM HUD（由 App lazy 引入，落在 game chunk） */
+/** 武来 DOM HUD（由 App lazy 引入，落在 game chunk）。加载遮罩由 App 同步挂载，不随本 lazy 包延迟出现。 */
 export default function GameModeUi({ mobileActive = false }) {
-  return (
-    <>
-      <GameLoadingOverlay />
-      <GameHud mobileActive={mobileActive} />
-    </>
-  );
+  return <GameHud mobileActive={mobileActive} />;
 }

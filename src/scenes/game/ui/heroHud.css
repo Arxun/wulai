@@ -947,3 +947,314 @@
 html.talk-open .pc-quick-potions {
   display: none !important;
 }
+
+/* ================= 右上角主线任务指引（可折叠小卡，不占位置） ================= */
+.mgoal {
+  position: absolute;
+  top: calc(12px + var(--safe-t, 0px));
+  right: calc(12px + var(--safe-r, 0px));
+  z-index: 15;
+  box-sizing: border-box;
+  max-width: min(226px, 25vw);
+  padding: 5px 7px 5px 9px;
+  border: 1px solid rgba(210, 179, 122, 0.42);
+  border-left: 2px solid rgba(226, 184, 98, 0.8);
+  border-radius: 5px;
+  background: linear-gradient(165deg, rgba(18, 20, 26, 0.88), rgba(11, 13, 17, 0.82));
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.28);
+  color: #efe7d6;
+  font-family: var(--hud-sans, system-ui, "PingFang SC", sans-serif);
+  pointer-events: auto;
+  user-select: none;
+}
+
+.mgoal__row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mgoal__tag {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 2px;
+  background: rgba(158, 42, 32, 0.86);
+  color: #f8e6cf;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+}
+
+.mgoal__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 17px;
+  color: #f4ead4;
+}
+
+.mgoal__hint {
+  margin-top: 2px;
+  padding-left: 32px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 10px;
+  line-height: 13px;
+  color: rgba(238, 219, 178, 0.72);
+}
+
+.mgoal__fold-btn {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  margin: -4px -4px -4px 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: rgba(240, 214, 155, 0.86);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mgoal__fold-btn:hover {
+  color: #fff1c9;
+}
+
+.mgoal__chev {
+  font-size: 11px;
+  line-height: 1;
+}
+
+/* 折叠后：收成右上角一颗小胶囊 */
+.mgoal.mgoal--folded {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: none;
+  height: 25px;
+  padding: 0 9px;
+  border-radius: 13px;
+  cursor: pointer;
+}
+
+.mgoal.mgoal--folded .mgoal__tag {
+  background: rgba(158, 42, 32, 0.9);
+}
+
+/* 对话弹出时隐藏，避免跟底部字幕与立牌抢视觉 */
+html.talk-open .mgoal {
+  display: none !important;
+}
+
+/* ================= 左上角三件套紧凑化（移动端横屏） ================= */
+.mobile-game .hud-left.hud-left--mobile {
+  gap: 3px;
+  max-width: 178px;
+}
+
+.mobile-game .hud-left--mobile .hud-map {
+  height: 21px;
+  gap: 4px;
+  padding: 0 7px 0 2px;
+  border-radius: 3px;
+}
+
+.mobile-game .hud-left--mobile .hud-compass {
+  width: 17px;
+  height: 17px;
+}
+
+.mobile-game .hud-left--mobile .hud-map__name {
+  font-size: 11px;
+  line-height: 15px;
+}
+
+.mobile-game .hud-left--mobile .hud-map__coord {
+  font-size: 8px;
+  line-height: 12px;
+  padding-left: 4px;
+}
+
+.mobile-game .hud-left .chud--mobile .av {
+  width: 38px;
+  min-height: 52px;
+  padding: 2px;
+}
+
+.mobile-game .hud-left .chud--mobile .chud-main {
+  width: 134px;
+  margin-left: -6px;
+  padding: 4px 7px 4px 11px;
+}
+
+.mobile-game .hud-left .chud--mobile .chud-fold-toggle {
+  margin-bottom: 3px;
+  line-height: 13px;
+  gap: 4px;
+}
+
+.mobile-game .hud-left .chud--mobile .chud-name {
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.mobile-game .hud-left .chud--mobile .chud-name b {
+  font-size: 12px;
+  line-height: 13px;
+  white-space: nowrap;
+}
+
+.mobile-game .hud-left .chud--mobile .chud-seal {
+  display: none;
+}
+
+.mobile-game .hud-left .chud--mobile .chud-lv {
+  font-size: 9px;
+  line-height: 12px;
+  padding: 0 3px;
+}
+
+.mobile-game .hud-left .chud--mobile .chud-bar {
+  height: 9px;
+  margin-bottom: 2px;
+}
+
+.mobile-game .hud-left .chud--mobile .chud-bar em {
+  font-size: 8px;
+  line-height: 9px;
+  right: 4px;
+}
+
+.mobile-game .hud-left .chud--mobile .chud-bar .chud-bar__tag {
+  display: none;
+}
+
+.mobile-game .hud-left .chud--mobile .chud-bar.xp {
+  height: 5px;
+  margin-top: 1px;
+  margin-bottom: 0;
+}
+
+.mobile-game .hud-left .chud--mobile .chud-bar.xp em.chud-xp-label {
+  display: none;
+}
+
+.mobile-game .hud-left .chud--mobile .chud-extra {
+  margin-top: 2px;
+  line-height: 11px;
+}
+
+.mobile-game .hud-left .chud--mobile .chud-wep {
+  display: none;
+}
+
+/* ================= 横屏矮窗（非 mobile-game 的紧凑窗口）同步紧凑化，避免大面板挡视野 ================= */
+@media (max-height: 680px) {
+  .hud-left {
+    gap: 4px;
+    max-width: 186px;
+  }
+
+  .hud-left .hud-map {
+    height: 22px;
+    gap: 4px;
+    padding: 0 7px 0 2px;
+  }
+
+  .hud-left .hud-compass {
+    width: 18px;
+    height: 18px;
+  }
+
+  .hud-left .hud-map__name {
+    font-size: 11px;
+  }
+
+  .hud-left .hud-map__coord {
+    font-size: 8px;
+    padding-left: 4px;
+  }
+
+  .hud-left .chud:not(.chud--folded) .av {
+    width: 38px;
+    min-height: 52px;
+    padding: 2px;
+  }
+
+  .hud-left .chud:not(.chud--folded) .chud-main {
+    width: 140px;
+    margin-left: -6px;
+    padding: 4px 7px 4px 12px;
+  }
+
+  .hud-left .chud .chud-fold-toggle {
+    margin-bottom: 3px;
+    line-height: 13px;
+  }
+
+  .hud-left .chud .chud-name {
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .hud-left .chud .chud-name b {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .hud-left .chud .chud-seal {
+    display: none;
+  }
+
+  .hud-left .chud .chud-lv {
+    font-size: 9px;
+    line-height: 12px;
+    padding: 0 3px;
+  }
+
+  .hud-left .chud .chud-main .chud-bars .chud-bar {
+    height: 9px;
+    margin-bottom: 2px;
+  }
+
+  .hud-left .chud .chud-main .chud-bars .chud-bar em {
+    font-size: 8px;
+    line-height: 9px;
+  }
+
+  .hud-left .chud .chud-main .chud-bars .chud-bar .chud-bar__tag {
+    display: none;
+  }
+
+  .hud-left .chud .chud-main .chud-bars .chud-bar.xp {
+    height: 5px;
+    margin-top: 1px;
+  }
+
+  .hud-left .chud .chud-main .chud-bars .chud-bar.xp em.chud-xp-label {
+    font-size: 7px;
+    line-height: 5px;
+    color: transparent;
+  }
+
+  .hud-left .chud .chud-wep {
+    display: none;
+  }
+}

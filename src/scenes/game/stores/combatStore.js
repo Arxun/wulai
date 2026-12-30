@@ -903,9 +903,18 @@ export function spawnLoot(x, z, id) {
   });
 }
 
-export function rollDrops(table, x, z) {
+// 前两章（半山夜雨、门前山道与东西支道、松间石阶）怪物掉落武器最高只到玄铁短戟（用户拍板 2026-12-30）：
+// 运行时兜底拦截超档武器（含 extraDrop / 召唤物掉落），非武器的丹药、护甲、配饰与材料掉率不受影响。
+export const EARLY_WEAPON_CAP_MAPS = Object.freeze(['banshan', 'yudao', 'yudao-east', 'yudao-west', 'songjie']);
+export function isEarlyWeaponCapMap(mapId) {
+  return EARLY_WEAPON_CAP_MAPS.includes(mapId);
+}
+
+export function rollDrops(table, x, z, mapId = null) {
   if (!table) return;
+  const capWeaponToIron = isEarlyWeaponCapMap(mapId);
   for (const [id, p] of Object.entries(table)) {
+    if (capWeaponToIron && WEAPONS[id] && id !== 'wood' && id !== 'iron') continue;
     if (WEAPONS[id] && combat.owned[id]) continue;
     if (ARMORS[id] && combat.ownedArmor?.[id]) continue;
     if (ACCESSORIES[id] && combat.ownedAccessory?.[id]) continue;

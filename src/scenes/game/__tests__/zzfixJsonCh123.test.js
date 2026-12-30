@@ -112,7 +112,7 @@ describe('ch1/ch2/ch3 JSON 精修自检与跨组口径回归', () => {
     expect(BY_ID['door-6'].text).not.toContain('沟渠');
     expect(BY_ID['door-plates-wait'].text).toContain('村西篱笆院');
     expect(BY_ID['quest-plate-man'].text).toContain('村西篱笆院');
-    expect(BY_ID['door-plates-done-2'].text).toContain('驱雾散');
+    expect(BY_ID['door-plates-done-2'].text).toContain('霜华杖');
     expect(BY_ID['door-plates-done-2'].text).not.toContain('雷裂青石');
   });
 

@@ -456,7 +456,7 @@
           "text": "热汤"
         }
       ],
-      "next": "inn-after-1"
+      "next": null
     },
     {
       "id": "inn-after-1",
@@ -1264,8 +1264,8 @@
       "scene": "road",
       "kind": "say",
       "speaker": "wanning",
-      "text": "跟紧。雾起来之后，看见的路不一定是真的路。听见有人叫你名字，别应。",
-      "next": "road-together-2"
+      "text": "五十年灯帖反常，雾里的旧东西都跑下山了。苔缠、雨绊魂不是活人，听见有人喊你名字也别应。",
+      "next": "road-together-5"
     },
     {
       "id": "road-together-2",
@@ -1312,7 +1312,7 @@
       "kind": "aside",
       "speaker": "narr",
       "text": "那个嘴硬的姑娘，还真没等他。",
-      "next": "road-alone-2"
+      "next": "road-alone-why-2"
     },
     {
       "id": "road-alone-2",
@@ -1320,7 +1320,7 @@
       "kind": "say",
       "speaker": "xiaowu",
       "text": "……走这么快做什么。",
-      "next": "road-alone-why-1"
+      "next": "road-alone-why-2"
     },
     {
       "id": "road-alone-3",
@@ -1841,16 +1841,16 @@
     {
       "id": "boss-1",
       "scene": "boss",
-      "kind": "say",
-      "speaker": "guest",
-      "text": "说好……要赶在暮色之前回去。",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "雾里的旧客残影堵在石阶正中，一遍遍念着要在暮色之前回去。先清开围在旁边的雾虱，再打散这道放不下的执念。",
       "marks": [
         {
           "type": "key",
           "text": "暮色之前回去"
         }
       ],
-      "next": "boss-2"
+      "next": null
     },
     {
       "id": "boss-2",
@@ -2076,16 +2076,16 @@
     {
       "id": "boss-end-1",
       "scene": "boss",
-      "kind": "say",
-      "speaker": "guest",
-      "text": "那家小店的木刨香……我还记得。",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "旧客残影散成了细雨，石阶正中只留下一只凉透了的旧碗，还像沾着点木刨香。歇口气，接着往松间石阶走吧。",
       "marks": [
         {
           "type": "key",
           "text": "木刨香"
         }
       ],
-      "next": "boss-end-2"
+      "next": null
     },
     {
       "id": "boss-end-2",
@@ -2282,8 +2282,8 @@
       "scene": "road",
       "kind": "narr",
       "speaker": "narr",
-      "text": "刚走出半山居屋檐范围，石阶边缘的湿苔动了一下。几团暗绿色的苔团慢慢从石缝里爬出来，身后拖出细细的绿丝。不是风。那些东西在动。一只苔缠贴着石阶爬来，湿绿的苔丝扫过积水，留下一道浅浅的水痕。",
-      "next": "road-beasts-2"
+      "text": "石阶上的苔缠活了，拖着绿丝缠脚。连点 J 出剑劈砍，脚下亮起绿圈就跳开或挪开。",
+      "next": null
     },
     {
       "id": "road-beasts-2",
@@ -2291,7 +2291,7 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "连点 J 可完成刺、劈、砍、旋。靠近苔缠时，脚下出现绿色缠绕预警。走位或跳开，可躲开藤丝。",
-      "next": "road-beasts-3"
+      "next": null
     },
     {
       "id": "road-beasts-3",
@@ -2319,8 +2319,8 @@
       "scene": "road",
       "kind": "narr",
       "speaker": "narr",
-      "text": "石阶重新露出来。再往前，许多灰白色的小虫团贴着浓雾低低地盘旋，一挨近，就成群俯冲下来。",
-      "next": "road-beasts-6"
+      "text": "雾里飞出一群雾虱，一见人就成团扑过来。别站原地让它们围死，挥刀横扫、拉开距离打。",
+      "next": null
     },
     {
       "id": "road-beasts-6",
@@ -2328,7 +2328,7 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "雾虱会成团扑过来。别让它们聚成一团，散开了再打。",
-      "next": "road-beasts-7"
+      "next": null
     },
     {
       "id": "road-beasts-7",
@@ -2364,8 +2364,8 @@
       "scene": "road",
       "kind": "narr",
       "speaker": "narr",
-      "text": "白雾里立起两道半透明的人形残影，身上缠着湿断松枝，脸藏在雾里看不清。它们占着石阶中段，只把松枝一下一下往两边抡，不知停。",
-      "next": "road-beasts-11"
+      "text": "雾里立起缠松枝的人影，嘴里念着回去、天黑，谁也不理。前头石阶上还有个影子在来回走。",
+      "next": null
     },
     {
       "id": "road-beasts-11",
@@ -2373,7 +2373,7 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "“……回去了么……”“……天要黑了……”",
-      "next": "road-beasts-12"
+      "next": "road-beasts-14"
     },
     {
       "id": "road-beasts-12",
@@ -2473,8 +2473,8 @@
       "scene": "road",
       "kind": "say",
       "speaker": "wanning",
-      "text": "苔缠、雾虱是闻见潮气往路上聚的。再往里飘着的雨绊魂，老辈人说，就是五十年前山里那场变故困住的人，剩下一口散不掉的念想。",
-      "next": "road-why-3"
+      "text": "今年五十年一轮的灯帖出了岔子，旧雾才压不住往山下漫。路上的苔缠、雨绊魂都不是活人，是困在旧雾里的东西——散了就散了，莫怕。",
+      "next": "road-together-5"
     },
     {
       "id": "road-why-3",
