@@ -148,7 +148,7 @@ export const ETERU_SKILL_DEFS = [
     mp: 12,
     cd: 60,
     costMat: 'meteorToken',
-    unlock: { type: 'relic', relic: 'skillYinxing', short: '剧情', how: '第五程夜市主线落幕后参悟《引星诀》习得（首悟附赠 3 枚陨星令）' },
+    unlock: { type: 'relic', relic: 'skillYinxing', short: '剧情', how: '第 6 程天都观外院·观星台，在古星图石盘前亲历引星事件、以山印镇星自行参悟习得（首悟得石匣旧令 3 枚）' },
     speed: 2.6,
     visualEnd: 3.308, // 实测预设 duration/speed（含各 stage at 偏移）
     stages: [ { id: 4601, at: 0, scale: 1.8, forward: 0, followTarget: true } ],
@@ -157,7 +157,7 @@ export const ETERU_SKILL_DEFS = [
     fallbackDist: 5,
     damageText: '主砸 16.0× 攻击（吃暴击）+ 火坑灼烧 1.0×/秒 × 4 秒（共 4.0×，不吃暴击），合计最高约 20.0×（远胜武来）',
     rangeText: '锁怪施法距离 10m（超出不锁怪，落身前 5m）；主爆炸半径 4.6m；灼烧坑半径 4.0m、持续 4s',
-    desc: '天外陨石拖火砸落，核心爆点威力约为武来大招的两倍。星力太猛非肉身能连承，每次释放消耗 1 枚「陨星令」（背包合成上限 10 枚、全局最大 15 枚；可用陨星残铁 ×2 在背包材料页合成），调息冷却 60 秒。',
+    desc: '天外陨石拖火砸落，核心爆点威力约为武来大招的两倍。此术太耗费功力，一生只可用 10 次（每次施展消耗 1 枚「陨星令」，可用陨星残铁 ×2 在材料页合成；调息冷却 60 秒，每次施展都会提示还能施展几次）。',
     waves: [
       {
         at: 0.85,

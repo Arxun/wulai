@@ -560,14 +560,7 @@ export function tickCh5Events(rawDt = 0.016, { forceAuto = false } = {}) {
     return;
   }
 
-  // 章节完字幕兜底（玩家跳过了结尾对话也照样出字幕）
-  if (ch5Evt.pendingChapterTitle) {
-    ch5Evt.titleTimer -= dt;
-    if (ch5Evt.titleTimer <= 0) {
-      ch5Evt.pendingChapterTitle = false;
-      playStoryFade('night', '第五程 · 云海夜市 完', 3.8);
-    }
-  }
+  // 已移除“第五程完”黑屏字幕动效（玩家反馈不需要章末完字幕动效）
 
   if (ch5Evt.autoCd > 0) return;
   const ch = getChapter();
@@ -612,11 +605,10 @@ export function tickCh5Events(rawDt = 0.016, { forceAuto = false } = {}) {
     return;
   }
 
-  // 第五程正式落幕：踏上云海长路后回望夜市被云海吞回 + 黑雾一瞥 + 天都峰石碑与完字幕
+  // 第五程正式落幕：踏上云海长路后回望夜市被云海吞回 + 黑雾一瞥（不再播放“第五程完”字幕与黑屏标题动效）
   if (mapId === 'ch6-cloudroad' && (ch.CH05_found_market || ch.CH05_met_child) && !ch.CH05_leave_epilogue_played) {
     ch5Evt.autoCd = 3.0;
     playScript('ch5-leave-epilogue');
-    ch5Evt.pendingChapterTitle = true;
-    ch5Evt.titleTimer = 0.6;
+    ch5Evt.pendingChapterTitle = false;
   }
 }

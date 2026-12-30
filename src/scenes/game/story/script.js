@@ -3,7 +3,7 @@ import { STORY_FX } from '../fx/storyFxCatalog';
 import { STORY_ANCHOR_NAMES } from '../maps/anchors';
 import { giveRelic, hasRelic, RELICS, takeRelic } from './relics';
 import { combat, POTIONS, BUFF_ITEMS, PERMANENT_ITEMS, setQuickPotion, grantPermanentItem, grantBuffItem } from '../stores/combatStore';
-import { syncProgressAccessories } from './accessoryRewards';
+import { syncProgressAccessories, holdAccessoryToastForDialogue } from './accessoryRewards';
 import ch1 from './lines/ch1.json';
 import ch2 from './lines/ch2.json';
 import ch3 from './lines/ch3.json';
@@ -11,6 +11,10 @@ import ch4 from './lines/ch4.json';
 import ch5 from './lines/ch5.json';
 import ch6 from './lines/ch6.json';
 import ch7 from './lines/ch7.json';
+import worldNpcs from './lines/worldNpcs.json';
+import ch6Alchemy from './lines/ch6Alchemy.json';
+import { WORLD_NPC_FLAG_KEYS } from './worldNpcFlags';
+import { WORLD_NPC_CHARACTERS, WORLD_NPC_EXTRA_SPEAKERS } from '../maps/worldExtraNpcData';
 import { playLines, story } from './storyStore';
 import { analyzeChoiceForMerge, mergedChatLabel, partitionVisibleChoices } from './menuChatMerge';
 import { CH5_BOOL_FLAGS, CH5_SCRIPT_FLAG_KEYS, CH5_STR_FLAGS, CH5_STR_FLAG_VALUES } from './ch5Flags';
@@ -81,11 +85,18 @@ export const SPEAKERS = {
   suiQuarter: { id: 'suiQuarter', name: '卖“一刻”的摊主', portrait: publicUrl('/portraits/suiVendor/suiVendor.jpg') },
   suiHalfYearV: { id: 'suiHalfYearV', name: '卖“半年”的摊主', portrait: publicUrl('/portraits/suiVendor/suiVendor.jpg') },
   hotSoupBoss: { id: 'hotSoupBoss', name: '食街汤摊老板', portrait: publicUrl('/portraits/soupVendor/soupVendor.jpg') },
+  ...Object.fromEntries(
+    Object.values(WORLD_NPC_CHARACTERS).map((c) => [
+      c.speakerId,
+      { id: c.speakerId, name: c.name, portrait: c.portrait },
+    ]),
+  ),
+  ...WORLD_NPC_EXTRA_SPEAKERS,
 };
 
-export const FLAG_KEYS = ['fork', 'greet', 'soup', 'earring', 'letter', 'letterPut', 'riceOnGround', 'metQing', 'metDoor', 'metYard', 'metTruth', 'metAsang', 'metXiaoman', 'sideDoors', 'sideShoes', 'sideKite', 'needleTaken', 'coldRice', 'caught', 'woke', 'zhouMet', 'zhouSalt', 'zhouOil', 'zhouDone', 'zhouPass', 'qinMet', 'qinStele', 'qinDone', 'steleSeen', 'songFog', 'mistUsed', 'songWraith', 'songVine', 'songBug', 'songGuestMet', 'songAfterXie', 'songWanAfter', 'songNorth', 'xieGone', 'xieSpar', 'innAskAlone', 'innAskWindow', 'innAskMountain', 'songWanAskTog', 'songWanAskAlone', 'songWanAskFog', 'songWanAskWraith', 'songWanAskQin', 'songWanAskGuest', 'askLook', 'askWind1', 'askWind2', 'askWind3', 'sideWind', 'askStele', 'askStone', 'askDeck', 'askFront', 'askVow', 'askHeard', 'askCost', 'askDown', 'ch7Entered', 'ch7SawStreet', 'ch7MetWanshu', 'ch7SistersTalked', 'ch7FoodRested', 'ch7RiceSentOff', 'ch7GateWarned', 'ch7GotScore', 'ch7StoveOpen', 'ch7StoveWood', 'ch7StoveFire', 'ch7StoveDone', 'ch7ShiliuOpen', 'ch7ShiliuLamp', 'ch7ShiliuP1', 'ch7ShiliuP2', 'ch7ShiliuLast', 'ch6SawRoad', 'ch6SawPeakStele', 'ch6PassedGate', 'ch6GateAnswer', 'ch6MetQinghe', 'ch6SawStarTerrace', 'ch6SawArmory', 'ch6SawCommandments', 'ch6FoundRegisterPage', 'ch6SideLamp', 'ch6SideLampDone', 'ch6SideWell', 'ch6WellLeavesDone', 'ch6WellLampLit', 'ch6SongHeard', 'ch6WellOpened', 'ch6QingwuGoesDown', 'ch6BlackfogFollowed', 'ch6MetLuchen', 'ch6SawRitual', 'ch6MetPatrolSenior', 'ch6PatrolLampNoted', 'ch6MetArchiveAttendant', 'ch6MetRegistryDeacon', 'CH07_soul_restored', ...CH5_SCRIPT_FLAG_KEYS];
+export const FLAG_KEYS = ['fork', 'greet', 'soup', 'earring', 'letter', 'letterPut', 'riceOnGround', 'metQing', 'metDoor', 'metYard', 'metTruth', 'metAsang', 'metXiaoman', 'sideDoors', 'sideShoes', 'sideKite', 'needleTaken', 'coldRice', 'caught', 'woke', 'zhouMet', 'zhouSalt', 'zhouOil', 'zhouDone', 'zhouPass', 'qinMet', 'qinStele', 'qinDone', 'steleSeen', 'songFog', 'mistUsed', 'songWraith', 'songVine', 'songBug', 'songGuestMet', 'songAfterXie', 'songWanAfter', 'songNorth', 'xieGone', 'xieSpar', 'innAskAlone', 'innAskWindow', 'innAskMountain', 'songWanAskTog', 'songWanAskAlone', 'songWanAskFog', 'songWanAskWraith', 'songWanAskQin', 'songWanAskGuest', 'askLook', 'askWind1', 'askWind2', 'askWind3', 'sideWind', 'askStele', 'askStone', 'askDeck', 'askFront', 'askVow', 'askHeard', 'askCost', 'askDown', 'ch7Entered', 'ch7SawStreet', 'ch7MetWanshu', 'ch7SistersTalked', 'ch7FoodRested', 'ch7RiceSentOff', 'ch7GateWarned', 'ch7GotScore', 'ch7StoveOpen', 'ch7StoveWood', 'ch7StoveFire', 'ch7StoveDone', 'ch7ShiliuOpen', 'ch7ShiliuLamp', 'ch7ShiliuP1', 'ch7ShiliuP2', 'ch7ShiliuLast', 'ch6SawRoad', 'ch6SawPeakStele', 'ch6PassedGate', 'ch6GateAnswer', 'ch6MetQinghe', 'ch6SawStarTerrace', 'ch6SawArmory', 'ch6SawCommandments', 'ch6FoundRegisterPage', 'ch6SideLamp', 'ch6SideLampDone', 'ch6SideWell', 'ch6WellLeavesDone', 'ch6WellLampLit', 'ch6SongHeard', 'ch6WellOpened', 'ch6QingwuGoesDown', 'ch6BlackfogFollowed', 'ch6MetLuchen', 'ch6SawRitual', 'ch6MetPatrolSenior', 'ch6PatrolLampNoted', 'ch6MetArchiveAttendant', 'ch6MetRegistryDeacon', 'CH07_soul_restored', 'ch6AlchemyLearned', ...CH5_SCRIPT_FLAG_KEYS, ...WORLD_NPC_FLAG_KEYS];
 
-const book = { lines: [...ch1.lines, ...ch2.lines, ...ch3.lines, ...ch4.lines, ...ch5.lines, ...ch6.lines, ...ch7.lines] };
+const book = { lines: [...ch1.lines, ...ch2.lines, ...ch3.lines, ...ch4.lines, ...ch5.lines, ...ch6.lines, ...ch7.lines, ...worldNpcs.lines, ...ch6Alchemy.lines] };
 const KINDS = new Set(['say', 'narr', 'aside']);
 const MARK_TYPES = new Set(['name', 'item', 'key']);
 
@@ -204,7 +215,8 @@ function applyEffects(chain) {
       }
     }
   }
-  syncProgressAccessories(state);
+  const accGranted = syncProgressAccessories(state);
+  if (accGranted.length) holdAccessoryToastForDialogue(combat.toast);
 }
 
 /** 背包打开/读档时按当前剧情 flag 补齐支线配饰（幂等）。 */
@@ -328,19 +340,31 @@ export function playScript(startId, after, opts) {
 function playMergedBucket(bucket) {
   const segs = [];
   const tailClosers = [];
+  const closerIds = new Set();
   for (const item of bucket.items) {
     const raw = collect(item.next);
     const last = raw[raw.length - 1];
     const returnMenuId = last?.choices ? last.id : '';
     const spoken = raw.filter((l) => !l.choices);
     if (!spoken.length) continue;
-    // 死结收尾句（如“那就走吧。雾不会等人。”）若不在最后一段，挪到整段连播末尾统一说一次，一句不丢也不重复插在问答中间
+    // 死结收尾句（如“那就走吧。雾不会等人。”）挪到整段连播末尾统一说一次；按原 line.id 去重，多题共用时只播一次且不颠倒顺序
     if (!returnMenuId && !spoken[spoken.length - 1].next) {
-      tailClosers.unshift(spoken.pop());
+      const closer = spoken.pop();
+      if (closer && (!closer.id || !closerIds.has(closer.id))) {
+        if (closer.id) closerIds.add(closer.id);
+        tailClosers.push(closer);
+      }
     }
     if (spoken.length) segs.push({ item, spoken, returnMenuId });
   }
-  const allSpoken = [...segs.flatMap((s) => s.spoken), ...tailClosers];
+  // 合并连播全程按原 line.id 再统一去重（保留首次出现），保证正文句与收尾句都不重复
+  const seenIds = new Set();
+  const allSpoken = [...segs.flatMap((s) => s.spoken), ...tailClosers].filter((l) => {
+    if (!l?.id) return true;
+    if (seenIds.has(l.id)) return false;
+    seenIds.add(l.id);
+    return true;
+  });
   if (!allSpoken.length) return;
   applyEffects(allSpoken);
   applyBeat(allSpoken, 'start');

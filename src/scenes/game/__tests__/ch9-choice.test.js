@@ -408,13 +408,13 @@ describe('第九程三图 · 主线跨院推进、软门禁、四分支与葫芦
       } else if (r.sub === 'hold') {
         // 次美好守护台词
         const holdLbl = story.choices.find((c) => c.id === 'ch9FinalHold').label;
-        expect(holdLbl).toContain('躲到我身后，这一次换我来护着你');
+        expect(holdLbl).toContain('我替你选一次'); expect(holdLbl).toContain('躲到我身后');
         expect(holdLbl).not.toContain('天快亮了');
         choose('ch9FinalHold');
       } else {
         // 更美好人间灯火台词
-        expect(l2).toContain('天快亮了');
-        expect(l2).toContain('你想要什么样的日子，亲口说给我听');
+        expect(l2).toContain('跟我往山跟前去');
+        expect(l2).toContain('亲口说给我听');
         choose('ch9FinalLetHer');
       }
 

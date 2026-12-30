@@ -3,10 +3,12 @@ import {
   MOBILE_SKILL_BY_POOL_ID,
   getMobileSkillSlots,
   assignSkillToSlot,
+  resetMobileSkillSlots,
   getMobilePotionSlots,
   assignPotionToSlot,
 } from '../mobile/mobileSkillSlots';
 import { POTIONS } from '../stores/combatStore';
+import { isPoolSkillLearned } from '../skills/skillUnlocks';
 
 /**
  * 系统菜单里的「手机摆放位置」设置：
@@ -59,7 +61,7 @@ export default function MobileSlotPicker({ kind, poolId, potId, onChanged }) {
     <div className="paper-keybox paper-mobile-place" aria-label="手机技能摆放位置">
       <div className="paper-place-title">手机技能摆放位置</div>
       <p className="paper-tip">
-        右下大圆钮固定是普攻；环绕弧线前 4 个钮显示当前页技能，最上方第 5 个「切换键」在「技能 1～4」与「技能 5～8」两组间切换。点此把「{defName}」放到技能 1～8 任意位置（已在别的格会自动互换）。
+        右下大圆钮固定是普攻；周围 8 个圆形技能键（1～4 内圈贴近普攻、5～8 外圈）全部同屏常驻：没学会的技能显示暗色「未」占位，学会后自动在默认格点亮。点此把「{defName}」放到技能 1～8 任意位置（已在别的格会自动互换）。
       </p>
       <div className="paper-place-btns paper-place-btns--eight">
         {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
@@ -71,16 +73,30 @@ export default function MobileSlotPicker({ kind, poolId, potId, onChanged }) {
               className={`paper-place-btn${on ? ' is-on' : ''}`}
               onClick={() => {
                 assignSkillToSlot(i, poolId);
-                setNote(`已把「${defName}」放到手机「技能 ${i + 1}」位置${i >= 4 ? '（切到第 2 页可见）' : ''}。`);
+                setNote(`已把「${defName}」放到手机「技能 ${i + 1}」位置（已即时生效）。`);
                 setTick((t) => t + 1);
                 onChanged?.();
               }}
             >
               <b>技能 {i + 1}</b>
-              <small>{MOBILE_SKILL_BY_POOL_ID[slots[i]]?.name || ''}{on ? ' · 已在此' : ''}</small>
+              <small>{MOBILE_SKILL_BY_POOL_ID[slots[i]]?.name || ''}{on ? '·在此' : (isPoolSkillLearned(slots[i]) ? '' : '·未学')}</small>
             </button>
           );
         })}
+      </div>
+      <div className="paper-key-actions" style={{ marginTop: 8 }}>
+        <button
+          type="button"
+          className="paper-btn"
+          onClick={() => {
+            resetMobileSkillSlots();
+            setNote('已恢复默认技能摆放（技能 1 起依次为：崩击、回旋斩、武来、术法一、四门内功）。');
+            setTick((t) => t + 1);
+            onChanged?.();
+          }}
+        >
+          恢复默认摆放
+        </button>
       </div>
       {note && <p className="paper-bindnote">{note}</p>}
     </div>

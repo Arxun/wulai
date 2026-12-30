@@ -1,6 +1,7 @@
 import { publicUrl } from '../../../../lib/publicUrl';
 import { chapterViewForFrame } from '../../story/castViewFrame';
 import { DynamicCastStand } from '../../story/CastStands';
+import DaozhiTeleportStand from '../../story/DaozhiTeleportStand';
 
 const WAN = publicUrl('/portraits/wanning/wanning-stand.png');
 const QING = publicUrl('/portraits/qingwu/qingwu-stand.png');
@@ -17,7 +18,7 @@ export default function Ch4Cast() {
         const v = chapterViewForFrame(t);
         return v?.envoy && v?.envoyPose ? v.envoyPose : null;
       }} />
-      <DynamicCastStand url={DAZHI} height={1.78} getPose={(t) => chapterViewForFrame(t)?.daozhiPose || null} />
+      <DaozhiTeleportStand url={DAZHI} height={1.78} getPose={(t) => chapterViewForFrame(t)?.daozhiPose || null} />
     </group>
   );
 }

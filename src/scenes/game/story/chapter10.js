@@ -16,10 +16,12 @@ import { combat, world } from '../stores/combatStore';
 import { peekPlayerState } from '../stores/gameSession';
 import { registerCh10Module } from './ch10Bridge';
 import { ch10Rt, ch10ApplyStage, ch10ResetStage } from './ch10RuntimeData';
+import { ch8Snapshot } from './ch8Bridge';
 import {
   CH10_STR_KEYS, CH10_BOOL_KEYS, CH10_NUM_KEYS, CH10_ALL_KEYS,
 } from './ch10SaveKeys';
 import { ENDING_META, buildCh10Lines, buildCh10CgSlides, buildOpeningGroups, buildRouteGroups } from './chapter10Data';
+import { takeRelic } from './relics';
 import { PRESENT_CG_FILES } from './cgManifest';
 import { startCutscene, skipCutscene, cutscene } from './cutsceneStore';
 import { CUTSCENES, cutsceneReady } from './cutscenes';
@@ -35,7 +37,7 @@ const FACES = {
   wanshu: { id: 'ch10_wanshu', name: '晚姝', portrait: publicUrl('/portraits/wanshu/wanshu.jpg') },
   baien: { id: 'ch10_baien', name: '仙使 · 白岑', portrait: publicUrl('/portraits/envoy/envoy.jpg') },
   envoy: { id: 'ch10_envoy', name: '仙界', portrait: '' },
-  zhou: { id: 'ch10_zhou', name: '周伯', portrait: publicUrl('/portraits/zhou/zhou.jpg') },
+  zhou: { id: 'ch10_zhou', name: '老村长周伯', portrait: publicUrl('/portraits/villager/elder.jpg') },
   xiaoman: { id: 'ch10_xiaoman', name: '小满', portrait: publicUrl('/portraits/xiaoman/xiaoman.jpg') },
   shan: { id: 'ch10_shan', name: '山', portrait: '' },
   wanningLost: { id: 'ch10_wanning', name: '晚宁', portrait: publicUrl('/portraits/wanning/wanning-lost.jpg') },
@@ -104,6 +106,7 @@ export function readCh10Context() {
     choiceVia: ['chosen', 'lost1', 'lost2'].includes(choiceVia) ? choiceVia : 'chosen',
     earringHeld,
     pact: Boolean(chapter.CH05_pact),
+    mazeSecret: Boolean(ch8Snapshot()?.mazeSecretDone),
     score: Boolean(chapter.ch7GotScore || chapter.CH07_got_score),
     riceSent: Boolean(chapter.ch7RiceSentOff || chapter.CH07_rice_sent_off),
     letter: Boolean(chapter.letter && chapter.letterPut !== 'gone' && chapter.letter !== false) || Boolean(chapter.CH01_letter),
@@ -149,7 +152,7 @@ function applyGroupFx(fx) {
 }
 
 function buildFullQueue(routeKey, ctx) {
-  const gOpen = buildOpeningGroups(ctx).map((g) => ({ ...g, kind: g.kind || 'talk' }));
+  const gOpen = buildOpeningGroups({ ...ctx, routeKey }).map((g) => ({ ...g, kind: g.kind || 'talk' }));
   const gRoute = buildRouteGroups(routeKey, ctx).map((g) => ({ ...g, kind: g.kind || 'talk' }));
   return [...gOpen, ...gRoute];
 }
@@ -380,10 +383,14 @@ function wrapAnglePi(a) {
 }
 
 function rolePosOnMap(role, st, mid) {
-  const fxPos = st?.fx?.pos?.[role];
-  if (fxPos && (!fxPos[2] || fxPos[2] === mid)) return { x: fxPos[0], z: fxPos[1] };
+  const fxPosMap = st?.fx?.pos;
+  if (fxPosMap && role in fxPosMap) {
+    const fxPos = fxPosMap[role];
+    if (fxPos === null) return null;
+    if (Array.isArray(fxPos) && (!fxPos[2] || fxPos[2] === mid)) return { x: fxPos[0], z: fxPos[1] };
+  }
   const p = ch10Rt.positions[role];
-  if (p && p.map === mid) return { x: p.tx ?? p.x, z: p.tz ?? p.z };
+  if (p && !p.hidden && p.map === mid) return { x: p.tx ?? p.x, z: p.tz ?? p.z };
   return null;
 }
 
@@ -393,7 +400,7 @@ export function ch10StageFocus(st, mid = getMapId()) {
   const speakerRoles = st?.lines?.length
     ? new Set(st.lines.map((l) => l.who).filter((w) => w && w !== 'narr' && w !== 'xiaowu'))
     : new Set();
-  const fxEntries = Object.entries(st?.fx?.pos || {}).filter(([r, arr]) => r !== 'xiaowu' && (!arr[2] || arr[2] === mid));
+  const fxEntries = Object.entries(st?.fx?.pos || {}).filter(([r, arr]) => r !== 'xiaowu' && Array.isArray(arr) && (!arr[2] || arr[2] === mid));
   const fxSpeakers = fxEntries.filter(([r]) => speakerRoles.has(r)).map(([, a]) => ({ x: a[0], z: a[1] }));
   // 古约主碑亮起段（well 图 ancientSteleGlow > 0 或 target > 0.5）把古约主碑纳入焦点，确保金字古碑在镜头内
   if (mid === 'ch10-well' && ((st?.fx?.ancientSteleGlow ?? 0) > 0 || ch10Rt.ancientSteleTarget > 0.5)) {
@@ -754,9 +761,15 @@ function beginStepContent(st) {
   playLines(buildCh10Lines(lines, FACES), finishGroup);
 }
 
+/** 针在结局 2（e2_1）与结局 4（e4_1）已演出递还青芜：收走背包 needle，避免文本已还、背包仍留。幂等。 */
+function consumeReturnedNeedle() {
+  takeRelic('needle');
+}
+
 function completeCurrentStep() {
   const st = ch10State.activeStep;
   if (!st) return;
+  if (st.cp === 'e2_1' || st.cp === 'e4_1') consumeReturnedNeedle();
   ch10State.activeStep = null;
   ch10State.light = null;
   applyFlags(st.doneFlags);
@@ -822,6 +835,7 @@ export function skipToEndingSettlement() {
     guard += 1;
     const st = ch10State.queue[ch10State.idx];
     applyFlags(st.doneFlags);
+    if (st.cp === 'e2_1' || st.cp === 'e4_1') consumeReturnedNeedle();
     if (st.phaseAfter) {
       if (st.phaseAfter.end4Phase !== undefined) chapter.CH10_ending4_phase = st.phaseAfter.end4Phase;
       applyGroupFx(st.phaseAfter.fx);
@@ -855,11 +869,18 @@ export function readUnlockedEndings() {
 /** QA/试玩跳组：直接定位到指定 cp 段落开始演出（自动带 routeOverride，并补齐前段站位与舞台参数到目标值）。 */
 export function jumpCh10QaCp(cp, routeOverride = '') {
   const routeKey = ENDING_META[routeOverride] ? routeOverride : (ch10State.routeKey || 'ending4');
+  if (routeKey === 'ending2' || routeKey === 'ending4') consumeReturnedNeedle();
   ch10State.routeKey = routeKey;
   const ctx = { ...readCh10Context(), routeKey };
   const all = buildFullQueue(routeKey, ctx);
   const idx = all.findIndex((g) => g.cp === cp);
   if (idx < 0) return false;
+  // 若从「还针」之后的检查点继续：针已交予青芜
+  const needleCp = routeKey === 'ending2' ? 'e2_1' : routeKey === 'ending4' ? 'e4_1' : null;
+  if (needleCp) {
+    const ni = all.findIndex((g) => g.cp === needleCp);
+    if (ni >= 0 && idx > ni) consumeReturnedNeedle();
+  }
   ch10ResetStage();
   ch10ResetFlagsOnlyKeepOpening();
   applyBaselineForActiveRoute(routeKey);
@@ -880,6 +901,7 @@ function ch10MoveRoleLocal(role, x, z, map) {
   const p = ch10Rt.positions[role];
   if (!p) return;
   p.map = map || p.map;
+  p.hidden = false;
   p.tx = x; p.tz = z; p.x = x; p.z = z;
 }
 
@@ -1026,7 +1048,7 @@ export function ch10Spots() {
   if (ch10State.drill || readUrlRouteAny()) {
     list.push({ id: 'ch10DrillEnding4Love', label: '【试玩】直接测结局四姐妹相认与晚宁小武定情', x: 0, z: 12, reach: 60, priority: 9 });
     list.push({ id: 'ch10DrillEnding3Betray', label: '【试玩】直接测结局三被骗幻灭四拍', x: 0, z: 12, reach: 60, priority: 9 });
-    list.push({ id: 'ch10DrillSkipToEnd', label: '【试玩】跳过全部剩余演出直达本结局结算（测补旗标）', x: 0, z: 12, reach: 60, priority: 9 });
+    list.push({ id: 'ch10DrillSkipToEnd', label: '【试玩】跳过演出，直看结局', x: 0, z: 12, reach: 60, priority: 9 });
     list.push({ id: 'ch10DrillRestart', label: '【试玩】重开本结局从头看', x: 0, z: 12, reach: 60, priority: 9 });
   }
   return list;

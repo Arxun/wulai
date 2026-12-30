@@ -3,6 +3,10 @@
  * 背包里单独一页。没发到手上之前不出现。
  */
 
+import { combat } from '../stores/combatStore';
+import { showSkillLearnToast } from '../ui/skillLearnToastStore';
+import { SKILL_RELIC_LEARN_META } from '../ui/skillLearnCatalog';
+
 const counts = {};
 
 export const RELICS = {
@@ -13,8 +17,8 @@ export const RELICS = {
     chapter: '第一程',
     icon: 'M7 6h12l6 6v14H7V6zm11 .8V12h5.2',
     plate: '/props/ui/prop-letter-ning.png',
-    hint: '封皮上只有一个宁',
-    desc: '晚姝塞进灶缝的留信。说被观里留下核旧库档，叮嘱晚宁守好店和灯，若有人提起帖上写的名字莫要替谁应承。',
+    hint: '封皮一个「宁」字，托脚夫捎回',
+    desc: '晚姝到天都观交帖后被留下核档，托下山送灯米的脚夫捎回半山居、悄悄塞进灶缝的一封信，没来得及当面交给晚宁。信里叮嘱晚宁守好店和灯，若有人提起帖上写的名字莫要替谁应承。',
   },
   earring: {
     id: 'earring',
@@ -23,8 +27,8 @@ export const RELICS = {
     chapter: '第一程',
     icon: 'M11 7c7 0 11 4 11 9s-4 9-11 9',
     plate: '/props/ui/prop-earring.png',
-    hint: '晚宁自己收着一只',
-    desc: '一对完整的素银耳环。一只由晚宁随身保管，另一只留在半山居木匣里，是姐姐的。两只都是完整的，没有进过这只背包。',
+    hint: '晚宁戴一只，姐姐那只留木匣',
+    desc: '一对银耳环，晚宁随身戴着一只，姐姐那只留在半山居木匣里。两只都是完整的，小武未曾取走其中任何一只。',
   },
   plantain: {
     id: 'plantain',
@@ -75,6 +79,7 @@ export const RELICS = {
     plate: '/props/ui/prop-gleam.png',
     hint: '旧客散掉时留下的',
     desc: '执念了结之后留在石阶上的一道淡光。人已经不在了。',
+    keepsake: '纪念信物 · 旧客执念散去后留在石阶上的一痕暖光，收作纪念，不可装备。',
   },
   gourd: {
     id: 'gourd',
@@ -88,23 +93,24 @@ export const RELICS = {
   },
   creed: {
     id: 'creed',
-    name: '武来口诀',
+    name: '未名拳理口诀',
     color: '#9aa4ae',
     chapter: '第二程',
     icon: 'M10 4h12v24H10V4zm2 6h8v2h-8V10zm0 5h8v2h-8v-2z',
     plate: '/props/ui/prop-creed.png',
-    hint: '古松下得来的未名心法口诀',
-    desc: '谢孤鸿五十年琢磨出的外家心法口诀，传给小武时尚未命名。后来小武在请山台悟得此招，以己之名唤作“武来”。真正向山开口是另一回事：山听得见，不一定应；若应了，会从你身上拿走一样东西。',
+    hint: '古松下得来的未名拳理口诀',
+    desc: '谢孤鸿五十年琢磨出的外家拳理口诀，传给小武时还没有名字，小武只先默记在心。真正向山开口是另一回事：山听得见，不一定应；若应了，会从你身上拿走一样东西。',
   },
   wulaiManual: {
     id: 'wulaiManual',
-    name: '武来秘籍',
+    name: '拳理手抄册',
     color: '#c7b48c',
     chapter: '第二程',
     icon: 'M6 4h14l4 4v16H6V4zm2 4v14h12V9h-3V6H8zm2 5h8v2h-8v-2zm0 4h8v2h-8v-2z',
     plate: '/props/ui/prop-creed.png',
-    hint: '古松下得来的手抄心法旧册子',
-    desc: '谢孤鸿这五十年亲手记的旧册子，纸页发黄，写着他琢磨的心法口诀和走劲图。传给小武时还没有名字——后来小武把它练成了属于自己的“武来”。光看册子使不出来，真悟了才用得上。',
+    hint: '封皮无字的旧手抄册',
+    desc: '谢孤鸿所传外家拳理手抄，封皮无字，小武尚未给它起名。纸页发黄，写着他五十年记下的口诀和走劲图。光看册子使不出来，真练进心里才用得上。',
+    keepsake: '心法底本 · 谢孤鸿手抄五十年的心法旧册，封皮无字，留作底本纪念。招式靠自悟、不靠翻书施放。',
   },
   hunger: {
     id: 'hunger',
@@ -115,10 +121,12 @@ export const RELICS = {
     plate: '/props/ui/prop-hunger.png',
     hint: '心里缺了一块的人，拿笑和酒往前走',
     desc: '谢孤鸿所讲的“魂饥”：大难过后心里像缺了一块，留着长久的空与隐痛。有人被它拖垮，有人像谢孤鸿这样拿笑和酒硬扛——酒不治病，只是让人有力气接着往前走。',
+    keepsake: '见闻纪念 · 谢孤鸿讲的「魂饥」道理记在这里，留作此程纪念，不可装备。',
   },
   skillWhirl: {
     id: 'skillWhirl',
     name: '《回旋剑诀》',
+    plate: '/props/ui/prop-book-whirl.png',
     color: '#f0b44c',
     chapter: '第二程',
     icon: 'M16 6a10 10 0 1 1-7 3M16 3v6h-6',
@@ -128,6 +136,7 @@ export const RELICS = {
   skillBeng: {
     id: 'skillBeng',
     name: '《崩山诀》',
+    plate: '/props/ui/prop-book-beng.png',
     color: '#e0a24a',
     chapter: '第一程',
     icon: 'M6 4h14l4 4v16H6V4zm2 4v14h12V9h-3V6H8zm2 5h8v2h-8v-2zm0 4h8v2h-8v-2z',
@@ -137,6 +146,7 @@ export const RELICS = {
   skillJuqi: {
     id: 'skillJuqi',
     name: '《聚气归元诀》',
+    plate: '/props/ui/prop-book-juqi.png',
     color: '#7fc4e8',
     chapter: '第四程',
     icon: 'M6 4h14l4 4v16H6V4zm2 4v14h12V9h-3V6H8zm2 5h8v2h-8v-2zm0 4h8v2h-8v-2z',
@@ -146,15 +156,17 @@ export const RELICS = {
   skillYinxing: {
     id: 'skillYinxing',
     name: '《引星诀残页》',
+    plate: '/props/ui/prop-book-yinxing.png',
     color: '#d96b4b',
     chapter: '第五程',
     icon: 'M16 3l5 10h-4l4 15-12-11h5l-2-14z',
     hint: '谢孤鸿夹在旧册夹层里的薄纸',
-    desc: '画着星轨的一张薄纸，背面写着接引星力的法门。已参悟：术法「陨石天降」（6）习得。此招威力极猛，每次施展须烧掉一枚「陨星令」；陨星令可用陨星残铁 ×2 在材料页合成（背包合成上限 10 枚，特殊赠礼最多可到全局最大 15 枚）。',
+    desc: '观星台古星图石盘所载的引星古法——五十年前坠星封盘后留下的引火秘术。已自行参悟：术法「陨石天降」（6）习得。此招太耗费功力，一生只可用 10 次；每次施展消耗 1 枚「陨星令」（可用陨星残铁 ×2 在材料页合成），冷却 60 秒，每次施展都会提示还能施展的次数。',
   },
   skillLie: {
     id: 'skillLie',
     name: '《裂天剑诀》',
+    plate: '/props/ui/prop-book-lie.png',
     color: '#e8c56a',
     chapter: '第七程',
     icon: 'M6 4h14l4 4v16H6V4zm2 4v14h12V9h-3V6H8l8 8-2 2-6-6z',
@@ -164,6 +176,7 @@ export const RELICS = {
   skillShuang: {
     id: 'skillShuang',
     name: '《霜岚双诀》',
+    plate: '/props/ui/prop-book-shuang.png',
     color: '#9fdcf2',
     chapter: '第八程',
     icon: 'M7 5l6 22M25 5l-6 22M5 12l9 6M27 12l-9 6',
@@ -173,6 +186,7 @@ export const RELICS = {
   skillRuijin: {
     id: 'skillRuijin',
     name: '《锐金劲要诀》',
+    plate: '/props/ui/prop-book-ruijin.png',
     color: '#f2a15c',
     chapter: '第六程',
     icon: 'M6 4h14l4 4v16H6V4zm2 4v14h12V9h-3V6H8zm2 5h8v2h-8v-2zm0 4h8v2h-8v-2z',
@@ -196,8 +210,8 @@ export const RELICS = {
     chapter: '第三程',
     icon: 'M8 6h16v20H8V6zm3 11l5-5 5 5v2H11v-2z',
     plate: '/props/ui/prop-jade-slip.png',
-    hint: '记下山体的裂损',
-    desc: '符印碎开时落下的薄玉。上面是山体裂开的纹，和几个磨掉的旧字。和耳环不是同一套花纹。',
+    hint: '小武收着的山纹薄玉',
+    desc: '仙使散符、符印碎开时落下的薄玉，由小武拾起来收在身上。上面是山体裂开的纹，和几个磨掉的旧字，和银耳环不是同一套花纹。',
   },
   oldSewingKit: {
     id: 'oldSewingKit',
@@ -205,17 +219,21 @@ export const RELICS = {
     color: '#6f7f96',
     chapter: '第三程',
     icon: 'M6 11h20v12H6V11zm3 4h14v2H9v-2zm2 4h10v2H11v-2z',
+    plate: '/props/ui/prop-sewing-kit.png',
     hint: '蓝染布缝的小包',
     desc: '阿桑塞来的旧针线包。几根针、一卷粗线，还有她替青芜收着的念想。',
+    keepsake: '纪念信物 · 阿桑送的旧针线包留作念想（另有同源的随身针线配饰可穿戴，互不影响）。',
   },
   rubbing: {
     id: 'rubbing',
     name: '残碑拓片',
+    plate: '/props/ui/prop-rubbing.png',
     color: '#9a8f7c',
     chapter: '第四程',
     icon: 'M8 5h16v22H8V5zm3 4h10v2H11V9zm0 5h10v2H11v-2zm0 5h7v2h-7v-2z',
     hint: '两句拼在一起',
     desc: '断碑岭上拓下来的两句。山不救人。山只记人。没有解释。',
+    keepsake: '拓片纪念 · 断碑上拓下的两句话收在包里作凭据，留作纪念，不可装备。',
   },
   mark: {
     id: 'mark',
@@ -226,6 +244,7 @@ export const RELICS = {
     plate: '/props/ui/prop-mountain-mark.png',
     hint: '山记住了这道声音',
     desc: '向山开口之后留在身上的印。不是能握在手里的兵器。',
+    keepsake: '山应纪念 · 向山开口后山留在身上的印，非兵非甲，只作此程纪念。',
   },
   // 赎岁契不是小武背包里的普通道具：它进入晚宁魂魄，由剧情状态/flag 记录，
   // 第八程只影响她的一次本能停顿；不列入 RELIC_ORDER，不占背包。
@@ -236,8 +255,8 @@ export const RELICS = {
     chapter: '第六程',
     icon: 'M8 5h11l6 6v16H8V5zM17 6v6h6',
     plate: '/props/ui/prop-page.png',
-    hint: '有一个名字被涂过',
-    desc: '名册上撕下的一页。字迹被人改过。',
+    hint: '纸槽暗格里藏着的一角名册副页',
+    desc: '晚姝当年从名册副页撕下一角、藏在纸槽暗格的纸页，上面「晚宁」被浓墨划去、旁边覆写「晚姝」。这一角在纸槽暗格，另一角还在晚姝手中。',
   },
   score: {
     id: 'score',
@@ -248,6 +267,7 @@ export const RELICS = {
     plate: '/props/ui/prop-gate-score.png',
     hint: '晚姝从前哄小孩的调子',
     desc: '一张压着折痕的旧谱。上面没有阵纹，也不是能关门的封印；只是晚姝从前哄晚宁睡觉时哼的那支调子。门隙靠活着的守门者撑着，不靠这支歌。',
+    keepsake: '调谱纪念 · 晚姝哄晚宁睡过的旧调子，不是符纹也不是封印，留作纪念。',
   },
   roster: {
     id: 'roster',
@@ -257,37 +277,8 @@ export const RELICS = {
     icon: 'M7 5h13v22H7V5zm13 3h5v16h-5',
     plate: '/props/ui/prop-altered-roster.png',
     hint: '页边压着一枚私印',
-    desc: '名册被人改过。原来的名字看不清了。',
-  },
-  blade: {
-    id: 'blade',
-    name: '偏开的剑刃',
-    color: '#b7c4ce',
-    chapter: '第八程',
-    icon: 'M8 25L22 6h3L12 25H8z',
-    plate: '/props/ui/prop-blade.png',
-    hint: '最后一刻没有刺中',
-    desc: '偏开的一剑。刃上没有留下血。',
-  },
-  luBond: {
-    id: 'luBond',
-    name: '陆沉契',
-    color: '#8a9a88',
-    chapter: '第九程',
-    icon: 'M8 8h16v16H8V8zm4 5h8v2h-3v6h-2v-6h-3v-2z',
-    plate: '/props/ui/prop-lu-bond.png',
-    hint: '写着秩序两个字',
-    desc: '一张还没签下去的契。纸边压着一枚旧印。',
-  },
-  moBond: {
-    id: 'moBond',
-    name: '魔界契',
-    color: '#8a6670',
-    chapter: '第九程',
-    icon: 'M16 5l10 11-10 11L6 16 16 5z',
-    plate: '/props/ui/prop-mo-bond.png',
-    hint: '写着破封两个字',
-    desc: '另一张还没签下去的契。纸是热的。',
+    desc: '名册副页的一角：『本轮祭名：晚宁』被浓墨重重划去，旁边覆写着『晚姝』二字，墨色旁压着一枚私印。',
+    keepsake: '名册纪念 · 姐妹对质后交来的涂改名册一角，留作查清旧账的纪念。',
   },
   mistPack: {
     id: 'mistPack',
@@ -311,21 +302,24 @@ export const RELICS = {
   },
   dreamLamp: {
     id: 'dreamLamp',
-    name: '旧梦灯',
+    name: '掌灯婆婆的旧梦灯',
     color: '#f0cf8a',
     chapter: '第五程',
     icon: 'M12 3h8l3 4v12l-3 5h-8l-3-5V7l3-4zm0 4l-1.5 2v9l1.5 2h8l1.5-2V9L20 7h-8zm3 2h2v9h-2V9zM11 28h10v2H11v-2z',
+    plate: '/props/ui/prop-old-lamp.png',
     hint: '旧梦灯摊借出的那盏灯，后来添了根不灭灯芯',
     desc: '照不得路，也打不了妖怪。天黑的时候点着，能照见一段你还记得的暖。灯罩上贴着几片褪色的纸花。',
   },
   soulPill: {
     id: 'soulPill',
     name: '固魂丹',
+    plate: '/props/ui/prop-soul-pill.png',
     color: '#9ec4b2',
     chapter: '第五程',
     icon: 'M10 3h12v4H10V3zm-2 6h16a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V12a3 3 0 0 1 3-3zm5 5v3h-3v3h3v3h2v-3h3v-3h-3v-3h-2z',
     hint: '道人私配的固魂药，只固不补',
-    desc: '青瓷小瓶里还剩两粒。已服过一粒：药力把撕裂心口的剧痛压了下去、箍住剩下的半条魂，能正常赶路动手。但它补不回被山收走的那半条，进了阴气重的地方药劲还会发薄。',
+    desc: '道人赠的固魂丹，只固不补，压不住半魂离体却能把魂火箍住。已服过一粒压住心口剧痛，瓶里余药须到聚魂雾滩引魂时一并化开收束，不可沿路乱服。',
+    keepsake: '药瓶随身保管 · 已服一粒止痛稳魂，余药由剧情保管，到后续半魂归位时断药收瓶，无需自行服用。',
   },
 };
 
@@ -349,9 +343,6 @@ export const RELIC_ORDER = [
   'page',
   'score',
   'roster',
-  'blade',
-  'luBond',
-  'moBond',
   'mistPack',
   'steleHalf',
   'dreamLamp',
@@ -382,6 +373,9 @@ export function giveRelic(id) {
   }
   if (counts[id]) return false;
   counts[id] = 1;
+  // 首次获得武功/内功/术法秘籍时弹出专属鎏金「武学习得」横幅（比普通拾取 toast 更醒目）
+  const skMeta = SKILL_RELIC_LEARN_META[id];
+  if (skMeta) showSkillLearnToast({ ...skMeta, title: '武 学 习 得' });
   return true;
 }
 
@@ -429,14 +423,9 @@ export const MATS = {
   coin: { id: 'coin', name: '旧铜钱', color: '#a88448', icon: 'M16 6a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 6v8', plate: '/props/ui/prop-coin.png', hint: '锈成褐色', desc: '山道上捡来的旧铜钱。人间小摊还认它；云海夜市只问等价之物，不收这种旧钱，也买不到岁。' },
   water: { id: 'water', name: '清水', color: '#7f989c', icon: 'M16 6c6 8 8 12 8 16a8 8 0 0 1-16 0c0-4 2-8 8-16z', plate: '/props/ui/prop-water.png', hint: '冷泉里舀的', desc: '凉。和湿苔一起，能煮清苔水。' },
   mossWater: { id: 'mossWater', name: '清苔水', color: '#8aaf78', icon: 'M10 8h12l2 6H8l2-6zm1 8h10v8H11v-8z', plate: '/props/ui/prop-moss-water.png', hint: '湿苔煮出来的', desc: '喝下去回一点血，并把苔腥造成的迟滞散掉。' },
-  vine: { id: 'vine', name: '枯雾藤', color: '#5c6848', icon: 'M8 24c6-4 8-10 8-16M24 24c-6-4-8-10-8-16', plate: '/props/ui/prop-vine.png', hint: '雾缠枝上斩下来的', desc: '干了还带着雾气。能缚，能垫。' },
-  core: { id: 'core', name: '木芯', color: '#8a6244', icon: 'M12 6h8v20h-8V6z', plate: '/props/ui/prop-wood-core.png', hint: '藤心里的一段', desc: '还没朽透。修东西用得上。' },
-  shell: { id: 'shell', name: '朽木壳', color: '#6a5344', icon: 'M8 12h16l-2 12H10L8 12z', plate: '/props/ui/prop-shell.png', hint: '夜行蠹的背壳', desc: '一捏就碎。空的。' },
   phosphor: { id: 'phosphor', name: '磷粉', color: '#d2c49a', icon: 'M16 8l2 6 6 2-6 2-2 6-2-6-6-2 6-2 2-6z', plate: '/props/ui/prop-phosphor.png', hint: '壳缝里抖出来的', desc: '暗处会亮一点。没有驱雾散时，撒开也能把雾压一会儿。' },
-  straw: { id: 'straw', name: '破蓑衣碎片', color: '#a88452', icon: 'M8 20c4-10 12-10 16 0', plate: '/props/ui/prop-straw.png', hint: '松风残魂披着的', desc: '一缕旧蓑。不成件。' },
-  ash: { id: 'ash', name: '残魂灵屑', color: '#c8c4bc', icon: 'M10 18h12M12 22h8M14 14h4', plate: '/props/ui/prop-ash.png', hint: '散掉时落下的', desc: '捏不住，过一会儿就淡。先收着。' },
   meteorIron: { id: 'meteorIron', name: '陨星残铁', color: '#b07a5c', icon: 'M7 11l7-6 10 3 2 10-9 9-10-4zM13 12l4 3-2 5', hint: '打小怪掉的天外暗铁', desc: '各路小怪身上都能掉出来的一点暗红铁屑，黄山步道掉得最勤。集齐 2 枚就能在材料页炼成 1 枚「陨星令」。' },
-  meteorToken: { id: 'meteorToken', name: '陨星令', color: '#e2573f', cap: 15, icon: 'M16 2l8 7-3 20H11L8 9zM13 11l3 7 3-7', hint: '释放陨石天降用的符令（背包上限 10）', desc: '引星时替肉身承接星力的铁符。每放一次「陨石天降」（6 号术法）烧掉 1 枚。日常合成最多随身携带 10 枚；特殊赠礼可突破背包线，最多到 15 枚（全局游戏最大上限 15）。用陨星残铁 ×2 可在材料页合成 1 枚。' },
+  meteorToken: { id: 'meteorToken', name: '陨星令', color: '#e2573f', cap: 15, icon: 'M16 2l8 7-3 20H11L8 9zM13 11l3 7 3-7', hint: '释放陨石天降用的符令（背包上限 10）', desc: '引星时替肉身承接星力的铁符。每施展一次「陨石天降」烧掉 1 枚（此法一生限用 10 次，令牌只是引星媒介）。日常最多随身携带 10 枚，用陨星残铁 ×2 可在材料页合成 1 枚。' },
 };
 
 /** 背包常规合成携带上限（材料页合成最多合到 10 枚）。 */
@@ -509,14 +498,98 @@ export const RECIPES = [
   { id: 'ration', name: '干粮', detail: '旧布片 + 半片干粮。包好放进背包', mats: { cloth: 1, halfRation: 1 }, out: 'packedRation' },
   { id: 'mp-dew', name: '清心露', detail: '松针 + 清水。煮一小瓶回蓝药，放进背包', mats: { pineNeedle: 1, water: 1 }, potion: 'mp' },
   { id: 'meteor-token', name: '陨星令', detail: '陨星残铁 ×2（背包合成上限 10 枚）', mats: { meteorIron: METEOR_IRON_COST }, out: 'meteorToken', outCap: METEOR_TOKEN_BAG_CAP },
+  // 第 6 章主线茶寮老道秘方：需习得 ch6AlchemyLearned 后才在背包配方区展示并可合成（消耗丹药栏 potsCost）
+  { id: 'alch-hp-mid', name: '炼 · 凝元丹', detail: '秘方：回血丹 ×3 去芜存菁，浓缩炼成凝元丹 ×1（回 180 血）', potsCost: { hp: 3 }, potion: 'hpMid', requiresAlchemy: true },
+  { id: 'alch-mid-big', name: '炼 · 还魂丹', detail: '秘方：凝元丹 ×2 文火提纯，炼成还魂丹 ×1（回 420 血）', potsCost: { hpMid: 2 }, potion: 'hpBig', requiresAlchemy: true },
+  { id: 'alch-mp-big', name: '炼 · 凝神露', detail: '秘方：清心露 ×2 隔水蒸浓，收得凝神露 ×1（回 90 蓝）', potsCost: { mp: 2 }, potion: 'mpBig', requiresAlchemy: true },
 ];
 
+/** 前两章专属场景/口粮配方：驱雾散（2 条配方）、清苔水、干粮 —— 第 3 章起自动从材料页隐藏（玩家自行探索，不塞过期配方占屏） */
+export const EARLY_STAGE_ONLY_RECIPES = Object.freeze(['mist-herb', 'mist-mite', 'moss-water', 'ration']);
+
+/** 前两章地图（半山居、门前山道雨道两岔、松间石阶）；不见村 bujian 起为第 3 章 */
+const EARLY_STAGE_MAPS = new Set(['banshan', 'yudao', 'yudao-east', 'yudao-west', 'songjie']);
+
+/** 判断当前是否处于前两章阶段（当前在前两章地图即视为前两章；否则要求进度旗标也还没越过第 2 章） */
+export function isEarlyRecipeStage(ch = {}, mapId = '') {
+  if (mapId) return EARLY_STAGE_MAPS.has(mapId);
+  if (ch?.where) return EARLY_STAGE_MAPS.has(ch.where);
+  // mapId 与 chapter.where 都缺失时的兜底：按前两章进度旗标推断
+  const met3Plus = Boolean(
+    ch?.metQing || ch?.metDoor || (ch?.seals || 0) > 0 || ch?.askFront || ch?.askHeard || ch?.askDown || ch?.climbed ||
+    ch?.CH05_found_market || ch?.CH05_escort_met || ch?.ch6SawRoad || ch?.ch6PassedGate || ch?.ch7Entered || ch?.ch7MetWanshu ||
+    ch?.CH09_returned_to_guan || ch?.CH10_checkpoint_id
+  );
+  return !met3Plus;
+}
+
+/**
+ * 背包材料页「可合成配方」列表统一过滤：
+ * - 陨星令走下方专属合成卡，不在通用列表重复（与原逻辑一致）；
+ * - 未学秘方不显示秘方配方；
+ * - 第 3 章起不再显示前两章专属的驱雾散/清苔水/干粮（但保留后期仍需的清心露作为秘方原料与丹药使用）。
+ */
+/** 陨石天降：一生最多施展次数（全局终身硬上限，随 chapter.qflags 持久化入档，读档不重置） */
+export const METEOR_LIFE_LIMIT = 10;
+
+let _meteorQflagsGetter = null;
+/** 注入 chapter.qflags 读取器（闭包实时读 chapter.qflags，读档替换对象后依然指向新对象） */
+export function bindMeteorQflags(fn) { _meteorQflagsGetter = typeof fn === 'function' ? fn : null; }
+
+export function getMeteorLifeUsed() {
+  const qf = _meteorQflagsGetter ? _meteorQflagsGetter() : null;
+  if (!qf) return 0;
+  const n = Number(qf.meteorLifeUsed || 0);
+  return Number.isFinite(n) && n > 0 ? Math.min(METEOR_LIFE_LIMIT, Math.floor(n)) : 0;
+}
+
+/** 剩余还能施展次数（未绑定存档上下文的纯测试默认视为满额） */
+export function getMeteorLifeLeft() {
+  if (!_meteorQflagsGetter) return METEOR_LIFE_LIMIT;
+  return Math.max(0, METEOR_LIFE_LIMIT - getMeteorLifeUsed());
+}
+
+/** 成功施展一次扣 1 次（返回是否扣成功） */
+export function consumeMeteorLifeUse() {
+  const qf = _meteorQflagsGetter ? _meteorQflagsGetter() : null;
+  if (!qf) return true;
+  const cur = getMeteorLifeUsed();
+  if (cur >= METEOR_LIFE_LIMIT) return false;
+  qf.meteorLifeUsed = cur + 1;
+  return true;
+}
+
+/** 特效异常失败退还一次（与 refundCost 同步，绝不白扣一生次数） */
+export function refundMeteorLifeUse() {
+  const qf = _meteorQflagsGetter ? _meteorQflagsGetter() : null;
+  if (!qf) return;
+  const cur = getMeteorLifeUsed();
+  if (cur > 0) qf.meteorLifeUsed = cur - 1;
+}
+
+export function visibleBagRecipes(ch = {}, mapId = '') {
+  const early = isEarlyRecipeStage(ch, mapId);
+  return RECIPES.filter((r) =>
+    r.id !== 'meteor-token' &&
+    (!r.requiresAlchemy || isAlchemyUnlocked()) &&
+    (early || !EARLY_STAGE_ONLY_RECIPES.includes(r.id))
+  );
+}
+
+let _alchemyUnlockGetter = null;
+export function bindAlchemyUnlock(fn) { _alchemyUnlockGetter = typeof fn === 'function' ? fn : null; }
+export function isAlchemyUnlocked() { return _alchemyUnlockGetter ? Boolean(_alchemyUnlockGetter()) : false; }
+
 function canCraft(recipe) {
+  if (recipe.requiresAlchemy && !isAlchemyUnlocked()) return false;
   for (const [id, n] of Object.entries(recipe.take || {})) {
     if (relicCount(id) < n) return false;
   }
   for (const [id, n] of Object.entries(recipe.mats || {})) {
     if (matCount(id) < n) return false;
+  }
+  for (const [pid, n] of Object.entries(recipe.potsCost || {})) {
+    if ((combat.pots[pid] || 0) < n) return false;
   }
   const cap = recipe.outCap || (recipe.out && MATS[recipe.out]?.cap) || 0;
   if (cap > 0 && recipe.out && matCount(recipe.out) >= cap) return false;
@@ -570,7 +643,13 @@ export function tryCraft(id) {
     for (let i = 0; i < n; i += 1) takeRelic(rid);
   }
   for (const [mid, n] of Object.entries(recipe.mats || {})) takeMat(mid, n);
+  for (const [pid, n] of Object.entries(recipe.potsCost || {})) {
+    combat.pots[pid] = Math.max(0, (combat.pots[pid] || 0) - n);
+  }
   if (recipe.relic) giveRelic(recipe.relic);
   if (recipe.out) giveMat(recipe.out);
+  if (recipe.potion) {
+    combat.pots[recipe.potion] = (combat.pots[recipe.potion] || 0) + 1;
+  }
   return recipe;
 }

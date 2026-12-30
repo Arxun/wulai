@@ -1,0 +1,202 @@
+/* 《碑阵迷图》放大弹窗：古风宣纸 + 朱砂金印，PC 与手机旋转容器内均适配 */
+.mm-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  background: rgba(8, 9, 12, 0.84);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  box-sizing: border-box;
+}
+
+.mm-modal-panel {
+  width: min(880px, 100%);
+  height: min(94vh, 940px);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #efe1bd, #e6d2a2);
+  border: 2px solid #8b6a35;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65), inset 0 0 0 4px rgba(255, 246, 220, 0.45);
+  color: #3b2a17;
+  overflow: hidden;
+  font-family: 'Songti SC', 'STSong', 'Kaiti SC', serif;
+}
+
+.mm-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: rgba(120, 84, 36, 0.1);
+  border-bottom: 1px solid rgba(122, 86, 40, 0.28);
+  flex-wrap: wrap;
+}
+.mm-title-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mm-seal {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 38px;
+  border-radius: 5px;
+  background: #ae2d1e;
+  color: #f8e8c8;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  box-shadow: inset 0 0 0 2px rgba(255, 224, 176, 0.35);
+}
+.mm-title { margin: 0; font-size: 21px; letter-spacing: 3px; color: #3b2410; line-height: 1.2; }
+.mm-subtitle { margin: 2px 0 0; font-size: 12px; color: #6e532e; }
+
+.mm-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.mm-btn {
+  appearance: none;
+  border: 1px solid rgba(110, 78, 34, 0.5);
+  background: #f8eed3;
+  color: #4a3419;
+  border-radius: 7px;
+  padding: 5px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+.mm-btn:hover { background: #fff6df; }
+.mm-btn--gold {
+  background: linear-gradient(180deg, #e5bc63, #c99736);
+  border-color: #8d641d;
+  color: #2d1c07;
+  padding: 5px 14px;
+}
+.mm-scale-label { font-size: 12px; min-width: 38px; text-align: center; color: #5b4120; }
+
+.mm-canvas-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+  display: block;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+}
+.mm-canvas-wrap:active { cursor: grabbing; }
+.mm-pan-layer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.mm-modal-foot {
+  flex: 0 0 auto;
+  padding: 8px 14px 10px;
+  background: rgba(120, 84, 36, 0.08);
+  border-top: 1px solid rgba(122, 86, 40, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mm-detail {
+  background: rgba(255, 249, 233, 0.78);
+  border: 1px solid rgba(138, 100, 45, 0.32);
+  border-radius: 9px;
+  padding: 7px 11px;
+  min-height: 54px;
+}
+.mm-detail__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.mm-detail__name { font-size: 15px; color: #3d2510; }
+.mm-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+.mm-badge.is-open { background: rgba(212, 136, 26, 0.2); color: #9a580a; border: 1px solid rgba(212, 136, 26, 0.45); }
+.mm-badge.is-lock { background: rgba(180, 35, 24, 0.13); color: #a32418; border: 1px solid rgba(180, 35, 24, 0.35); }
+.mm-badge.is-done { background: rgba(90, 120, 100, 0.16); color: #466b57; border: 1px solid rgba(90, 120, 100, 0.35); }
+.mm-detail__line { margin: 4px 0 0; font-size: 12.5px; line-height: 1.5; color: #4b351a; }
+.mm-detail__line span { font-weight: 700; color: #7a5222; }
+.mm-detail__hint { color: #6a512f; }
+.mm-detail__empty { margin: 0; font-size: 13px; line-height: 1.6; color: #5e4627; }
+
+.mm-legend { display: flex; flex-wrap: wrap; gap: 10px 16px; font-size: 11.5px; color: #5a4224; align-items: center; }
+.mm-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.mm-lg { display: inline-block; width: 12px; height: 12px; border-radius: 2px; }
+.mm-lg--casket { background: #fff3d6; border: 2px solid #b42b1d; }
+.mm-lg--chest { background: #a8713b; border: 1.5px solid #8a5728; }
+.mm-lg--gate { background: #b32a1e; height: 6px; }
+.mm-lg--sword { background: #cf2a26; border-radius: 50%; border: 1.5px solid #d6a13a; }
+.mm-lg--done { background: #cbbca0; border: 1.5px solid #7d6c52; border-radius: 50%; }
+.mm-lg--me { background: #1e88e5; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px #1e88e5; }
+
+/* 背包道具格与顶部「道具」分类的红点 */
+.map-unread-dot {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #e02b20;
+  box-shadow: 0 0 0 2px rgba(255, 244, 214, 0.95), 0 0 8px rgba(224, 43, 32, 0.8);
+  pointer-events: none;
+  z-index: 3;
+}
+.paper-tab { position: relative; }
+
+/* 手机横屏 / 小高度窗口适配 */
+@media (max-height: 560px) {
+  .mm-modal-backdrop { padding: 6px; }
+  .mm-modal-panel { height: 100%; border-radius: 10px; }
+  .mm-modal-head { padding: 5px 10px; flex-wrap: nowrap; }
+  .mm-title { font-size: 17px; }
+  .mm-subtitle { display: none; }
+  .mm-seal { width: 28px; height: 30px; font-size: 11px; }
+  .mm-btn { padding: 3px 8px; font-size: 12px; }
+  .mm-canvas-wrap { padding: 4px; }
+  .mm-modal-foot { padding: 4px 10px 5px; gap: 3px; }
+  .mm-detail { min-height: 0; padding: 4px 9px; }
+  .mm-detail__name { font-size: 13px; }
+  .mm-detail__line { font-size: 11.5px; margin-top: 2px; }
+  .mm-detail__empty { font-size: 11.5px; line-height: 1.4; }
+  .mm-legend { font-size: 10.5px; gap: 5px 11px; }
+}
+
+/* 手机横屏（旋转容器逻辑宽屏）：左大正方形地图 + 右控制与批注栏 */
+.mm-modal-panel--wide {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  flex-direction: row;
+  display: flex;
+}
+.mm-wide-left {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 4px 6px 5px 8px;
+  border-right: 1px solid rgba(122, 86, 40, 0.28);
+  background: rgba(120, 84, 36, 0.05);
+}
+.mm-wide-left .mm-canvas-wrap { flex: 1 1 auto; min-height: 0; }
+.mm-wide-left .mm-legend { justify-content: center; gap: 4px 10px; font-size: 10.5px; padding-top: 2px; }
+.mm-wide-right {
+  flex: 0 0 44%;
+  min-width: 250px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 8px 10px;
+  overflow-y: auto;
+}
+.mm-wide-right .mm-title { font-size: 19px; }
+.mm-wide-right .mm-subtitle { font-size: 11px; }
+.mm-wide-right .mm-detail { flex: 0 0 auto; }
+.mm-wide-right .mm-detail__name { font-size: 14px; }
+.mm-wide-right .mm-detail__line { font-size: 12px; margin-top: 5px; line-height: 1.55; }
+.mm-wide-right .mm-detail__empty { font-size: 12.5px; line-height: 1.65; }

@@ -179,7 +179,7 @@ export const MONSTER_KINDS = {
     radius: 0.48,
     hpY: 0.62,
     count: 0,
-    drop: { iron: 0.05, strawCloak: 0.06, hp: 0.25 },
+    drop: { iron: 0.05, strawCloak: 0.06, hp: 0.25, pineAmulet: 0.03 },
     storyDrop: { wetMoss: 0.7, coin: 0.4 },
     rig: true,
   },
@@ -250,12 +250,13 @@ export const MONSTER_KINDS = {
     aggro: 9,
     range: 1.7,
     speed: 1.25,
+    onHitStatus: { kind: 'poison', duration: 5, chance: 0.35 }, // 雨瘴缠身：35% 概率中毒 5s
     cd: 1.3,
     scale: 1.05,
     radius: 0.46,
     hpY: 1.62,
     count: 0,
-    drop: { iron: 0.14, leather: 0.06, hp: 0.4 },
+    drop: { iron: 0.14, leather: 0.06, hp: 0.4, pineAmulet: 0.03 },
     storyDrop: { cloth: 0.55, halfRation: 0.5},
     rig: true,
   },
@@ -291,13 +292,13 @@ export const MONSTER_KINDS = {
     aggro: 9,
     range: 1.55,
     speed: 2.1,
+    onHitStatus: { kind: 'freeze', duration: 1.6, chance: 0.3 }, // 松风阴寒侵骨：30% 概率冰封 1.6s
     cd: 1.1,
     scale: 1.1,
     radius: 0.48,
     hpY: 1.68,
     count: 0,
-    drop: { frost: 0.12, iron: 0.1, padded: 0.05, hp: 0.35, hpMid: 0.12 },
-    storyDrop: { straw: 0.6, ash: 0.45 },
+    drop: { frost: 0.12, iron: 0.1, padded: 0.05, hp: 0.35, hpMid: 0.12, pineAmulet: 0.03 },
     rig: true,
   },
   mistVine: {
@@ -316,7 +317,6 @@ export const MONSTER_KINDS = {
     hpY: 1.18,
     count: 0,
     drop: { iron: 0.18, ember: 0.05, leather: 0.08, hp: 0.25, hpMid: 0.12 },
-    storyDrop: { vine: 0.7, core: 0.4 },
     rig: true,
   },
   woodborer: {
@@ -335,7 +335,7 @@ export const MONSTER_KINDS = {
     hpY: 0.36,
     count: 0,
     drop: { iron: 0.08, hp: 0.25, mp: 0.15 },
-    storyDrop: { shell: 0.55, phosphor: 0.4 },
+    storyDrop: { phosphor: 0.4 },
     rig: true,
   },
 
@@ -357,7 +357,7 @@ export const MONSTER_KINDS = {
     count: 0,
     rig: true,
     zone: { height: [-99, 99], minPath: 3.2, maxSlope: 0.72 },
-    drop: { ember: 0.18, storm: 0.07, hpMid: 0.3, hp: 0.3, mp: 0.15, leather: 0.04 },
+    drop: { ember: 0.18, storm: 0.07, hpMid: 0.3, hp: 0.3, mp: 0.15, leather: 0.04, windIronToken: 0.02 },
   },
   windling: {
     name: '风灵',
@@ -369,6 +369,7 @@ export const MONSTER_KINDS = {
     aggro: 11,
     range: 3.1,
     speed: 3.6,
+    onHitStatus: { kind: 'freeze', duration: 1.6, chance: 0.3 }, // 高山寒风凝身：30% 概率冰封 1.6s
     cd: 0.9,
     scale: 1,
     radius: 0.45,
@@ -376,7 +377,7 @@ export const MONSTER_KINDS = {
     count: 0,
     rig: true,
     zone: { height: [-99, 99], minPath: 3.2, maxSlope: 0.72 },
-    drop: { frost: 0.16, storm: 0.05, mp: 0.35, hpMid: 0.2, hp: 0.25 },
+    drop: { frost: 0.16, storm: 0.05, mp: 0.35, hpMid: 0.2, hp: 0.25, windIronToken: 0.02 },
   },
   /** 第五程云海夜市：岁签小妖、大岁签。 */
   talisman: {
@@ -396,7 +397,7 @@ export const MONSTER_KINDS = {
     count: 0,
     rig: true,
     zone: { height: [-99, 99], minPath: 2.4, maxSlope: 0.9 },
-    drop: { ember: 0.1, storm: 0.04, hpMid: 0.22, mp: 0.1, hp: 0.2 },
+    drop: { ember: 0.1, storm: 0.04, hpMid: 0.22, mp: 0.1, hp: 0.2, nightTwinBell: 0.03, guardCopperPendant: 0.02 },
   },
   talismanElder: {
     name: '大岁签',
@@ -449,6 +450,7 @@ export const MONSTER_KINDS = {
     aggro: 11,
     range: 2.3,
     speed: 2.1,
+    onHitStatus: { kind: 'poison', duration: 5, chance: 0.35 }, // 赤潮瘴毒：35% 概率中毒 5s
     cd: 1.35,
     scale: 1.15,
     radius: 0.56,
@@ -456,7 +458,7 @@ export const MONSTER_KINDS = {
     leash: 10,
     count: 0,
     respawnSec: [45, 65],
-    drop: { storm: 0.18, ember: 0.2, hpMid: 0.36, hp: 0.4, hpBig: 0.08, atkPowder: 0.06 },
+    drop: { storm: 0.18, ember: 0.2, hpMid: 0.36, hp: 0.4, hpBig: 0.08, atkPowder: 0.06, bloodSoulPendant: 0.02 },
     rig: true,
   },
   soulLantern: {
@@ -544,8 +546,8 @@ export const MONSTER_KINDS = {
     drop: {}, // 主线魔躯打退回血海，不掉宝箱装备
   },
   thresholdSovereign: {
-    // 第九程门前第一局 Boss「幽都魔尊」：由 ch9BossRuntime 驱动技能与阶段（sim.js bossAi==='ch9Boss' 分支同步变换）。
-    name: '幽都魔尊', hp: 36000, mp: 0, atk: 235, def: 55, xp: 0, // xp 由 chapter9 首通一次性发放，防认命重打刷经验
+    // 第九程门前第一局 Boss「幽都之主」：由 ch9BossRuntime 驱动技能与阶段（sim.js bossAi==='ch9Boss' 分支同步变换）。
+    name: '幽都之主', hp: 36000, mp: 0, atk: 235, def: 55, xp: 0, // xp 由 chapter9 首通一次性发放，防认命重打刷经验
     aggro: 0, range: 5.6, speed: 3.3, cd: 1.2, scale: 1.0, radius: 1.15, hpY: 4.5, count: 0,
     boss: true, rig: true, noRespawn: true, drop: {},
   },
@@ -562,7 +564,7 @@ export const MONSTER_KINDS = {
     rig: false, noRespawn: true, drop: {},
   },
   ch9BossAdd: {
-    // 幽都魔尊「阈下阴潮召」召唤的临时阴潮游魂（复用 soulDrowned 骨骼皮）：0 XP 不掉物，死后不重生，战斗结束隐藏。
+    // 幽都之主「阈下阴潮召」召唤的临时阴潮游魂（复用 soulDrowned 骨骼皮）：0 XP 不掉物，死后不重生，战斗结束隐藏。
     name: '无名阴潮', hp: 1800, mp: 0, atk: 120, def: 35, xp: 0,
     aggro: 30, range: 1.8, speed: 3.8, cd: 1.4, scale: 1.0, radius: 0.5, hpY: 2.2, count: 0,
     rig: true, noRespawn: true, drop: {},

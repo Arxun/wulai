@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { floats, world, FLOAT_MAX_ACTIVE, newestFloats } from './stores/combatStore';
@@ -15,8 +15,6 @@ import { floats, world, FLOAT_MAX_ACTIVE, newestFloats } from './stores/combatSt
  */
 
 const POOL = FLOAT_MAX_ACTIVE;
-/** 纹理缓存上限：伤害数字几乎不重复，不封顶会一直涨显存；须大于 POOL，保证在用的不被淘汰 */
-const TEX_CACHE_MAX = 96;
 
 /** 每种来源的字号倍率、上升高度、停留比例、画面抖动 */
 const STYLES = {
@@ -28,27 +26,6 @@ const STYLES = {
 };
 
 const FONT = '"Avenir Next", "PingFang SC", "Microsoft YaHei", sans-serif';
-
-/** LRU：命中时挪到队尾，超出上限淘汰最久没用的并释放显存 */
-function getTex(cache, f) {
-  const key = `${f.style}|${f.text}|${f.color}|${f.label || ''}`;
-  let tex = cache.get(key);
-  if (tex) {
-    cache.delete(key);
-  } else {
-    tex = makeTex(f.text, f.color, f.style, f.label);
-    if (cache.size >= TEX_CACHE_MAX) {
-      for (const [oldKey, oldTex] of cache) {
-        if (floats.some((x) => x.tex === oldTex)) continue;
-        cache.delete(oldKey);
-        oldTex.dispose();
-        break;
-      }
-    }
-  }
-  cache.set(key, tex);
-  return tex;
-}
 
 function drawLabel(ctx, label, y, tone) {
   if (!label) return;
@@ -89,11 +66,7 @@ function drawCritBurst(ctx) {
   ctx.restore();
 }
 
-function makeTex(text, color, style, label) {
-  const c = document.createElement('canvas');
-  c.width = 256;
-  c.height = 128;
-  const ctx = c.getContext('2d');
+function drawFloatCanvas(ctx, text, color, style, label) {
   ctx.clearRect(0, 0, 256, 128);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -138,17 +111,34 @@ function makeTex(text, color, style, label) {
     ctx.fillRect(72, 113, 112, 3);
   }
 
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+}
+
+/** 预建 POOL 组固定 canvas + 固定 CanvasTexture 槽位：终身不 dispose、不换 material.map，仅文本变化时原地重绘上传，根除群攻命中帧贴图建/销尖峰。 */
+function createSlotPool() {
+  return Array.from({ length: POOL }, () => {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 128;
+    const ctx = c.getContext('2d');
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return { canvas: c, ctx, tex, lastKey: '' };
+  });
 }
 
 export default function FloatTexts() {
   const refs = useRef([]);
-  const cache = useMemo(() => new Map(), []);
+  const slots = useMemo(() => createSlotPool(), []);
+
+  useEffect(() => () => {
+    for (const s of slots) s.tex.dispose();
+  }, [slots]);
 
   useFrame((_, dtRaw) => {
-    if (world.paused || floats.length === 0) return;
+    if (world.paused || floats.length === 0) {
+      for (let i = 0; i < POOL; i++) if (refs.current[i]) refs.current[i].visible = false;
+      return;
+    }
     const dt = Math.min(dtRaw, 0.05);
     for (let i = floats.length - 1; i >= 0; i--) {
       floats[i].age += dt;
@@ -164,11 +154,12 @@ export default function FloatTexts() {
         spr.visible = false;
         continue;
       }
-      if (!f.tex) f.tex = getTex(cache, f);
-      // floats 过期会整体前移，同一个 sprite 下一帧可能对应另一条飘字
-      if (spr.material.map !== f.tex) {
-        spr.material.map = f.tex;
-        spr.material.needsUpdate = true;
+      const slot = slots[i];
+      const key = `${f.style}|${f.text}|${f.color}|${f.label || ''}`;
+      if (slot.lastKey !== key) {
+        slot.lastKey = key;
+        drawFloatCanvas(slot.ctx, f.text, f.color, f.style, f.label);
+        slot.tex.needsUpdate = true; // 原地更新固定贴图，不换 map 不触发 shader 重编与贴图建销
       }
       const st = STYLES[f.style] || STYLES.enemy;
       const t = f.age / f.life;
@@ -196,7 +187,7 @@ export default function FloatTexts() {
     <group>
       {Array.from({ length: POOL }, (_, i) => (
         <sprite key={i} ref={(el) => { refs.current[i] = el; }} visible={false}>
-          <spriteMaterial transparent depthTest={false} depthWrite={false} toneMapped={false} />
+          <spriteMaterial map={slots[i].tex} transparent depthTest={false} depthWrite={false} toneMapped={false} />
         </sprite>
       ))}
     </group>

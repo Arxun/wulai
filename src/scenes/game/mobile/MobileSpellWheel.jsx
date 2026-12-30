@@ -13,13 +13,24 @@ export default function MobileSpellWheel() {
   const [snap, setSnap] = useState(() => ({ mp: combat.mp, dead: combat.dead, cds: {} }));
 
   useEffect(() => {
+    if (!open) {
+      // 面板收起时只显示「术」圆钮不显示 CD：降为 1s 低频只检查上车/死亡状态，不再每秒 10 次空转
+      const id = setInterval(() => {
+        setSnap((prev) => {
+          const inCar = vehicle.inCar;
+          if (prev.inCar === inCar && prev.dead === combat.dead) return prev;
+          return { ...prev, dead: combat.dead, inCar };
+        });
+      }, 1000);
+      return () => clearInterval(id);
+    }
     const id = setInterval(() => {
       const cds = {};
       for (const d of ETERU_SKILL_DEFS) cds[d.key] = getEteruCd(d.key);
       setSnap({ mp: combat.mp, dead: combat.dead, cds, inCar: vehicle.inCar });
     }, 100);
     return () => clearInterval(id);
-  }, []);
+  }, [open]);
 
   useEffect(() => {
     if (snap.inCar) setOpen(false);
@@ -43,7 +54,10 @@ export default function MobileSpellWheel() {
           <div className="spell-wheel-panel" role="menu" aria-label="术法列表">
             <div className="spell-wheel-title">术法 · 点选释放</div>
             <div className="spell-wheel-grid">
-              {ETERU_SKILL_DEFS.map((d) => {
+              {ETERU_SKILL_DEFS.every((d) => !eteruUnlockStatus(d).ok) && (
+                <div className="spell-wheel-empty" style={{ gridColumn: '1 / -1', padding: '12px 8px', fontSize: 12, color: '#d8cbb0', textAlign: 'center' }}>尚未习得术法 · 随等级领悟或参悟秘籍后自动出现</div>
+              )}
+              {ETERU_SKILL_DEFS.filter((d) => eteruUnlockStatus(d).ok).map((d) => {
                 const cd = snap.cds[d.key] || 0;
                 const us = eteruUnlockStatus(d);
                 const cdFrac = cd > 0 ? Math.min(1, cd / Math.max(1, d.cd)) : 0;

@@ -1,14 +1,13 @@
 import { useTexture } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
-import { useLayoutEffect, useRef } from 'react';
+import { Suspense, useLayoutEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { standTextureUrl } from './thumbAssetUrls';
 
 const H = 1.72;
 const _v = new THREE.Vector3();
 
-/** 全身立绘立在地上，始终转向镜头，正面朝屏幕中心。 */
-export default function Stand({ url, position, height = H, groundShadow = true, opacity = 1, charHfrac = 1, botPad = 0 }) {
+function StandInner({ url, position, height = H, groundShadow = true, opacity = 1, charHfrac = 1, botPad = 0 }) {
   const ref = useRef(null);
   const map = useTexture(standTextureUrl(url));
   useLayoutEffect(() => {
@@ -37,5 +36,14 @@ export default function Stand({ url, position, height = H, groundShadow = true, 
         <meshBasicMaterial map={map} transparent alphaTest={0.08} opacity={opacity} depthWrite={opacity >= 0.99} side={THREE.DoubleSide} />
       </mesh>
     </group>
+  );
+}
+
+/** 全身立绘立在地上，始终转向镜头，正面朝屏幕中心。内置局部 Suspense 防 useTexture 挂起整屏场景。 */
+export default function Stand(props) {
+  return (
+    <Suspense fallback={null}>
+      <StandInner {...props} />
+    </Suspense>
   );
 }

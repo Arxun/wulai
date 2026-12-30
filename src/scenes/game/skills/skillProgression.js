@@ -14,18 +14,18 @@
 import { combat, world, dualInnerResonanceActive } from '../stores/combatStore';
 import { story, playLines as defaultPlayLines } from '../story/storyStore';
 import { giveRelic, giveMeteorTokens, hasRelic } from '../story/relics';
+import { buildXieCloudroadLearnLines, grantXieCloudroadRewards } from '../story/xieCloudroadScene';
+import { grantStarPlateMeteor } from '../story/starPlateScene';
 import { getMonsterPack } from '../monsters/pack';
 import { MONSTER_KINDS } from '../monsters/kinds';
 import { vehicle } from '../vehicles/runtime';
 import { publicUrl } from '../../../lib/publicUrl';
 import { listLevelUnlockSkills } from './skillUnlocks';
+import { showSkillLearnToast } from '../ui/skillLearnToastStore';
 
 const XIAOWU_FACE = publicUrl('/portraits/xiaowu/expr-calm.jpg');
 const XIE_FACE = publicUrl('/portraits/xie/xie.jpg');
 
-const CH6_ENTRY_MAPS = new Set(['ch6-cloudroad', 'ch6-outer', 'ch6-inner']);
-// 旧档若已越过第六程、许久不回天都观，在常见山野地图同样能遇到云游到此的谢孤鸿
-const OUTDOOR_BACKFILL_MAPS = new Set(['songjie', 'huangshan', 'ch4-luanshi', 'ch4-tingfeng', 'ch4-qingshan']);
 
 function bubble(id, name, portrait, text) {
   return { id, name, portrait, text, aside: '', marks: null, scriptId: id, choices: null };
@@ -60,7 +60,7 @@ export function buildXieWhirlLearnLines() {
 export function buildRuijinLearnLines() {
   return [
     bubble('narr', '旁白', '', '道旁的老松上不知什么时候坐了个人，一条腿悬在枝外晃着，酒葫芦搁在膝头，拔了塞子，风一吹满是酒香。'),
-    bubble('xie', '谢孤鸿', XIE_FACE, '小子，打夜市出来这么些天，剑还使得动吗？'),
+    bubble('xie', '谢孤鸿', XIE_FACE, '小子，打夜市出来这一路，剑还使得动吗？'),
     bubble('xiaowu', '小武', XIAOWU_FACE, '谢前辈？您怎么坐这儿……'),
     bubble('xie', '谢孤鸿', XIE_FACE, '路过讨口酒喝。观里那帮牛鼻子规矩多，我不乐意进门，就在树上坐着。下来，把手伸出来。'),
     bubble('narr', '旁白', '', '他两根手指搭上你手腕，一股又细又利的气顺着胳膊直往上走，像烧热的针过了遍凉水。'),
@@ -110,9 +110,13 @@ function isCalm(ctx) {
 
 /** 剧情结束（after 回调）才正式授予回旋斩；授予幂等且写持久旗标。 */
 function grantWhirlFromXie(chapter) {
-  if (chapter.picked.xieWhirlGranted) return;
+  if (chapter.picked.xieWhirlGranted) {
+    chapter.xieGone = true;
+    return;
+  }
   chapter.picked.xieWhirlGranted = true;
   giveRelic('skillWhirl');
+  chapter.xieGone = true; // 教完回旋斩后才隐去，此前一直在松下显形候着
   combat.toast = '谢孤鸿传授 · 习得外功「回旋斩」（E）';
   combat.toastAge = 4.8;
 }
@@ -130,6 +134,16 @@ export function tickSkillProgression(dt = 0.2, ctx = {}) {
     grantWhirlFromXie(chapter);
   }
 
+  // 谢孤鸿山门外补传防吞兜底：若玩家在传功对话中途 Esc 强关（after 未执行），关闭后下一 tick 自动补发
+  if (chapter.picked.xieCloudroadSceneDone && !chapter.picked.xieCloudroadGranted && !story.talkId && !story.choices) {
+    grantXieCloudroadRewards(chapter);
+  }
+
+  // 观星台参悟防吞兜底：Esc 中途强关后下一 tick 补发陨石天降并收起临时立牌
+  if (chapter.picked.starPlateSceneStarted && !chapter.picked.starPlateGranted && !story.talkId && !story.choices) {
+    grantStarPlateMeteor(chapter);
+  }
+
   // 1) 等级自动领悟合并播报
   const lv = combat.level || 1;
   if (runtime.lastLevel == null) {
@@ -142,6 +156,9 @@ export function tickSkillProgression(dt = 0.2, ctx = {}) {
       if (learned.length) {
         combat.toast = `升级！新领悟武学：${learned.map((s) => s.name).join('、')}`;
         combat.toastAge = 4.8;
+        for (const sk of learned) {
+          showSkillLearnToast({ skillName: sk.name.replace(/（.*）$/, ''), tag: '升级领悟', title: '境 界 精 进', icon: 'uiSkill', color: '#ffd76a', keyLabel: sk.name.match(/（(.*)）/)?.[1] || '已解锁', detail: `升至 Lv.${lv} 自动领悟 · 已可在战斗中使用` });
+        }
       }
     }
   }
@@ -173,9 +190,11 @@ export function tickSkillProgression(dt = 0.2, ctx = {}) {
   const play = ctx.playLines || defaultPlayLines;
   const marketClosed = chapter.CH05_market_closed === true;
 
-  // 3) 谢孤鸿亲授回旋斩：拿到他在松林传的未名心法（creed）后，非切磋、非战斗安静时触发；剧情结束才授予
+  // 3) 谢孤鸿亲授回旋斩：在松间石阶本人尚未隐去（mapId === 'songjie' 且未 xieGone）时，拿到口诀后非切磋、非战斗安静触发；剧情结束才授予
   if (
-    hasRelic('creed')
+    mapId === 'songjie'
+    && !chapter.xieGone
+    && hasRelic('creed')
     && !hasRelic('skillWhirl')
     && !chapter.picked.xieWhirlSceneDone
     && !(Number(chapter.xieSpar || 0) > 0)
@@ -187,33 +206,17 @@ export function tickSkillProgression(dt = 0.2, ctx = {}) {
     return;
   }
 
-  // 3a) 陨石天降：《引星诀》
-  if (marketClosed && !chapter.picked.yinxingSceneDone) {
-    chapter.picked.yinxingSceneDone = true;
-    const firstLearn = giveRelic('skillYinxing');
-    const gifted = firstLearn ? giveMeteorTokens(3) : 0;
-    runtime.sceneCooldown = 4;
-    runtime.calmSec = 0;
-    play(buildYinxingLearnLines(), null);
-    if (firstLearn) {
-      combat.toast = `参悟《引星诀》 · 习得术法「陨石天降」（6）${gifted ? `，获赠陨星令 ×${gifted}` : ''}`;
-      combat.toastAge = 5.0;
-    }
-    return;
-  }
+  // （原第 5 章歇脚自动参悟《引星诀》已按拍板撤销：陨石天降统一在观星台古星图石盘主动触发专属剧情参悟）
 
-  // 3b) 锐金诀：谢孤鸿在第五章节后补传
-  const canMeetXie = CH6_ENTRY_MAPS.has(mapId)
-    || (OUTDOOR_BACKFILL_MAPS.has(mapId) && (chapter.ch6PassedGate || chapter.ch6MetQinghe || chapter.CH05_leave_epilogue_played));
-  if (marketClosed && !chapter.picked.ruijinSceneDone && canMeetXie && !chapter.ch5DaozhiPresent) {
-    chapter.picked.ruijinSceneDone = true;
-    const firstLearn = giveRelic('skillRuijin');
+  // 3b) 谢孤鸿在第六程云海长路（天都峰山门外）现身补传：立牌在场、亲口交代来路；引星诀未学也一并在此传授
+  const needRuijinOnRoad = !hasRelic('skillRuijin') && !chapter.picked.ruijinSceneDone;
+  if (marketClosed && mapId === 'ch6-cloudroad' && !chapter.ch5DaozhiPresent && needRuijinOnRoad && !chapter.picked.xieCloudroadSceneDone) {
+    chapter.picked.xieCloudroadSceneDone = true;
+    if (!chapter.qflags) chapter.qflags = {};
+    chapter.qflags.xiePresentOnRoad = true; // 先让老谢立牌站在山门外右侧路边，再播他的对话
     runtime.sceneCooldown = 4;
     runtime.calmSec = 0;
-    play(buildRuijinLearnLines(), null);
-    if (firstLearn) {
-      combat.toast = '谢孤鸿传授 · 习得内功「锐金诀」（C）· 与金刚护体同开暴击率 +10%';
-      combat.toastAge = 5.0;
-    }
+    play(buildXieCloudroadLearnLines(false, needRuijinOnRoad), () => grantXieCloudroadRewards(chapter));
+    return;
   }
 }

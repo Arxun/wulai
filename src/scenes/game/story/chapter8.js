@@ -8,6 +8,7 @@ import { enterMap, getMapId } from '../maps/registry';
 import { LINKS } from '../maps/links';
 import { playLines, story } from './storyStore';
 import { playStoryFade } from './storyFade';
+import { chapter } from './chapter1';
 import { yawFacingAway } from '../maps/place';
 import {
   BLOODSEA_CONFIG, bloodseaRestraintActive, rite, resetBloodseaRite, setBloodseaPresent, startBloodseaRite, tickBloodsea,
@@ -570,7 +571,10 @@ function handleLordSequenceEvent(ev, data) {
       line('narr', '暗红潮光从石缝里喷起来。一团比门楼石柱还要高大的魔躯从浅海深处升起，角冠挑着冷光，手里拖着一柄黑铁暗红巨刃。'),
       line('bloodLord', '闯进本座的血海，伤本座的潮——还想把人带走？'),
       line('bloodLord', '人，你带不走。命，也留下吧。'),
-      line('qingwu', '是这片血海的镇守魔主！小武，跟他不用收着剑——把它打回去！不打退它，咱们谁都带不走她！'),
+      line('qingwu', '它是门隙底下积了五十年的阴潮自己养出来的凶物——潮底沉着的碎名字和怨念全喂给它当养料，才凝成这副魔躯！它守着这片血海潮心，谁把人往外带，它就跟谁拼命。'),
+      line('xiaowu', '是黄泉门底下养出来的魔头？'),
+      line('qingwu', '它比来城这扇门的年头还老，只听潮不听人令，是这片门底血海的镇守魔主！晚宁是活人，落在潮心魂魄被泡得发空，正合了它护潮的本能——它把她当成潮心的所有物，死也不肯放！小武，这一场不用收剑，把它打退回血海深处！'),
+      line('bloodLord', '她是潮里捞出来的。她的名，她的命，都归这片血海——谁也拿不走。'),
       line('xiaowu', '……好。这次，谁也别想拦我。'),
     ], () => {
       ch8Hud.showBar = false;
@@ -683,7 +687,7 @@ function tryRetreat() {
 }
 
 
-/** 在 ch8-steps 山顶古井石门完成撤退：写旗标与一次性经验奖励，黑屏切回既有 ch6-well（land.south），返回切图 Promise。 */
+/** 在 ch8-steps 山顶古井石门完成撤退：写旗标与一次性经验奖励，黑屏切第九章 ch9-well（place: 'fromWell'，祖井栏边），返回切图 Promise。 */
 export function completeCh8RetreatToWell({ timeLeft = 0, bonusXp = 0, allowUnfinished = false } = {}) {
   if (!(state.CH08_wanning_fight_done && state.CH08_bloodsea_boss_defeated) && !allowUnfinished) {
     setToast('还不能丢下晚宁自己走——先完成对峙并打退血海魔主。', 3.0);
@@ -865,7 +869,7 @@ export function interactCh8(id) {
     }
     say([
       line('qingwu', '我只能按住这些石头，让它们别继续碎。'),
-      line('qingwu', '她的魂……我看不出来。里面那只手我也够不着。别下去，你下去也会被泡掉记性的！'),
+      line('qingwu', '她的魂……我看不见，也捞不上来。里面泡走的是记性，不是我能伸手拽回来的东西。别下去，你下去也会被泡掉记性的！'),
       line('wanshu', '先忘名字，再忘脸……再忘回家的路。', null, '门隙上方，晚姝的声音断断续续'),
       line('qingwu', '离她远一点，看她抬剑。别让她把你逼到水边。'),
     ]);
@@ -875,7 +879,7 @@ export function interactCh8(id) {
   if (id === 'ch8Rift') {
     say([
       line('narr', '裂口底下翻着暗红色的潮光，冷灰的雾从上面压下来。你扑空时抓断的那截湿布，早已不在石头上了。'),
-      line('wanshu', '它不立刻杀人。它吃记性。', null, '头顶门楼方向，晚姝扶着石栏'),
+      line('wanshu', '它不立刻杀人。它吃记性。', null, '头顶门楼方向，晚姝被金色锚链锁在石栏旁，声音隔着石壁传下来'),
     ]);
     return true;
   }
@@ -943,6 +947,11 @@ export function enterCh8Scene({ drill = false, mapId = 'ch8-bloodsea' } = {}) {
     line('narr', '她推开青芜的手还没收回来，脚下的湿石板就裂开了。你扑过去，指尖只擦过一片冰凉的衣角。'),
     line('qingwu', '别下去！你下去也一样！', [{ type: 'key', text: '别下去' }]),
     line('wanshu', '它不立刻杀人。它吃记性。先忘名字，再忘脸……再忘回家的路。'),
+    line('xiaowu', '……先忘名字，再忘回家的路。'),
+    line('xiaowu', '我怕哪天真把我妈喊我回家吃饭的声音也忘了。那声音要是一忘，我就连自己打哪儿来的人都认不全了。'),
+    ...(chapter.picked?.soulRiteWickUsed ? [
+      line('wanshu', '你先前肯花工夫找护魂灯芯、把那半条魂稳稳领回来，魂火比缺魂的人旺得多。可也别仗着魂火硬泡——把你自己最要紧的那个名字给我记死了。'),
+    ] : []),
     line('qingwu', '……石头我按住。你顺着这截旧石阶下去，别碰深水。'),
   ], () => {
     // 开场后可自由下行（顺序门禁：必须沿石阶下去，深水已被碰撞挡住）

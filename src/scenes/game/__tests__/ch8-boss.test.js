@@ -2,6 +2,7 @@ import { describe, expect, it, beforeEach, afterEach } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { LINKS } from '../maps/links';
 import { enterMap, getMapId } from '../maps/registry';
 import { story, advanceTalk, closeTalk, resetStory } from '../story/storyStore';
@@ -36,7 +37,7 @@ function loadGlb(relPath) {
   if (typeof globalThis.self === 'undefined') globalThis.self = globalThis;
   const buf = readFileSync(relPath);
   const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
-  return new Promise((resolve, reject) => new GLTFLoader().parse(ab, '', resolve, reject));
+  return new Promise((resolve, reject) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(ab, '', resolve, reject));
 }
 
 describe('第八程主线 Boss「血海魔主」模型与十段骨骼动作', () => {

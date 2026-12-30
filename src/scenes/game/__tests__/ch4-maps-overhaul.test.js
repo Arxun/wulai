@@ -163,7 +163,9 @@ describe('第四章乱石坡 / 断碑岭·听风台重制契约', () => {
     expect(tfScene).toContain('AskDownGuideLights');
     expect(tfScene).toContain('onEnter={returnLuanshi}');
     expect(tfScene).toContain('onEnter={leaveTingfeng}');
-    expect(tfScene).toContain('onEnter={leaveTingfengToNightroad}');
+    // 原木路路牌 MapGate 已撤，改为 askDown 后才亮起的传送法阵
+    expect(tfScene).not.toContain('<MapGate {...TO_NIGHTROAD}');
+    expect(tfScene).toContain('<TeleportMagicCircle');
     // 新共享渲染组件同样零音效且自定义 shader 均有固定 customProgramCacheKey
     const fxSrc = fs.readFileSync(path.join(ROOT, 'src/scenes/game/maps/kit/Ch4RidgeFx.jsx'), 'utf8');
     expect(fxSrc).not.toContain('<audio');

@@ -50,7 +50,7 @@ function launchEscape(mod, isRetry = false) {
   });
   escape.playerS = startS;
   mod.ch8Banner('血潮涌上来了！往山顶古井冲！', 3.8);
-  mod.ch8Subtitle('青芜', '它们跟上来了！别回头打，沿旧门阶往山顶跑——宽路段可以按 V 开车！', 5.0);
+  mod.ch8Subtitle('青芜', '它们跟上来了！别回头打，沿旧门阶往山顶跑——宽路段咱们开车冲！', 5.0);
   void isRetry;
 }
 
@@ -90,11 +90,11 @@ export default function EscapeDirector() {
           mod.patchCh8({ carScriptSeen: true });
           carScriptShown = true;
           mod.playCh8Dialog([
-            mod.ch8Line('qingwu', '后面的红水涨起来了！这条旧门阶这么长，跑不完怎么办……'),
-            mod.ch8Line('xiaowu', '有办法。车一直收在我身上的车契里。'),
-            mod.ch8Line('qingwu', '车？你是说云海夜市那辆青蓝色的铁盒子？半山居和来城那么窄，我还以为你没带上它！'),
-            mod.ch8Line('narr', '小武从怀里摸出那枚车契。之前的路太窄，它又放不下；可眼前这段旧门阶，是古时守门人抬着灯辇并排走过的宽阶。'),
-            mod.ch8Line('xiaowu', '它是跑山的车。这条道够宽——按 V 把它叫出来，能跑多快跑多快！'),
+            mod.ch8Line('qingwu', '后面的红水涨起来了！这条旧门阶这么长，两条腿跑不完怎么办……'),
+            mod.ch8Line('xiaowu', '有办法。车机里那道车契跟山缝的车辙是通的——眼前这段古门阶又宽又直，接得住它！'),
+            mod.ch8Line('qingwu', '你是说黄山谷底找回来的那辆青蓝色铁车？它真能顺着山缝，从那么远叫到这儿来？'),
+            mod.ch8Line('narr', '小武把掌心山印按在胸前衣襟上，借着车契那道淡金纹路往前一引——残门外的宽石道上，两束熟悉的车灯穿透血雾，直直照了过来。那道印只在接山缝的宽车辙处才亮，换了别处窄街根本不应。'),
+            mod.ch8Line('xiaowu', '接过来了！这条旧门阶又宽又直，正是古车辙走的路——我叫它到跟前，咱们上车冲出去！'),
           ], afterCar);
         } else {
           afterCar();

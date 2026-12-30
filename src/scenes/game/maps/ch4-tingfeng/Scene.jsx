@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { chapter, leaveTingfeng, leaveTingfengToNightroad, noteTingfengStoryWatch, returnLuanshi } from '../../story/chapter1';
+import { chapter, leaveTingfeng, noteTingfengStoryWatch, returnLuanshi } from '../../story/chapter1';
+import TeleportMagicCircle from '../../fx/TeleportMagicCircle';
 import { peekPlayerState } from '../../stores/gameSession';
 import { world } from '../../stores/combatStore';
 import GridGround from '../kit/GridGround';
@@ -26,7 +27,6 @@ import { getTingfengPineBelt } from './pineBelt';
 
 const BACK = gateOf('ch4-tingfeng', 'ch4-luanshi');
 const NEXT = gateOf('ch4-tingfeng', 'ch4-qingshan');
-const TO_NIGHTROAD = gateOf('ch4-tingfeng', 'ch5-nightroad');
 
 const WIND_DIR = [0.18, -1];
 
@@ -186,7 +186,8 @@ export default function TingfengScene() {
 
       <MapGate {...BACK} onEnter={returnLuanshi} />
       <MapGate {...NEXT} onEnter={leaveTingfeng} />
-      <MapGate {...TO_NIGHTROAD} onEnter={leaveTingfengToNightroad} />
+      {/* 原西侧云海栈道木路路牌门牌已撤：askDown 剧情触发完毕后在此开启往返云海夜市的传送法阵 */}
+      <TeleportMagicCircle x={-18.0} z={-40.5} radius={1.8} tint="#7ef5e2" accent="#ffe3a3" visibleWhen={() => chapter.askDown} />
       <TingfengStoryWatcher />
       <AskDownGuideLights />
       <Ch4Cast />

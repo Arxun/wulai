@@ -24,6 +24,7 @@ import { MarketADressing } from '../kit/Ch5Dressing';
 import * as L from './layout';
 import * as H from './heightfield';
 import { groundPaint } from './dress';
+import WorldExtraNpcStands from '../kit/WorldExtraNpcStands';
 import { BASE, GRID_X, GRID_Z, ROUTES, edgeOver, terrainHeight } from './heightfield';
 import {
   ARCHES,
@@ -196,6 +197,7 @@ export default function MarketAScene() {
       <VendorBatch items={VENDOR_ITEMS} yAt={terrainHeight} />
 
       <MarketADressing L={L} H={H} />
+      <WorldExtraNpcStands mapId="ch5-market-a" yAt={terrainHeight} />
 
       {GATE_BACK ? <MapGate {...GATE_BACK} onEnter={leaveMarketAToRoad} /> : null}
       {GATE_NEXT ? (

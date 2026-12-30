@@ -158,22 +158,22 @@ describe('第四程听风台 ↔ 第五程夜路双向通行与门牌交互', ()
     }
   });
 
-  it('askDown 之前去云海栈道只给提示不切图；askDown 之后可自由往返夜路与听风台', async () => {
+  it('askDown 之前听风台无去夜市的传送法阵；askDown 剧情完毕后听风台与夜路均通过传送法阵往返', async () => {
     const ch1 = await import('../story/chapter1');
     const { chapter, leaveTingfengToNightroad, leaveNightroadToTingfeng, interact, spots } = ch1;
     const { combat } = await import('../stores/combatStore');
     const { getMapId: gmid } = await import('../maps/registry');
 
-    // 未请山：热点在列表里，但触发后不切换地图并给提示
+    // askDown 之前：木路与传送法阵均不出现（若直接调函数兜底也只提示不切图）
     chapter.where = 'ch4-tingfeng';
     chapter.askDown = false;
     const tfSpots = spots();
-    expect(tfSpots.some((s) => s.id === 'toNightroadDown')).toBe(true);
+    expect(tfSpots.some((s) => s.id === 'toNightroadDown')).toBe(false);
     interact('toNightroadDown');
     expect(gmid()).not.toBe('ch5-nightroad');
     expect(combat.toast).toContain('请山台');
 
-    // 请山回来（askDown）：热点切去夜路南端
+    // 请山回听风台剧情完毕（askDown）：传送法阵出现并可去夜路南端
     chapter.askDown = true;
     await leaveTingfengToNightroad();
     expect(gmid()).toBe('ch5-nightroad');
@@ -184,6 +184,7 @@ describe('第四程听风台 ↔ 第五程夜路双向通行与门牌交互', ()
     // 夜路 spots 含去岁街与回听风台两个门牌；点热点回第四程听风台
     const nrSpots = spots();
     expect(nrSpots.map((s) => s.id)).toEqual(expect.arrayContaining(['toMarketA', 'backTingfengFromRoad']));
+    expect(nrSpots.find((s) => s.id === 'backTingfengFromRoad')?.label).toBe('传送法阵 · 回听风台');
     await leaveNightroadToTingfeng();
     expect(gmid()).toBe('ch4-tingfeng');
     expect(chapter.where).toBe('ch4-tingfeng');

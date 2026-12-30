@@ -69,6 +69,19 @@ let visualModule = null;
 let visualModulePromise = null;
 const mainVisuals = new Map(); // buffId -> { fx, time }
 let oneShotVisuals = []; // 受击涟漪等单发：[{ key, fx, t, duration }]
+// 空闲池（不进入活跃 visualList，不影响 getInnerBuffVisuals 计数；清场时统一 dispose）：
+const idleMainVisuals = []; // [{ id, fx }]
+const idleRipples = []; // [fx]
+const POOL_IDLE_LIMIT = 2;
+let ripplePresetInitialized = false;
+let rippleSeq = 1;
+
+function disposeFxList(list, getFx) {
+  for (const item of list) {
+    const fx = getFx(item);
+    try { fx?.dispose?.(); } catch { /* 忽略 */ }
+  }
+}
 let visualListCache = [];
 const visualSubs = new Set();
 
@@ -171,8 +184,19 @@ export function applyBuffTransparency(root, alphaFactor = 0.45) {
 function attachMainVisual(def) {
   if (!visualModule || mainVisuals.has(def.id)) return;
   try {
-    const fx = createLoopVisual(def.visual.presetId, def.visual.scale, def.visual.alpha ?? 0.4);
+    let fx = null;
+    // 优先复用同 buffId 空闲主光环实例（不再重复创建材质与重复 applyBuffTransparency 触发重编）
+    for (let i = idleMainVisuals.length - 1; i >= 0; i--) {
+      if (idleMainVisuals[i].id === def.id) {
+        fx = idleMainVisuals[i].fx;
+        idleMainVisuals.splice(i, 1);
+        break;
+      }
+    }
+    if (!fx) fx = createLoopVisual(def.visual.presetId, def.visual.scale, def.visual.alpha ?? 0.4);
     if (!fx) return;
+    fx.group.scale.setScalar(def.visual.scale);
+    fx.group.visible = true;
     fx.group.position.set(world.x, world.y + (def.visual.offsetY || 0), world.z);
     mainVisuals.set(def.id, { fx, time: 0 });
     rebuildVisualList();
@@ -185,7 +209,10 @@ function removeMainVisual(id) {
   const v = mainVisuals.get(id);
   if (!v) return;
   mainVisuals.delete(id);
-  try { v.fx.dispose?.(); } catch { /* 忽略 */ }
+  // 归还空闲池而非立即 dispose；超出空闲上限才真正释放显存
+  try { v.fx.group.visible = false; } catch { /* 忽略 */ }
+  if (idleMainVisuals.length < POOL_IDLE_LIMIT * INNER_BUFF_SKILLS.length) idleMainVisuals.push({ id, fx: v.fx });
+  else { try { v.fx.dispose?.(); } catch { /* 忽略 */ } }
   rebuildVisualList();
 }
 
@@ -197,7 +224,7 @@ function ensureActiveMainVisuals() {
   }
 }
 
-/** 清理所有视觉实例（场景卸载时调用；combat 内的 buff 秒数保留，重挂载后自动补挂）。 */
+/** 清理所有视觉实例（活跃 + 空闲池一并 dispose，场景卸载/测试重置时零显存驻留；combat 内的 buff 秒数保留，重挂载后自动补挂）。 */
 export function clearInnerBuffVisuals() {
   for (const [, v] of mainVisuals) {
     try { v.fx.dispose?.(); } catch { /* 忽略 */ }
@@ -207,6 +234,10 @@ export function clearInnerBuffVisuals() {
     try { o.fx.dispose?.(); } catch { /* 忽略 */ }
   }
   oneShotVisuals = [];
+  disposeFxList(idleMainVisuals, (it) => it.fx);
+  idleMainVisuals.length = 0;
+  disposeFxList(idleRipples, (it) => it);
+  idleRipples.length = 0;
   rebuildVisualList();
 }
 
@@ -278,18 +309,27 @@ function spawnRipple(scale) {
   if (!visualModule) return;
   try {
     const def = INNER_BUFF_BY_ID.ironBody;
-    // 受击涟漪统一染成金琥珀色，与金刚护体金壳视觉一致
-    if (visualModule.PRESETS && visualModule.PRESETS[def.visual.ripplePresetId]) {
-      visualModule.PRESETS[def.visual.ripplePresetId] = {
-        ...visualModule.PRESETS[def.visual.ripplePresetId],
+    const presetId = def.visual.ripplePresetId;
+    // 金琥珀配色只在首次设置一次到 PRESETS，绝不每次 spawn 都新建 PRESETS 对象（避免每次生成触发预设重读与重复编译）
+    if (!ripplePresetInitialized && visualModule.PRESETS && visualModule.PRESETS[presetId]) {
+      visualModule.PRESETS[presetId] = {
+        ...visualModule.PRESETS[presetId],
         colors: ['#dc7317', '#ffc845', '#fff5d6'],
       };
+      ripplePresetInitialized = true;
     }
-    const fx = createLoopVisual(def.visual.ripplePresetId, scale || def.visual.rippleScale || 0.55, 0.55);
+    const s = scale || def.visual.rippleScale || 0.55;
+    let fx = idleRipples.pop() || null;
+    if (fx) {
+      fx.group.scale.setScalar(s);
+      fx.group.visible = true;
+    } else {
+      fx = createLoopVisual(presetId, s, 0.55);
+    }
     if (!fx) return;
     fx.group.position.set(world.x, world.y + 0.6, world.z);
     oneShotVisuals = [...oneShotVisuals, {
-      key: `rip:${Math.random().toString(36).slice(2, 8)}`,
+      key: `rip:${rippleSeq++}`,
       fx,
       t: 0,
       duration: Math.min(2.0, (fx.duration || 2.17) * 0.85),
@@ -363,9 +403,13 @@ export function tickInnerBuffs(dt, opts = {}) {
     for (const o of oneShotVisuals) {
       o.t += dtC;
       if (o.t >= o.duration) {
-        try { o.fx.dispose?.(); } catch { /* 忽略 */ }
+        // 到期隐藏归还池而非 dispose；池满才真正释放显存
+        try { o.fx.group.visible = false; } catch { /* 忽略 */ }
+        if (idleRipples.length < POOL_IDLE_LIMIT) idleRipples.push(o.fx);
+        else { try { o.fx.dispose?.(); } catch { /* 忽略 */ } }
         changed = true;
       } else {
+        try { o.fx.group.position.set(world.x, world.y + 0.6, world.z); } catch { /* 忽略 */ }
         o.fx.update(o.t);
         keep.push(o);
       }

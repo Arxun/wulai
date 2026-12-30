@@ -94,3 +94,18 @@ export function listLevelUnlockSkills() {
   }
   return out.sort((a, b) => a.level - b.level);
 }
+
+// 武来（wulai）是否已习得由剧情层 canUseWulai() 判定，通过注入避免本模块循环 import chapter1
+let _wulaiUnlockFn = null;
+export function bindWulaiUnlock(fn) { _wulaiUnlockFn = typeof fn === 'function' ? fn : null; }
+
+/** 统一判定某个技能池 id（attack/heavy/whirl/wulai / 内功 id / eteru:<key>）是否已习得——未习得在任何技能栏与菜单里都不展示。 */
+export function isPoolSkillLearned(poolId) {
+  if (!poolId || typeof poolId !== 'string') return false;
+  if (poolId === 'attack') return true;
+  if (poolId === 'heavy') return Boolean(physicalUnlockStatus('heavy').ok);
+  if (poolId === 'whirl') return Boolean(physicalUnlockStatus('whirl').ok);
+  if (poolId === 'wulai') return _wulaiUnlockFn ? Boolean(_wulaiUnlockFn()) : false;
+  if (poolId.startsWith('eteru:')) return Boolean(eteruUnlockStatus(poolId.slice(6)).ok);
+  return Boolean(innerUnlockStatus(poolId).ok);
+}

@@ -24,3 +24,17 @@
 > `potion-hp.glb` 的瓶身带红色封蜡，深蓝药液改成红色后作为回血丹；`potion-hpBig / potion-mpBig`
 > 用带木牌的药瓶，分别染成紫色与深蓝；`potion-mp` 是蓝药圆瓶；`potion-hpMid` 与 `buff-atkPowder`
 > 用同一个烧瓶形状分别染成琥珀色与赤橙。改染脚本与源素材下载地址都在 `tools/items/build_items.py`。
+
+## 新实战配饰专属模型与图标（CC BY 4.0）
+
+下列 6 个 `acc-*.glb` 同样来自 [`lucas-martinic/polyfork-catalog`](https://github.com/lucas-martinic/polyfork-catalog)（CC BY 4.0），
+由 `tools/items/build_accessory_items.py` 下载、按部位重染/双实例组装输出；同名 `public/props/ui/acc-<key>.png` 图标由这 6 个模型在原图同底色（`#747451`）同柔光下离线渲染生成：
+
+| 输出文件 | Polyfork 原素材 | Kit |
+|---|---|---|
+| `acc-pineAmulet.glb` | [Talisman](https://polyfork.dev/asset/talisman-10123f)（蓝符牌改染松青玉） | Primal Future Armory kit |
+| `acc-windIronToken.glb` | 项目内程序化原创建模（`tools/items/build_wind_iron_token.py`，冷铁阳刻“听风”令牌 + 山印纹 + 红流苏） | 本项目原创，无外部素材依赖 |
+| `acc-nightTwinBell.glb` | [Hand Bell](https://polyfork.dev/asset/hand-bell-cc0a37)（双实例并排，铃身染黄铜） | School |
+| `acc-guardCopperPendant.glb` | [Copper Coin](https://polyfork.dev/asset/copper-coin-b4ebbb)（方孔古铜佩） | Loot & Lode kit |
+| `acc-wardenIronSeal.glb` | [Lanyard And Badge](https://polyfork.dev/asset/lanyard-and-badge-941f5a)（立起改染古铜鎏金） | Office |
+| `acc-bloodSoulPendant.glb` | [Power Gem](https://polyfork.dev/asset/power-gem-e28c25)（染血纹红宝石） | Primal Future Armory kit |

@@ -33,6 +33,7 @@ describe('第十章新场景：模型、碰撞、落点与小武朝向契约', (
         const posList = [g.fx?.pos, g.phaseAfter?.fx?.pos].filter(Boolean);
         for (const pos of posList) {
           for (const [role, arr] of Object.entries(pos)) {
+      if (!Array.isArray(arr)) continue; // pos 为 null 表示该角色本步离场隐藏
             const targetMap = arr[2] || curMap;
             const obs = targetMap === 'ch10-well' ? WELL_OBSTACLES : GATE_OBSTACLES;
             const [x, z] = arr;

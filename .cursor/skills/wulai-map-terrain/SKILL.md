@@ -23,7 +23,7 @@ description: 武来（mountain-3d）地图建模、素材选型和地形精细�
 
 并行读，不要一个个来：
 
-- 方案文档（如 `docs/story/第一二章_地图优化提示词.md`）里对应那一段，连同开头的总则
+- 方案文档对应章节（如 `docs/story/《武来·请山》第一章·半山夜雨.md` 或 `docs/story/《武来·请山》第二章·松间石阶.md` 文末地图附录与「## 资料归拢与实装补充（原临时文档并入）」内的地图优化提示词小节；P0 总控、P1 `Stream` 与 P6 验收在 `docs/story/跨章补充与决策归拢.md`「## 第一、二章通用地图优化提示词（P0 / P1 / P6 与检查表）」）里对应那一段，连同开头的总则
 - 目标图目录的全部文件，加 `maps/links.js`
 - `maps/kit/terrain.js`、`place.js`、`dress.js`、`kinds.js`（看注释和导出就够）
 - `story/chapter1.js` 里这张图的热点坐标（搜 `chapter.where === '<图 id>'`）

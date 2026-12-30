@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { publicUrl } from '../../../lib/publicUrl';
 
@@ -8,45 +9,45 @@ export const MONSTER_GLB = {};
 
 /** 带骨骼和动作的怪。不能收成 InstancedMesh，否则动作播不出来。 */
 export const MONSTER_RIG = {
-  moss: '/models/monsters/moss.glb?v=rig-1',
-  mite: '/models/monsters/mite.glb?v=rig-1',
-  wraith: '/models/monsters/wraith.glb?v=rig-1',
-  guest: '/models/monsters/guest.glb?v=rig-1',
-  pineWraith: '/models/monsters/pineWraith.glb?v=rig-1',
-  mistVine: '/models/monsters/mistVine.glb?v=rig-1',
-  woodborer: '/models/monsters/woodborer.glb?v=rig-1',
-  shade: '/models/monsters/shade.glb?v=rig-1',
-  brink: '/models/monsters/brink.glb?v=rig-2',
+  moss: '/models/monsters/moss.glb?v=meshopt1-rig-1',
+  mite: '/models/monsters/mite.glb?v=meshopt1-rig-1',
+  wraith: '/models/monsters/wraith.glb?v=meshopt1-rig-1',
+  guest: '/models/monsters/guest.glb?v=meshopt1-rig-1',
+  pineWraith: '/models/monsters/pineWraith.glb?v=meshopt1-rig-1',
+  mistVine: '/models/monsters/mistVine.glb?v=meshopt1-rig-1',
+  woodborer: '/models/monsters/woodborer.glb?v=meshopt1-rig-1',
+  shade: '/models/monsters/shade.glb?v=meshopt1-rig-1',
+  brink: '/models/monsters/brink.glb?v=meshopt1-rig-2',
   // 第四程以后：新做的骨骼怪；雾狸与赤鳞魇龙用的是外部优质底座（见 CREDITS）。
-  pebble: '/models/monsters/pebble.glb?v=legion-1',
-  fox: '/models/monsters/fox.glb?v=legion-1',
-  crow: '/models/monsters/crow.glb?v=legion-1',
-  golem: '/models/monsters/golem.glb?v=legion-1',
-  oni: '/models/monsters/oni.glb?v=legion-1',
-  titan: '/models/monsters/titan.glb?v=legion-1',
-  wyrm: '/models/monsters/wyrm.glb?v=legion-1',
-  stone: '/models/monsters/stone.glb?v=legion-1',
-  ridgebeast: '/models/monsters/ridgebeast.glb?v=legion-1',
-  windling: '/models/monsters/windling.glb?v=legion-1',
-  talisman: '/models/monsters/talisman.glb?v=legion-1',
-  talismanElder: '/models/monsters/talismanElder.glb?v=legion-1',
+  pebble: '/models/monsters/pebble.glb?v=meshopt1-legion-1',
+  fox: '/models/monsters/fox.glb?v=meshopt1-legion-1',
+  crow: '/models/monsters/crow.glb?v=meshopt1-legion-1',
+  golem: '/models/monsters/golem.glb?v=meshopt1-legion-1',
+  oni: '/models/monsters/oni.glb?v=meshopt1-legion-1',
+  titan: '/models/monsters/titan.glb?v=meshopt1-legion-1',
+  wyrm: '/models/monsters/wyrm.glb?v=meshopt1-legion-1',
+  stone: '/models/monsters/stone.glb?v=meshopt1-legion-1',
+  ridgebeast: '/models/monsters/ridgebeast.glb?v=meshopt1-legion-1',
+  windling: '/models/monsters/windling.glb?v=meshopt1-legion-1',
+  talisman: '/models/monsters/talisman.glb?v=meshopt1-legion-1',
+  talismanElder: '/models/monsters/talismanElder.glb?v=meshopt1-legion-1',
   // 第八程 · 血海鬼蜮（本机 Blender 分件骨骼自建，见 build_bloodsea.py 与 CREDITS）
-  soulDrowned: '/models/monsters/soulDrowned.glb?v=blood-1',
-  crimsonGhoul: '/models/monsters/crimsonGhoul.glb?v=blood-1',
-  soulLantern: '/models/monsters/soulLantern.glb?v=blood-1',
-  bloodFiend: '/models/monsters/bloodFiend.glb?v=blood-1',
-  steleBloodFiend: '/models/monsters/bloodFiend.glb?v=blood-1',
-  bloodseaLord: '/models/monsters/bloodseaLord.glb?v=lord-1',
-  thresholdSovereign: '/models/monsters/thresholdSovereign.glb?v=ch9boss-4',
-  thunderAvatar: '/models/monsters/thunderAvatar.glb?v=ch9boss-6',
-  ch9BossAdd: '/models/monsters/soulDrowned.glb?v=blood-1',
+  soulDrowned: '/models/monsters/soulDrowned.glb?v=meshopt1-blood-1',
+  crimsonGhoul: '/models/monsters/crimsonGhoul.glb?v=meshopt1-blood-1',
+  soulLantern: '/models/monsters/soulLantern.glb?v=meshopt1-blood-1',
+  bloodFiend: '/models/monsters/bloodFiend.glb?v=meshopt1-blood-1',
+  steleBloodFiend: '/models/monsters/bloodFiend.glb?v=meshopt1-blood-1',
+  bloodseaLord: '/models/monsters/bloodseaLord.glb?v=meshopt1-lord-1',
+  thresholdSovereign: '/models/monsters/thresholdSovereign.glb?v=meshopt1-ch9boss-4',
+  thunderAvatar: '/models/monsters/thunderAvatar.glb?v=meshopt1-ch9boss-6',
+  ch9BossAdd: '/models/monsters/soulDrowned.glb?v=meshopt1-blood-1',
 };
 
 export function isRiggedKind(kind) {
   return Boolean(MONSTER_RIG[kind]);
 }
 
-const loader = new GLTFLoader();
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const cache = new Map();
 
 function paintWhite(geometry) {

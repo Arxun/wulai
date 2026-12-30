@@ -5,8 +5,13 @@
  */
 
 import { CUTSCENES } from './cutscenes';
+import { combat } from '../stores/combatStore';
 
-const NAME = { narr: '', xiaowu: '小武', qingwu: '青芜', luchen: '陆沉', xie: '谢孤鸿', mojie: '魔界使者', wanning: '晚宁', wanshu: '晚姝', baien: '仙使 · 白岑', envoy: '仙界', zhou: '周伯', xiaoman: '小满', shan: '山' };
+const NAME = { narr: '', xiaowu: '小武', qingwu: '青芜', luchen: '陆沉', xie: '谢孤鸿', mojie: '魔界使者', wanning: '晚宁', wanshu: '晚姝', baien: '仙使 · 白岑', envoy: '仙界', zhou: '老村长周伯', xiaoman: '小满', shan: '山' };
+
+function hasZangmen() {
+  return Boolean(combat?.owned?.zangmen);
+}
 
 export const ENDING_META = {
   ending1: { title: '结局一 · 宿命续章', theme: '门隙合上了，石栏上那件只缝了一半的衣裳，再没人来缝完。' },
@@ -75,16 +80,33 @@ export function buildCh10CgSlides(st, faces) {
 
 /** 共通开场（天亮从古井下到来城门隙前；按 CH09_choice_via 插 0–2 句承接旁白） */
 export function buildOpeningGroups(ctx) {
+  const routeKey = ctx?.routeKey || '';
   const viaLines = [];
-  if (ctx.choiceVia === 'lost1') {
+  if (ctx?.choiceVia === 'lost1') {
     viaLines.push(L('narr', '虎口被魔爪震裂的口子还在渗血。昨夜他挣过一次，没挣开；如今站在门隙前，只能接着往下走。'));
-  } else if (ctx.choiceVia === 'lost2') {
+  } else if (ctx?.choiceVia === 'lost2') {
     viaLines.push(L('narr', '肩背上叫雷光燎过的麻意还没散。他低头看了眼握剑的右手，慢慢把它攥紧。'));
+  }
+  if (routeKey === 'ending3') {
+    // 结局三专属进场：小武从后山暗径先奔门隙，晚宁仍在底下（隐藏立牌），陆沉/青芜随后追来由 e3_1 落位
+    return [
+      {
+        cp: 'open_1', phase: 'opening', map: 'ch10-gate', place: 'opening',
+        fx: { pos: { qingwu: null, luchen: null, wanshu: [-15.5, -20.5, 'ch10-gate'], wanning: null, xie: null }, darkness: 0, dawnWarmth: 0.12 },
+        lines: [
+          L('narr', '天亮了。云海上面看不见日头，只铺开一条灰白的天光。门隙深处的潮声一阵一阵，比昨夜沉得厉害。'),
+          L('narr', '小武没走主井石阶，提着剑从后山暗径一路急行。魔界使者退在不远处的暗处，只低声催他快些动手，再不肯多说一个字。'),
+          L('narr', '翻过最后一道山脊，门隙前的冷光迎面压下来。百步外门楼上，晚姝还被旧光痕缚在石栏边；更深处的血海里，只剩一点将熄未熄的光。'),
+          ...viaLines,
+        ],
+        doneFlags: { CH10_common_opening: true },
+      },
+    ];
   }
   return [
     {
       cp: 'open_1', phase: 'opening', map: 'ch10-gate', place: 'opening',
-      fx: { pos: { qingwu: [-2.2, -8.5, 'ch10-gate'], luchen: [4.0, -11, 'ch10-gate'], wanshu: [-15.5, -20.5, 'ch10-gate'], wanning: [2.5, -30, 'ch10-gate'], xie: [-21.5, 5, 'ch10-gate'] }, darkness: 0, dawnWarmth: 0.12 },
+      fx: { pos: { qingwu: [-2.2, -8.5, 'ch10-gate'], luchen: [4.0, -11, 'ch10-gate'], wanshu: [-15.5, -20.5, 'ch10-gate'], wanning: null, xie: [-21.5, 5, 'ch10-gate'] }, darkness: 0, dawnWarmth: 0.12 },
       lines: [
         L('narr', '天亮了。云海上面看不见日头，只铺开一条灰白的天光。'),
         L('narr', '小武和青芜顺着祖井的石阶下到来城。门隙深处的潮声一阵一阵，比昨夜沉得厉害。'),
@@ -110,12 +132,18 @@ export function buildRouteGroups(routeKey, ctx) {
 }
 
 function ending1Groups(ctx) {
+  const regretLines = (ctx?.choiceVia === 'lost2' || ctx?.choiceVia === 'lost1') ? [
+    L('narr', '昨夜那一局，他输了。如今握剑的虎口还在发麻，连抬剑的力气都是硬撑出来的。'),
+    L('xiaowu', '青芜，这一局我输了。我没能替你挣来别的路，也没能替你拦住他们……'),
+    L('xiaowu', '让你走到这一步，不是你欠我的，是我没本事。你要怨我，我认。'),
+    L('narr', '青芜看了他一眼，没有说话，只把袖口往手腕上拢了拢。'),
+  ] : [];
   return [
     {
       cp: 'e1_1', phase: 'route',
       fx: { pos: { luchen: [3.5, -16, 'ch10-gate'], wanshu: [-15.5, -20.5, 'ch10-gate'] } },
       lines: [
-        L('luchen', '名册拿来。'),
+        L('luchen', '我自己来写。'),
         L('narr', '陆沉取出天命名册，提笔蘸了旧墨，把自己的名字端端正正写进守门那一栏。'),
         L('luchen', '天都观陆沉，愿入此门，守此隙五十年。'),
         L('narr', '他搁下笔，走到门隙前的石纹圈里站定。名册上的旧金线浮起来，慢慢缠向他的脚踝。'),
@@ -138,12 +166,14 @@ function ending1Groups(ctx) {
       cp: 'e1_2', phase: 'route',
       fx: { baienPillar: 1, flash: '#f5e7bd', pos: { qingwu: [-1.5, -10, 'ch10-gate'] } },
       lines: [
+        ...regretLines,
         L('narr', '门隙上方落下一道极冷的金色光柱。光柱里有人宣读法旨，嗓音清越，听不出一点起伏。'),
         L('baien', '仙界法旨：补山本源归位，遗厄消解。青芜，归位吧。'),
         L('xiaowu', '白岑……怎么又是你。'),
         L('baien', '法旨颁下，没有收回的道理。她身上那件东西，本就不属于她。'),
         L('qingwu', '小武……'),
-        L('narr', '金线从她手腕和心口缠上来。石栏上搭着她今早刚替阿桑补的一件旧布衫——领口那块补丁只缝了一半，针还别在针脚上。'),
+        ...(hasZangmen() ? [L('narr', '看见金线缠上青芜，小武背上那柄葬门魔剑猛地一震，凶气顺剑柄往掌心撞——他死死按住剑柄，山印的暖意护住心口才没让凶气炸开，可手背青筋已根根暴起。')] : []),
+        L('narr', '金线从她手腕和心口缠上来。石栏上搭着她照阿桑教的针法补的一件旧布衫——领口那块补丁只缝了一半，针还别在针脚上。'),
         L('qingwu', '别让他们……把我当成一件东西。'),
         L('xiaowu', '青芜——！'),
       ],
@@ -226,6 +256,8 @@ function ending1Groups(ctx) {
         L('xie', '记着她罢。记着她，比忘了她强。'),
         L('xie', '回去罢。把自己的日子过好，别老回头看。'),
         L('narr', '半山居的灯还亮着。只是门楣下那盏灯，往后还得替旧约一直守下去，亮到下一个五十年。'),
+        L('narr', '五十年里，又一轮灯帖照旧送进了天都观。小武鬓角也添了霜色，仍守着半山居的灯，逢年过节替门里的陆沉递一回灯油。'),
+        L('narr', '晚宁眼里的戒备一年年淡了，见了他会停下来叫一声名字，可血海以前的事，始终像隔在雾那头，再也想不起来。'),
       ],
       doneFlags: { CH10_ending1_old_pact_continues: true, CH10_ending1_complete: true },
     },
@@ -233,11 +265,18 @@ function ending1Groups(ctx) {
 }
 
 function ending2Groups(ctx) {
+  const regretLines = (ctx?.choiceVia === 'lost2' || ctx?.choiceVia === 'lost1') ? [
+    L('narr', '昨夜剑锋几乎脱手的震麻还留在指骨里。这一局他没能打赢，没能给她挣来一条不用冒险的路。'),
+    L('xiaowu', '青芜，昨夜是我输了。我没能替你挡住雷，也没能替你争来别的法子。'),
+    L('xiaowu', '现在让你自己拿针去试，不是我替你安排好了，是我实在没办法了……你要怨我，我认。'),
+    L('narr', '他说完把头低下去，不敢看她的眼睛。'),
+  ] : [];
   return [
     {
       cp: 'e2_1', phase: 'route',
       fx: { pos: { qingwu: [-1.2, -11, 'ch10-gate'], luchen: [6, -14, 'ch10-gate'] } },
       lines: [
+        ...regretLines,
         L('qingwu', '把针给我。'),
         L('xiaowu', '青芜……'),
         L('qingwu', '给我。我自己来。'),
@@ -282,7 +321,7 @@ function ending2Groups(ctx) {
     },
     {
       cp: 'e2_2b', phase: 'route', map: 'ch10-gate', place: 'fromWell',
-      fx: { darkness: 0.12, wanshuBound: 0, sealChains: 0.2, pos: { wanshu: [-12, -13, 'ch10-gate'] } },
+      fx: { darkness: 0.12, wanshuBound: 0, sealChains: 0.2, pos: { wanshu: [-12, -13, 'ch10-gate'], qingwu: [-2.2, -8.5, 'ch10-gate'], luchen: [4.0, -11, 'ch10-gate'] } },
       lines: [
         L('wanshu', '……松了。'),
         L('narr', '来城猛地一震。晚姝脚边的束缚散了，她踉跄半步扶住石栏，抬头就往石阶下跑。'),
@@ -297,16 +336,18 @@ function ending2Groups(ctx) {
       cp: 'e2_3', phase: 'mechanic',
       fx: { bloodTideY: -1.8, gateRift: 0.55 },
       lines: [
+        ...(hasZangmen() ? [L('narr', '剑冢里拔出来的那柄葬门凶剑在他背上低鸣不止，五十年前封门的煞气与门隙深处的潮声遥遥相碰，被他咬紧牙关稳稳压了回去。')] : []),
         L('xiaowu', '山，听着。'),
         L('xiaowu', '让她回来。'),
         L('xiaowu', '我押半条魂魄。'),
+        L('narr', '半条魂魄离体的滋味，像被人从心口生生抽走一根筋。他指尖霎时凉透，眼前发黑，却仍扶着石栏站直了。'),
         L('narr', '山没有应声。门隙边那枚淡得快看不见的山应印记，重新亮了一点。'),
       ],
       doneFlags: { CH10_ending2_return_started: true },
     },
     {
       cp: 'e2_3l', phase: 'mechanic', kind: 'light', lightKey: 'return',
-      light: { label: '晚宁，回来', autoLabel: '静观这段', dur: 10, maxClicks: 2, tip: '点一下喊一声晚宁的名字，多喊两声她走得更快；不点，光也会一直替她照着路。' },
+      light: { label: '晚宁，回来', autoLabel: '静观这段', dur: 10, maxClicks: 2, tip: '点一下喊一声晚宁的名字，替她把眼前的潮气拨开一分；不点，光也会一直替她照着路。' },
       lines: [
         L('narr', '青芜扶着石栏，指尖抖得厉害，声音却一声比一声清楚。'),
         L('qingwu', '晚宁，岸在这里！顺着光往岸上走！'),
@@ -333,7 +374,9 @@ function ending2Groups(ctx) {
         L('narr', '来城在脚下轻轻一震。旧街没有塌，只是整条街连同街两边的灯、还没散尽的亡魂，都顺着山腹的裂隙慢慢沉了下去。'),
         L('narr', '像整座山伸出双手，把它们捧进自己怀里收好。'),
         L('narr', '她那一针砸断了锁，本源却只回来了一半，山腹的旧伤没能全合拢。门隙的锁没了，山只好自己沉下来压住它。'),
+        L('narr', '那一针断得太快，另一半本源随断契散进了山隙深处，再也收不回来。回来的这一半够她做个会饿会冷的凡人，却补不回仙家认定的补山根骨。'),
         L('narr', '从那天起，来城旧街的灯亮得少了。老灶的石火有时还冒着一星。山收住了城，也把自己的伤一并关在了山里。'),
+        L('narr', '陆沉道基尽毁，再执不起剑。他留在空下来的天都观里种茶扫阶，替山下人守着不再落雷罚的山门。'),
       ],
       doneFlags: {},
     },
@@ -355,10 +398,10 @@ function ending2Groups(ctx) {
       doneFlags: {},
     },
     {
-      cp: 'e2_6', phase: 'epilogue',
-      fx: { darkness: 0, dawnWarmth: 0.55 },
+      cp: 'e2_6', phase: 'epilogue', map: 'ch10-gate', place: 'fromWell',
+      fx: { darkness: 0, dawnWarmth: 0.85, seasonK: -1, pos: { wanning: [1.2, -10.5, 'ch10-gate'], xiaowu: [1.5, -8, 'ch10-gate'], xie: null } },
       lines: [
-        L('narr', '数日后的傍晚，半山居堂屋。雨刚停，桌上两碗热汤冒着白汽。小武坐在门槛边，灯光把他的影子拉得很长，旁边还叠着一道极淡的暗红影子。'),
+        L('narr', '数日后的傍晚，半山居檐下。雨刚停，檐外石阶被洗得发亮，桌上两碗热汤冒着白汽。小武坐在门槛边，灯光把他的影子拉得很长，旁边还叠着一道极淡的暗红影子。'),
         L('wanning', '小武。', '', 'wanningLost'),
         L('narr', '晚宁端着一件补好的旧外衫过来，放到他膝上，没有马上走，在他旁边坐下了。'),
         L('wanning', '我脑子里总像隔着一层水。', '', 'wanningLost'),
@@ -369,6 +412,7 @@ function ending2Groups(ctx) {
         L('xiaowu', '想不起来就先不想。咱们住在一块儿，日子长着呢。'),
         L('narr', '晚宁看着他点了点头，把桌上那碗还热着的汤往他手边推了推。'),
         L('wanning', '……那你慢慢跟我说。', '', 'wanningLost'),
+        L('narr', '小武笑着应了一声，笑意却比从前慢半拍才漫上来，指尖也总是凉的。他没提那些冷，只把碗往热汤边上挪了挪。'),
         L('narr', '门楣下的旧灯在风里晃了晃。桌上那碗汤还冒着热气，晚宁伸手替他把灯芯拨亮了一点。'),
       ],
       doneFlags: { CH10_ending2_complete: true },
@@ -390,14 +434,15 @@ function ending3Groups(ctx) {
   return [
     {
       cp: 'e3_1', phase: 'route',
-      fx: { pos: { wanning: [2.5, -27, 'ch10-gate'], qingwu: [-2, -10, 'ch10-gate'], wanshu: [-15.5, -20.5, 'ch10-gate'] } },
+      fx: { pos: { wanning: null, qingwu: [-2, -10, 'ch10-gate'], luchen: [3.5, -16, 'ch10-gate'], wanshu: [-15.5, -20.5, 'ch10-gate'], xie: null } },
       lines: [
-        L('narr', '小武绕开主井石阶，走后山暗径先一步到了门隙。脚还没站稳，陆沉已带着弟子从另一侧山道追下来，青芜跟在后面；门楼上，晚姝还绑在百步外的石栏边。'),
-        L('narr', '门楼上，晚姝扑到石栏边，喊得嗓子都劈了。'),
+        L('narr', '门隙前的冷风迎面扑来。脚还没站稳，陆沉已带着弟子从另一侧山道追下来，青芜跟在后面；门楼上，晚姝还绑在百步外的石栏边。'),
+        L('narr', '晚姝一见他停在锁前，扑到石栏边，喊得嗓子都劈了。'),
         L('wanshu', '别开口！你听见没有——别在那里开口！'),
         L('luchen', '小武，停下！', '山道方向传来'),
         L('qingwu', '小武，你别喊——'),
         ...preLines,
+        ...(hasZangmen() ? [L('narr', '小武背上那柄葬门魔剑忽然低低嗡鸣起来，剑脊里的血气顺着他的手腕往上窜，却被掌心山应印记的暖光稳稳压住。')] : []),
         L('narr', '他没求山，也没拿东西去押。这一下的劲气全是他自己的，混着山应印记的光，结结实实砸在门隙的仙锁上！'),
         L('narr', '缠在门隙上的仙锁嗡嗡急响，绷得笔直。第一根锁链「咔啦」一声，断了！'),
       ],
@@ -487,13 +532,14 @@ function ending3Groups(ctx) {
         L('narr', '黑雾顺着裂口往里退，转眼就不见了。连一句多余的话都没留给他。'),
       ],
       doneFlags: { CH10_ending3_qingwu_fails: true },
+      phaseAfter: { fx: { pos: { xie: null } } },
     },
     {
       cp: 'e3_6', phase: 'epilogue',
-      fx: { darkness: 0.95, lamps: [0, 0, 0, 0], gateRift: 1.0, bloodTideY: 0.9 },
+      fx: { darkness: 0.95, lamps: [0, 0, 0, 0], gateRift: 1.0, bloodTideY: 0.9, pos: { xie: null } },
       lines: [
         L('narr', '来城的旧街一片接一片黑下去。夹缝那边也在震，走不动的残魂被潮气吞了进去。连半山居门楣下那点暖光，也在雾里晃了晃，灭了。'),
-        L('narr', '小武一个人站在越裂越宽的地缝边上。青芜、陆沉、谢孤鸿、晚姝都在各自救人，没有一个往他这边看一眼。'),
+        L('narr', '小武一个人站在越裂越宽的地缝边上。青芜、陆沉、谢孤鸿各自往山下救人去了，晚姝还被钉在门楼的石栏边，哼到一半的调子断在潮声里——没有一个人往他这边看一眼。'),
         L('narr', '风卷着黑灰扑在脸上，他站了很久，慢慢把剑拔了出来。'),
         L('narr', '他往前挪了两步，站到晚宁和那片黑潮中间。剑在抖，他没再退。'),
       ],
@@ -507,14 +553,14 @@ function ending4Groups(ctx) {
     ? [
         L('narr', '她说着，指尖碰了碰耳侧的素银耳环。'),
         L('wanning', '先前在云海的夜市，我差点拿这只耳环去换那张赎岁契。', '', 'wanningWarm'),
-        L('wanning', '那时候只觉得能换就换了。这会儿摸着它，倒觉得幸好没换出去。', '', 'wanningWarm'),
+        L('wanning', '那时候我舍不得。姐留给我的东西，换一张连那孩子都说不准灵不灵的纸，换了我也睡不着。这会儿摸着它，倒觉得幸好没换出去。', '', 'wanningWarm'),
         L('xiaowu', '那时候换不换，都不是你的错。'),
         L('wanning', '嗯。戴着它，好歹还能摸着一点从前。', '', 'wanningWarm'),
       ]
     : [
         L('wanning', '这只耳朵上空着。在夜市那会儿，我把那只递出去了。', '', 'wanningWarm'),
         L('xiaowu', '我记得。那张赎岁契换回来，好歹替你挡过一回风。'),
-        L('wanning', '一只耳环算什么。当时只盼着能给你多换一点指望，换得就值了。', '', 'wanningWarm'),
+        L('wanning', '一只耳环算什么。当时只想着多换一点指望回来，盼着真到了忘事那天，还能留得住一点从前。', '', 'wanningWarm'),
         L('xiaowu', '剩下这一只，好好留着，别再弄丢了。'),
         L('wanning', '我自己会看着。你管好你自己罢。', '', 'wanningWarm'),
       ];
@@ -522,7 +568,7 @@ function ending4Groups(ctx) {
   const epilogueDetails = [];
   if (ctx.riceSent) epilogueDetails.push(L('narr', '来城那间无名食肆再没开门。门口却多了一张干净矮桌，桌上日日摆着一碗热饭，没人收走。'));
   if (ctx.score) epilogueDetails.push(L('narr', '旧调谱被晚宁收进了木匣最上层。闲下来的时候，晚姝哼前两句，晚宁能轻轻接第三句。'));
-  if (ctx.letter) epilogueDetails.push(L('narr', '灶缝里那封密信，晚宁没烧，收进了木匣，和姐姐当年写给她的信放在一起。'));
+  if (ctx.letter) epilogueDetails.push(L('narr', '姐姐临走前塞进灶缝的那封密信，晚宁一直收在木匣里，纸角都被摸得发软了。'));
 
   return [
     {
@@ -531,9 +577,14 @@ function ending4Groups(ctx) {
       lines: [
         L('qingwu', '把针给我。'),
         L('narr', '小武把旧银针递还给她。青芜走到门隙前，抬头看了一眼云端停着的金线，又低头看了看脚下的大山。'),
+        ...(hasZangmen() ? [L('narr', '小武背上那柄葬门魔剑忽然轻轻震了一下，像是不甘就这么收锋；他伸手按住剑柄，山应的暖意顺着掌心渡过去，剑身的血气慢慢沉了下去。')] : []),
         L('qingwu', '这一回，不用谁抽我。我自己还给山。'),
         L('qingwu', '本源可以还给山。但青芜这个人，不归你们收。'),
         L('narr', '她没有刺断那根线。她把旧银针抵在心口前，像拆一道缝错的旧线，把连着山的本源一寸一寸往外引。'),
+        ...(ctx.mazeSecret ? [
+          L('narr', '小武望着那根没有断的线，忽然想起残碑滩无字碑底刻着的那行小字——别拆门，替她留一条自己回来的路。原来那座碑要等的，就是今夜这一步。'),
+          L('xiaowu', '不拆门。这条让她回来的路，我替她守着。'),
+        ] : []),
       ],
       doneFlags: {},
     },
@@ -593,14 +644,14 @@ function ending4Groups(ctx) {
         L('narr', '今天山没有拦他们。红裂纹安安静静留在身后，没有一个人被挡回来。'),
         L('narr', '云海尽头亮起浅金色的日头。周伯站在光里，整了整衣襟，朝天都观的方向深深拱了拱手。'),
         L('zhou', '后生……这回，真看到了。'),
-        L('xiaoman', '姐姐没骗我。云海……真像海。'),
+        L('xiaoman', '你们没骗我。小武哥，云海真像海。'),
         L('narr', '有人站在光里，化成细小的暖星子散开了；有人又多站了一会儿，直到云海上的雾散开，才跟着走。'),
       ],
       doneFlags: { CH10_ending4_souls_peace: true, CH10_ending4_old_pact_ended: true },
     },
     {
       cp: 'e4_3', phase: 'route', map: 'ch10-gate', place: 'fromWell',
-      fx: { dawnWarmth: 0.5, gateRift: 0.2, bloodTideY: -2.3, ancientSteleGlow: 0.4, pos: { wanning: [2.5, -25, 'ch10-gate'], wanshu: [-6, -12, 'ch10-gate'] } },
+      fx: { dawnWarmth: 0.5, gateRift: 0.2, bloodTideY: -2.3, ancientSteleGlow: 0.4, pos: { wanning: [2.5, -25, 'ch10-gate'], wanshu: [-6, -12, 'ch10-gate'], xie: null } },
       lines: [
         L('narr', '门隙下，晚宁还站在血海边上。水退了半截，她却像认不得这条上岸的路，久久没有迈步。'),
         L('xiaowu', '山。我不求你把她推回来。我只求你，给她一条能自己走回来的路。'),
@@ -647,8 +698,8 @@ function ending4Groups(ctx) {
       doneFlags: {},
     },
     {
-      cp: 'e4_5', phase: 'epilogue_sisters',
-      fx: { dawnWarmth: 0.85, wanshuBound: 0, pos: { wanshu: [-8, -14, 'ch10-gate'], wanning: [-6.5, -13, 'ch10-gate'] } },
+      cp: 'e4_5', phase: 'epilogue_sisters', map: 'ch10-gate', place: 'fromWell',
+      fx: { dawnWarmth: 0.85, wanshuBound: 0, pos: { wanshu: [-8, -14, 'ch10-gate'], wanning: [-6.5, -13, 'ch10-gate'], xie: null } },
       lines: [
         L('narr', '第二天清晨，晚姝在门楼门槛前站了很久。脚边的光痕早散了，她扶着门框，半步也没迈出去。'),
         L('wanning', '姐姐，山自己撑住了。不用你守了。'),
@@ -662,15 +713,15 @@ function ending4Groups(ctx) {
       doneFlags: {},
     },
     {
-      cp: 'e4_5b', phase: 'epilogue_sisters', kind: 'light', lightKey: 'holdhand',
-      light: { label: '握紧姐姐的手', autoLabel: '就这样慢慢走', dur: 6, maxClicks: 1, tip: '点一下握紧她的手；不点也无妨，两个人就这么慢慢走。' },
+      cp: 'e4_5b', phase: 'epilogue_sisters', map: 'ch10-gate', place: 'fromWell', kind: 'light', lightKey: 'holdhand',
+      light: { label: '回握姐姐的手', autoLabel: '就这样慢慢走', dur: 6, maxClicks: 1, tip: '点一下让晚宁回握姐姐晚姝的手；不点也无妨，晚姝牵着妹妹，两个人就这么慢慢走。' },
       lines: [],
       doneFlags: {},
     },
     {
-      cp: 'e4_5c', phase: 'epilogue_sisters',
+      cp: 'e4_5c', phase: 'epilogue_sisters', map: 'ch10-gate', place: 'fromWell',
       cg: { cgId: 'ch10-cg-e4-sisters-lamp', from: 5 },
-      fx: { pos: { wanshu: [-3, -8, 'ch10-gate'], wanning: [-1.5, -7, 'ch10-gate'] } },
+      fx: { pos: { wanshu: [-3, -8, 'ch10-gate'], wanning: [-1.5, -7, 'ch10-gate'], xie: null } },
       lines: [
         L('narr', '晚宁的手指在她掌心里收拢了些。晚姝牵着妹妹往下走，两个人都走得很慢。'),
         L('narr', '走到第七级台阶，晚宁忽然哼了两个音，像是不知不觉带出来的。晚姝的脚步停住了。'),
@@ -678,55 +729,70 @@ function ending4Groups(ctx) {
         L('wanning', '这支调子……我记得有人哼着它，背我走过雨路。'),
         L('wanshu', '你还记得这支曲子。'),
         L('narr', '那天夜里，半山居堂屋点了一盏灯，一锅萝卜汤，两只旧碗。青芜喝完半碗先去歇了，屋里只剩姐妹两个。'),
-        L('wanning', '姐，名册上……原本写的是我的名字，对不对？'),
-        L('wanshu', '是我改的。'),
-        L('narr', '晚姝把筷子搁下了，看着妹妹，没有躲。'),
-        L('wanning', '你走时只说来回两三日，后来就再没了准信。你只留了一封塞在灶缝里的信，让我只当你核几天档……'),
-        L('wanshu', '那时候总想着，我在前面顶着，你就不用沾这些事了。'),
-        L('wanning', '可我也会疼啊！你把我留在家里，我天天猜你是死是活……这就不算疼么？'),
-        L('wanshu', '……是我做错了。'),
-        L('wanshu', '我以为把你推得越远，你就越太平。到头来，是我把你一个人丢在那儿了。宁宁，姐对不起你。'),
-        L('narr', '晚宁没说话。眼泪顺着脸下来，她倾身过去抱住姐姐的肩，把脸埋进她肩窝里。'),
-        L('wanning', '你下次再敢这样，我就不理你了。'),
-        L('wanshu', '好。再不敢了。'),
+        L('wanning', '姐，门楼里你说「姐跟你认错」，我一直记着。'),
+        L('wanning', '可记着，不代表那些夜就不疼了。'),
+        L('narr', '晚姝端着碗的手停在半空。她没有插话，只把碗轻轻放下。'),
+        L('wanning', '你走以后，我每晚都点着灶膛的火不敢睡死。信我看了几十遍，看到后来，连你的字都像我猜出来的。'),
+        L('wanning', '真走到门隙边，看着你守的那个位置，我才知道你一个人有多怕。可我也会疼啊！我在山下慌了那么多天，不是一句「为我好」就能抹平的。'),
+        L('wanshu', '我知道。门楼里那句认错，是我欠你的第一句；今日这句，我接着。'),
+        L('wanshu', '我不求你今夜就全忘了。那些你一个人熬过来的夜，往后换我陪你一夜一夜补回来。你疼的时候，冲我发火也行，不理我也行，别再一个人憋着。'),
+        L('narr', '晚宁看着她，看了很久。重逢前想过无数遍要问的话，真到了灯下，反倒只剩一句。'),
+        L('wanning', '那你以后去哪儿，先跟我说一声。别又只留一封信。'),
+        L('wanshu', '好。不写信了。我去哪儿，都先来跟你说，你点头了我再走。'),
+        L('narr', '晚宁没再说话。眼泪顺着脸下来，她倾身过去抱住姐姐的肩，把脸埋进她肩窝里——这一回，不是因为忽然得知什么真相，是那些没说透的委屈，终于能一句一句说透。'),
+        L('wanshu', '汤要凉了。哭完把汤喝了，姐再给你盛一碗。'),
         L('narr', '这一夜，姐妹俩说到灯油下去了一半。外头更鼓响过一回，谁也没先吹灯。'),
       ],
       doneFlags: { CH10_ending4_sisters_reunited: true },
       phaseAfter: { end4Phase: 4 },
     },
     {
-      cp: 'e4_6', phase: 'epilogue_love',
-      fx: { seasonK: 0, dawnWarmth: 0.6, pos: { wanning: [0.5, 6, 'ch10-gate'], xiaowu: [0, 8, 'ch10-gate'] } },
+      cp: 'e4_6', phase: 'epilogue_love', map: 'ch10-gate', place: 'fromWell',
+      fx: { seasonK: 0, dawnWarmth: 0.7, pos: { wanning: [0.5, 4, 'ch10-gate'], xiaowu: [0, 6.5, 'ch10-gate'], xie: null } },
       lines: [
         L('narr', '日子就这么一天一天往下过。她心里那些蒙着雾的旧事，也在这日常烟火里，一点点松开了。'),
-        L('narr', '春天，半山居檐后的蕨菜冒了尖。她跟阿桑学认山菜，晒着日头打盹，迷迷糊糊想起松林里有人把干粮掰一半塞给她。'),
-        L('narr', '夏天雨多，廊下的木窗叫潮气泡胀了。小武修窗，晚宁递刨子，两人同时伸手，指尖碰在一起，又都装作去看窗外。'),
+        L('narr', '春天，半山居檐后的蕨菜冒了尖。她跟山下邻村相熟的婶子学认山菜，晒着日头打盹，迷迷糊糊想起松间山道上，自己刚给那人缠好手背上的伤，那人便把她的干粮袋提去挂在了臂弯里。'),
+      ],
+      doneFlags: {},
+    },
+    {
+      phase: 'epilogue_love', map: 'ch10-gate', place: 'fromWell',
+      fx: { seasonK: 1, dawnWarmth: 0.8, pos: { xie: null } },
+      lines: [
+        L('narr', '夏天雨多，山里的潮气漫上来。小武收拾着被潮气泡胀的窗扇，晚宁在旁替他拢住袖口，两人同时伸手，指尖碰在一起，又都装作去看檐外的雨。'),
+      ],
+      doneFlags: {},
+    },
+    {
+      phase: 'epilogue_love', map: 'ch10-gate', place: 'fromWell',
+      fx: { seasonK: 2, dawnWarmth: 0.85, pos: { xie: null } },
+      lines: [
         L('narr', '秋天院里晒满松针。她翻着竹匾里的松针，忽然想起那个下大雨的夜里，有个人浑身湿透站在门口，把一碗热汤喝得干干净净。'),
       ],
       doneFlags: {},
     },
     {
-      cp: 'e4_6b', phase: 'epilogue_love',
-      fx: { seasonK: 3, dawnWarmth: 0.45 },
+      cp: 'e4_6b', phase: 'epilogue_love', map: 'ch10-gate', place: 'fromWell',
+      fx: { seasonK: 3, dawnWarmth: 0.55, pos: { wanning: [0.5, 4, 'ch10-gate'], xiaowu: [0, 6.5, 'ch10-gate'], xie: null } },
       lines: [
-        L('narr', '入冬后的一个雨停夜，屋檐还在滴水。新装的木窗严丝合缝，风一点也钻不进来。'),
-        L('narr', '小武蹲在门槛边试窗栓，脸上沾了一道木粉。晚宁端了碗热汤过来，搁在他手边的木凳上，白汽直往上冒。'),
+        L('narr', '入冬后的一个雨停夜，屋檐还在滴水。风卷不进廊下，只余檐角一声一声的水滴。'),
+        L('narr', '小武蹲在门槛边收拾白天没弄完的活计，袖口沾了一道木粉。晚宁端了碗热汤过来，搁在他手边，白汽直往上冒。'),
         L('wanning', '先喝口热的。没特意给你熬，锅里剩的。'),
         L('xiaowu', '跟第一天来半山居那晚，一个味道。'),
-        L('narr', '晚宁替他拍肩上木粉的手停住了。她看着他被热气熏红的耳朵，看了很久。'),
-        L('wanning', '那晚雨下得真大。你站在门口，衣裳全贴在身上。我给你盛了碗汤，你还问我收不收钱。', '', 'wanningWarm'),
+        L('narr', '晚宁替他拍袖口木粉的手停住了。她看着他被热气熏红的耳朵，看了很久。'),
+        L('wanning', '那晚雨下得真大。你站在门口，衣裳全贴在身上。我喊你借宿进来，你搓着手跟我道谢，一碗热汤端上去半天才缓过来。', '', 'wanningWarm'),
         L('wanning', '那时候嫌你瘦，像根竹竿立在风口里晃。', '', 'wanningWarm'),
-        L('wanning', '不让你进屋，是怕你自己冻死在门槛上……跟只没人要的野猫似的。', '', 'wanningWarm'),
+        L('wanning', '嘴上说着本店不接待过路客，还是把你叫进了屋——不让你进屋，怕你在外头冻坏了。现在想想，跟只没人要的野猫似的。', '', 'wanningWarm'),
         L('xiaowu', '你想起来了？'),
-        L('wanning', '想起来了。山道上你东南西北都分不清，把干粮分我一半，嘴上说你不饿，肚子叫得比谁都响。', '', 'wanningWarm'),
+        L('wanning', '想起来了。松间山道上我给你缠过手背上的伤，你转头就把我的干粮袋提过去背了，嘴上说「不重，搭把手」。', '', 'wanningWarm'),
         ...earringLines,
       ],
       doneFlags: {},
     },
     {
-      cp: 'e4_6c', phase: 'epilogue_love',
+      cp: 'e4_6c', phase: 'epilogue_love', map: 'ch10-gate', place: 'fromWell',
       cg: { cgId: 'ch10-cg-e4-hands-home', from: 0 },
-      fx: { seasonK: -1, dawnWarmth: 0.95 },
+      fx: { seasonK: -1, dawnWarmth: 0.95, pos: { wanning: [1.5, 4.5, 'ch10-gate'], xiaowu: [1.0, 7.0, 'ch10-gate'], xie: null } },
       lines: [
         L('narr', '小武把粗瓷碗搁在门槛上，站起身。他在裤缝上蹭了蹭手上的木屑，朝她伸出手——手停在半空，没有急着碰她。'),
         L('xiaowu', '晚宁，我回不去了。那边那条路，换你回来的。'),
@@ -742,11 +808,11 @@ function ending4Groups(ctx) {
       phaseAfter: { end4Phase: 5 },
     },
     {
-      cp: 'e4_6d', phase: 'epilogue_love',
-      fx: { dawnWarmth: 0.9 },
+      cp: 'e4_6d', phase: 'epilogue_love', map: 'ch10-gate', place: 'fromWell',
+      fx: { dawnWarmth: 0.9, pos: { xie: [-6.5, -4, 'ch10-gate'], wanshu: [-8, -5.5, 'ch10-gate'], qingwu: [-3, -1, 'ch10-gate'] } },
       lines: [
         L('narr', '院门外忽然「咚」的一声轻响，像酒葫芦磕在了门框上。'),
-        L('narr', '柴门缝里露出半个脑袋、一撮白胡子，还有那只眼熟的酒葫芦。'),
+        L('narr', '柴门缝里露出半个脑袋、一头乱蓬蓬的黑发，还有那只眼熟的酒葫芦。'),
         L('xie', '……我就是路过。看看你们家水缸满没满。你们忙你们的，只当我没来。'),
         L('narr', '他脑袋刚要缩回去，后衣领叫晚姝从后面一把拎住了。'),
         L('wanshu', '谢前辈，灶上的火快灭了，劳您过去看一眼。'),
@@ -757,32 +823,36 @@ function ending4Groups(ctx) {
       doneFlags: {},
     },
     {
-      cp: 'e4_7', phase: 'epilogue',
-      fx: { dawnWarmth: 1.0, seasonK: 0 },
+      cp: 'e4_7', phase: 'epilogue', map: 'ch10-gate', place: 'fromWell',
+      fx: { dawnWarmth: 1.0, seasonK: 0, pos: { xie: [-4.8, -8.5, 'ch10-gate'], wanshu: [-7, -10, 'ch10-gate'], qingwu: [-2.5, -7, 'ch10-gate'], wanning: [-3.5, -6, 'ch10-gate'] } },
       lines: [
-        L('narr', '没过几日，又是个大晴的早上。谢孤鸿拎着酒葫芦来串门，在水缸边低头洗手，忽然不动了。'),
-        L('narr', '水缸里自己的鬓角上，多了一根白头发。他拈下来对着日头看了半天，突然仰天大笑，震得屋檐下的麻雀扑棱棱全飞了。'),
+        L('narr', '没过几日，又是个大晴的早上。谢孤鸿拎着酒葫芦来串门，俯身就着石栏边一洼昨夜的雨水洗手，忽然不动了。'),
+        L('narr', '雨洼里映出满头的银白。他拈了拈鬓角的一缕白头发，愣了半天，忽然仰天大笑，惊得檐角下的麻雀扑棱棱全飞了。'),
         L('xie', '哈哈——白头发！老头子长白头发了！', '', 'xieWhite'),
         L('xie', '夹缝关了我五十年，死活不让我老。今儿松了缝，它总算肯让我老喽！', '', 'xieWhite'),
-        L('wanshu', '大清早的嚷什么，一缸清水全叫你拍浑了。', '晚姝带笑的声音从门里传来'),
-        L('narr', '晚宁靠在门框上，笑得直不起腰。谢孤鸿把葫芦往腰上一挂，眼角的皱纹全笑开了。他在缸沿坐下，拔开塞子，先痛痛快快灌了一大口。'),
+        L('wanshu', '大清早的嚷什么，石阶边那点积水全叫你拍浑了。', '晚姝带笑的声音从门里传来'),
+        L('narr', '晚宁靠在门框上，笑得直不起腰。谢孤鸿把葫芦往腰上一挂，眼角的皱纹全笑开了。他在石栏边坐下，拔开塞子，先痛痛快快灌了一大口。'),
       ],
       doneFlags: {},
     },
     {
-      cp: 'e4_7b', phase: 'epilogue',
+      cp: 'e4_7b', phase: 'epilogue', map: 'ch10-gate', place: 'fromWell',
       fx: { dawnWarmth: 1.0 },
       lines: [
         L('narr', '山里的日子又有了热乎气。不见村的人送完了最后一程；来城旧街的灯不再替旧约亮，却还有人家里点着烟火。'),
-        L('narr', '周伯门前的三块旧门牌，被晚宁擦干净收在半山居的廊下。阿桑的针线摊有时摆到半山居门口，小满做的纸鸢挂在檐下。'),
+        L('narr', '不见村陈家、满家、周家留下的那三块旧门牌，村里的人家都还记得各自的名字。门前有了姓氏，走散的人回来时就不怕认不得路。'),
+        L('narr', '晚宁把阿桑留下的针线样子翻出来，在半山居门口摆一张小小的针线凳，闲时替山里人家缝补衣裳。'),
+        L('narr', '早先在山道摆摊的货郎老周，也托出山的人捎来一包盐和一句话，说买卖又能做到山外去了。'),
         ...epilogueDetails,
+        L('narr', '有回清早推窗，小武望着山门外铺开的一大片云海，忽然轻声笑了笑。'),
+        L('xiaowu', '那边有公路，有按得亮的灯……可我要等的灯，在这边。我不回去了。'),
         L('narr', '青芜在院外晒松针，翻累了就搬把竹椅坐下喝水看云。竹匾里的松针晒得沙沙响，她也不急着收了。'),
       ],
       doneFlags: { CH10_ending4_epilogue_done: true },
       phaseAfter: { end4Phase: 6 },
     },
     {
-      cp: 'e4_8', phase: 'final',
+      cp: 'e4_8', phase: 'final', map: 'ch10-gate', place: 'fromWell',
       cg: { cgId: 'ch10-cg-e4-dinner-call', from: 0 },
       fx: { dawnWarmth: 1.0 },
       lines: [

@@ -10,7 +10,38 @@ import { DETAIL_TILE, groundDetail } from './groundDetail';
  * 每个顶点的高度只算一次，坡度查相邻顶点。
  * uv 是世界坐标除以 DETAIL_TILE，给近看的土石细节贴图平铺用。
  */
+/**
+ * 模块级地形几何缓存（按 heightAt 函数 → paint 函数 → xs/zs 精确数值签名三层键）：
+ * - 纯函数零副作用：返回的几何被所有调用方只读用于 <mesh>，从不原地改顶点；
+ * - 卸图时的 geometry.dispose() 只释放 GPU 缓冲与监听，不清 CPU attributes，重挂/切回/未提交渲染重试时自动重传；
+ * - WeakMap 键随函数 GC 自动回收，内层 Map 单对键最多 8 份网格签名防极端内联数组堆积。
+ */
+const _gridGroundCache = new WeakMap();
+
+function cachedBuildGridGround(heightAt, xs, zs, paint, builder) {
+  if (typeof heightAt !== 'function' || typeof paint !== 'function') return builder();
+  let byPaint = _gridGroundCache.get(heightAt);
+  if (!byPaint) { byPaint = new WeakMap(); _gridGroundCache.set(heightAt, byPaint); }
+  let byGrid = byPaint.get(paint);
+  if (!byGrid) { byGrid = new Map(); byPaint.set(paint, byGrid); }
+  const sig = `${xs.join(',')}|${zs.join(',')}`;
+  const hit = byGrid.get(sig);
+  if (hit) return hit;
+  const geom = builder();
+  if (byGrid.size >= 8) {
+    const oldest = byGrid.keys().next().value;
+    byGrid.delete(oldest);
+  }
+  byGrid.set(sig, geom);
+  return geom;
+}
+
 export function buildGridGround(heightAt, xs, zs, paint) {
+  return cachedBuildGridGround(heightAt, xs, zs, paint, () => buildGridGroundUncached(heightAt, xs, zs, paint));
+}
+
+/** 未缓存原实现（保留供纯函数比对与测试基准调用）。 */
+export function buildGridGroundUncached(heightAt, xs, zs, paint) {
   const nx = xs.length;
   const nz = zs.length;
   const count = nx * nz;

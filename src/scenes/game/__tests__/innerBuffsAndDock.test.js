@@ -220,8 +220,8 @@ describe('内功数值生效：加防、加攻、持续回血、持续回蓝', (
   });
 });
 
-describe('手机自定义技能格（1–4）与双药品快捷键', () => {
-  it('默认 4 格是外功四招、双药瓶是回血丹与清心露；支持指定内功/术法进格与拖拽交换，持久化有效', () => {
+describe('手机自定义技能格（1–8）与双药品快捷键', () => {
+  it('默认 8 槽预置默认技能、双药瓶是回血丹与清心露；支持指定内功/术法进格与拖拽交换，持久化有效', () => {
     expect(getMobileSkillSlots()).toEqual(['heavy', 'whirl', 'wulai', 'eteru:1', 'ironBody', 'springRenew', 'qiFlow', 'sharpEdge']);
     expect(getMobilePotionSlots()).toEqual(['hp', 'mp']);
     expect(MOBILE_SKILL_POOL.length).toBe(14); // 4 外功 + 4 内功 + 6 术法
@@ -270,23 +270,39 @@ describe('手机自定义技能格（1–4）与双药品快捷键', () => {
     assignPotionToSlot(1, 'mp');
     expect(getMobilePotionSlots()).toEqual(['hp', 'mp']);
 
-    // 布局几何契约：大普攻加大在右下；环绕 5 位（前 4 技能 + 第 5 切换键在最上方）；药瓶最上；全部元素互不重叠
+    // 布局几何契约（用户拍板 2026-12-30）：8 技能键同屏常驻、更贴近普攻；跳跃/闪在左侧，双药瓶最上方；所有圆钮圆间距 ≥4px 且全部在容器内
     for (const compact of [false, true]) {
       const L = computeMobileDockLayout(compact);
+      const { width: W, height: H } = L.container;
       expect(L.attack.size).toBeGreaterThanOrEqual(94);
-      expect(L.orbit.length).toBe(5);
-      expect(L.orbit[0].top).toBeGreaterThan(L.orbit[1].top);
-      expect(L.orbit[1].top).toBeGreaterThan(L.orbit[2].top);
-      expect(L.orbit[2].top).toBeGreaterThan(L.orbit[3].top);
-      expect(L.orbit[4].top).toBeLessThan(L.orbit[3].top); // 第 5 切换键在最上方
+      expect(L.orbit.length).toBe(8);
+      expect(L.backstep).toBeTruthy();
+      // 内圈 4 个（技能 1–4）从左下绕到普攻正上方，且比旧版更贴近普攻（内圈圆与普攻圆间隙 < 20px，实测约 9px）
+      for (let i = 0; i < 3; i++) expect(L.orbit[i].top).toBeGreaterThan(L.orbit[i + 1].top);
+      const circleGap = (a, b) => Math.hypot(a.cx - b.cx, a.cy - b.cy) - (a.size + b.size) / 2;
+      for (let i = 0; i < 4; i++) expect(circleGap(L.orbit[i], L.attack)).toBeLessThan(20);
       const lowestPotBottomWithLabel = Math.max(...L.pots.map(p => p.top + p.size + 14));
-      expect(lowestPotBottomWithLabel).toBeLessThan(L.orbit[4].top);
-      const boxes = [L.attack, L.jump, ...L.orbit, ...L.pots];
+      const highestOrbitTop = Math.min(...L.orbit.map(o => o.top));
+      expect(lowestPotBottomWithLabel).toBeLessThan(highestOrbitTop);
+
+      const boxes = [L.attack, L.jump, L.backstep, ...L.orbit, ...L.pots];
+      for (let i = 0; i < boxes.length; i++) {
+        const B = boxes[i];
+        expect(B.left).toBeGreaterThanOrEqual(0);
+        expect(B.top).toBeGreaterThanOrEqual(0);
+        expect(B.left + B.size).toBeLessThanOrEqual(W);
+        expect(B.top + B.size).toBeLessThanOrEqual(H);
+      }
       for (let a = 0; a < boxes.length; a++) {
         for (let b = a + 1; b < boxes.length; b++) {
-          const A = boxes[a], B = boxes[b];
-          const overlap = !(A.left + A.size <= B.left || A.left >= B.left + B.size || A.top + A.size <= B.top || A.top >= B.top + B.size);
-          expect(overlap, `compact=${compact} boxes ${a},${b} overlap`).toBe(false);
+          expect(circleGap(boxes[a], boxes[b]), `compact=${compact} circles ${a},${b} touch/overlap`).toBeGreaterThanOrEqual(4);
+        }
+      }
+      // 跳跃/闪与任意技能格连外接方框都不相交（边缘干净不挤角）
+      for (const extra of [L.jump, L.backstep]) {
+        for (const o of L.orbit) {
+          const overlap = !(extra.left + extra.size <= o.left || extra.left >= o.left + o.size || extra.top + extra.size <= o.top || extra.top >= o.top + o.size);
+          expect(overlap).toBe(false);
         }
       }
     }
@@ -316,13 +332,28 @@ describe('手机自定义技能格（1–4）与双药品快捷键', () => {
 });
 
 describe('手机与内功 UI 的 SSR 渲染契约', () => {
-  it('MobileRightPanel 默认渲染 4 个编号格 + 2 药瓶；回旋斩冷却时 SSR 含冷却扇形且不含字母 E 标签', () => {
+  it('MobileRightPanel 8 个技能槽开局全保留（未习得显示占位）；习得后原位点亮并正常显示冷却扇形，且无翻页切换键与字母 E 标签', () => {
+    const oldLv = combat.level;
     combat.whirlCd = 3;
     try {
+      resetRelics();
+      combat.level = 1;
+      // 开局没技能：8 个技能键全部在 DOM 里，未习得槽带 data-learned="false" 与 is-unlearned 占位样式
+      const lockedHtml = renderToString(React.createElement(MobileRightPanel));
+      for (let i = 0; i < 8; i++) expect(lockedHtml).toContain(`data-slot="${i}"`);
+      expect(lockedHtml).toContain('回旋斩'); // 默认槽位名称保留占位
+      expect(lockedHtml).toContain('is-unlearned');
+      expect(lockedHtml).not.toContain('skill-switch-btn'); // 不再分页切换
+
+      // 已习得后：崩击/回旋斩槽位点亮为 data-learned="true"，冷却扇形正常渲染
+      combat.level = 20;
+      giveRelic('skillBeng');
+      giveRelic('skillWhirl');
       const html = renderToString(React.createElement(MobileRightPanel));
       expect(html).toContain('mobile-combat-cluster--dock');
-      expect(html).toContain('data-slot="0"');
+      expect(html).toMatch(/<button[^>]*data-slot="0"[^>]*data-learned="true"/);
       expect(html).toContain('data-slot="3"');
+      expect(html).toContain('data-slot="7"');
       expect(html).toContain('mobile-cd-sweep');
       expect(html).toContain('mobile-skill-icon');
       expect(html).toContain('dock-arc-pot__btn');
@@ -332,15 +363,32 @@ describe('手机与内功 UI 的 SSR 渲染契约', () => {
       expect(html).not.toContain('M0 0h512v512H0z');
     } finally {
       combat.whirlCd = 0;
+      combat.level = oldLv;
+      resetRelics();
     }
   });
 
-  it('武功页默认 SSR 保留外功改键面板；Node 环境 InnerBuffBar 安全空渲染', () => {
-    const skillHtml = renderToString(React.createElement(SkillBindScreen, { pc: true }));
-    expect(skillHtml).toContain('paper-keybox');
-    expect(skillHtml).toContain('金刚护体');
-    expect(skillHtml).toContain('锐金诀');
-    expect(renderToString(React.createElement(InnerBuffBar, { mobileCompact: false }))).toBe('');
+  it('武功页 Esc 仅展示已习得武功；未习得内功隐藏，习得后展示；Node 环境 InnerBuffBar 安全空渲染', () => {
+    const oldLv = combat.level;
+    try {
+      resetRelics();
+      combat.level = 1;
+      const lv1Html = renderToString(React.createElement(SkillBindScreen, { pc: true }));
+      expect(lv1Html).toContain('paper-keybox');
+      expect(lv1Html).not.toContain('金刚护体');
+      expect(lv1Html).not.toContain('锐金诀');
+
+      combat.level = 10;
+      giveRelic('skillRuijin');
+      const skillHtml = renderToString(React.createElement(SkillBindScreen, { pc: true }));
+      expect(skillHtml).toContain('paper-keybox');
+      expect(skillHtml).toContain('金刚护体');
+      expect(skillHtml).toContain('锐金诀');
+      expect(renderToString(React.createElement(InnerBuffBar, { mobileCompact: false }))).toBe('');
+    } finally {
+      combat.level = oldLv;
+      resetRelics();
+    }
   });
 });
 

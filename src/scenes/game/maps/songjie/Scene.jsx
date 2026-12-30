@@ -1,5 +1,5 @@
 import { useGLTF } from '@react-three/drei';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { Suspense, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { publicUrl } from '../../../../lib/publicUrl';
@@ -17,6 +17,7 @@ import Stream from '../kit/Stream';
 import MapGate from '../MapGate';
 import { gateOf } from '../links';
 import { getMeadow, groundPaint } from './dress';
+import { MAP_ENV } from './env';
 import { BRIDGE, CREEK, GRID_X, GRID_Z, bridgeEnds, forkPathDist, groundHeight, mainPathDist, stepPoses, terrainHeight } from './heightfield';
 import FarVillage from './FarVillage';
 import XieSparStage from './XieSparStage';
@@ -225,35 +226,105 @@ function WatchSong() {
   return null;
 }
 
-/** 南段石阶到旧客前面这一截是深雾。站太久会迷向、慢慢磨血，撒驱雾散就退开。 */
+/** 松间石阶浓雾参数与驱雾退开后的视野参数（退雾后近处清透、远处仍留薄雾林意）。 */
+export const SONG_FOG_BASE = { near: MAP_ENV.fog[1], far: MAP_ENV.fog[2] };
+export const SONG_FOG_CLEARED = { near: 26, far: 88 };
+
+/** 纯函数：根据退雾混合度 mix(0..1) 返回线性雾 near/far（Node 可直接验证「用了驱雾散雾真的散开」）。 */
+export function songMistFogRange(mix) {
+  const m = Math.max(0, Math.min(1, Number(mix) || 0));
+  return {
+    near: SONG_FOG_BASE.near + (SONG_FOG_CLEARED.near - SONG_FOG_BASE.near) * m,
+    far: SONG_FOG_BASE.far + (SONG_FOG_CLEARED.far - SONG_FOG_BASE.far) * m,
+  };
+}
+
+/** 南段石阶到旧客前面这一截是深雾。站太久会迷向、慢慢磨血；撒驱雾散/松脂/磷粉后画面浓雾真实退开。 */
 function DeepMist() {
+  const scene = useThree((s) => s.scene);
   const dwell = useRef(0);
+  const fogMix = useRef(0);
+  const prevClear = useRef(0);
+  const pulseT = useRef(99);
+  const pulseOrigin = useRef([0, 0, 0]);
+  const ringRef = useRef(null);
+  const ringMatRef = useRef(null);
+
   useEffect(() => () => {
     world.mistLost = false;
     world.mistClear = 0;
-  }, []);
+    // 离开松间石阶恢复原始雾距，绝不把退雾参数带到别的图
+    if (scene?.fog && 'near' in scene.fog) {
+      scene.fog.near = SONG_FOG_BASE.near;
+      scene.fog.far = SONG_FOG_BASE.far;
+    }
+  }, [scene]);
+
   useFrame((_, dt) => {
     const step = Math.min(dt, 0.05);
-    if (world.paused) return;
-    if (world.mistClear > 0) {
-      world.mistClear = Math.max(0, world.mistClear - step);
-      world.mistLost = false;
-      dwell.current = 0;
-      return;
+    if (!world.paused) {
+      if (world.mistClear > 0) {
+        world.mistClear = Math.max(0, world.mistClear - step);
+        world.mistLost = false;
+        dwell.current = 0;
+      } else {
+        const onMain = mainPathDist(world.x, world.z) < 7.5;
+        const onFork = forkPathDist(world.x, world.z) < 3.4;
+        const inFog = world.z < 50 && world.z > -8 && (onMain || onFork);
+        dwell.current = inFog ? dwell.current + step : Math.max(0, dwell.current - step * 1.5);
+        const lost = dwell.current > 16;
+        if (lost && !world.mistLost) {
+          combat.toast = '雾太浓了，脚步有点偏';
+          combat.toastAge = 2.2;
+        }
+        world.mistLost = lost;
+        if (lost && !combat.dead) combat.hp = Math.max(1, combat.hp - step * 0.55);
+      }
+      // 刚撒下清雾（mistClear 数值上跳）时触发一圈可见的地面散雾光环
+      if (world.mistClear > prevClear.current + 0.5) {
+        pulseT.current = 0;
+        pulseOrigin.current = [world.x, terrainHeight(world.x, world.z) + 0.14, world.z];
+      }
+      prevClear.current = world.mistClear;
+
+      // 退雾混合度：撒开后快速退开，剩最后 3 秒时平缓回浓给玩家预警
+      const goal = world.mistClear > 3 ? 1 : Math.max(0, world.mistClear / 3);
+      fogMix.current += (goal - fogMix.current) * Math.min(1, step * 3.2);
+      if (Math.abs(goal - fogMix.current) < 0.002) fogMix.current = goal;
+      pulseT.current += step;
     }
-    const onMain = mainPathDist(world.x, world.z) < 7.5;
-    const onFork = forkPathDist(world.x, world.z) < 3.4;
-    const inFog = world.z < 50 && world.z > -8 && (onMain || onFork);
-    dwell.current = inFog ? dwell.current + step : Math.max(0, dwell.current - step * 1.5);
-    const lost = dwell.current > 16;
-    if (lost && !world.mistLost) {
-      combat.toast = '雾太浓了，脚步有点偏';
-      combat.toastAge = 2.2;
+
+    // 每帧同步 scene.fog（暂停时也保持当前雾距，不被外部覆盖）
+    if (scene?.fog && 'near' in scene.fog) {
+      const range = songMistFogRange(fogMix.current);
+      scene.fog.near = range.near;
+      scene.fog.far = range.far;
     }
-    world.mistLost = lost;
-    if (lost && !combat.dead) combat.hp = Math.max(1, combat.hp - step * 0.55);
+
+    // 地面退雾光环动画（纯视觉零音效，单 mesh 更新矩阵/透明度，不分配临时对象）
+    const ring = ringRef.current;
+    if (ring) {
+      const t = pulseT.current / 1.15;
+      if (t >= 0 && t < 1) {
+        const ease = 1 - (1 - t) * (1 - t);
+        const r = 2 + 27 * ease;
+        ring.visible = true;
+        ring.position.set(pulseOrigin.current[0], pulseOrigin.current[1], pulseOrigin.current[2]);
+        ring.scale.set(r, r, 1);
+        if (ringMatRef.current) ringMatRef.current.opacity = 0.62 * (1 - t);
+      } else {
+        ring.visible = false;
+        if (ringMatRef.current) ringMatRef.current.opacity = 0;
+      }
+    }
   });
-  return null;
+
+  return (
+    <mesh ref={ringRef} visible={false} rotation={[-Math.PI / 2, 0, 0]} renderOrder={5}>
+      <ringGeometry args={[0.88, 1, 64]} />
+      <meshBasicMaterial ref={ringMatRef} color="#d6efe4" transparent opacity={0} depthWrite={false} fog={false} toneMapped={false} side={THREE.DoubleSide} />
+    </mesh>
+  );
 }
 
 export default function SongjieScene() {

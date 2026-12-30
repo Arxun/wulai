@@ -66,24 +66,25 @@ export const HIDDEN_CHESTS = [
     }
   },
   {
-    "id": "hcCh6CloudHollow",
-    "flag": "hcCh6CloudHollow",
-    "mapId": "ch6-cloudroad",
-    "x": 23,
-    "z": 47,
-    "yaw": -0.7,
-    "label": "崖边凹谷石根下的旧木箱",
-    "minRoad": 4.5,
-    "loot": {
-      "potions": {
-        "hpBig": 3,
-        "mpBig": 2
-      },
-      "buffs": {
-        "atkPowder": 2
-      },
-      "xp": 3500
-    }
+      "id": "hcCh6CloudHollow",
+      "flag": "hcCh6CloudHollow",
+      "mapId": "ch6-cloudroad",
+      "x": 23,
+      "z": 47,
+      "yaw": -0.7,
+      "label": "崖边凹谷石根下的旧木箱",
+      "minRoad": 4.5,
+      "loot": {
+          "potions": {
+              "hpBig": 3,
+              "mpBig": 2
+          },
+          "buffs": {
+              "atkPowder": 2
+          },
+          "xp": 3500,
+          "perm": "edgeSand"
+      }
   },
   {
     "id": "hcCh6OuterWest",
@@ -103,100 +104,105 @@ export const HIDDEN_CHESTS = [
     }
   },
   {
-    "id": "hcCh6InnerSide",
-    "flag": "hcCh6InnerSide",
-    "mapId": "ch6-inner",
-    "x": 23,
-    "z": 4,
-    "yaw": -1.1,
-    "label": "内院东隅花坛后的旧木箱",
-    "minRoad": 9,
-    "loot": {
-      "potions": {
-        "hpBig": 2,
-        "mpBig": 3
-      },
-      "buffs": {
-        "defOintment": 2,
-        "focusIncense": 1
-      },
-      "xp": 4000
-    }
+      "id": "hcCh6InnerSide",
+      "flag": "hcCh6InnerSide",
+      "mapId": "ch6-inner",
+      "x": 23,
+      "z": 4,
+      "yaw": -1.1,
+      "label": "内院东隅花坛后的旧木箱",
+      "minRoad": 9,
+      "loot": {
+          "potions": {
+              "hpBig": 2,
+              "mpBig": 3
+          },
+          "buffs": {
+              "defOintment": 2,
+              "focusIncense": 1
+          },
+          "xp": 4000,
+          "perm": "guardPowder"
+      }
   },
   {
-    "id": "hcCh7StairWestAlcove",
-    "flag": "hcCh7StairWestAlcove",
-    "mapId": "ch7-stair",
-    "x": -19,
-    "z": 6.5,
-    "yaw": 1.57,
-    "label": "西凹室残垣下的旧木箱",
-    "minRoad": 7.5,
-    "loot": {
-      "potions": {
-        "hpBig": 3,
-        "mpBig": 2
-      },
-      "buffs": {
-        "defOintment": 2
-      },
-      "xp": 5000
-    }
+      "id": "hcCh7StairWestAlcove",
+      "flag": "hcCh7StairWestAlcove",
+      "mapId": "ch7-stair",
+      "x": -19,
+      "z": 6.5,
+      "yaw": 1.57,
+      "label": "西凹室残垣下的旧木箱",
+      "minRoad": 7.5,
+      "loot": {
+          "potions": {
+              "hpBig": 3,
+              "mpBig": 2
+          },
+          "buffs": {
+              "defOintment": 2
+          },
+          "xp": 5000,
+          "perm": "guardPowder"
+      }
   },
   {
-    "id": "hcCh7StreetEastCourt",
-    "flag": "hcCh7StreetEastCourt",
-    "mapId": "ch7-street",
-    "x": 38,
-    "z": 25,
-    "yaw": -0.6,
-    "label": "东院柴堆角落的旧木箱",
-    "minRoad": 12,
-    "loot": {
-      "weapon": "storm",
-      "weaponXp": 7000,
-      "potions": {
-        "hpBig": 2
-      },
-      "xp": 5000
-    }
+      "id": "hcCh7StreetEastCourt",
+      "flag": "hcCh7StreetEastCourt",
+      "mapId": "ch7-street",
+      "x": 38,
+      "z": 25,
+      "yaw": -0.6,
+      "label": "东院柴堆角落的旧木箱",
+      "minRoad": 12,
+      "loot": {
+          "weapon": "storm",
+          "weaponXp": 7000,
+          "potions": {
+              "hpBig": 2
+          },
+          "xp": 5000,
+          "perm": "edgeSand"
+      }
   },
   {
-    "id": "hcCh7StreetShrineBack",
-    "flag": "hcCh7StreetShrineBack",
-    "mapId": "ch7-street",
-    "x": -23,
-    "z": -36,
-    "yaw": 0.4,
-    "label": "小祠后墙根下的旧木箱",
-    "minRoad": 12,
-    "loot": {
-      "potions": {
-        "hpBig": 3,
-        "mpBig": 3
-      },
-      "buffs": {
-        "giantSoup": 2
-      },
-      "xp": 6000
-    }
+      "id": "hcCh7StreetShrineBack",
+      "flag": "hcCh7StreetShrineBack",
+      "mapId": "ch7-street",
+      "x": -23,
+      "z": -36,
+      "yaw": 0.4,
+      "label": "小祠后墙根下的旧木箱",
+      "minRoad": 12,
+      "loot": {
+          "potions": {
+              "hpBig": 3,
+              "mpBig": 3
+          },
+          "buffs": {
+              "giantSoup": 2
+          },
+          "xp": 6000,
+          "perm": "guardPowder"
+      }
   },
   {
-    "id": "hcCh8BloodseaNw",
-    "flag": "hcCh8BloodseaNw",
-    "mapId": "ch8-bloodsea",
-    "x": -42,
-    "z": -44,
-    "yaw": 0.9,
-    "label": "西北孤台乱石掩着的旧木箱",
-    "minRoad": 6,
-    "loot": {
-      "potions": {
-        "hpBig": 4,
-        "mpBig": 3
-      },
-      "xp": 9000
-    }
+      "id": "hcCh8BloodseaNw",
+      "flag": "hcCh8BloodseaNw",
+      "mapId": "ch8-bloodsea",
+      "x": -42,
+      "z": -44,
+      "yaw": 0.9,
+      "label": "西北孤台乱石掩着的旧木箱",
+      "minRoad": 6,
+      "loot": {
+          "potions": {
+              "hpBig": 4,
+              "mpBig": 3
+          },
+          "xp": 9000,
+          "perm": "edgeSand"
+      }
   },
   {
     "id": "hcCh8MazeFar",
@@ -216,63 +222,66 @@ export const HIDDEN_CHESTS = [
     }
   },
   {
-    "id": "hcCh8StepsOuter",
-    "flag": "hcCh8StepsOuter",
-    "mapId": "ch8-steps",
-    "x": -11,
-    "z": 69,
-    "yaw": 2.2,
-    "label": "盘阶外弯石栏后的旧木箱",
-    "minRoad": 4.5,
-    "loot": {
-      "potions": {
-        "hpBig": 3,
-        "mpBig": 3
-      },
-      "buffs": {
-        "atkPowder": 2,
-        "defOintment": 2
-      },
-      "xp": 8000
-    }
+      "id": "hcCh8StepsOuter",
+      "flag": "hcCh8StepsOuter",
+      "mapId": "ch8-steps",
+      "x": -11,
+      "z": 69,
+      "yaw": 2.2,
+      "label": "盘阶外弯石栏后的旧木箱",
+      "minRoad": 4.5,
+      "loot": {
+          "potions": {
+              "hpBig": 3,
+              "mpBig": 3
+          },
+          "buffs": {
+              "atkPowder": 2,
+              "defOintment": 2
+          },
+          "xp": 8000,
+          "perm": "guardPowder"
+      }
   },
   {
-    "id": "hcCh9NightPine",
-    "flag": "hcCh9NightPine",
-    "mapId": "ch9-night",
-    "x": 25,
-    "z": -22,
-    "yaw": -0.8,
-    "label": "松林荒台乱石后的旧木箱",
-    "minRoad": 8,
-    "loot": {
-      "potions": {
-        "hpBig": 4,
-        "mpBig": 4
-      },
-      "xp": 12000
-    }
+      "id": "hcCh9NightPine",
+      "flag": "hcCh9NightPine",
+      "mapId": "ch9-night",
+      "x": 25,
+      "z": -22,
+      "yaw": -0.8,
+      "label": "松林荒台乱石后的旧木箱",
+      "minRoad": 8,
+      "loot": {
+          "potions": {
+              "hpBig": 4,
+              "mpBig": 4
+          },
+          "xp": 12000,
+          "perm": "guardPowder"
+      }
   },
   {
-    "id": "hcCh9PineEastLedge",
-    "flag": "hcCh9PineEastLedge",
-    "mapId": "ch9-pine",
-    "x": 26,
-    "z": -4,
-    "yaw": -1.4,
-    "label": "东侧松林荒台边的旧木箱",
-    "minRoad": 6,
-    "loot": {
-      "potions": {
-        "hpBig": 5,
-        "mpBig": 3
-      },
-      "buffs": {
-        "giantSoup": 2,
-        "atkPowder": 2
-      },
-      "xp": 14000
-    }
+      "id": "hcCh9PineEastLedge",
+      "flag": "hcCh9PineEastLedge",
+      "mapId": "ch9-pine",
+      "x": 26,
+      "z": -4,
+      "yaw": -1.4,
+      "label": "东侧松林荒台边的旧木箱",
+      "minRoad": 6,
+      "loot": {
+          "potions": {
+              "hpBig": 5,
+              "mpBig": 3
+          },
+          "buffs": {
+              "giantSoup": 2,
+              "atkPowder": 2
+          },
+          "xp": 14000,
+          "perm": "edgeSand"
+      }
   }
 ];
 

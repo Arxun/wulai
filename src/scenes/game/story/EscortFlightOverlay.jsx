@@ -175,9 +175,6 @@ function VideoStage({ mode }) {
         onError={() => setFailed(true)}
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', background: '#000' }}
       />
-      <div style={{ position: 'fixed', top: 64, left: 20, zIndex: 2, fontSize: 12, color: 'rgba(220,238,255,0.85)', background: 'rgba(8,16,26,0.55)', padding: '4px 10px', borderRadius: 12, pointerEvents: 'none' }}>
-        {srcInfo.label}
-      </div>
     </>
   );
 }
@@ -282,11 +279,6 @@ export default function EscortFlightOverlay() {
         <button type="button" onClick={(e) => { e.stopPropagation(); finishFlightOverlay({ action: 'cards' }); }} style={{ ...btnStyle(false), padding: '7px 13px', fontSize: 13 }}>跳过飞行 ›</button>
         <button type="button" onClick={(e) => { e.stopPropagation(); finishFlightOverlay({ action: 'skipAll' }); }} style={{ ...btnStyle(false), padding: '7px 13px', fontSize: 13 }}>跳过整场 ›</button>
       </div>
-      {flightOverlay.mode === 'montage' ? (
-        <div style={{ position: 'fixed', top: 64, left: 20, fontSize: 12, color: 'rgba(220,238,255,0.85)', background: 'rgba(8,16,26,0.55)', padding: '4px 10px', borderRadius: 12, pointerEvents: 'none' }}>
-          A · 动态蒙太奇（实时 Canvas）· F / 点击快进镜头
-        </div>
-      ) : null}
     </div>,
     document.body,
   ) : null;

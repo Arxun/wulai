@@ -34,9 +34,10 @@ describe('第五程夜路第一张图 & 第六程天都峰外云海长路 沿路
     const { wellMonsters } = await import('../maps/ch6-well/spawns');
 
     const nl = nightroadMonsters();
-    expect(nl.length).toBe(6);
-    expect(nl.some((m) => m.kind === 'talisman')).toBe(true); // 岁签小妖必须有
-    for (const k of NL_SPOTS_KINDS) expect(nl.some((m) => m.kind === k)).toBe(true);
+    expect(nl.length).toBe(12); // 用户拍板加量：6 -> 12
+    expect(nl.filter((m) => m.kind === 'talisman')).toHaveLength(6);
+    expect(nl.filter((m) => m.kind === 'windling')).toHaveLength(4);
+    expect(nl.filter((m) => m.kind === 'ridgebeast')).toHaveLength(2);
 
     // 后面两张夜市图不加散怪：仍是原来的 5 小 + 1 大蛰伏机制怪
     for (const mk of [marketAMonsters(), marketBMonsters()]) {
@@ -66,7 +67,7 @@ describe('第五程夜路第一张图 & 第六程天都峰外云海长路 沿路
         minGateLand: 13,
         minStory: 8.5,
         avoid: [...Object.values(CH5_STORY_SPOTS['ch5-nightroad']), { x: 13.0, z: 94.5 }],
-        minSep: 25,
+        minSep: 20, // 12 只后最小实测两两间距 21.47m，仍远大于仇恨半径保证单拉
       },
       {
         mapId: 'ch6-cloudroad',

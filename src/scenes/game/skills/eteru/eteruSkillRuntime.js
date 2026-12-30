@@ -16,7 +16,7 @@ import { story } from '../../story/storyStore';
 import { vehicle } from '../../vehicles/runtime';
 import { getMonsterPack } from '../../monsters/pack';
 import { MONSTER_KINDS } from '../../monsters/kinds';
-import { giveMat, matCount, rollStoryMats, takeMat } from '../../story/relics';
+import { giveMat, matCount, rollStoryMats, takeMat, getMeteorLifeLeft, consumeMeteorLifeUse, refundMeteorLifeUse, METEOR_LIFE_LIMIT } from '../../story/relics';
 import { terrainHeight } from '../../maps/ground';
 import { getMapId } from '../../maps/registry';
 import { attackRestraintCustom } from '../index';
@@ -105,8 +105,12 @@ export function evaluateEteruCast(key, env = null, restrained = false) {
   if (restrained) return { ok: false, restraint: true, def };
   if (e.lock || e.castBusy || e.pending) return { ok: false, silent: true, def };
   const unlock = eteruUnlockStatus(def, e.unlockCtx);
-  if (!unlock.ok) return { ok: false, reason: unlock.hint, locked: true, def };
+  if (!unlock.ok) return { ok: false, silent: true, locked: true, def }; // 未习得术法按键静默忽略，不弹解锁指引 toast
   if (e.cd > 0.01) return { ok: false, silent: true, def };
+  if (def.id === 'meteorFall') {
+    const left = typeof e.meteorLifeLeft === 'number' ? e.meteorLifeLeft : getMeteorLifeLeft();
+    if (left < 1) return { ok: false, lifeExhausted: true, reason: '一生十次已尽，无法再施展', def };
+  }
   if (def.costMat && matCount(def.costMat) < 1) {
     return {
       ok: false,
@@ -123,6 +127,7 @@ function payCost(def) {
   ensureCdMap()[def.key] = def.cd;
   combat.mp = Math.max(0, combat.mp - def.mp);
   if (def.costMat) takeMat(def.costMat, 1);
+  if (def.id === 'meteorFall') consumeMeteorLifeUse();
 }
 
 function refundCost(def) {
@@ -130,6 +135,7 @@ function refundCost(def) {
   map[def.key] = 0;
   combat.mp = Math.min(defaultDeps().maxMp(), combat.mp + def.mp);
   if (def.costMat) giveMat(def.costMat, 1);
+  if (def.id === 'meteorFall') refundMeteorLifeUse();
 }
 
 function respawnDelay(spec) {
@@ -233,6 +239,10 @@ export function configureEteruVisuals(cfg) {
 
 let activeRuns = [];
 let activePits = [];
+// Eteru 术法 stage 对象池：避免每次释放全量 createEffectById 建材质与 dispose；按 stage.id 分桶，每桶空闲上限 2 件。
+const stagePool = new Map();
+const STAGE_POOL_MAX_PER_ID = 2;
+let _tickNextRuns = [];
 let runSeq = 1;
 const pendingKeys = new Set();
 let vfxModulePromise = null;
@@ -290,23 +300,74 @@ function disposeRun(run) {
   }
   clearRunCast(run);
   for (const item of run.items) {
-    try {
-      item.fx.dispose?.();
-    } catch (err) {
-      console.warn('[eteru] dispose failed', err);
-    }
+    releaseStageEffectToPool(item.stage.id, item.fx);
   }
   run.items = [];
+}
+
+function createFreshStageEffect(stageId, createEffectById) {
+  return createEffectById(stageId, {
+    lod: 1,
+    settings: { style: 'cinematic', lod: 1 },
+  });
+}
+
+/** 从池取某 stage.id 特效实例（无空闲则新建；参数与原版完全一致的 cinematic lod:1 配置）。 */
+export function acquireStageEffect(stageId, createEffectById) {
+  const bucket = stagePool.get(stageId);
+  let fx = null;
+  while (bucket && bucket.length) {
+    const candidate = bucket.pop();
+    if (candidate && !candidate.__disposed && candidate.group) { fx = candidate; break; }
+  }
+  if (!fx) fx = createFreshStageEffect(stageId, createEffectById);
+  if (fx.group) fx.group.visible = false;
+  return fx;
+}
+
+/** 把不用的 stage 特效实例归还空闲池（先隐藏待机）；桶满则立即 dispose 释放显存。 */
+export function releaseStageEffectToPool(stageId, fx) {
+  if (!fx) return;
+  if (fx.group) fx.group.visible = false;
+  let bucket = stagePool.get(stageId);
+  if (!bucket) { bucket = []; stagePool.set(stageId, bucket); }
+  if (bucket.length < STAGE_POOL_MAX_PER_ID && !fx.__disposed) {
+    bucket.push(fx);
+    return;
+  }
+  try { fx.dispose?.(); fx.__disposed = true; } catch (err) { void err; }
+}
+
+/** 清空全部空闲池实例并 dispose（切图/清场调用，防显存与 JS 引用跨场景驻留）。 */
+function disposeStagePool() {
+  for (const bucket of stagePool.values()) {
+    for (const fx of bucket) {
+      try { fx.dispose?.(); fx.__disposed = true; } catch (err) { void err; }
+    }
+  }
+  stagePool.clear();
+}
+
+/** 供 idle 预热使用：确保某 stage.id 池内至少有 1 个空闲实例，返回该实例 fx（已入池、visible=false）。 */
+export function ensureStagePooledInstance(stageId, createEffectById) {
+  const bucket = stagePool.get(stageId);
+  if (bucket && bucket.length > 0) return bucket[0];
+  const fx = createFreshStageEffect(stageId, createEffectById);
+  releaseStageEffectToPool(stageId, fx);
+  return fx;
+}
+
+/** 测试与预热检查用：当前各 stage.id 空闲实例总数。 */
+export function getStagePoolIdleCount(stageId) {
+  const b = stagePool.get(stageId);
+  return b ? b.length : 0;
 }
 
 function buildVisualItems(run, createEffectById) {
   const items = [];
   const { ctx, def } = run;
   for (const stage of def.stages || []) {
-    const fx = createEffectById(stage.id, {
-      lod: 1,
-      settings: { style: 'cinematic', lod: 1 },
-    });
+    const fx = acquireStageEffect(stage.id, createEffectById);
     let px, pz, ry;
     if (stage.followTarget) {
       // 目标锚定：精确放在锁定落点 + 小幅阵形偏移（与伤害圆完全重合）
@@ -377,6 +438,10 @@ export function requestEteruSkill(key, opts = {}) {
   }
 
   payCost(def);
+  if (def.id === 'meteorFall') {
+    combat.toast = `陨石天降 · 还能施展 ${getMeteorLifeLeft()} 次（一生共 ${METEOR_LIFE_LIMIT} 次）`;
+    combat.toastAge = 3.2;
+  }
   pendingKeys.add(def.key);
 
   const usedVisualEnd = def.visualEnd ?? 1;
@@ -488,7 +553,8 @@ export function tickEteruRuntime(dt, opts = {}) {
   const deps = opts.deps || defaultDeps();
 
   let changed = false;
-  const nextRuns = [];
+  const nextRuns = _tickNextRuns;
+  nextRuns.length = 0;
   for (const run of activeRuns) {
     if (run.disposed) continue;
     if (run.mapId != null && safeMapId() !== run.mapId) {
@@ -559,7 +625,8 @@ export function tickEteruRuntime(dt, opts = {}) {
     }
   }
   if (changed) {
-    activeRuns = nextRuns;
+    // slice 出新数组赋给 activeRuns，复用 scratch 数组本身下轮继续复用，消除无变化时每帧 new 空数组
+    activeRuns = nextRuns.slice();
     notifyRuns();
   }
   stepPits(dtC, deps);
@@ -573,6 +640,7 @@ function smooth01(x) {
 /** 场景卸载/测试清理：释放全部运行中的术法与灼烧坑。 */
 export function clearAllEteruRuntime() {
   for (const run of activeRuns) disposeRun(run);
+  disposeStagePool();
   activeRuns = [];
   activePits = [];
   pendingKeys.clear();

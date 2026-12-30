@@ -503,13 +503,19 @@ describe('第一程支线与第二程主线', () => {
     while (story.talkId) advanceTalk();
     expect(chapter.zhouDone).toBe(true);
     expect(hasRelic('mistPack')).toBe(true);
-    expect(spots().some((s) => s.id === 'zhou')).toBe(false);
+    // 完成后老周留在原地可做后日谈，不蒸发，但奖励绝不重复发
+    expect(spots().some((s) => s.id === 'zhou')).toBe(true);
+    const { relicCount } = await import('../story/relics');
+    const packBefore = relicCount('mistPack');
+    interact('zhou');
+    while (story.talkId) advanceTalk();
+    expect(relicCount('mistPack')).toBe(packBefore);
     resetStory();
   });
 
   it('松间石阶：老秦支线、旧客唤醒、谢孤鸿传口诀与秘籍', async () => {
     const { resetStory, advanceTalk, choose, currentLine, story } = await import('../story/storyStore');
-    const { chapter, interact } = await import('../story/chapter1');
+    const { chapter, interact, spots } = await import('../story/chapter1');
     const { hasRelic, giveRelic } = await import('../story/relics');
     resetStory();
     chapter.where = 'songjie';
@@ -592,6 +598,15 @@ describe('第一程支线与第二程主线', () => {
     expect(hasRelic('hunger')).toBe(true);
     chapter.wulaiAwake = false;
     chapter.songGuestMet = true;
+    chapter.xieSpar = 0; // 切磋已结束进入日常稳态
+    noteSong([], 0.016);
+    // 用户拍板：离场延后到教完回旋斩之后——刚得心法时谢孤鸿仍在场可见、未隐去
+    expect(chapter.xieGone).toBe(false);
+    expect(spots().some((s) => s.id === 'xie')).toBe(true);
+    while (story.talkId) advanceTalk();
+    // 学会回旋斩后再触发离场，方可隐去并播「古松下只剩酒气」道别链
+    giveRelic('skillWhirl');
+    chapter.picked.xieWhirlGranted = true;
     noteSong([], 0.016);
     expect(chapter.xieGone).toBe(true);
     while (story.talkId) advanceTalk();

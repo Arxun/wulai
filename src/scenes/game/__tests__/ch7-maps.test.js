@@ -215,11 +215,17 @@ describe('第七章 · 来城门底街三图建模', () => {
     const { giveRelic, hasRelic, resetRelics } = await import('../story/relics');
     expect(checkScript()).toEqual([]);
 
-    for (const hasLetter of [false, true]) {
+    const cases = [
+      { hasPage: true, hasLetter: false },
+      { hasPage: false, hasLetter: false },
+      { hasPage: false, hasLetter: true },
+    ];
+    for (const { hasPage, hasLetter } of cases) {
       resetStory();
       resetChapterForTests();
       resetRelics();
       chapter.where = 'ch7-gate';
+      chapter.ch6FoundRegisterPage = hasPage;
       if (hasLetter) giveRelic('letter');
       playScript('ch7-wanshu-meet');
       const seen = [];
@@ -227,12 +233,24 @@ describe('第七章 · 来城门底街三图建模', () => {
         seen.push(currentLine().text);
         advanceTalk();
       }
+      const joined = seen.join('\n');
       expect(chapter.ch7MetWanshu).toBe(true);
       expect(chapter.ch7SistersTalked).toBe(true);
       expect(hasRelic('roster')).toBe(true);
-      expect(seen.some((t) => t.includes('名册副页'))).toBe(hasLetter);
-      expect(seen.some((t) => t.includes('你改的？'))).toBe(!hasLetter);
       expect(seen[seen.length - 1]).toContain('先坐下说吧');
+      if (hasPage) {
+        expect(joined).toContain('名册副页');
+        expect(joined).toContain('她在观里旧纸槽暗格亲手拈出来');
+        expect(joined).toContain('旁边压着你的手书新墨和一枚私印');
+        expect(joined).not.toContain('没有交给任何人');
+        expect(joined).not.toContain('你改的？');
+      } else {
+        expect(joined).toContain('名册副页');
+        expect(joined).toContain('晚姝从贴身衣襟里取出那一角名册副页');
+        expect(joined).toContain('你改的？');
+        expect(joined).not.toContain('小武在观里旧纸槽暗格里抽出来');
+        expect(joined).not.toContain('旁边压着你的手书新墨和一枚私印');
+      }
     }
     resetStory();
     resetRelics();

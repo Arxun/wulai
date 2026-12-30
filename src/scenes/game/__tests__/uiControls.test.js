@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { giveRelic, takeRelic } from '../story/relics';
+import { resetSkillLearnToast } from '../ui/skillLearnToastStore';
 import { renderToString } from 'react-dom/server';
 import React from 'react';
 import {
@@ -131,18 +133,29 @@ describe('移动端模拟摇杆输入与 UI 组件', () => {
     expect(analogMove.active).toBe(false);
   });
 
-  it('移动端组件正常渲染：图标与冷却扇形工作，不再用字母 E 当技能名', () => {
+  it('移动端组件正常渲染：8 技能槽常驻未习得显示占位，习得后原位点亮且冷却扇形工作，不再用字母 E 当技能名', () => {
     const moveHtml = renderToString(React.createElement(MobileMovePad));
     expect(moveHtml).toContain('mobile-joy');
     combat.whirlCd = 3;
+    const hadWhirl = Boolean(takeRelic('skillWhirl'));
     try {
+      // 用户拍板 2026-12-30：8 技能键保留；未习得回旋斩在默认槽（index 1）显示占位
+      const lockedHtml = renderToString(React.createElement(MobileRightPanel));
+      expect(lockedHtml).toContain('data-slot="1"');
+      expect(lockedHtml).toMatch(/<button[^>]*data-slot="1"[^>]*data-learned="false"/);
+      // 赋予秘籍习得后：回旋斩在原槽点亮并带冷却扇形
+      giveRelic('skillWhirl');
       const rightHtml = renderToString(React.createElement(MobileRightPanel));
+      expect(rightHtml).toMatch(/<button[^>]*data-slot="1"[^>]*data-learned="true"/);
       expect(rightHtml).toContain('mobile-cd-sweep');
       expect(rightHtml).toContain('mobile-skill-icon');
       expect(rightHtml).not.toContain('>E<');
       expect(rightHtml).not.toContain('M0 0h512v512H0z');
     } finally {
+      takeRelic('skillWhirl');
+      if (hadWhirl) giveRelic('skillWhirl');
       combat.whirlCd = 0;
+      resetSkillLearnToast();
     }
   });
 

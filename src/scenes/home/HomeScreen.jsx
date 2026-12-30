@@ -68,8 +68,10 @@ export default function HomeScreen({ onNew, onLoad }) {
 
   return (
     <div className={`home${memories ? ' home--open' : ''}`}>
-      <img className="home__bg home__bg--wide" src={publicUrl('/home/wulai-home.jpg')} alt="" />
-      <img className="home__bg home__bg--tall" src={publicUrl('/home/wulai-home-tall.jpg')} alt="" />
+      <picture>
+        <source media="(max-width: 700px)" srcSet={publicUrl('/home/wulai-home-tall.jpg')} />
+        <img className="home__bg" src={publicUrl('/home/wulai-home.jpg')} alt="" decoding="async" fetchPriority="high" />
+      </picture>
       <div className="home__mist" />
       <div className="home__rain" />
       <div className="home__stage">

@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { isEditableTarget } from '../platformUtils';
 
 /**
  * 按住不放的操控区（全部走 pointerdown）。这里取消 touchstart，浏览器就不会把长按交给系统
@@ -14,6 +15,7 @@ export function useMobileInputGuard(enabled) {
     if (!enabled) return;
 
     const block = (e) => {
+      if (isEditableTarget(e.target)) return; // 输入框内允许正常选中/粘贴/编辑
       e.preventDefault();
     };
 

@@ -155,7 +155,7 @@
       "scene": "ch7",
       "kind": "say",
       "speaker": "wanning",
-      "text": "我不是说你。我是说……看着像一碰就会散。"
+      "text": "我知道你没动。我是说……他们看着就像一碰就会散，别惊着他们。"
     },
     {
       "id": "ch7-wanshu-meet",
@@ -197,7 +197,7 @@
       "scene": "ch7",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "你们认识？",
+      "text": "姐，晚宁这一路念叨的就是你。人没事就好……你怎么还背过身去？",
       "next": "ch7-wanshu-meet-6"
     },
     {
@@ -205,7 +205,7 @@
       "scene": "ch7",
       "kind": "say",
       "speaker": "wanning",
-      "text": "我姐姐。",
+      "text": "姐，转过来让我看看你。",
       "next": "ch7-wanshu-meet-7"
     },
     {
@@ -379,46 +379,55 @@
     {
       "id": "ch7-roster-b-letter",
       "scene": "ch7",
-      "kind": "say",
-      "speaker": "wanning",
-      "text": "名册副页……我在观里旧纸槽的暗格里见过的。上面写着我的名字，旁边盖着你的名字和你的印。",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "晚宁接过小武贴身收着的那张折过的纸角——那是她在观里旧纸槽暗格亲手拈出来、交给他收作凭据的名册副页。",
       "next": "ch7-roster-b-letter-2",
       "when": {
-        "relic": "letter"
+        "flag": "ch6FoundRegisterPage"
       }
     },
     {
       "id": "ch7-roster-b-letter-2",
       "scene": "ch7",
       "kind": "say",
-      "speaker": "wanshu",
-      "text": "原来我撕下那一角藏在纸槽里的凭据，还是被自家人翻出来了。也好，省得它烂在石缝里没人知道。",
+      "speaker": "wanning",
+      "text": "你看，我的名字被划掉了，旁边压着你的手书新墨和一枚私印。姐，为什么写上去的是你？",
       "next": "ch7-roster-b-took",
       "when": {
-        "relic": "letter"
+        "flag": "ch6FoundRegisterPage"
       }
     },
     {
       "id": "ch7-roster-b-took",
       "scene": "ch7",
       "kind": "say",
-      "speaker": "wanning",
-      "text": "你撕下藏在旧纸槽暗格的那页祭名单子，我从观里带出来了。我的名字被划掉，旁边是你的新墨和私印。",
+      "speaker": "wanshu",
+      "text": "是我当年从名册副页上撕下、藏进旧纸槽暗格的那一角……还是被你找着了。我贴身还收着另一角，拿来对一对，你就全明白了。",
       "next": "ch7-roster-b-took-2",
       "when": {
-        "relicNot": "letter",
         "flag": "ch6FoundRegisterPage"
       }
     },
     {
       "id": "ch7-roster-b-took-2",
       "scene": "ch7",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "晚姝从贴身衣襟里取出自己那一角。两角名册副页在灯下拼在一处，撕开的纸纹严丝合缝——一角藏过纸槽，一角陪她挨到了今天。",
+      "next": "fix3-roster-a-reason",
+      "when": {
+        "flag": "ch6FoundRegisterPage"
+      }
+    },
+    {
+      "id": "fix3-roster-a-reason",
+      "scene": "ch7",
       "kind": "say",
       "speaker": "wanshu",
-      "text": "你已经亲眼见过也好。纸上的字是我写的，名字是我自己盖上去的，姐一句都不抵赖。",
+      "text": "名字是我改上去的，姐一句都不抵赖。名册上原本写的是守在店里每天点灯的你；名册没落山印时只是提名，我趁那时候填上自己的名字，再亲自站到门前——山认的是站在门前的人。",
       "next": "ch7-roster-b-keep",
       "when": {
-        "relicNot": "letter",
         "flag": "ch6FoundRegisterPage"
       }
     },
@@ -427,10 +436,9 @@
       "scene": "ch7",
       "kind": "say",
       "speaker": "wanshu",
-      "text": "这页纸当时被我撕成两角：一角塞进观里旧纸槽留个查证，另一角我自己揣着，怕连这点凭据都留不下。你看——",
+      "text": "名册副页当时被我撕成两角：一角塞进观里旧纸槽留个查证，另一角我自己揣着，怕连这点凭据都留不下。你们看——",
       "next": "ch7-roster-b-keep-2",
       "when": {
-        "relicNot": "letter",
         "flagNot": "ch6FoundRegisterPage"
       }
     },
@@ -439,10 +447,9 @@
       "scene": "ch7",
       "kind": "narr",
       "speaker": "narr",
-      "text": "灯下能看清那一角纸上写着：本轮祭名：晚宁；旁边是浓墨覆盖的晚姝二字，压着一枚小小的私印。",
+      "text": "晚姝从贴身衣襟里取出那一角名册副页，在灯下慢慢摊开。纸上写着：本轮祭名：晚宁；旁边是浓墨覆盖的晚姝二字，压着一枚小小的私印。",
       "next": "ch7-roster-b-keep-3",
       "when": {
-        "relicNot": "letter",
         "flagNot": "ch6FoundRegisterPage"
       }
     },
@@ -454,7 +461,6 @@
       "text": "你改的？",
       "next": "ch7-roster-b-keep-4",
       "when": {
-        "relicNot": "letter",
         "flagNot": "ch6FoundRegisterPage"
       }
     },
@@ -466,7 +472,6 @@
       "text": "我改的。名册上原本写的，是守在店里每天点灯的你，不是我这个送帖的。名册没落山印时只是提名，我趁那时候填上自己的名字，再亲自站到门前——山认的是站在门前的人。",
       "next": "ch7-reunite-keep",
       "when": {
-        "relicNot": "letter",
         "flagNot": "ch6FoundRegisterPage"
       }
     },
@@ -475,7 +480,7 @@
       "scene": "ch7",
       "kind": "narr",
       "speaker": "narr",
-      "text": "晚宁把那张写着两个人名字的名册纸贴身收拢在手心，另一只手伸过去，轻轻握住姐姐冰凉的手指。纸和话都在明处了，谁也没有再瞒谁。",
+      "text": "晚宁把名册纸角仔细收拢，交到小武手里让他收作凭据，另一只手伸过去，轻轻握住姐姐冰凉的手指。纸和话都在明处了，谁也没有再瞒谁。",
       "next": "ch7-wanshu-meet-end",
       "set": {
         "ch7SistersTalked": true
@@ -586,7 +591,7 @@
       "scene": "ch7",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "他最后没赶上那顿饭。",
+      "text": "他总算是吃上一口热乎的了。",
       "next": "ch7-rice-already-3"
     },
     {
@@ -594,7 +599,7 @@
       "scene": "ch7",
       "kind": "say",
       "speaker": "wanning",
-      "text": "你后来送他了？",
+      "text": "嗯。这口热乎气欠了他这么多年，总算补上了。",
       "next": "ch7-rice-already-4"
     },
     {
@@ -602,7 +607,7 @@
       "scene": "ch7",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "在松间石阶。把这碗饭放下了。他走的时候，没有再问路。",
+      "text": "这碗热乎饭他既然收下了，咱们也就放心了。",
       "next": "ch7-rice-already-5"
     },
     {
@@ -641,7 +646,7 @@
       "scene": "ch7",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "在山坳里没叫住他。这碗饭一直带着。",
+      "text": "在松间石阶碰见时没拦他，绕了过去。这碗饭一直留在包袱里，带到了这儿。",
       "next": "ch7-rice-send-4"
     },
     {
@@ -778,7 +783,48 @@
       "scene": "ch7",
       "kind": "say",
       "speaker": "wanshu",
-      "text": "别靠近那扇门。它不是给人开的。歌只是让他们停一停，不是能关门的东西。"
+      "text": "阴潮往上顶的时候，先漫出来的是没了名字的阴祟，顺着门缝往人心里钻；顶得再狠些，整条门隙都会裂开。歌只能叫它们停一停，不是能关门的东西。",
+      "next": "fix3-gate-warning-10"
+    },
+    {
+      "id": "fix3-gate-warning-10",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "还有旧城门守着的韩戍。他生前是镇门校尉，接的是「擅开城门者死」的死令，专门拦想从旧城门走出去的活人。",
+      "next": "fix3-gate-warning-11"
+    },
+    {
+      "id": "fix3-gate-warning-11",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "城破之后，他的魂魄还被钉在这条军令上，守了五十年。他认军令不认人——谁去碰那扇门，他就把谁当成破门的人。",
+      "next": null
+    },
+    {
+      "id": "ch7-gate-inspect",
+      "scene": "ch7",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "旧城门比远看时更沉。两扇包铜木门关得严丝合缝，底下的铜环却被岁月和手掌磨得发亮。门缝里没有透出一点光，只有阴冷的风贴着地皮往外渗，吹得脚踝发麻。",
+      "next": "ch7-gate-inspect-2"
+    },
+    {
+      "id": "ch7-gate-inspect-2",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "门缝里这股气不是往外散的，是从底下往上顶的……石灯那边那个白衣女人，一直守着这扇门。咱们先去她那儿把话问明白，别乱碰门环。",
+      "next": "ch7-gate-inspect-3"
+    },
+    {
+      "id": "ch7-gate-inspect-3",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "行，先不碰门。走，去石灯那边找她把话说清楚。",
+      "next": null
     },
     {
       "id": "ch7-wanshu-score",
@@ -991,7 +1037,7 @@
       "scene": "ch7",
       "kind": "narr",
       "speaker": "narr",
-      "text": "老人等走到巷口才慢慢转过头。他脸很瘦，皱纹深，提着一盏灭了的更灯，腰间挂着木梆子。",
+      "text": "老人走到巷口才慢慢转过头。他脸很瘦，皱纹深，提着一盏灭了的更灯，腰间挂着木梆子。",
       "next": "ch7-shiliu-intro-3"
     },
     {
@@ -1255,6 +1301,233 @@
       "kind": "say",
       "speaker": "qingwu",
       "text": "嗯。你修好上面，门底下那层压力还会找地方出来。得有人站在那儿挡着。"
+    },
+    {
+      "id": "ch7-wanshu-watch-years",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "姐，你在这儿守了多久？我是说……从你把名字改掉、走到这下面算起。",
+      "next": "ch7-wanshu-watch-years-2"
+    },
+    {
+      "id": "ch7-wanshu-watch-years-2",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "记不清。这里没有天亮，日子是靠门楼灯油算的。一灯油熬到头算一宵，熬干多少盏，我没敢数。旧城门那边守着的，是当年的镇门校尉韩戍——他生前接的是「擅开城门者死」的死令，城破后魂魄还钉在这条军令上，守了五十年。",
+      "next": "ch7-wanshu-watch-years-3"
+    },
+    {
+      "id": "ch7-wanshu-watch-years-3",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "韩戍他们守旧城门，你守的也是这扇门？外头到底有什么要进来？",
+      "next": "ch7-wanshu-watch-years-4"
+    },
+    {
+      "id": "ch7-wanshu-watch-years-4",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "不是同一扇。他守的是来城旧城门，拦的是还想活着走出去的阳间人；我守的是城底下的门隙，挡从地府往上冒的阴潮。一个朝外看，一个朝下看。刚来时我也以为是外头有东西要进来。守久了才听出来，潮声是从门底下往上冒的。每隔一阵子，门里就有人压着嗓子喊自己的名字——喊给山听，怕山把他们忘了。",
+      "next": "ch7-wanshu-watch-years-5"
+    },
+    {
+      "id": "ch7-wanshu-watch-years-5",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "喊名字……会有人应吗？",
+      "next": "ch7-wanshu-watch-years-6"
+    },
+    {
+      "id": "ch7-wanshu-watch-years-6",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "没人应。应了，名字就更像自己的，舍不得走了。还有些没人来领的魂，名字先在簿子上淡了，魂还没散。他们挤不进旧城门，就顺着潮气漂到门外的雾滩上，一圈一圈打转。",
+      "next": "ch7-wanshu-watch-years-7"
+    },
+    {
+      "id": "ch7-wanshu-watch-years-7",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "小武押给山的那半缕魂，也是这样沉到雾滩的。不是它不想回来，是门外的潮太密，它一盏灯都找不到。",
+      "next": "ch7-wanshu-watch-years-8"
+    },
+    {
+      "id": "ch7-wanshu-watch-years-8",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "天天跟这些魂守在一起……你不怕吗？",
+      "next": "ch7-wanshu-watch-years-9"
+    },
+    {
+      "id": "ch7-wanshu-watch-years-9",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "开头怕。后来不怕了。魂比人轻，也不闹，就站在灯影外头听人说话。我哼小时候哄你睡的那支调子时，潮声会低一点——他们也想睡个安稳觉。",
+      "next": "ch7-wanshu-watch-years-10"
+    },
+    {
+      "id": "ch7-wanshu-watch-years-10",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanshu",
+      "text": "别这么看我。灯该添油了——我不在，火会小。"
+    },
+    {
+      "id": "ch7-watchbook-wanshu-page",
+      "scene": "ch7",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "更灯照亮更簿边角。最后一页「最后一遍」底下，压着一页薄纸，上面不是更点，是一行行极细的竖字——记的全是门楼石灯的灯油：「初三，添油二两，潮平。初七，添油三两，门隙有声。」",
+      "next": "ch7-watchbook-wanshu-page-2"
+    },
+    {
+      "id": "ch7-watchbook-wanshu-page-2",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "shiliu",
+      "text": "晚姑娘的字。前些日子她刚下来守门时也打更，梆子敲得比我还准。后来她把梆子收了，说一到夜里，梆子一响，街上站着的魂就跟着颤一下。",
+      "next": "ch7-watchbook-wanshu-page-3",
+      "when": {
+        "flagNot": "ch7ShiliuLast"
+      }
+    },
+    {
+      "id": "ch7-watchbook-wanshu-page-3",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "shiliu",
+      "text": "我问她，跟一街回不了家的魂做伴，夜里睡得着么。她说睡不着，就不睡——坐在灯底下听他们报生辰。记住一个，就在灯座底下刻一道。",
+      "next": "ch7-watchbook-wanshu-page-4",
+      "when": {
+        "flagNot": "ch7ShiliuLast"
+      }
+    },
+    {
+      "id": "ch7-watchbook-wanshu-page-4",
+      "scene": "ch7",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "纸页末尾有一行被灯油浸淡了的小字：「若有一日我也名淡，不必寻我，留灯即可。」"
+    },
+    {
+      "id": "ch7-laozao-wanshu-bowl",
+      "scene": "ch7",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小武在旧桌边坐下歇脚。灶膛里一根细柴烧得哔剥响，老灶拨了拨火，忽然看向靠墙那张空桌。",
+      "next": "ch7-laozao-wanshu-bowl-2"
+    },
+    {
+      "id": "ch7-laozao-wanshu-bowl-2",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "laozao",
+      "text": "门楼上那位白衣姑娘，前些日子常来。不吃饭，就借灶口烤烤手。她的手比常人凉。",
+      "next": "ch7-laozao-wanshu-bowl-3"
+    },
+    {
+      "id": "ch7-laozao-wanshu-bowl-3",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "laozao",
+      "text": "今年入秋那几场潮大的时候，她端走一碗姜汤，说街西有个老魂冷得站不住。过了半个时辰碗端回来了，汤一口没少。她说那老伯闻见热汤气，想起家里也有人给他熬过汤，身上就不冷了。",
+      "next": "ch7-laozao-wanshu-bowl-4"
+    },
+    {
+      "id": "ch7-laozao-wanshu-bowl-4",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "后来呢？她怎么不来了？",
+      "next": "ch7-laozao-wanshu-bowl-5"
+    },
+    {
+      "id": "ch7-laozao-wanshu-bowl-5",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "laozao",
+      "text": "这几天她来得少了。我照旧温一碗在灶边。她托人带话，叫别温了——说她如今碰什么都是凉的，怕把热汤碰凉了。",
+      "next": "ch7-laozao-wanshu-bowl-6"
+    },
+    {
+      "id": "ch7-laozao-wanshu-bowl-6",
+      "scene": "ch7",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "老灶说完往灶膛里添柴，没再开口。靠墙那张空桌上，粗碗扣得整整齐齐，碗底压着一小截烧短的灯芯草。"
+    },
+    {
+      "id": "ch7-watchbook-after-shiliu",
+      "scene": "ch7",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "最后一更打完，打更的人交班淡去后，小武和晚宁又回到旧更铺，借着更灯重新翻开摊在桌上的更簿。",
+      "next": "fix3-watchbook-after-shiliu-2"
+    },
+    {
+      "id": "fix3-watchbook-after-shiliu-2",
+      "scene": "ch7",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "纸页空白处留着早先写下的更簿批注，墨迹已经干透，一笔一画还是打更人的手笔：「晚姑娘的字淡得快，可她还记挂给街坊添灯油。」",
+      "next": "fix3-watchbook-after-shiliu-3"
+    },
+    {
+      "id": "fix3-watchbook-after-shiliu-3",
+      "scene": "ch7",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "批注旁边没有添新字。人已不在巷子里了，更簿上这些旧字迹却留了下来，把她记挂街坊的那点心思收得好好的。",
+      "next": null
+    },
+    {
+      "id": "ch7-wanshu-notes-after",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "更簿末尾那句「若有一日我也名淡，不必寻我，留灯即可」，你看见了吧。还有老灶温着不敢碰的那碗热汤、灯座底下刻的一道道生辰……姐把没说出口的话，全搁在灯上了。",
+      "next": "fix3-wanshu-notes-after-2"
+    },
+    {
+      "id": "fix3-wanshu-notes-after-2",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "姐总怕自己的名字淡了没人记得，可灯不就是给记挂的人留的吗。咱们把灯点上，比什么名字都稳当。",
+      "next": "fix3-wanshu-notes-after-3"
+    },
+    {
+      "id": "fix3-wanshu-notes-after-3",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "可她连自己的名字都不肯留，就怕哪天真成了你的拖累。",
+      "next": "fix3-wanshu-notes-after-4"
+    },
+    {
+      "id": "fix3-wanshu-notes-after-4",
+      "scene": "ch7",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "名字淡了她也是我姐。热汤会凉，灯油耗尽了就再添——她顾着这条街的人，这一回，换咱们把她的那盏灯看住。",
+      "next": "fix3-wanshu-notes-after-5"
+    },
+    {
+      "id": "fix3-wanshu-notes-after-5",
+      "scene": "ch7",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "晚宁说完没有哭。她抬手把灯芯轻轻挑亮了一点，火光落在两人之间，稳稳当当的一点，谁也不替谁吹灭。",
+      "next": null
     }
   ]
 }

@@ -7,11 +7,11 @@ export const ch10Rt = {
   activeMap: '',
   // 角色位置（ch10-gate 与 ch10-well 各自读对应槽位）
   positions: {
-    qingwu: { x: -2.2, z: -9.0, tx: -2.2, tz: -9.0, map: 'ch10-gate' },
-    luchen: { x: 4.0, z: -11.0, tx: 4.0, tz: -11.0, map: 'ch10-gate' },
-    wanshu: { x: -15.5, z: -20.5, tx: -15.5, tz: -20.5, map: 'ch10-gate' },
-    wanning: { x: 2.5, z: -30.0, tx: 2.5, tz: -30.0, map: 'ch10-gate' },
-    xie: { x: -21.5, z: 5.0, tx: -21.5, tz: 5.0, map: 'ch10-gate' },
+    qingwu: { x: -2.2, z: -9.0, tx: -2.2, tz: -9.0, map: 'ch10-gate', hidden: false },
+    luchen: { x: 4.0, z: -11.0, tx: 4.0, tz: -11.0, map: 'ch10-gate', hidden: false },
+    wanshu: { x: -15.5, z: -20.5, tx: -15.5, tz: -20.5, map: 'ch10-gate', hidden: false },
+    wanning: { x: 2.5, z: -30.0, tx: 2.5, tz: -30.0, map: 'ch10-gate', hidden: false },
+    xie: { x: -21.5, z: 5.0, tx: -21.5, tz: 5.0, map: 'ch10-gate', hidden: false },
   },
   qingwuOpacity: 1,
   qingwuTargetOpacity: 1,
@@ -47,6 +47,7 @@ export function ch10MoveRole(who, x, z, map) {
   const p = ch10Rt.positions[who];
   if (!p) return;
   p.map = map || (map !== undefined ? map : p.map);
+  p.hidden = false;
   p.tx = x; p.tz = z;
   if (Math.hypot(p.x - x, p.z - z) > 40) { p.x = x; p.z = z; } // 跨图瞬移直接就位
 }
@@ -64,17 +65,25 @@ export function ch10ApplyStage(cfg = {}) {
   if (cfg.darkness !== undefined) ch10Rt.darknessTarget = cfg.darkness;
   if (cfg.dawnWarmth !== undefined) ch10Rt.dawnWarmthTarget = cfg.dawnWarmth;
   if (cfg.seasonK !== undefined) ch10Rt.seasonK = cfg.seasonK;
-  if (cfg.leftCloth) ch10Rt.leftClothVisible = true;
+  if (cfg.leftCloth !== undefined) ch10Rt.leftClothVisible = Boolean(cfg.leftCloth);
   if (cfg.souls !== undefined) ch10Rt.soulsTarget = cfg.souls;
   if (cfg.soulsRise !== undefined) ch10Rt.soulsRise = cfg.soulsRise;
   if (cfg.flash) { ch10Rt.flashT = 0.55; ch10Rt.flashColor = cfg.flash; }
   if (cfg.pos) {
     for (const k of Object.keys(cfg.pos)) {
       const p = cfg.pos[k];
-      if (ch10Rt.positions[k]) {
-        ch10Rt.positions[k].tx = p[0];
-        ch10Rt.positions[k].tz = p[1];
-        if (p[2]) ch10Rt.positions[k].map = p[2];
+      const rp = ch10Rt.positions[k];
+      if (!rp) continue;
+      if (p === null) {
+        // pos 设为 null 约定为该角色本步离场隐藏立牌
+        rp.hidden = true;
+      } else if (Array.isArray(p)) {
+        const wasHidden = Boolean(rp.hidden);
+        rp.hidden = false;
+        rp.tx = p[0];
+        rp.tz = p[1];
+        if (p[2]) rp.map = p[2];
+        if (wasHidden) { rp.x = rp.tx; rp.z = rp.tz; }
       }
     }
   }
@@ -95,4 +104,5 @@ export function ch10ResetStage() {
   ch10Rt.flashT = 0; ch10Rt.pulseT = 0;
   ch10Rt.leftClothVisible = false;
   ch10Rt.soulsTarget = 0; ch10Rt.soulsVisible = 0; ch10Rt.soulsRise = 0;
+  for (const p of Object.values(ch10Rt.positions)) p.hidden = false;
 }

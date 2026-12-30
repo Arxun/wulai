@@ -26,6 +26,7 @@ import { InscriptionBatch, SmallFlame, StarDiscDecal, useChapterFlags } from '..
 import { Ch6NpcStands } from '../kit/Ch6NpcStands';
 import * as OUTER_LAYOUT from './layout';
 import { groundPaint } from './dress';
+import WorldExtraNpcStands from '../kit/WorldExtraNpcStands';
 import { BASE, CLOUD_Y, GRID_X, GRID_Z, ROUTE_LIST, terrainHeight } from './heightfield';
 import {
   ALL_INSTANCES, BAMBOO_ITEMS, ARMILLARY, ARMORY_BOX, ARMORY_SPEC, BELL_PAVILION, HEX_BOX, MINKA_HOUSES, NORTH_MOON, PADS,
@@ -168,6 +169,7 @@ export default function OuterScene() {
       <FxLight position={[built.armoryLight.x, built.armoryLight.y, built.armoryLight.z]} color="#ffe0b0" intensity={2.4} distance={8.5} decay={2} />
       <Steam x={TEA_TABLE.x - 0.12} y={terrainHeight(TEA_TABLE.x, TEA_TABLE.z) + 0.95} z={TEA_TABLE.z} count={5} rise={1.2} spread={0.24} size={0.14} />
 
+      <WorldExtraNpcStands mapId="ch6-outer" yAt={terrainHeight} />
       {BACK_ROAD ? (
         <MapGate {...BACK_ROAD} marker={false} onEnter={() => enterMap('ch6-cloudroad', { place: 'north' })} />
       ) : null}

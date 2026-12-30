@@ -5,6 +5,7 @@ import { AnimationMixer, LoopOnce, LoopRepeat, MathUtils } from 'three';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { resolveRigWeapon, rigWeaponSlot } from '../../config/rigPreviewWeapons';
 import { normalizeModel } from '../../lib/three/normalizeModel';
+import { HERO_RIG_MODEL } from '../../config/assets';
 import { publicUrl } from '../../lib/publicUrl';
 import { makeWeaponMesh } from '../game/equipment/weaponModels';
 import { runWhenIdle } from '../game/lib/runWhenIdle';
@@ -12,7 +13,7 @@ import { makePreviewSword } from './previewSword';
 import { groundHeight } from './Terrain';
 import { makeWeaponPreviewFx } from './weaponPreviewFx';
 
-const MODEL = publicUrl('/models/hero/xiaowu-rig.glb?v=run-shoulder-1');
+const MODEL = HERO_RIG_MODEL;
 const START_Y = groundHeight(0, 0);
 const MOVEMENT = new Set([
   'KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'Space',

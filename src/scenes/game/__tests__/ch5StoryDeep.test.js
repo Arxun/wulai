@@ -546,7 +546,7 @@ describe('第五章护岁异动与贪寿客空影机制战（状态机 tick 驱�
     expect(pack2.some((m) => m.kind === 'talismanElder' && !m.dead)).toBe(true);
   });
 
-  it('半碗热汤名场面（17.1）与离开夜市上云海长路自动播第 18+19 节黑雾与「第五程 · 云海夜市 完」字幕', async () => {
+  it('半碗热汤名场面（17.1）与离开夜市上云海长路自动播第 18+19 节黑雾，且不再播放“第X程完”字幕与黑屏标题动效', async () => {
     const { chapter, interact, leaveMarketBToCloudroad } = await import('../story/chapter1');
     const { tickCh5Events } = await import('../story/ch5Events');
     const { storyFade } = await import('../story/storyFade');
@@ -574,12 +574,13 @@ describe('第五章护岁异动与贪寿客空影机制战（状态机 tick 驱�
     const txts = [];
     while (story.talkId) { txts.push(story.text); advanceTalk(); }
     const all = txts.join('\n');
-    expect(all).toContain('第五程 · 云海夜市 完');
+    expect(all).not.toContain('第五程 · 云海夜市 完');
     expect(all).toContain('莫要替谁应名');
 
-    // 字幕 fade 兜底：过 1 秒后触发标题遮罩
-await tickFor(1.5);
-    expect(storyFade.text).toContain('第五程 · 云海夜市 完');
+    // 不再触发“第五程完”黑屏标题遮罩
+    await tickFor(1.5);
+    expect(storyFade.text || '').not.toContain('第五程 · 云海夜市 完');
+    expect(storyFade.kind || '').toBe('');
 
     // 重进 ch6-cloudroad 不会重播落幕
     tickCh5Events(0.05, { forceAuto: true });

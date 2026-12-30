@@ -13,7 +13,8 @@ import { cgAssetUrl, ESCORT_FLIGHT_FILES } from './escortMontageCore';
  * 铁律：
  * - 非 DOM（单测）或首两张 CG 未齐时：100% 回退原 playLines(22句) + 立即发固魂丹，原测试断言全部不受影响。
  * - 浏览器正片：飞行段（蒙太奇或视频，视频缺失/报错自动由组件退回蒙太奇）→ 原 22 句切片：K01(0–3)、K02(4–9) → 3D 后 12 句(10–21，保留原生 fx)。
- * - 固魂丹幂等发放：K02 进入时发一次，onDone / 跳过兜底再调一次（grantPill 本身幂等），任何路径都不漏药。
+ * - 「跳过整场 ›」/ Esc：不进 K01/K02 图卡，直接进 3D 立牌段；首句仍从「姑奶奶…」接起，紧随固魂丹、只固不补、守拙道号精简桥接句，再接原 11–21 句，关键信息不丢。
+ * - 固魂丹单次发放：本地 pillGiven 哨兵确保每次过场 grantPill 至多喝用一次回调，任何路径都不漏药也不重复回调。
  * - runToken 防重入：新一场或取消会把旧 token.cancelled 置真，旧异步回调不会再开新对话。
  */
 
@@ -68,6 +69,26 @@ export function buildLandingSlidesFromLines(lines, onGrantPill) {
   ];
 }
 
+/**
+ * 「跳过整场 ›」专用落地精简段（纯函数，不丢关键剧情信息）：
+ * 首句保留原 lines[10]（「姑奶奶…」），随后补齐前 10 句被跳过的守拙道号自介、固魂丹赠药与「只固不补 / 余药不可沿路乱服」交底，
+ * 最后接回原 lines[11..21]（封关、定局仙印、灯市路线与 sword-ward fx 一句不丢）。
+ */
+export function buildSkipEscortLines(lines) {
+  if (!Array.isArray(lines)) return [];
+  if (lines.length < 11) return lines.slice();
+  const dName = lines[10]?.name || lines[1]?.name || '天都观执事道人';
+  const dPortrait = lines[1]?.portrait || '';
+  const bridge = [
+    { id: 'daozhi', name: dName, portrait: dPortrait, text: '先自报一声：贫道守拙，是天都观外堂管灯帖过名的执事道人。方才御剑飞得急，你那半缕魂被山扯得直晃——把手腕伸过来，先吃药稳住。' },
+    { id: 'narr', name: '', portrait: '', text: '他从袖里摸出个小瓷瓶，倒出三粒青白药丸，拈了一粒递到小武手心里，把剩下两粒连瓶子一块塞过来。' },
+    { id: 'daozhi', name: dName, portrait: dPortrait, text: '吞下这粒。这是固魂丹，我自己搓的粗丸子——止痛，把你剩下的魂先稳住。瓶里余下两粒不可沿路乱服，收在贴身处封好，等引魂聚魂时我再教你一并化开收束。' },
+    { id: 'narr', name: '', portrait: '', text: '药苦得舌根发麻。过了一会儿，胸口那种像被人硬生生扯着的剧痛慢慢退下去，手脚也有了力气，只是心口最深处还是空落落的一小块。' },
+    { id: 'daozhi', name: dName, portrait: dPortrait, text: '只固不补——疼是药给你止住的，少的魂它一粒也补不回来。要补全这半条魂，得寻到正路引回来，不是靠药丸子硬填。' },
+  ];
+  return [lines[10], ...bridge, ...lines.slice(11)];
+}
+
 export function startDaozhiEscortSequence({
   mode: requestedMode,
   lines,
@@ -110,14 +131,19 @@ export function startDaozhiEscortSequence({
   const enterP = mapPromise || (onMapEnter ? onMapEnter() : Promise.resolve());
   let decision = ''; // '' | 'cards' | 'tail' —— 互斥决策锁：图卡与 3D 尾段永远只二选一进入一次
 
+  let pillGiven = false;
   const setStand = (on) => { setDaozhiStand?.(on); };
-  const givePillOnce = () => { try { grantPill?.(); } catch {} };
+  const givePillOnce = () => {
+    if (pillGiven) return;
+    pillGiven = true;
+    try { grantPill?.(); } catch { /* noop */ }
+  };
 
-  const runTail3D = () => {
+  const runTail3D = (isSkipAll = false) => {
     if (token.cancelled) return;
     givePillOnce(); // 兜底幂等发药
     setStand(true);
-    playLines(lines.slice(10), () => {
+    playLines(isSkipAll ? buildSkipEscortLines(lines) : lines.slice(10), () => {
       if (token.cancelled) return;
       setStand(false);
       // 道人剑光离场特效纯视觉：等地图就绪后再放，绝不拖住剧情回调
@@ -148,7 +174,7 @@ export function startDaozhiEscortSequence({
   const commitTail = () => {
     if (token.cancelled || decision) return;
     decision = 'tail';
-    runTail3D();
+    runTail3D(true);
   };
 
   const commitCards = () => {

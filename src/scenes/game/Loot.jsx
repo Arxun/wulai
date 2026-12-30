@@ -5,7 +5,7 @@ import { FxLight } from './fx/FxLight';
 import FacetMesh from '../../lib/components/FacetMesh';
 import { makeBlobGeometry } from '../../lib/geometry/organic';
 import { makeLoftGeometry } from '../../lib/geometry/loft';
-import { POTIONS, loot, spawnMapStarterLoot } from './stores/combatStore';
+import { POTIONS, loot, spawnMapStarterLoot, world } from './stores/combatStore';
 import { ACCESSORIES, ARMORS, BUFF_ITEMS } from './stores/itemDefs';
 import { createPickupInstance, hasPickupModel } from './equipment/pickupModels';
 import { terrainHeight } from './maps/ground';
@@ -209,13 +209,20 @@ function LootItem({ item, geo }) {
   const group = useRef();
   const meta = POTIONS[item.id] || ARMORS[item.id] || ACCESSORIES[item.id] || BUFF_ITEMS[item.id];
   const ring = meta?.glow || meta?.color || (item.id === 'mp' ? '#6cb6ff' : '#ffd166');
+  const baseY = useMemo(() => terrainHeight(item.x, item.z), [item.x, item.z]);
 
   useFrame(({ clock }) => {
     const g = group.current;
     if (!g) return;
+    // 距离超 45m 隐藏整组（子组件 FxLight 的 visibleInScene 自动停止点光请求），久刷掉落也不拖累远景渲染
+    const dx = world.x - item.x, dz = world.z - item.z;
+    if (dx * dx + dz * dz > 45 * 45) {
+      if (g.visible) g.visible = false;
+      return;
+    }
+    if (!g.visible) g.visible = true;
     const t = clock.elapsedTime;
-    const y = terrainHeight(item.x, item.z);
-    g.position.set(item.x, y + 0.08 + Math.sin(t * 2.6 + item.spin) * 0.06, item.z);
+    g.position.set(item.x, baseY + 0.08 + Math.sin(t * 2.6 + item.spin) * 0.06, item.z);
     g.rotation.y = item.spin + t * 1.4;
   });
 

@@ -5,6 +5,8 @@ import { vehicle } from '../vehicles/runtime';
 import { story } from '../story/storyStore';
 import { cutscene } from '../story/cutsceneStore';
 import { drinkQuickPotionWithFeedback } from './potionClick';
+import { getBottomSlotCodes } from './bottomBarSlots';
+import { formatKeyLabel } from '../skills/keybinds';
 
 /**
  * PC 右下角双药品快捷图标（仅 PC 桌面端渲染；手机端继续走原移动端快捷药 UI）。
@@ -81,35 +83,22 @@ function PcQuickPotions({ mobileCompact = false }) {
     return () => clearInterval(id);
   }, [mobileCompact]);
 
-  useEffect(() => {
-    if (mobileCompact || typeof window === 'undefined') return undefined;
-    const onKey = (e) => {
-      if (!shouldHandleBluePotionKey(e, {
-        paused: world.paused,
-        talkId: story.talkId,
-        choices: story.choices,
-        cutscene: cutscene.active,
-        inCar: vehicle.inCar,
-        dead: combat.dead,
-      })) return;
-      e.preventDefault();
-      drinkMpPotionWithFeedback();
-    };
-    window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
-  }, [mobileCompact]);
+  // 键盘释放统一由 bottomBarSlots 底部快捷键分发处理（支持自定义蓝药快捷键，避免重复触发）
 
   if (mobileCompact || world.paused || vehicle.inCar || typeof document === 'undefined') return null;
 
   const quickPot = POTIONS[combat.quickPot] || POTIONS.hp;
   const qMp = (quickPot.kind || 'hp') === 'mp';
   const qCount = combat.pots[quickPot.id] || 0;
-  const qInfo = `${quickPot.name} · ${qMp ? `回蓝 +${quickPot.mp}` : `回血 +${quickPot.hp}`}（按 Q 或点击服用；背包里可换绑 Q 药）`;
+  const slotCodes = getBottomSlotCodes();
+  const qKeyLabel = formatKeyLabel(slotCodes[9]);
+  const xKeyLabel = formatKeyLabel(slotCodes[10]);
+  const qInfo = `${quickPot.name} · ${qMp ? `回蓝 +${quickPot.mp}` : `回血 +${quickPot.hp}`}（按 ${qKeyLabel} 或点击服用；背包里可换绑快捷药）`;
 
   const mpId = pickQuickMpPotion(combat.pots);
   const mpPot = POTIONS[mpId];
   const mpCount = combat.pots[mpId] || 0;
-  const mpInfo = `回蓝快捷药：${mpPot.name} · 回蓝 +${mpPot.mp}（按 X 或点击服用；优先用清心露，清心露喝完自动用凝神露）`;
+  const mpInfo = `回蓝快捷药：${mpPot.name} · 回蓝 +${mpPot.mp}（按 ${xKeyLabel} 或点击服用；优先用清心露，清心露喝完自动用凝神露）`;
 
   return createPortal(
     <div className="pc-quick-potions" aria-label="右下角快捷药品">
@@ -120,7 +109,7 @@ function PcQuickPotions({ mobileCompact = false }) {
         aria-label={`快捷药 Q ${quickPot.name} 剩余 ${qCount}`}
         onClick={() => drinkQuickPotionWithFeedback()}
       >
-        <span className="pc-quick-potion__key">Q</span>
+        <span className="pc-quick-potion__key">{qKeyLabel}</span>
         <span className="pc-quick-potion__count">×{qCount}</span>
         <PotionBottleSvg mp={qMp} />
         <span className="pc-quick-potion__name">{quickPot.name}</span>
@@ -132,7 +121,7 @@ function PcQuickPotions({ mobileCompact = false }) {
         aria-label={`快捷蓝药 X ${mpPot.name} 剩余 ${mpCount}`}
         onClick={() => drinkMpPotionWithFeedback()}
       >
-        <span className="pc-quick-potion__key">X</span>
+        <span className="pc-quick-potion__key">{xKeyLabel}</span>
         <span className="pc-quick-potion__count">×{mpCount}</span>
         <PotionBottleSvg mp />
         <span className="pc-quick-potion__name">{mpPot.name}</span>

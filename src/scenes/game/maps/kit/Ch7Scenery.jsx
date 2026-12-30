@@ -378,7 +378,7 @@ export function GhostCrowd({ ghosts = [], yAt }) {
 
 /* ---------------- 立绘人物（固定朝向，不追镜头） ---------------- */
 
-export function StoryStand({ url, x, y, z, height = 1.72, yaw = 0 }) {
+function StoryStandInner({ url, x, y, z, height = 1.72, yaw = 0 }) {
   const map = useTexture(standTextureUrl(url));
   const ref = useRef();
   map.colorSpace = THREE.SRGBColorSpace;
@@ -399,6 +399,14 @@ export function StoryStand({ url, x, y, z, height = 1.72, yaw = 0 }) {
         <meshBasicMaterial map={map} transparent alphaTest={0.2} side={THREE.DoubleSide} />
       </mesh>
     </group>
+  );
+}
+
+export function StoryStand(props) {
+  return (
+    <Suspense fallback={null}>
+      <StoryStandInner {...props} />
+    </Suspense>
   );
 }
 

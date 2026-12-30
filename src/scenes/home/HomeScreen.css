@@ -17,10 +17,6 @@
   animation: home-drift 36s ease-in-out infinite alternate;
 }
 
-.home__bg--tall {
-  display: none;
-}
-
 .home__mist,
 .home__rain {
   position: absolute;
@@ -203,8 +199,6 @@
 }
 
 @media (max-width: 700px) {
-  .home__bg--wide { display: none; }
-  .home__bg--tall { display: block; }
   .home__stage {
     justify-content: flex-start;
     padding: 14vh 24px 0;

@@ -35,7 +35,7 @@ export const MOBILE_SKILL_POOL = [
 
 export const MOBILE_SKILL_BY_POOL_ID = Object.fromEntries(MOBILE_SKILL_POOL.map((m) => [m.id, m]));
 
-/** 普攻独立固定在右下大圆钮；手机一共 8 个可配置技能槽（分两页：1–4 与 5–8），默认第 1 页外功+剑气、第 2 页四内功。 */
+/** 普攻独立固定在右下大圆钮；手机 8 个可配置技能槽全部同屏保留（1–4 内圈贴普攻、5–8 外圈紧随），默认 1–3 外功、4 术法、5–8 内功。 */
 export const DEFAULT_MOBILE_SLOTS = Object.freeze([
   'heavy', 'whirl', 'wulai', 'eteru:1',
   'ironBody', 'springRenew', 'qiFlow', 'sharpEdge',
@@ -127,7 +127,7 @@ export function computeAssignedSlots(current, targetIndex, poolId) {
   return cur;
 }
 
-/** 菜单里指定「放到技能 1～4 哪一格」。 */
+/** 菜单里指定「放到技能 1～8 哪一格」。 */
 export function assignSkillToSlot(index, poolId) {
   if (index < 0 || index >= 8 || !isValidPoolId(poolId)) return { ok: false };
   const next = computeAssignedSlots(getMobileSkillSlots(), index, poolId);
@@ -245,47 +245,63 @@ export function findSlotIndexAtPoint(x, y, rects) {
 }
 
 /**
- * 手机战斗区布局几何（纯函数，可单测）：
- * - 右下角：独立大普攻圆钮（92px，与原版一致）；
- * - 技能格 1～4：以大普攻为圆心，从「左侧偏下（1）」沿弧线绕到「上侧（4）」依次分布；
- * - 跳跃圆钮：在技能格 1 的左侧，独立保留；
- * - 两个嗑药圆钮：并排放在技能格 3、4 弧段的「再上方」。
+ * 手机战斗区布局几何（纯函数，可单测）—— 8 个技能键同屏保留、双平行弧贴普攻：
+ * - 右下：独立大普攻圆钮；
+ * - 技能 1～4 内圈（半径 R1）从左下绕到普攻正上方，紧挨大普攻（与普攻圆边间隙约 8–10px，拇指最顺手的主槽位）；
+ * - 技能 5～8 外圈（半径 R2，径向差 ≥ btn+10）平行排在内圈正外方，编号 1–4 与 5–8 方向一一对应，8 键无需翻页同屏常驻；
+ *   由反向三角不等式，内外圈任意圆心距 ≥ |R2−R1| ≥ btn+10，跨圈圆钮绝不重叠；
+ * - 跳跃与「闪」在左侧外圈旁上下竖排；两个药瓶在上方并排，名称标签不压任何按钮；
+ * - 按钮圆角配合 CSS clip-path: circle(50%)，触摸命中区严格为圆，外接方框角落不会产生误触。
  */
 export function computeMobileDockLayout(compact = false) {
-  const W = compact ? 312 : 346;
-  const H = compact ? 446 : 468;
-  const atkSize = compact ? 112 : 130; // 更大号独立大普攻圆钮，固定右下
-  const atkCx = W - atkSize / 2;
-  const atkCy = H - atkSize / 2;
-  const btnSize = compact ? 44 : 48;
-  const R = compact ? 113 : 123; // 收紧环绕半径，5 个钮更贴近大普攻
-  const degs = [192, 165, 138, 110, 82]; // 均匀 27° 弧线：1 左下起 → 4 上方 → 第 5 切换键在弧顶最高处
+  const W = compact ? 330 : 348;
+  const H = compact ? 320 : 340;
+  const atkSize = compact ? 108 : 114;
+  const rInset = 8;
+  const bInset = 8;
+  const atkCx = W - atkSize / 2 - rInset;
+  const atkCy = H - atkSize / 2 - bInset;
+  const btnSize = compact ? 40 : 42;
+  const R1 = compact ? 82 : 88;
+  const R2 = compact ? 132 : 140;
+  const degs1 = [192, 158, 124, 90];
+  const degs2 = [176, 153, 130, 107];
 
-  const orbit = degs.map((deg) => {
-    const rad = (deg * Math.PI) / 180;
-    const cx = atkCx + R * Math.cos(rad);
-    const cy = atkCy - R * Math.sin(rad);
-    return { left: +(cx - btnSize / 2).toFixed(2), top: +(cy - btnSize / 2).toFixed(2), size: btnSize, cx: +cx.toFixed(2), cy: +cy.toFixed(2) };
+  const make = (cx, cy, size) => ({
+    left: +(cx - size / 2).toFixed(2),
+    top: +(cy - size / 2).toFixed(2),
+    size,
+    cx: +cx.toFixed(2),
+    cy: +cy.toFixed(2),
   });
+  const posAt = (R, deg) => {
+    const rad = (deg * Math.PI) / 180;
+    return make(atkCx + R * Math.cos(rad), atkCy - R * Math.sin(rad), btnSize);
+  };
+  const orbit = [...degs1.map((d) => posAt(R1, d)), ...degs2.map((d) => posAt(R2, d))];
 
-  const jumpSize = compact ? 38 : 40;
-  const jumpCx = orbit[0].cx - (compact ? 50 : 54);
+  const potSize = compact ? 34 : 36;
+  const topOuterMin = Math.min(...orbit.slice(4).map((p) => p.top));
+  const potTop = +(topOuterMin - 18 - potSize).toFixed(2);
+  const potGroupCx = (orbit[5].cx + orbit[6].cx) / 2 - 10;
+  const halfGap = potSize / 2 + 6;
 
-  const potSize = compact ? 38 : 40;
-  const pGap = potSize + 12;
-  const swTop = orbit[4].top;
-  const potCy = swTop - 12 - 14 - potSize / 2;
-  const potGroupCx = orbit[4].cx - 4;
+  const jumpSize = compact ? 36 : 38;
+  const bsSize = compact ? 38 : 40;
+  const jGap = compact ? 8 : 10;
+  const jumpLeft = +(orbit[4].left - jGap - jumpSize).toFixed(2);
+  const jumpTop = +(orbit[4].cy - jumpSize / 2).toFixed(2);
+  const bsTop = +(jumpTop - 8 - bsSize).toFixed(2);
 
   return {
     container: { width: W, height: H },
-    attack: { left: +(W - atkSize).toFixed(2), top: +(H - atkSize).toFixed(2), size: atkSize },
-    jump: { left: +(jumpCx - jumpSize / 2).toFixed(2), top: +(orbit[0].cy - jumpSize / 2).toFixed(2), size: jumpSize },
+    attack: make(atkCx, atkCy, atkSize),
+    jump: make(jumpLeft + jumpSize / 2, jumpTop + jumpSize / 2, jumpSize),
+    backstep: make(jumpLeft + jumpSize / 2, bsTop + bsSize / 2, bsSize),
     orbit,
-    switchPos: orbit[4],
     pots: [
-      { left: +(potGroupCx - pGap / 2 - potSize / 2).toFixed(2), top: +(potCy - potSize / 2).toFixed(2), size: potSize },
-      { left: +(potGroupCx + pGap / 2 - potSize / 2).toFixed(2), top: +(potCy - potSize / 2).toFixed(2), size: potSize },
+      make(potGroupCx - halfGap, potTop + potSize / 2, potSize),
+      make(potGroupCx + halfGap, potTop + potSize / 2, potSize),
     ],
   };
 }

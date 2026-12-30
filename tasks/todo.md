@@ -43,7 +43,72 @@
 - [x] 新增 ch5StoryDeep.test.js 覆盖全流程/双分支/支线/机制战/碰撞锚点；全量 vitest 与 build 验证
 
 
-- Review（第五章深化）：ch5.json 803 句通过 checkScript；新增 13 位外乡市井 NPC（立牌名牌+专属故事链）与同伴谈心菜单；护岁异动（5 妖持久驱散+散岁抢回）与贪寿客空影战（3 锁链 hpLock 锁血+本体市规反噬+失败无惩罚重试）由 ch5Events 状态驱动；修正旧 Ch5Cast 重复立牌与三图 spots 只有门牌的空洞根因；立牌按 url 合批后 draw calls 90–130、浏览器实测零 404、点气泡与选项分支实测通过。生图严格交由用户（见 `第五章新增NPC立绘与CG生图需求.md`）。
+- Review（第五章深化）：ch5.json 803 句通过 checkScript；新增 13 位外乡市井 NPC（立牌名牌+专属故事链）与同伴谈心菜单；护岁异动（5 妖持久驱散+散岁抢回）与贪寿客空影战（3 锁链 hpLock 锁血+本体市规反噬+失败无惩罚重试）由 ch5Events 状态驱动；修正旧 Ch5Cast 重复立牌与三图 spots 只有门牌的空洞根因；立牌按 url 合批后 draw calls 90–130、浏览器实测零 404、点气泡与选项分支实测通过。生图严格交由用户（见 `docs/story/《武来·请山》第五章·云海夜市.md`（见第五章末「资料归拢与实装补充」节））。
 
 - [x] 第五章台词去 AI 味人话化重写（ch5.json 全链文本精修 + 道人赠丹过场口语化 + 合并并行七日封关/定局仙印规则）
 - [x] 接入用户做好的 14 套专属立绘与头像（13 新 NPC + 道人），PIL 实测 alpha 参数入 CH5_CUSTOM_STAND_META，SPEAKERS 头像全切专属；道人过场临时立牌随对话开闭；阿葵与温伯站位避柱微调；浏览器逐张验收通过
+
+
+---
+
+# 游戏架构优化四批（2026-12-30 架构专项，用户批准分批执行）
+
+> 红线：不 commit / 不 git add / 不动 package-lock.json 与 5179 服务；保留开局测试魔剑 ZangmenBagDrop 与对应测试；不破坏静态 >3 菜单=20、「德玛西亚」台词、30 张地图契约；严防玩到一半黑屏/卡死/报错。每批验收三件套：AST/esbuild 语法与未定义变量扫描 + 全量 vitest + 生产 build，最后做生产包 vite preview 30 图实机加载挂载与交互冒烟。
+
+- [x] 批次 1：`chapter1.js` 支线按域 AST 纯搬迁抽取到 `story/quests/*.js`（ctx 惰性依赖注入 + `chapter1` 同名转发门面，零对外签名变化）
+- [x] 批次 2：解开唯一静态 import 循环环 `gameSession.js ↔ castStage.js ↔ chapter1.js`，加全库纯静态 import 0 环 DAG 契约测试永久锁死
+- [x] 批次 3：第 8~10 章内联剧本统一静态契约预检测试（choices ≤3、speaker 白名单、去开发腔）；`chapter.qflags` 自动持久化兜底；审慎清理零引用孤儿节点/死默认串（不碰测试锁与 20 大菜单）
+- [x] 批次 4：将非 R3F 内部、可用真实函数验证的「搜源码字符串」测试改为行为测试（R3F 组件内部源码检查与开局魔剑测试锁保留）
+- [x] 终验：全量 vitest + build + esbuild 全量语法 + 未定义标识符扫描 + 生产包 `vite preview`（隔离端口）30 张地图逐张真实 WebGL 挂载与跨图/菜单/存读档交互冒烟（pageerror=0、HTTP≥400=0、无黑屏）
+
+
+# 平台兼容与默认事件治理专项（2026-12-30 用户追加）
+
+- [x] 审计普通桌面浏览器/手机浏览器/微信内置默认行为缺口与浏览器兼容 API 裸用点
+- [x] 建统一 utils 模块 `src/lib/platformUtils.js`：平台识别 + 默认事件/CSS 集中治理（输入白名单与滚动保护）+ 双通道音频解锁 + 安全存储与原生存储适配器 + 生命周期桥 + `window.WulaiPlatform`（含硬件返回键闭环）
+- [x] 接入 `main.jsx`/`index.html`（内联 favicon 消 404 + iOS 全屏 meta）/ `useMobileInputGuard` 输入白名单与根节点 `touch-action` 修正 / `vite.config.js` 预留 `VITE_BASE` 开关（默认不变）
+- [x] 借鉴 GitHub 案例补齐 `WeixinJSBridge` 双通道、MIUI 多指非 passive、`safeStorage` 防 SecurityError 与存储/生命周期适配器，补 `platformUtils.test.js`（8 用例）
+- [x] 全量 vitest（116 文件/941 项全过）+ build + 桌面 Chrome 与 iOS/Android 微信模拟生产包实机验证（0 pageerror / 0 console error、右键框选已禁、滚轮可滚、返回键开关菜单实测通过）
+
+
+# 首屏加载与 SU7 加载提速专项（2026-12-30）
+
+- [x] 4x CPU + 10Mbps 4G 节流 + CPU Profiler 定位首屏与 SU7 慢根因（血门顶层 BFS 3.6s 炸弹、主角 11.48MB 无局部 Suspense + WulaiUlt 法相虚影同资源挂起、React 未提交重试重算 24 万顶点地形、SU7 被遮罩 phase 扣到怪物洪流、门模型顶层无差别 preload）
+- [x] bloodGates 静态坐标离线烘焙 + 离线重算/校验脚本 `tools/maze/regen-blood-gates.mjs`（模块加载 1034ms → 0.56ms）
+- [x] 主角模型位级无损 Meshopt 压缩 11.48MB → 5.85MB（`tools/cast/compress-hero-meshopt.mjs`），三处加载器共用 `HERO_RIG_MODEL` 并配齐 MeshoptDecoder，保留原文件与 `?heroGlb=orig` 回退；动作 clip 改为按需懒绑定
+- [x] `Player`/`WulaiUlt`/`GameScene` 细粒度局部 `<Suspense>`；黄山 Ground/FarMountains 模块级几何缓存；SU7 挂载即预取；去掉 MapGate/Chest 顶层 preload；`runWhenIdle` iOS 兜底让帧；首页 `<picture>` 单图下载与弱网预取守卫
+- [x] 契约测试 `heroMeshoptAndLoading.test.js`（1284 accessor + 贴图逐字节无损断言）+ 更新体积锁测试；`npm run build` 通过；A/B 实测与截图复核零失真
+- [ ] 待并行会话收尾其正在调试的迷宫卷轴改动后，重跑全量 `vitest run` 确认 `zz-e2e-mainline-audit.test.js` 恢复（当前唯一失败项来自并行会话 16:53 对 `chapter1.js` 的迷宫卷轴改动，非本专项引入）
+
+
+# 移动端 8 技能键改版 + 四项续做性能优化（2026-12-30 用户拍板）
+
+- [x] 移动端 8 技能按键全部同屏常驻保留（去掉分页切换钮），未习得显示暗色「未」占位不隐藏，点击只提示不放招；学会自动在默认槽点亮；系统菜单「技能」页 `MobileSlotPicker` 支持指定到 1～8 任意槽（互换 + 恢复默认摆放 + 格内显示当前技能名）并同步清理旧分页文案
+- [x] 8 键双平行弧贴近普攻（内圈 1–4 实测离普攻圆边仅 7.8px）+ `clip-path: circle(50%)` 圆形触控命中区（真机 117 点采样 0 串键）；新增 `mobileEightSkillSlots.test.js` 并更新 `innerBuffsAndDock`/`interactJumpDodgeBackstep`/`uiControls` 旧锁
+- [x] 怪物 GLB 位级无损压缩（20 个文件缩小 ≥15% 原子替换，无损 WebP 贴图像素级核验，总库 20.69MB→14.45MB 省 6.24MB），`monsterRig`/`monsterGlb` 挂 `MeshoptDecoder` 并刷新 `?v=meshopt1-` 缓存号，补 `monsterMeshoptLossless.test.js` 与浏览器逐浮点比对；`wyrm` 贴图有损可选优化留待用户拍板
+- [x] 共享 `buildGridGround` 模块级几何缓存（覆盖约 24 张图）+ `Ch10World` `TexturedGround` 缓存，补 `terrainGeometryCache.test.js`
+- [x] `chapter1` 真实大头台词 JSON 拆分为纯数据 `storyLines` 块（`chapter1` 代码块 1079.5KB→490.3KB，`storyLines` 589KB 并行下载且独立缓存，热更不重下台词）
+- [x] 首页与 Three 解耦：`ModeCanvas` 拆懒加载 `src/ModeCanvas.jsx` + `onlyExplicitManualChunks: true`，首屏入口静态 JS 闭包 1.17MB→179KB，首页 4G 按钮前 JS 下载 373KB→61KB；全量 vitest 124 文件 / 974 项全过（exit=0）、`npm run build` 通过
+
+
+# 剧情对话全文硬伤与 AI 味专项精修（2026-12-30 用户追问）
+
+- [x] 机械全审：checkScript 0 错、2953 JSON 句 speaker/when 白名单/FLAG_KEYS 登记/relic 引用全合规、无占位符/叠标点/meta 泄漏；新增永久锁 `storyDialogueQualityLocks.test.js`（正式入口秘方解锁绑定实测 + 经典断线契约）
+- [x] 4 路只读子代理精读十章+世界 NPC+支线/卷轴/炼丹/四结局全文，汇总核实后精修约 130+ 处对话文本、分支条件与交互路由
+- [x] 关键实机修复：`chapter1` 补 `bindAlchemyUnlock` 正式绑定；`ch4` 去掉吞主线问答的错误 `when`；`lampMender`/`ch5-scribe-pact-tail` 补一次性标记防无限重播特差分；结局四虚构前史记忆回扣改写为真实 `inn-open`/`song-cloth`/`ch7-arg-11` 口径；夜坐横幅与错景词改准到 `ch9-pine` 老松石坪；结局二 `e2_2b` 立牌回图；石函批注与徽章对齐真实发奖与解锁机制
+- [x] 同步更新 5 处锁住旧 Bug 原句的过时测试单条期望；全量 vitest 127 文件 / 980 项全过（exit=0）+ 新增 3 项质量锁后通过，`npm run build` 通过
+- [ ] 待用户拍板项：① 5 组跨图同名分身 NPC 拆独立身份（需增角色数破 17/69 硬锁）；② `ch7OldGate` 门隙警告顺序重排（需同步调 `zzfixJsonCh7` 与软锁自愈测试）；③ `wyrm.glb` 贴图质量 95 有损 WebP 再压至 ~2.8MB（可选）；④ 开局测试魔剑移除（等用户最后发话）
+
+# 分身 NPC 拆分与七城门职责归位（用户拍板，2026-12-30）
+
+- [x] 5 组跨图同名分身（岁街→灯街）拆独立身份：沿用点位级 speakerId/speakerName/metFlag/firstStart/repeatStart 覆盖机制，WORLD_NPC_CHARACTERS 仍为 17、WORLD_EXTRA_NPCS 仍为 69；灯街新增「跑堂阿泉、卖布老宋、灯街汤饼嫂、挎篮嫂子、提灯阿豆」5 套独立树（各 12 节点，含 CH05_market_closed 差分对，无 gift 选项避开共享 wnGift_asset 契约，again-0 不带 -act 保 acts=51）
+- [x] 顺带修复全部 69 个世界 NPC 旗标持久化漏洞：WORLD_NPC_FLAG_KEYS 入 CHAPTER_SAVE_KEYS；applyChapter 缺字段回落 false 防跨档残留；resetChapter 清零防新开局串档
+- [x] 第七章 ch7OldGate（「旧城门与门隙」查看热点）职责归位：未相认播 3 句新短剧 ch7-gate-inspect（不消耗 ch7GateWarned、无晚姝提前亲近话）；相认后播完整 ch7-gate-warning（门隙/阴祟/韩戍军令背景不再被正常玩家漏掉）且不直接强拉进 Boss；ch7HoldDone/ch7HanshuDefeated 自愈保留；开打统一走 ch7RiftSurge
+- [x] 记事本同步修正 ch7 开打指引与 ch9 天亮按钮名（对齐「天亮了，前往门隙前」）；story-softlock-guards 异步切图轮询预算 200ms→1.5s 去抖
+- [x] 永久契约测试 storyDialogueQualityLocks.test.js 新增 3 项（跨图分身独立/封市分支、wnMet_/wnGift_ 存读档与跨档清零、ch7RiftSurge 直接开打契约）；全量 vitest 130 文件 / 993 项全过（exit=0，零排除），npm run build 通过
+
+# 正式发版准备（2026-12-30 用户拍板：等另一个 agent 结束后 commit/tag + 构建发一版）
+
+- [x] 正式版删掉开局免费送「血狱·葬门」：移除 GameScene.jsx `ZangmenBagDrop`（用户 12-30 19:15 明确拍板删除，覆盖此前「保留到发话」约定）；`zangmen-weapon.test.js` 改为「正式版禁止开局赠送、正常剑冢 grantWeapon 契约」；相关 5 测试文件 58 项全过。正常获取途径为第 8 章残碑迷宫 `mazeZangmenTomb` 15 句认主剧情后 `grantWeapon('zangmen')` 并装备
+- [ ] **等另一个 agent 彻底结束**（19:15–19:17 仍在活跃写 `relics.js`、`starPlateScene.js`、`star-plate-meteor-learn.test.js` 等星盘/陨石习得相关文件）——在它结束前绝不 commit、不 tag、不打正式发布 commit
+- [ ] 发版执行顺序（用户确认范围后）：① 核对近 5 分钟无并行写入且无 vitest/build 在跑 → ② 全量 `npx vitest run` 0 失败（nvm use 22）→ ③ 按用户圈定范围 `git add`（注意必须用含未跟踪文件的 add，不能只 `git commit -am`，否则漏 `xiaowu-rig.meshopt.glb` 5.85MB、85+ 立绘资源、89+ src 新模块导致克隆构建即坏）→ ④ `git commit` + `git tag` → ⑤ 提交后再次 `npm run build` 产出最新 `dist/` 并做静态冒烟 → ⑥ 汇报 commit hash、tag 名、dist 大小与验收结果

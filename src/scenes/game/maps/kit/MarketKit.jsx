@@ -532,13 +532,22 @@ function VendorRoot({ id, url, noShadow = false }) {
   return <primitive object={item.root} position={item.off} />;
 }
 
-export function Vendor({ id, x, z, y, yaw = 0, scale = 1, noShadow = false }) {
+function VendorInner({ id, x, z, y, yaw = 0, scale = 1, noShadow = false }) {
   const url = VENDOR[id];
   if (!url) return null;
   return (
     <group position={[x, y, z]} rotation={[0, yaw, 0]} scale={scale}>
       <VendorRoot id={id} url={url} noShadow={noShadow} />
     </group>
+  );
+}
+
+/** 单件摆件内置局部 Suspense：单个 GLB 未载完不挂起外层场景根边界（杜绝整屏黑闪，也不阻塞兄弟合批 GLB 加载）。 */
+export function Vendor(props) {
+  return (
+    <Suspense fallback={null}>
+      <VendorInner {...props} />
+    </Suspense>
   );
 }
 

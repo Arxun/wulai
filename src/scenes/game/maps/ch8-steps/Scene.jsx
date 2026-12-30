@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import MapGate from '../MapGate';
 import { LINKS } from '../links';
 import { interact } from '../../story/chapter1';
@@ -17,7 +18,7 @@ const FAR_WANNING = [78, 0.05, 235];
 
 export default function Scene() {
   const leaves = LINKS['ch8-steps']?.leave || [];
-  const bones = buildBonesPack({
+  const bones = useMemo(() => buildBonesPack({
     walkSdf: (x, z) => edgeOver(x, z),
     terrainHeight,
     waterY: 0.03,
@@ -27,7 +28,7 @@ export default function Scene() {
     avoidSegments: [],
     scale: 0.6, // 盘山路缘少放大型骨堆（路缘石坎已清晰），水中浮头远观很密
     waterSkulls: 40,
-  });
+  }), []);
 
   return (
     <group>

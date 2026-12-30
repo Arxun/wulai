@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { world } from '../stores/combatStore';
 import { closeTutorial, subscribeTutorial, tickTutorialPending, tutorialState, openTutorialNow } from './tutorialStore';
@@ -36,7 +36,7 @@ const CARDS = [
   },
 ];
 
-export default function TutorialModal() {
+function TutorialModal() {
   const [rev, setRev] = useState(tutorialState.rev);
 
   useEffect(() => subscribeTutorial(() => setRev(tutorialState.rev)), []);
@@ -101,3 +101,5 @@ export default function TutorialModal() {
 }
 
 export { openTutorialNow };
+
+export default memo(TutorialModal);

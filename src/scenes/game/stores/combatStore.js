@@ -50,13 +50,20 @@ export function xpToNext(level) {
   return Math.floor(22 * level + 6 * level * level);
 }
 
-/** 某一级的人物白板属性（不含武器） */
+/**
+ * 某一级的人物白板属性（不含武器）。
+ * 血：n*10 + floor(0.05*n²)（较原 8n+0.04n² 整体抬高约 15%~20%，1 级底板 120 不变）；
+ * 攻：1~30 级沿用 2n+floor(n/10)；30 级之后每升一级固定 +3（30→31、31→32…全是 +3）；
+ * 防：n+floor(n/12) 保持不变。
+ */
 export function statsAt(level) {
-  const n = Math.max(1, Math.min(LEVEL_MAX, level)) - 1;
+  const lv = Math.max(1, Math.min(LEVEL_MAX, level));
+  const n = lv - 1;
+  const atk30 = BASE.atk + 29 * 2 + Math.floor(29 / 10); // 30 级白板攻击 = 70
   return {
-    maxHp: BASE.hp + n * 8 + Math.floor(n * n * 0.04),
+    maxHp: BASE.hp + n * 10 + Math.floor(n * n * 0.05),
     maxMp: BASE.mp + n * 3 + Math.floor(n * 0.2),
-    atk: BASE.atk + n * 2 + Math.floor(n / 10),
+    atk: lv <= 30 ? BASE.atk + n * 2 + Math.floor(n / 10) : atk30 + (lv - 30) * 3,
     def: BASE.def + n * 1 + Math.floor(n / 12),
   };
 }
@@ -116,24 +123,24 @@ export const PERMANENT_ITEMS = {
     name: '砺锋砂',
     stat: 'atk',
     amount: 2,
-    cap: 5,
+    cap: 10,
     color: '#c0c8d2',
     icon: 'M6 24h20v4H6v-4zm3-4l11-15 3 2-9 13H9zm9-14l3-4 2 1.5-2.5 3.5L18 6z',
     plate: '/props/ui/perm-sand.png',
     hint: '磨剑用的旧砂',
-    desc: '极难寻得的一小匣砺锋旧砂。服下永久增加 2 点攻击，全局最多服用 5 次（共 +10）。不可合成，也不在寻常掉落里。',
+    desc: '极难寻得的一小匣砺锋旧砂。服下永久增加 2 点攻击，全局最多服用 10 次（共 +20）。不可合成，也不在寻常掉落里。',
   },
   guardPowder: {
     id: 'guardPowder',
     name: '固元散',
     stat: 'def',
     amount: 1,
-    cap: 5,
+    cap: 10,
     color: '#b8c0a8',
     icon: 'M16 4l10 4v8c0 6-4 10-10 12C10 26 6 22 6 16V8l10-4zm0 4l-6 2.4V16c0 4 2.4 6.8 6 8.4 3.6-1.6 6-4.4 6-8.4V10.4L16 8z',
     plate: '/props/ui/perm-guard.png',
     hint: '固本培元的老方',
-    desc: '极难寻得的一小包固元散。服下永久增加 1 点防御，全局最多服用 5 次（共 +5）。不可合成，也不在寻常掉落里。',
+    desc: '极难寻得的一小包固元散。服下永久增加 1 点防御，全局最多服用 10 次（共 +10）。不可合成，也不在寻常掉落里。',
   },
   spiritDew: {
     id: 'spiritDew',
@@ -198,6 +205,12 @@ export const combat = {
   skills: ['attack', 'skill', 'whirl', 'wulai'],
   /** 苔缠、雾缠枝缠上之后的迟滞，秒。清苔水清掉。 */
   slow: 0,
+  /** 中毒剩余秒数与跳伤害间隔计时（瘴毒怪攻击附带，持续 5s 轻掉血，清苔散/清苔水可解） */
+  poison: 0,
+  poisonTick: 0,
+  /** 冰封定身剩余秒数（≤1.6s，不可移动出招）与解冻后短暂免连冻秒数 */
+  frozen: 0,
+  freezeImmune: 0,
   /** Eteru 术法 1–8 冷却剩余秒数（键为 '1'..'8'），瞬态不存档 */
   eteruCds: {},
   /** 内功增益（金刚护体/回春诀/聚气诀/锐金诀）激活剩余秒数，瞬态不存档 */
@@ -211,6 +224,14 @@ export const loot = [];
 
 /** 头顶飘字。FloatTexts.jsx 每帧读这份。 */
 export const floats = [];
+
+/** 玩家受中毒/冰封瞬间的命中视觉爆发事件队列（由 PlayerDebuffVisuals 读取推进 age 并淘汰，零常驻 DOM/特效池负担） */
+export const debuffBursts = [];
+let debuffBurstUid = 1;
+function pushDebuffBurst(kind) {
+  if (debuffBursts.length >= 20) debuffBursts.shift();
+  debuffBursts.push({ id: debuffBurstUid++, kind, x: world.x, y: world.y + 0.95, z: world.z, age: 0 });
+}
 
 /** 局部顿帧四档（秒）：参考动作游戏常用 22/32/44/50ms 窗口，顿的是交手的双方而不是全场景 */
 export const HITSTOP = Object.freeze({
@@ -321,6 +342,7 @@ export function resetCombat() {
   combat.eteruCds = {};
   combat.innerBuffs = {};
   combat.innerBuffCds = {};
+  clearPlayerDebuffs();
   combat.skills = ['attack', 'skill', 'whirl', 'wulai'];
   resetMoves(world);
   world.striking = false;
@@ -373,6 +395,8 @@ function computeLiveStatsWithGear(equip) {
     healBoost: acc?.healBoost || 0,
     slowResist: acc?.slowResist || 0,
     fogBoost: acc?.fogBoost || 0,
+    critChance: acc?.critChance || 0,
+    lifesteal: acc?.lifesteal || 0,
     permanentAtk: perm.atk || 0,
     permanentDef: perm.def || 0,
     xpNeed: xpToNext(combat.level),
@@ -428,6 +452,63 @@ export function mpRegenRate() {
   return MP_REGEN_PER_SEC * ((buffs.mpRegen || 0) > 0 ? 1 + BUFF_ITEMS.focusIncense.amount : 1);
 }
 
+/** 玩家中毒与冰封负面状态配置（纯数值常量，方便测试与平衡调整）。 */
+export const PLAYER_DEBUFF_CFG = Object.freeze({
+  freezeMaxDuration: 1.6,      // 单次冰封 1.6 秒（严守不超过 2 秒）
+  freezeImmuneAfter: 2.5,      // 自然解冻后 2.5 秒免疫再次冰封，防高攻速怪无限连控
+  poisonDuration: 5,           // 中毒持续 5 秒
+  poisonPctPerTick: 0.012,     // 每秒掉最大生命 1.2%（5 秒约 6%，温和不致命）
+  poisonMinDmg: 2,
+});
+
+/** 统一清除玩家瞬时毒/冰/减速状态（死亡、读档、换图、重开新档调用）。 */
+export function clearPlayerDebuffs() {
+  combat.poison = 0;
+  combat.poisonTick = 0;
+  combat.frozen = 0;
+  combat.freezeImmune = 0;
+  combat.slow = 0;
+  debuffBursts.length = 0;
+}
+
+/** 怪物攻击命中附带中毒/冰封（后撤步无敌帧在调用方已被拦截，不会走到这里）。 */
+export function applyPlayerStatusOnHit(kind, duration) {
+  if (combat.dead) return false;
+  if (kind === 'freeze') {
+    if ((combat.frozen || 0) > 0 || (combat.freezeImmune || 0) > 0) return false; // 已冻或刚解冻保护期不再续冻
+    const d = Math.min(PLAYER_DEBUFF_CFG.freezeMaxDuration, duration || PLAYER_DEBUFF_CFG.freezeMaxDuration);
+    combat.frozen = d;
+    resetMoves(world); // 冰封瞬间收住手上挥招，不让冻住的剑继续结算伤害
+    world.striking = false;
+    spawnFloat(world.x, world.y + 1.9, world.z, '冰封', '#9fe5ff', 0.95, { label: '冰封' });
+    combat.toast = `寒气入体 · 被冰封 ${d.toFixed(1)} 秒（化开前无法移动出招）`;
+    combat.toastAge = 2.0;
+    pushDebuffBurst('freeze');
+    return true;
+  }
+  if (kind === 'poison') {
+    const d = duration || PLAYER_DEBUFF_CFG.poisonDuration;
+    const wasPoisoned = (combat.poison || 0) > 0;
+    combat.poison = Math.max(combat.poison || 0, d);
+    if (!wasPoisoned) combat.poisonTick = 0.65; // 首次约 0.65 秒后就跳第一下毒伤，反馈即时可见
+    spawnFloat(world.x, world.y + 1.9, world.z, wasPoisoned ? '毒延' : '中毒', '#8fe07d', 0.95, { label: '中毒' });
+    combat.toast = '中了瘴毒 · 持续掉血，吃清苔散或清苔水可解';
+    combat.toastAge = 2.4;
+    pushDebuffBurst('poison');
+    return true;
+  }
+  return false;
+}
+
+/** 怪物命中后按 spec.onHitStatus.chance 概率掷签挂状态（非 100% 必挂；rand 可注入便于测试）。 */
+export function rollMonsterOnHitStatus(spec, rand = Math.random) {
+  const st = spec?.onHitStatus;
+  if (!st) return false;
+  const chance = st.chance ?? 1;
+  if (!(chance > 0) || rand() >= chance) return false;
+  return applyPlayerStatusOnHit(st.kind, st.duration);
+}
+
 /** 每帧扣临时增益药的剩余时间；药效结束时把临时上限收回并 clamp 当前血蓝。 */
 const BUFF_TICK_KEYS = Object.freeze(['atk', 'def', 'maxHp', 'mpRegen', 'speed', 'cleanse']);
 
@@ -443,6 +524,27 @@ export function tickBuffs(dt) {
   }
   // 清苔散防缠期：每帧压制迟滞减速（等效免疫苔缠/雾缠，无需改动 sim.js）
   if ((buffs.cleanse || 0) > 0 && combat.slow > 0) combat.slow = 0;
+
+  // ---- 中毒与冰封计时/结算（不读档保存，菜单暂停时 Player 不调 tickBuffs 自然停走） ----
+  if (combat.freezeImmune > 0) combat.freezeImmune = Math.max(0, combat.freezeImmune - dt);
+  if ((combat.frozen || 0) > 0) {
+    combat.frozen = Math.max(0, combat.frozen - dt);
+    if (combat.frozen === 0) combat.freezeImmune = PLAYER_DEBUFF_CFG.freezeImmuneAfter;
+  }
+  if ((combat.poison || 0) > 0) {
+    if (!combat.dead) {
+      combat.poisonTick = (combat.poisonTick || 0) - dt;
+      if (combat.poisonTick <= 0) {
+        combat.poisonTick += 1.0; // 每秒一跳
+        const s = liveStats();
+        const dmg = Math.max(PLAYER_DEBUFF_CFG.poisonMinDmg, Math.round(s.maxHp * PLAYER_DEBUFF_CFG.poisonPctPerTick));
+        combat.hp = Math.max(1, combat.hp - dmg); // 温和扣血，最低留 1 血不直接毒死
+        spawnFloat(world.x, world.y + 1.82, world.z, `毒 -${dmg}`, '#8fe07d', 0.76, { life: 0.75 });
+      }
+    }
+    combat.poison = Math.max(0, combat.poison - dt);
+  }
+
   if (ended) {
     const s = liveStats();
     combat.hp = Math.min(combat.hp, s.maxHp);
@@ -473,7 +575,9 @@ export function useBuffItem(id) {
   combat.buffs[item.stat] = item.duration;
   if (item.stat === 'cleanse') {
     combat.slow = 0;
-    combat.toast = `服下清苔散 · 苔缠尽散，${item.duration}秒内不惧缠绕`;
+    combat.poison = 0;
+    combat.poisonTick = 0;
+    combat.toast = `服下清苔散 · 苔缠与毒尽散，${item.duration}秒内不惧缠绕`;
     combat.toastAge = 2.6;
     return true;
   }
@@ -552,7 +656,16 @@ export function dualInnerResonanceActive(buffs = combat.innerBuffs) {
 }
 
 export function playerCritRateBonus() {
-  return dualInnerResonanceActive() ? DUAL_INNER_CRIT_BONUS : 0;
+  const accCrit = ACCESSORIES[combat.accessory]?.critChance || 0;
+  return (dualInnerResonanceActive() ? DUAL_INNER_CRIT_BONUS : 0) + accCrit;
+}
+
+/** 配饰吸血纯结算：按实际造成伤害 ratio 回血，不超过血条缺口；当前满血不回，保底非满血至少回 1（当伤害足够时） */
+export function accessoryLifestealHeal(dealtDmg, currentHp, maxHp, ratio) {
+  const r = Number(ratio) || 0;
+  const missing = Math.max(0, (Number(maxHp) || 0) - (Number(currentHp) || 0));
+  if (!(dealtDmg > 0) || !(r > 0) || missing <= 0) return 0;
+  return Math.min(missing, Math.round(dealtDmg * r));
 }
 
 export function rollPlayerHit(atk, def, critBonus = 0) {
@@ -620,6 +733,7 @@ export function takeHit(dmg, from) {
     combat.toastAge = 0;
     combat.buffs = { atk: 0, def: 0, maxHp: 0, mpRegen: 0 };
     combat.innerBuffs = {};
+    clearPlayerDebuffs();
     resetMoves(world);
     world.lock = false;
     world.striking = false;
@@ -807,7 +921,8 @@ const PICK_R = 1.6;
 export function tryPickup(x, z) {
   for (let i = loot.length - 1; i >= 0; i--) {
     const it = loot[i];
-    if (Math.hypot(it.x - x, it.z - z) > PICK_R) continue;
+    const pickDist = ACCESSORIES[it.id] ? 3.2 : PICK_R; // 配饰小件更易漏捡，3.2m 内自动吸进包
+    if (Math.hypot(it.x - x, it.z - z) > pickDist) continue;
     loot.splice(i, 1);
     const pot = POTIONS[it.id];
     if (pot) {
@@ -827,6 +942,10 @@ export function tryPickup(x, z) {
       if (!grantAccessory(it.id)) {
         combat.toast = '已经有这件配饰了';
         combat.toastAge = 1.4;
+      } else if (!combat.accessory) {
+        equipAccessory(it.id);
+        combat.toast = `捡到配饰「${ACCESSORIES[it.id].name}」· 已为你戴上`;
+        combat.toastAge = 3.6;
       }
     } else if (!grantWeapon(it.id)) {
       combat.toast = '已经有这件武器了';

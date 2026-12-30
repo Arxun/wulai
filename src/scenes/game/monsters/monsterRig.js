@@ -1,10 +1,12 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { publicUrl } from '../../../lib/publicUrl';
 import { MONSTER_RIG } from './monsterGlb';
 
-const loader = new GLTFLoader();
+// 怪物 GLB 已做位级无损 Meshopt 压缩（部分 PNG 贴图做无损 WebP）：统一挂载内嵌 WASM 的 MeshoptDecoder
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const cache = new Map();
 const LIVE = new THREE.Color('#ffffff');
 const DEAD = new THREE.Color('#8a8a8a');

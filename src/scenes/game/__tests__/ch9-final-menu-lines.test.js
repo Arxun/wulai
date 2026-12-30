@@ -52,7 +52,6 @@ describe('第九章两局全赢二选一 · 已拍板台词正式流程接入验
 
     const labels = ss.story.choices.map((c) => c.label);
     expect(labels[0]).toContain('我替你选一次');
-    expect(labels[0]).toContain('躲到我身后，这一次换我来护着你');
 
     ss.choose('ch9FinalHold');
     const texts = [];
@@ -61,6 +60,7 @@ describe('第九章两局全赢二选一 · 已拍板台词正式流程接入验
     const all = texts.join('\n');
     expect(all).toContain('我替你选一次。你只管好好活着，剩下的骂名和雷，全算我的。');
     expect(all).toContain('我会拦。你不用拿自己去换任何人');
+    expect(all).toContain('躲到我身后，这一次换我来护着你');
     expect(ch1.chapter.CH09_route_key).toBe('ending2');
     expect(ch1.chapter.CH09_gourd_branch).toBe('taken');
   });

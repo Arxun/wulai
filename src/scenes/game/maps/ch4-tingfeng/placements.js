@@ -365,17 +365,8 @@ function build() {
       rFrac: 0.995, baseY: DECK_H - 4.8, topY: DECK_H - 0.035, skipFnCustom: true, excludeKey: 'deckSkip',
     });
 
-    // C2. 西侧伸入云海的夜路木栈道（nightWalk：板顶 = DECK_H 与听风台齐平，两侧麻绳木桩栏视觉）
-    specs.push({ type: 'plankBridge', bridgeKey: 'night', railH: 0.95 });
-    // 栈道尽头两侧风幡柱（距门 (-18.2,-40.5) 中心 1.3m 保护圈外，放到栈道南北两沿外侧）
-    for (const side of [-1, 1]) {
-      const px = -18.4, pz = -40.5 + side * 2.55;
-      if (circleClearProtected(px, pz, 0.2)) {
-        specs.push({ type: 'pier', x: px, z: pz, y: DECK_H, yaw: 0, w: 0.1, h: 2.6, d: 0.1, color: '#584535', capColor: '#6b5543', seed: 3 });
-        circles.push({ x: px, z: pz, r: 0.13, tag: 'bannerPole' });
-        pennants.push({ x: px + 0.08, y: DECK_H + 2.5, z: pz, yaw: 0.16, w: 0.42, h: 1.35, color: '#c4b99f' });
-      }
-    }
+    // C2. 原西侧伸入云海的夜路木栈道与路牌已按需求撤除（不再走木路去夜市，改由石台上的传送法阵承担）；
+    // 可行走地面高度仍沿用 heightfield 的 nightWalk 平台面，避免地形塌陷或隐形悬空。
 
     // C3. 贴崖老松与次松（松冠倾向与草尖/风幡一致：统一 y 旋转使冠幅偏向北风去向，形成「万物顺风」视觉语言）
     const oldPineX = -18.25, oldPineZ = -34.55;

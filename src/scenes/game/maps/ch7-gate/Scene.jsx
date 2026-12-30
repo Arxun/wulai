@@ -18,8 +18,10 @@ import {
 import { chapter, ch7GateCastPositions, leaveGateToStreet } from '../../story/chapter1';
 import { Ch7CinemaWorld } from '../../story/Ch7Cinema';
 import { Ch7HanshuBossStage } from '../../story/Ch7HanshuBoss';
+import SoulReturnRitual from './SoulReturnRitual';
 import { ch7Cinema } from '../../story/ch7CinemaStore';
 import { groundPaint } from './dress';
+import WorldExtraNpcStands from '../kit/WorldExtraNpcStands';
 import { BASE, GRID_X, GRID_Z, terrainHeight } from './heightfield';
 import {
   ALL_STONE_LAMPS, BARRIERS, BUILDINGS, DAIS, GHOST_SPOTS, LAMPS,
@@ -219,6 +221,7 @@ export default function GateScene() {
       />
 
       <GhostCrowd ghosts={GHOST_SPOTS} yAt={terrainHeight} />
+      <WorldExtraNpcStands mapId="ch7-gate" yAt={terrainHeight} />
       <StoryActors />
       <Suspense fallback={null}><Ch7CinemaWorld /></Suspense>
       <Ch7HanshuBossStage />
@@ -231,6 +234,7 @@ export default function GateScene() {
       {GATE_STREET ? (
         <MapGate {...GATE_STREET} onEnter={leaveGateToStreet} />
       ) : null}
+          <SoulReturnRitual />
     </group>
   );
 }

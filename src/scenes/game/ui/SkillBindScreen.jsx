@@ -38,6 +38,15 @@ function unlockNoteText(u, level) {
   return u.how || '';
 }
 import { eteruCastTime } from '../skills/eteru/eteruSkillRuntime';
+import {
+  BOTTOM_SLOT_DEFS,
+  getBottomSlotCodes,
+  setBottomSlotCode,
+  resetBottomSlotCodes,
+  resolveBottomSlot,
+  bindSkillToBottomSlot,
+} from './bottomBarSlots';
+import { isPoolSkillLearned } from '../skills/skillUnlocks';
 
 const ROWS = [
   ...SKILL_BINDS.map((s) => ({
@@ -68,16 +77,54 @@ export default function SkillBindScreen({ pc }) {
   const [listening, setListening] = useState(false);
   const [eteruListening, setEteruListening] = useState(false);
   const [innerListening, setInnerListening] = useState(false);
+  const [selectedSlotIdx, setSelectedSlotIdx] = useState(0);
+  const [slotListeningIdx, setSlotListeningIdx] = useState(null);
   const [note, setNote] = useState('');
   const [, setTick] = useState(0);
   const refresh = () => setTick((t) => t + 1);
+
+  // 用户拍板：技能栏与 Esc 技能页只展示「已习得」技能；未习得技能（含内功、外功、术法）一律不在列表与详情展示
+  const visibleRows = ROWS.filter((r) => physicalRowStatus(r.keyId).ok);
+  const visibleInners = INNER_BUFF_SKILLS.filter((d) => innerUnlockStatus(d).ok);
+  const visibleEteru = ETERU_SKILL_DEFS
+    .map((d, origIdx) => ({ d, origIdx }))
+    .filter(({ d }) => eteruUnlockStatus(d).ok);
+  const curEteruEntry = visibleEteru.find((e) => e.origIdx === eteruIdx) || visibleEteru[0] || null;
+  const activeEteruOrigIdx = curEteruEntry ? curEteruEntry.origIdx : 0;
 
   useEffect(() => {
     setListening(false);
     setEteruListening(false);
     setInnerListening(false);
+    setSlotListeningIdx(null);
     setNote('');
   }, [mode]);
+
+  // 底部快捷槽键位录入监听（技能页右侧「修改快捷键」面板使用）
+  useEffect(() => {
+    if (slotListeningIdx == null) return undefined;
+    const onKey = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+      if (e.code === 'Escape') {
+        setSlotListeningIdx(null);
+        setNote('已取消改键。');
+        return;
+      }
+      if (e.repeat) return;
+      const res = setBottomSlotCode(slotListeningIdx, e.code);
+      if (!res.ok) {
+        setNote(res.reason);
+        return;
+      }
+      setSlotListeningIdx(null);
+      setNote('');
+      refresh();
+    };
+    window.addEventListener('keydown', onKey, { capture: true });
+    return () => window.removeEventListener('keydown', onKey, { capture: true });
+  }, [slotListeningIdx]);
 
   const innerIndex = selectedInnerId ? INNER_BUFF_SKILLS.findIndex((d) => d.id === selectedInnerId) : -1;
   useEffect(() => {
@@ -106,7 +153,7 @@ export default function SkillBindScreen({ pc }) {
   }, [innerListening, innerIndex]);
 
   // 武功招式改键监听（额外键模式，与原有逻辑一致）
-  const bindId = ROWS.find((r) => r.keyId === idOrIdx)?.bindId || ROWS[0].bindId;
+  const bindId = (visibleRows.find((r) => r.keyId === idOrIdx) || visibleRows[0]).bindId;
   useEffect(() => {
     if (!listening) return undefined;
     const onKey = (e) => {
@@ -145,7 +192,7 @@ export default function SkillBindScreen({ pc }) {
         return;
       }
       if (e.repeat) return;
-      const res = setEteruKeyCode(eteruIdx, e.code);
+      const res = setEteruKeyCode(activeEteruOrigIdx, e.code);
       if (!res.ok) {
         setNote(res.reason);
         return;
@@ -156,7 +203,7 @@ export default function SkillBindScreen({ pc }) {
     };
     window.addEventListener('keydown', onKey, { capture: true });
     return () => window.removeEventListener('keydown', onKey, { capture: true });
-  }, [eteruListening, eteruIdx]);
+  }, [eteruListening, activeEteruOrigIdx]);
 
   const bindMouse = (code, label) => {
     const res = bindExtraKey(bindId, code);
@@ -173,7 +220,7 @@ export default function SkillBindScreen({ pc }) {
     return parts.join(' / ');
   };
 
-  const cur = ROWS.find((r) => r.keyId === idOrIdx) || ROWS[0];
+  const cur = visibleRows.find((r) => r.keyId === idOrIdx) || visibleRows[0];
   const curUnlock = physicalRowStatus(cur.keyId);
   const coreBound = bindingsForSkill(cur.bindId);
   const skillMeta = REMAPPABLE_SKILLS.find((s) => s.id === cur.bindId);
@@ -186,7 +233,134 @@ export default function SkillBindScreen({ pc }) {
     setNote('');
   };
 
-  const selectedInner = selectedInnerId ? INNER_BUFF_BY_ID[selectedInnerId] : null;
+  function renderModeTabs() {
+    return (
+      <div className="paper-subchips paper-skill-modes paper-skill-modes--lg">
+        <button type="button" className={`paper-chip${mode === 'core' ? ' is-on' : ''}`} onClick={() => switchMode('core')}>武功招式</button>
+        <button type="button" className={`paper-chip${mode === 'eteru' ? ' is-on' : ''}`} onClick={() => switchMode('eteru')}>术法（1–6）</button>
+        {pc && (
+          <button
+            type="button"
+            className={`paper-chip skill-hotkey-open-btn${mode === 'hotbarKeys' ? ' is-on' : ''}`}
+            onClick={() => switchMode('hotbarKeys')}
+          >
+            修改快捷键
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  if (mode === 'hotbarKeys') {
+    const selMeta = BOTTOM_SLOT_DEFS[selectedSlotIdx] || BOTTOM_SLOT_DEFS[0];
+    const selResolved = resolveBottomSlot(selMeta.idx);
+    const selCode = getBottomSlotCodes()[selMeta.idx];
+    const selSkillLabel = selResolved.isPotion
+      ? (selResolved.potType === 'quick' ? `快捷药（当前：${combat.pots[combat.quickPot] != null ? '' : ''}${({ hp: '回血丹', hpMid: '凝元丹', hpBig: '还魂丹', mp: '清心露', mpBig: '凝神露' })[combat.quickPot] || '血药'}）` : '回蓝药（清心露 / 凝神露）')
+      : (selResolved.skill ? selResolved.skill.name : '空槽（当前无已习得技能绑定此键）');
+
+    // 可一键绑到本槽键的已习得技能候选
+    const outerCands = visibleRows
+      .filter((r) => ['attack', 'heavy', 'whirl', 'wulai'].includes(r.bindId) && isPoolSkillLearned(r.bindId))
+      .map((r) => ({ key: `o:${r.bindId}`, label: r.name, ref: { type: 'outer', id: r.bindId } }));
+    const innerCands = visibleInners.map((d) => ({ key: `i:${d.id}`, label: d.name, ref: { type: 'inner', d } }));
+    const eteruCands = visibleEteru.map(({ d }) => ({ key: `e:${d.key}`, label: d.name, ref: { type: 'eteru', d } }));
+
+    const renderSlotRow = (meta) => {
+      const r = resolveBottomSlot(meta.idx);
+      const on = selectedSlotIdx === meta.idx;
+      const curName = r.isPotion
+        ? (r.potType === 'quick' ? '快捷药' : '回蓝药')
+        : (r.skill ? r.skill.name : '空槽');
+      return (
+        <button
+          key={meta.idx}
+          type="button"
+          className={`paper-skill-row${on ? ' is-sel' : ''}`}
+          onClick={() => { setSelectedSlotIdx(meta.idx); setSlotListeningIdx(null); setNote(''); }}
+        >
+          <span className="paper-skill-row__main">
+            <b>{meta.label}</b>
+            <small>当前格内：{curName}</small>
+          </span>
+          <span className="paper-skill-row__keys">
+            <span className="paper-btn" style={{ padding: '4px 12px', fontSize: 14 }}>
+              {slotListeningIdx === meta.idx ? '按新键…' : r.keyLabel}
+            </span>
+          </span>
+        </button>
+      );
+    };
+
+    return (
+      <div className="paper-skill-layout">
+        <div className="paper-skill-list" aria-label="底部快捷栏键位列表">
+          {renderModeTabs()}
+          <div className="paper-list-group-label">底部技能快捷位（9 格）</div>
+          {BOTTOM_SLOT_DEFS.slice(0, 9).map(renderSlotRow)}
+          <div className="paper-list-group-label">底部道具快捷位（2 格）</div>
+          {BOTTOM_SLOT_DEFS.slice(9, 11).map(renderSlotRow)}
+        </div>
+        <aside className="paper-skill-detail" aria-label="修改底部快捷键">
+          <div className="paper-skill-hero">
+            <div>
+              <p className="paper-kind">底部快捷栏快捷键</p>
+              <h3 className="paper-title">{selMeta.label}</h3>
+            </div>
+          </div>
+          <div className="paper-bonus">
+            <span className="paper-bonus__tag">当前槽位键：{formatKeyLabel(selCode)}</span>
+            <span className="paper-bonus__tag">格内对应：{selSkillLabel}</span>
+          </div>
+
+          <div className="paper-actions" style={{ marginTop: 10, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="paper-btn paper-btn--gold"
+              onClick={() => { setSlotListeningIdx(slotListeningIdx === selMeta.idx ? null : selMeta.idx); setNote(''); }}
+            >
+              {slotListeningIdx === selMeta.idx ? '取消录入' : `录入新键（当前 ${formatKeyLabel(selCode)}）`}
+            </button>
+            <button
+              type="button"
+              className="paper-btn"
+              onClick={() => { resetBottomSlotCodes(); setSlotListeningIdx(null); setNote('已恢复全部默认快捷键。'); refresh(); }}
+            >
+              恢复默认键位
+            </button>
+          </div>
+          {slotListeningIdx !== null && <p className="paper-bindnote">请直接按下新的键盘按键（Esc 取消）。</p>}
+          {note && <p className="paper-bindnote">{note}</p>}
+
+          {selMeta.idx < 9 && (
+            <div className="paper-param-card" style={{ marginTop: 12 }}>
+              <h4>把已习得技能放到此槽键（{formatKeyLabel(selCode)}）</h4>
+              <p className="paper-note" style={{ margin: '0 0 8px' }}>点选后把该技能的按键改到此槽位键上，二者对应即自动出现在底部该槽。</p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                {[...outerCands, ...innerCands, ...eteruCands].map((c) => (
+                  <button
+                    key={c.key}
+                    type="button"
+                    className="paper-chip"
+                    onClick={() => {
+                      const res = bindSkillToBottomSlot(selMeta.idx, c.ref);
+                      setNote(res.ok ? `已将「${c.label}」对应到 ${formatKeyLabel(selCode)}。` : (res.reason || '改键失败'));
+                      refresh();
+                    }}
+                  >
+                    {c.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          <p className="paper-note" style={{ marginTop: 10 }}>规则：槽位键与技能当前绑定键一致时，该技能自动出现在底部对应槽格内；道具槽直接对应喝药功能。</p>
+        </aside>
+      </div>
+    );
+  }
+
+  const selectedInner = selectedInnerId && innerUnlockStatus(selectedInnerId).ok ? INNER_BUFF_BY_ID[selectedInnerId] : null;
   if (selectedInner) {
     const codes = getInnerBuffKeyCodes();
     const st = liveStats();
@@ -226,13 +400,11 @@ export default function SkillBindScreen({ pc }) {
             <p className="paper-param-note">瞬发运功，不打断正在进行的攻击或走位；冷却较长（40–48s），未结束前无法重复开启。下方可自由改绑按键（含数字 1–8）。</p>
           </div>
 
-          <div className="paper-param-card">
-            <h4>习得方式{innerUnlockStatus(selectedInner).ok ? '（已习得）' : '（尚未习得）'}</h4>
-            <p className="paper-param-line">{unlockNoteText(selectedInner.unlock, combat.level)}</p>
-            {(selectedInner.id === 'ironBody' || selectedInner.id === 'sharpEdge') && (
-              <p className="paper-param-note">搭配共鸣：金刚护体与锐金诀同时生效期间，所有攻击与术法的暴击率额外 +10%。</p>
-            )}
-          </div>
+          {(selectedInner.id === 'ironBody' || selectedInner.id === 'sharpEdge') && (
+            <div className="paper-param-card">
+              <p className="paper-param-note" style={{ margin: 0 }}>搭配共鸣：金刚护体与锐金诀同时生效期间，所有攻击与术法的暴击率额外 +10%。</p>
+            </div>
+          )}
 
           <p className="paper-desc">{selectedInner.desc}</p>
 
@@ -272,17 +444,14 @@ export default function SkillBindScreen({ pc }) {
     const innerCodes = getInnerBuffKeyCodes();
     return (
       <div className="paper-skill-list" aria-label="技能列表">
-        <div className="paper-subchips paper-skill-modes">
-          <button type="button" className="paper-chip is-on">武功招式</button>
-          <button type="button" className="paper-chip" onClick={() => switchMode('eteru')}>术法（1–6）</button>
-        </div>
+        {renderModeTabs()}
         <p className="paper-skill-intro">
           {pc
             ? '外功招式与内功增益同属武功；内功默认 T / G / B / C，可在右侧自行改键。'
-            : '外功、内功与术法说明。右下大圆钮固定为普攻；环绕弧线前 4 键显示当前页技能，最上方切换键在「技能 1–4」与「技能 5–8」间切换；在下方把技能指定到 1～8 任意格。'}
+            : '外功、内功与术法说明。右下大圆钮固定为普攻；周围 8 个技能键全部同屏保留（1～4 内圈贴普攻、5～8 外圈），未习得显示暗色占位、学会后自动在默认格点亮；在右侧把已学技能指定到技能 1～8 任意格。'}
         </p>
-        {ROWS.map((r) => {
-          const on = !selectedInner && r.keyId === idOrIdx;
+        {visibleRows.map((r) => {
+          const on = !selectedInner && r.keyId === cur.keyId;
           const us = physicalRowStatus(r.keyId);
           return (
             <button
@@ -303,8 +472,10 @@ export default function SkillBindScreen({ pc }) {
             </button>
           );
         })}
-        <div className="paper-list-group-label">内功增益（持续 {INNER_BUFF_SKILLS.map((d) => d.duration).join('/')}s）</div>
-        {INNER_BUFF_SKILLS.map((d, i) => {
+        <div className="paper-list-group-label">内功增益{visibleInners.length ? `（持续 ${visibleInners.map((d) => d.duration).join('/')}s）` : ''}</div>
+        {!visibleInners.length && <p className="paper-note" style={{ padding: '6px 8px', fontSize: 12 }}>尚未习得内功 · 随等级领悟或获得内功秘籍后在此出现。</p>}
+        {visibleInners.map((d) => {
+          const i = INNER_BUFF_SKILLS.indexOf(d);
           const iu = innerUnlockStatus(d);
           return (
             <button
@@ -330,29 +501,39 @@ export default function SkillBindScreen({ pc }) {
   }
 
   if (mode === 'eteru') {
-    const def = ETERU_SKILL_DEFS[eteruIdx] || ETERU_SKILL_DEFS[0];
+    if (!curEteruEntry) {
+      return (
+        <div className="paper-skill-layout">
+          <div className="paper-skill-list" aria-label="术法列表">
+            {renderModeTabs()}
+            <p className="paper-skill-intro">尚未习得术法 · 随等级领悟或参悟秘籍后自动出现在此列表。</p>
+          </div>
+          <aside className="paper-skill-detail" aria-label="术法参数介绍">
+            <p className="paper-desc">还没有已习得的术法。跟随剧情推进、等级领悟或开启隐藏木匣获得术法秘籍后，术法会在这里显示。</p>
+          </aside>
+        </div>
+      );
+    }
+    const def = curEteruEntry.d;
     const codes = getEteruKeyCodes();
     const nums = describeDamageNumbers(def, liveStats().atk);
     return (
       <div className="paper-skill-layout">
         <div className="paper-skill-list" aria-label="术法列表">
-          <div className="paper-subchips paper-skill-modes">
-            <button type="button" className="paper-chip" onClick={() => switchMode('core')}>武功招式</button>
-            <button type="button" className="paper-chip is-on">术法（1–6）</button>
-          </div>
+          {renderModeTabs()}
           <p className="paper-skill-intro">
             {pc
               ? '术法按键默认 1–6（下方可改键）。落点类术法会自动锁定施法范围内最近怪物的脚下，并对其周围一圈造成范围伤害。'
               : '手机点击屏幕下方摇杆与技能键之间的「术」小圆钮，展开术法盘点选释放；释放成功后术法盘会自动收起。'}
           </p>
-          {ETERU_SKILL_DEFS.map((d, i) => {
+          {visibleEteru.map(({ d, origIdx }) => {
             const eu = eteruUnlockStatus(d);
             return (
               <button
                 key={d.key}
                 type="button"
-                className={`paper-skill-row${eteruIdx === i ? ' is-sel' : ''}`}
-                onClick={() => { setEteruIdx(i); setNote(''); setEteruListening(false); }}
+                className={`paper-skill-row${def.key === d.key ? ' is-sel' : ''}`}
+                onClick={() => { setEteruIdx(origIdx); setNote(''); setEteruListening(false); }}
               >
                 <span className="paper-skill-row__icon" style={{ color: d.color }}><GameIcon name={d.icon} /></span>
                 <span className="paper-skill-row__main">
@@ -362,7 +543,7 @@ export default function SkillBindScreen({ pc }) {
                     {!eu.ok && <em style={{ color: '#f0b860', fontStyle: 'normal' }}> · 未习得（{eu.shortTag}）</em>}
                   </small>
                 </span>
-                {pc && <span className="paper-skill-row__keys">{formatKeyLabel(codes[i])}</span>}
+                {pc && <span className="paper-skill-row__keys">{formatKeyLabel(codes[origIdx])}</span>}
               </button>
             );
           })}
@@ -384,15 +565,13 @@ export default function SkillBindScreen({ pc }) {
           </div>
           {!pc && <MobileSlotPicker kind="skill" poolId={`eteru:${def.key}`} />}
 
-          <div className="paper-param-card">
-            <h4>习得方式{eteruUnlockStatus(def).ok ? '（已习得）' : '（尚未习得）'}</h4>
-            <p className="paper-param-line">{unlockNoteText(def.unlock, combat.level)}</p>
-            {def.costMat && (
-              <p className="paper-param-note">
+          {def.costMat && (
+            <div className="paper-param-card">
+              <p className="paper-param-note" style={{ margin: 0 }}>
                 释放媒介：每次释放消耗 1 枚陨星令（首悟剧情附赠 3 枚）。日常合成最多随身携带 {METEOR_TOKEN_BAG_CAP} 枚；特殊赠礼可突破背包线，全局游戏最大上限 {METEOR_TOKEN_CAP} 枚。在「背包 → 材料」页用陨星残铁 ×2 合成陨星令 ×1；残铁由各地小怪掉落（黄山 15%，其余 8%）。
               </p>
-            )}
-          </div>
+            </div>
+          )}
 
           <div className="paper-param-card">
             <h4>伤害参数介绍</h4>
@@ -417,7 +596,7 @@ export default function SkillBindScreen({ pc }) {
             <div className="paper-keybox">
               <div className="paper-keybox__row">
                 <span className="paper-keybox__label">释放按键</span>
-                <span className="paper-keychip paper-keychip--fixed">{formatKeyLabel(codes[eteruIdx])}</span>
+                <span className="paper-keychip paper-keychip--fixed">{formatKeyLabel(codes[activeEteruOrigIdx])}</span>
               </div>
               <div className="paper-key-actions">
                 <button
@@ -464,9 +643,6 @@ export default function SkillBindScreen({ pc }) {
         </div>
         {!pc && cur.keyId !== 'potion' && <MobileSlotPicker kind="skill" poolId={cur.bindId} />}
         <p className="paper-desc">{cur.desc}</p>
-        {cur.keyId !== 'potion' && (
-          <p className="paper-tip">习得方式：{curUnlock.how}{cur.keyId === 'attack' ? '' : curUnlock.ok ? '（当前已习得）' : '（当前尚未习得）'}</p>
-        )}
 
         {!pc && cur.keyId === 'potion' && <p className="paper-tip">药品快捷键位置请在「背包」里选中对应药水后，设置到手机药瓶 1 / 药瓶 2。</p>}
 
@@ -520,7 +696,6 @@ export default function SkillBindScreen({ pc }) {
               </div>
             )}
             {note && <p className="paper-bindnote">{note}</p>}
-            <p className="paper-tip">提示：WASD、Shift、Space、F 等移动与互动键为保留键；J / K / E / R / Q 常驻可用。</p>
           </div>
         )}
       </aside>

@@ -316,38 +316,44 @@ describe('剧情习得演出：引星诀（第 5 程末）与谢孤鸿补传锐�
     chapter,
   });
 
-  it('夜市主线落幕后安静触发《引星诀》剧情：即学陨石天降、赠 3 令、写持久旗标，Esc 跳对话不吞也不重复发', () => {
+  it('拍板调整：陨石天降不再由第 5 章歇脚自动参悟赠送（统一走观星台古星图石盘专属剧情参悟）', () => {
     chapter.CH05_market_closed = true;
-    // 未落幕前不会触发
-    chapter.CH05_market_closed = false;
-    for (let i = 0; i < 30; i++) tickSkillProgression(0.2, baseCalm());
-    expect(hasRelic('skillYinxing')).toBe(false);
-
-    chapter.CH05_market_closed = true;
-    for (let i = 0; i < 20 && !story.talkId; i++) tickSkillProgression(0.2, baseCalm());
-    expect(story.talkId).not.toBe(''); // 剧情已开播
-    expect(hasRelic('skillYinxing')).toBe(true);
-    expect(matCount('meteorToken')).toBe(3); // 附赠 3 枚
-    expect(eteruUnlockStatus('6').ok).toBe(true);
-    expect(chapter.picked.yinxingSceneDone).toBe(true);
-    expect(snapshotChapter().picked.yinxingSceneDone).toBe(true); // 随 chapter.picked 入档
-
-    // 模拟玩家 Esc 强关对话再继续 tick
+    chapter.picked.yinxingSceneDone = false;
+    chapter.picked.starPlateGranted = false;
+    chapter.picked.starPlateSceneStarted = false;
+    applyRelics({});
     closeTalkForce();
-    for (let i = 0; i < 40; i++) tickSkillProgression(0.2, baseCalm());
-    expect(matCount('meteorToken')).toBe(3); // 绝不重复刷赠
+    for (let i = 0; i < 40; i++) tickSkillProgression(0.2, { ...baseCalm(), mapId: 'ch5-market-b' });
+    expect(hasRelic('skillYinxing')).toBe(false);
+    expect(chapter.picked.yinxingSceneDone).toBeFalsy();
     expect(story.talkId).toBe('');
+  });
+
+  it('第 6 章各地图挂机安静也不会自动弹出送陨石（须玩家主动去观星台触发石盘）', () => {
+    chapter.CH05_market_closed = true;
+    chapter.picked.yinxingSceneDone = false;
+    chapter.picked.starPlateGranted = false;
+    chapter.picked.ruijinSceneDone = true; // 隔离老谢锐金补传
+    applyRelics({});
+    closeTalkForce();
+    for (const mapId of ['ch6-cloudroad', 'ch6-outer', 'ch6-inner']) {
+      for (let i = 0; i < 30; i++) tickSkillProgression(0.2, { mapId, chapter, monsters: [] });
+      expect(hasRelic('skillYinxing')).toBe(false);
+      expect(chapter.picked.yinxingSceneDone).toBeFalsy();
+      closeTalkForce();
+    }
   });
 
   it('锐金诀在第五章后进入第六章地界触发谢孤鸿补传剧情，台词亲口点破双开搭配；道人在场/有 Boss 时不抢戏', () => {
     chapter.CH05_market_closed = true;
     chapter.ch5DaozhiPresent = true; // 道人接引演出中
+    // 本用例专注测锐金诀：先预置引星诀已完成，避免两段剧情排队互相等待
+    chapter.picked.yinxingSceneDone = true;
     const ch6Ctx = { mapId: 'ch6-cloudroad', monsters: [], chapter };
     for (let i = 0; i < 30; i++) tickSkillProgression(0.2, ch6Ctx);
     expect(hasRelic('skillRuijin')).toBe(false);
 
     chapter.ch5DaozhiPresent = false;
-    // 近处有活着的 Boss 时不触发；但地图另一头 80m 外的常驻 Boss 不应把剧情永久卡死
     world.x = 0; world.z = 0;
     const withBoss = { ...ch6Ctx, monsters: [{ kind: 'boss', bossAi: 'ch6Boss', hp: 500, dead: false, x: 4, z: 3 }] };
     for (let i = 0; i < 30; i++) tickSkillProgression(0.2, withBoss);
@@ -355,19 +361,15 @@ describe('剧情习得演出：引星诀（第 5 程末）与谢孤鸿补传锐�
 
     const withFarBoss = { ...ch6Ctx, monsters: [{ kind: 'boss', bossAi: 'ch6Boss', hp: 500, dead: false, x: 80, z: 0 }] };
     for (let i = 0; i < 20 && !story.talkId; i++) tickSkillProgression(0.2, withFarBoss);
-    expect(story.talkId).not.toBe(''); // 远处 Boss 不挡，正常触发排在前面的《引星诀》
-    expect(hasRelic('skillYinxing')).toBe(true);
-    expect(hasRelic('skillRuijin')).toBe(false); // 前一段没说完前绝不插第二段
+    expect(story.talkId).not.toBe(''); // 远处 Boss 不挡，触发谢孤鸿补传锐金诀
+    expect(story.text).toContain('老松');
+    expect(story.queue.some((l) => l.name === '谢孤鸿')).toBe(true);
 
     closeTalkForce();
-    for (let i = 0; i < 60 && !hasRelic('skillRuijin'); i++) {
-      tickSkillProgression(0.2, ch6Ctx);
-    }
+    for (let i = 0; i < 60; i++) tickSkillProgression(0.2, ch6Ctx);
     expect(hasRelic('skillRuijin')).toBe(true);
     expect(innerUnlockStatus('sharpEdge').ok).toBe(true);
     expect(chapter.picked.ruijinSceneDone).toBe(true);
-    expect(story.text).toContain('老松'); // 当前对话为谢孤鸿补传场（首句旁白）
-    expect(story.queue.some((l) => l.name === '谢孤鸿')).toBe(true);
     closeTalkForce();
   });
 

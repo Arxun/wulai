@@ -29,6 +29,13 @@ const SPEC = {
   oldDreamLamp: { file: 'acc-oldDreamLamp', height: 0.43 },
   xuanyiLeaf: { file: 'acc-xuanyiLeaf', height: 0.23 },
 
+  pineAmulet: { file: 'acc-pineAmulet', height: 0.26 },
+  windIronToken: { file: 'acc-windIronToken', height: 0.3 },
+  nightTwinBell: { file: 'acc-nightTwinBell', height: 0.3 },
+  guardCopperPendant: { file: 'acc-guardCopperPendant', height: 0.28 },
+  wardenIronSeal: { file: 'acc-wardenIronSeal', height: 0.38 },
+  bloodSoulPendant: { file: 'acc-bloodSoulPendant', height: 0.29 },
+
   cloth: { file: 'armor-cloth', height: 0.27 },
   strawCloak: { file: 'armor-strawCloak', height: 0.28 },
   padded: { file: 'armor-padded', height: 0.29 },
@@ -38,7 +45,7 @@ const SPEC = {
   bloodVest: { file: 'armor-bloodVest', height: 0.30 },
 };
 
-const MODEL_VERSION = 'items-1';
+const MODEL_VERSION = 'items-2';
 const loader = new GLTFLoader();
 const cache = new Map();
 const templateCache = new Map();

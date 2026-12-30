@@ -44,7 +44,7 @@ export default function FallDirector() {
           }
           if (id === 'fallQingwu') {
             mod.playCh8Dialog([
-              mod.ch8Line('qingwu', '石头我按住了，不会再往下掉——可她的手我只差一点点就够到了……'),
+              mod.ch8Line('qingwu', '石头我按住了，不会再往下掉。晚宁被潮卷下去的时候，我还摔在外头没爬起来，帮不上你们……'),
               mod.ch8Line('qingwu', '补山只能稳住山岩。她的魂我看不见，也捞不上来。你下石阶的时候踩稳，别碰下面的红水！'),
               mod.ch8Line('qingwu', '我按住这块裂口撑开外侧石台，绕到下面石脊的高台上去接你。'),
             ]);
@@ -59,7 +59,7 @@ export default function FallDirector() {
             }
             mod.playCh8Dialog([
               mod.ch8Line('narr', '残碑上的字被潮气泡散了大半，只剩一句还认得出：「……守灯人过此阶，不得回望第三眼。」'),
-              mod.ch8Line('narr', first ? '碑座下还压着前人留下的一点补给（经验 +320）。' : '碑上的字再读一遍，还是那半句。'),
+              mod.ch8Line('narr', first ? '碑座下还刻着几行前人运气撑石的心法残句，你照着默运一遍，只觉胸口气机顺畅了几分。' : '碑上的字再读一遍，还是那半句。'),
             ]);
             return true;
           }
@@ -84,8 +84,8 @@ export default function FallDirector() {
                   ? [
                       mod.ch8Line('narr', '顺着晚姝以血压开的旧门阶一路冲下来，脚下的石板还在发颤。前面裂口里的暗红潮光比在上面看时更沉，冷风里裹着一股泡烂纸页的腥气。'),
                       mod.ch8Line('narr', '裂口深处的暗潮里，隐约传来晚宁一声极轻的呛咳，像人还没有醒过来。'),
-                      mod.ch8Line('qingwu', '石头我按住了，不会再往下掉——可她的手我只差一点点就够到了……你下石阶的时候踩稳，千万别碰下面的红水！'),
-                      mod.ch8Line('wanshu', '小武……它不立刻杀人，它吃记性。先忘名字，再忘脸……我在上面按不住门了，你们快把她带回来！', null, '很高的门楼上方，晚姝扒着石栏，脚像被钉在原地，声音隔着石壁飘下来'),
+                      mod.ch8Line('qingwu', '石头我按住了，不会再往下掉……晚宁被潮卷下去的时候，我还摔在外头没爬起来。你下石阶的时候踩稳，千万别碰下面的红水！'),
+                      mod.ch8Line('wanshu', '小武……它不立刻杀人，它吃记性。先忘名字，再忘脸……我挣不开这条锁链，你们快把她带回来！', null, '很高的门楼上方，晚姝被金色锚链锁在石栏旁，声音隔着石壁飘下来'),
                       mod.ch8Line('qingwu', '我按住这块裂口撑开外侧石台，从另一侧绕到下面石脊的高台上去接你！'),
                     ]
                   : [
@@ -93,7 +93,7 @@ export default function FallDirector() {
                       mod.ch8Line('wanning', '青芜——！'),
                       mod.ch8Line('narr', '晚宁推开青芜，自己脚下的湿石板裂开了。你扑过去，指尖只抓到一片湿冷的衣角——她坠进了门隙。'),
                       mod.ch8Line('qingwu', '别下去！你下去也一样！'),
-                      mod.ch8Line('wanshu', '它不立刻杀人。它吃记性。', null, '门楼上方，晚姝扒着石栏，脚像被钉在原地'),
+                      mod.ch8Line('wanshu', '它不立刻杀人。它吃记性。', null, '门楼上方，晚姝被金色锚链锁在石栏旁，声音隔着石壁飘下来'),
                       mod.ch8Line('qingwu', '……我把裂口的石头按住，旧门阶露出来了。你顺石阶下到血海边缘去找她，我在下面石台撑住你脚下。'),
                     ];
                 mod.playCh8Dialog(lines, () => {

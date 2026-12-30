@@ -778,7 +778,7 @@ describe('第四章听风台：上山埋种 → 下山走回同处呼应', () =>
     expect(all).toContain('太阳会被云挡住，风不会');
     expect(all).toContain('那就跟着我');
     expect(all).toContain('风还照吹，路也还在前头');
-    expect(all).toContain('第四程到这里');
+    expect(all).toContain('往天都峰的路还在云更深处');
     expect(c.askDown).toBe(true);
     expect(c.beat).toBe('ask');
     ss.closeTalkForce();

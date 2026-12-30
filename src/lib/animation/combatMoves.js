@@ -271,6 +271,10 @@ const POSES = {
   skill: skillPose,
   wulai: wulaiPose,
   whirl: whirlPose,
+  hengslash: slashPose,
+  updraft: spinPose,
+  liedi: cleavePose,
+  zhuichong: stabPose,
 };
 
 /**
@@ -388,6 +392,64 @@ export const MOVES = {
     pulse: 0.3,
     mobile: true,
   },
+  hengslash: {
+    id: 'hengslash',
+    name: '横断斩',
+    time: 0.34,
+    strike: [0.22, 0.72],
+    mult: 1.45,
+    range: 3.0,
+    cone: -0.25,
+    hitLock: 0.2,
+    knock: 1.5,
+    lunge: 2.4,
+    isDerive: true,
+    color: '#ffe08a',
+  },
+  updraft: {
+    id: 'updraft',
+    name: '升风旋',
+    time: 0.52,
+    strike: [0.2, 0.8],
+    mult: 1.55,
+    range: 2.85,
+    cone: -1,
+    hitLock: 0.2,
+    knock: 2.0,
+    spin: 1,
+    isDerive: true,
+    color: '#9ff2ff',
+  },
+  liedi: {
+    id: 'liedi',
+    name: '裂地追击',
+    time: 0.44,
+    strike: [0.28, 0.78],
+    mult: 1.65,
+    range: 3.5,
+    cone: -0.35,
+    hitLock: 0.3,
+    knock: 2.6,
+    dashDist: 1.5,
+    dashDurFrac: 0.5,
+    isDerive: true,
+    color: '#ffc44d',
+  },
+  zhuichong: {
+    id: 'zhuichong',
+    name: '追魂突刺',
+    time: 0.34,
+    strike: [0.26, 0.82],
+    mult: 1.75,
+    range: 3.1,
+    cone: 0.05,
+    hitLock: 0.26,
+    knock: 1.6,
+    dashDist: 3.5,
+    dashDurFrac: 0.55,
+    isDerive: true,
+    color: '#8fe8ff',
+  },
 };
 
 export function moveOf(id) {
@@ -427,12 +489,100 @@ export function moveProgress(world) {
   return 0;
 }
 
+/** 派生窗口：崩击/回旋斩收招后 0.45s 内按普攻可接「裂地追击 / 追魂突刺」（武器亮边提示） */
+export const DERIVE_WINDOW = 0.45;
+/** 连段派生窗口内哪些段可接 K/E 分支终结：普攻第 2、3 段（cleave / slash） */
+export const DERIVE_CHAIN_MOVES = new Set(['cleave', 'slash']);
+/** 各派生招蓝耗（技能原蓝耗由上层常量 HEAVY_MP / WHIRL_MP 管理） */
+export const DERIVE_MP_COST = Object.freeze({
+  hengslash: 6,
+  updraft: 8,
+  liedi: 4,
+  zhuichong: 0,
+});
+
+function isDeriveChainWindow(world) {
+  return Boolean(
+    world
+    && world.swing > 0
+    && DERIVE_CHAIN_MOVES.has(world.move)
+    && (world.deriveReturns || 0) < 1
+    && moveProgress(world) >= 0.3
+    && !world.lock
+  );
+}
+
+/**
+ * 纯技能计划器：给定当前 world 与按键种类（'skill' | 'whirl' | 'light'），返回将发动的招式与耗蓝。
+ * 不修改 world，供键盘、按钮、特效统一预览与实际执行。
+ */
+export function planPhysicalCast(world, kind) {
+  if (kind === 'skill') {
+    if (isDeriveChainWindow(world)) {
+      return { moveId: 'hengslash', mpCost: DERIVE_MP_COST.hengslash, whirlCdCost: 0, label: '横断斩', isDerive: true };
+    }
+    return { moveId: 'skill', mpCost: 14, whirlCdCost: 0, label: '崩击', isDerive: false };
+  }
+  if (kind === 'whirl') {
+    if (isDeriveChainWindow(world)) {
+      return { moveId: 'updraft', mpCost: DERIVE_MP_COST.updraft, whirlCdCost: 0, label: '升风旋', isDerive: true };
+    }
+    return { moveId: 'whirl', mpCost: 16, whirlCdCost: 10, label: '回旋斩', isDerive: false };
+  }
+  // kind === 'light'
+  if (world && (world.swing || 0) <= 0 && (world.heavy || 0) <= 0 && (world.deriveWindow || 0) > 0) {
+    if (world.deriveFrom === 'skill') return { moveId: 'liedi', mpCost: DERIVE_MP_COST.liedi, whirlCdCost: 0, label: '裂地追击', isDerive: true };
+    if (world.deriveFrom === 'whirl') return { moveId: 'zhuichong', mpCost: DERIVE_MP_COST.zhuichong, whirlCdCost: 0, label: '追魂突刺', isDerive: true };
+  }
+  return { moveId: null, mpCost: 0, whirlCdCost: 0, label: '', isDerive: false };
+}
+
+/** 显式设定本次招式突进位移（追魂突刺短吸附由外层算好方向与距离后调用覆盖） */
+export function startMoveDash(world, dist, dirX, dirZ, durSec) {
+  const len = Math.hypot(dirX, dirZ) || 1;
+  world.dashDirX = dirX / len;
+  world.dashDirZ = dirZ / len;
+  world.dashTotal = Math.max(0, dist);
+  world.dashDur = Math.max(0.05, durSec);
+  world.dashElapsed = 0;
+}
+
+const easeOutCubic = (u) => 1 - Math.pow(1 - Math.max(0, Math.min(1, u)), 3);
+
+/** 每帧推进本次招式突进位移，返回本帧位移向量 { dx, dz }（上层叠加到角色坐标后统一走碰撞解算） */
+export function tickMoveDash(world, dt) {
+  if (!world || !world.dashDur || world.dashDur <= 0 || world.dashTotal <= 0) return { dx: 0, dz: 0 };
+  const prev = Math.max(0, Math.min(1, (world.dashElapsed || 0) / world.dashDur));
+  const nextT = Math.min(world.dashDur, (world.dashElapsed || 0) + Math.max(0, dt));
+  world.dashElapsed = nextT;
+  const next = Math.max(0, Math.min(1, nextT / world.dashDur));
+  const d = (easeOutCubic(next) - easeOutCubic(prev)) * world.dashTotal;
+  if (nextT >= world.dashDur - 1e-6) world.dashDur = 0; // 本次突进已走完，清零不残留
+  return { dx: (world.dashDirX || 0) * d, dz: (world.dashDirZ || 0) * d };
+}
+
+/** 一招结束时记录派生窗口（只有非派生的崩击/回旋斩开启派生窗口；派生招不再续窗防循环） */
+function recordDeriveWindowAfterFinish(world, mv) {
+  if (mv.id === 'skill' || mv.id === 'whirl') {
+    world.deriveWindow = DERIVE_WINDOW;
+    world.deriveFrom = mv.id;
+  } else {
+    world.deriveWindow = 0;
+    world.deriveFrom = '';
+  }
+}
+
 export function applyMove(world, id) {
   const mv = moveOf(id);
   world.move = mv.id;
   world.queued = false;
   world.striking = false;
   world.spin = 0;
+  world.dashElapsed = 0;
+  world.dashTotal = mv.dashDist || 0;
+  world.dashDur = mv.dashDist ? mv.time * (mv.dashDurFrac || 0.55) : 0;
+  world.dashDirX = Math.sin(world.yaw || 0);
+  world.dashDirZ = Math.cos(world.yaw || 0);
   if (mv.id === 'skill') {
     world.heavy = mv.time;
     world.swing = 0;
@@ -453,12 +603,24 @@ export function tryLightAttack(world, { air = false } = {}) {
     return true;
   }
   if (world.heavy > 0) return false;
+  // 派生窗口：崩击收招后按 J 接「裂地追击」，回旋斩收招后按 J 接「追魂突刺」
+  if (world.swing <= 0 && (world.deriveWindow || 0) > 0 && (world.deriveFrom === 'skill' || world.deriveFrom === 'whirl')) {
+    const targetId = world.deriveFrom === 'skill' ? 'liedi' : 'zhuichong';
+    applyMove(world, targetId);
+    world.deriveWindow = 0;
+    world.deriveFrom = '';
+    world.resumeCombo = false;
+    world.combo = 0;
+    world.comboGate = 0;
+    return true;
+  }
   if (world.swing > 0) {
     const t = moveProgress(world);
     if (t >= COMBO_CANCEL && !world.queued) world.queued = true;
     return false;
   }
   if (world.comboGate <= 0) world.combo = 0;
+  if (world.combo === 0) world.deriveReturns = 0;
   const id = COMBO[world.combo] || 'stab';
   applyMove(world, id);
   world.combo = id === 'spin' ? 0 : world.combo + 1;
@@ -467,7 +629,16 @@ export function tryLightAttack(world, { air = false } = {}) {
 }
 
 export function trySkill(world) {
-  if (world.lock || world.move === 'whirl' || world.swing > 0 || world.heavy > 0) return false;
+  if (world.lock || world.move === 'whirl') return false;
+  if (isDeriveChainWindow(world) && world.heavy <= 0) {
+    applyMove(world, 'hengslash');
+    world.deriveWindow = 0;
+    world.deriveFrom = '';
+    world.deriveReturns = (world.deriveReturns || 0) + 1;
+    world.resumeCombo = true; // 保留 world.combo 不清零，收招后接回普攻下一段
+    return true;
+  }
+  if (world.swing > 0 || world.heavy > 0) return false;
   applyMove(world, 'skill');
   world.combo = 0;
   world.comboGate = 0;
@@ -475,7 +646,16 @@ export function trySkill(world) {
 }
 
 export function tryWhirl(world) {
-  if (world.lock || world.move === 'wulai' || world.move === 'whirl' || world.heavy > 0) return false;
+  if (world.lock || world.move === 'wulai' || world.move === 'whirl') return false;
+  if (isDeriveChainWindow(world) && world.heavy <= 0) {
+    applyMove(world, 'updraft');
+    world.deriveWindow = 0;
+    world.deriveFrom = '';
+    world.deriveReturns = (world.deriveReturns || 0) + 1;
+    world.resumeCombo = true;
+    return true;
+  }
+  if (world.heavy > 0) return false;
   applyMove(world, 'whirl');
   world.combo = 0;
   world.comboGate = 0;
@@ -512,6 +692,10 @@ export function craterHit(world, x, z, radius = 0.5) {
 /** 每帧推进计时、出伤窗口、预输入。 */
 export function tickMoves(world, dt) {
   tickCrater(world, dt);
+  if ((world.deriveWindow || 0) > 0) {
+    world.deriveWindow = Math.max(0, world.deriveWindow - dt);
+    if (world.deriveWindow <= 0) world.deriveFrom = '';
+  }
   if (world.heavy > 0) {
     world.heavy = Math.max(0, world.heavy - dt);
     const t = 1 - world.heavy / MOVES.skill.time;
@@ -519,6 +703,7 @@ export function tickMoves(world, dt) {
     world.spin = 0;
     if (world.heavy <= 0) {
       world.striking = false;
+      recordDeriveWindowAfterFinish(world, MOVES.skill);
       world.move = '';
     }
     return;
@@ -570,13 +755,20 @@ export function tickMoves(world, dt) {
       world.move = '';
       return;
     }
-    if (world.queued) {
+    const wasDerive = Boolean(mv.isDerive);
+    const resumeCombo = Boolean(wasDerive && world.resumeCombo);
+    world.resumeCombo = false;
+    if (!wasDerive) {
+      recordDeriveWindowAfterFinish(world, mv);
+    }
+    if (world.queued || resumeCombo) {
       world.queued = false;
       const id = COMBO[world.combo] || 'stab';
       applyMove(world, id);
       world.combo = id === 'spin' ? 0 : world.combo + 1;
       return;
     }
+    if (wasDerive) world.combo = 0;
     world.comboGate = COMBO_GATE;
     world.move = '';
     return;
@@ -605,6 +797,13 @@ export function resetMoves(world) {
   world.striking = false;
   world.queued = false;
   world.combo = 0;
+  world.deriveWindow = 0;
+  world.deriveFrom = '';
+  world.deriveReturns = 0;
+  world.resumeCombo = false;
+  world.dashTotal = 0;
+  world.dashDur = 0;
+  world.dashElapsed = 0;
   world.comboGate = 0;
   world.spin = 0;
   world.lock = false;

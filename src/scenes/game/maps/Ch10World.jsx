@@ -71,7 +71,7 @@ function StandCard({ url, role, terrainHeight, height = 1.7, opacityFn }) {
   useFrame(({ camera }) => {
     if (!group.current || !card.current) return;
     const p = ch10Rt.positions[role];
-    if (!p || p.map !== ch10Rt.activeMap) { group.current.visible = false; return; }
+    if (!p || p.hidden || p.map !== ch10Rt.activeMap) { group.current.visible = false; return; }
     const op = opacityFn ? opacityFn() : 1;
     group.current.visible = op > 0.03;
     if (!group.current.visible) return;
@@ -94,7 +94,7 @@ function StandCard({ url, role, terrainHeight, height = 1.7, opacityFn }) {
   });
 
   return (
-    <group ref={group}>
+    <group ref={group} visible={false}>
       <mesh position={[0, 0.025, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[0.38, 24]} />
         <meshBasicMaterial color="#090b12" transparent opacity={0.36} depthWrite={false} />
@@ -278,9 +278,20 @@ function UnderworldGateMain() {
 }
 
 /** 地面石板网格（带错缝青石板纹理 + 顶点色染潮气，支持外圈自然下陷成深渊盆地） */
-function TexturedGround({ terrainHeight, half, kind, seg = 120 }) {
-  const map = Ch10Tex.useStoneFloorTexture(kind);
-  const geo = useMemo(() => {
+const _ch10GroundCache = new WeakMap();
+
+function buildCh10TexturedGroundGeometry(terrainHeight, half, seg) {
+  let bySeg = _ch10GroundCache.get(terrainHeight);
+  if (!bySeg) { bySeg = new Map(); _ch10GroundCache.set(terrainHeight, bySeg); }
+  const key = `${half}:${seg}`;
+  const hit = bySeg.get(key);
+  if (hit) return hit;
+  const g = buildCh10TexturedGroundUncached(terrainHeight, half, seg);
+  bySeg.set(key, g);
+  return g;
+}
+
+function buildCh10TexturedGroundUncached(terrainHeight, half, seg) {
     const pos = new Float32Array((seg + 1) * (seg + 1) * 3);
     const col = new Float32Array((seg + 1) * (seg + 1) * 3);
     const uvs = new Float32Array((seg + 1) * (seg + 1) * 2);
@@ -311,7 +322,11 @@ function TexturedGround({ terrainHeight, half, kind, seg = 120 }) {
     g.setIndex(idx);
     g.computeVertexNormals();
     return g;
-  }, [terrainHeight, half, seg]);
+}
+
+function TexturedGround({ terrainHeight, half, kind, seg = 120 }) {
+  const map = Ch10Tex.useStoneFloorTexture(kind);
+  const geo = useMemo(() => buildCh10TexturedGroundGeometry(terrainHeight, half, seg), [terrainHeight, half, seg]);
   return (
     <mesh geometry={geo} receiveShadow>
       <meshStandardMaterial map={map} vertexColors roughness={0.86} metalness={0.05} />
@@ -992,7 +1007,7 @@ function HudView({ hud, mod }) {
               background: 'rgba(24,26,34,0.72)', color: '#cbbfa8', border: '1px solid rgba(200,184,150,0.3)',
             }}
           >
-            快进直达本结局结算（自动补全旗标）
+            跳过演出，直看结局
           </button>
           <div style={{ fontFamily: serif, fontSize: 11, color: '#cfc3ad', textShadow: '0 1px 3px #000' }}>Esc 可随时手动存书</div>
         </div>

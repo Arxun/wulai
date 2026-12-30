@@ -31,7 +31,8 @@ function EteruHotbar({ mobileCompact = false }) {
 
   return createPortal(
     <div className={`eteru-hotbar${talkOpen ? ' is-dimmed' : ''}`} aria-label="术法快捷栏">
-      {ETERU_SKILL_DEFS.map((d, i) => {
+      {ETERU_SKILL_DEFS.map((d, origIdx) => ({ d, origIdx })).filter(({ d }) => eteruUnlockStatus(d).ok).map(({ d, origIdx }) => {
+        const i = origIdx;
         const cd = getEteruCd(d.key);
         const cdFrac = cd > 0 ? Math.min(1, cd / Math.max(1, d.cd)) : 0;
         const us = eteruUnlockStatus(d);
@@ -60,7 +61,6 @@ function EteruHotbar({ mobileCompact = false }) {
           >
             <span className="eteru-hotbar-key">{formatKeyLabel(codes[i])}</span>
             <GameIcon name={d.icon} color={d.color} className="eteru-hotbar-icon" />
-            {!us.ok && <span className="skill-lock-badge">{us.shortTag}</span>}
             {us.ok && d.costMat && <span className={`eteru-token-badge${noToken ? ' is-empty' : ''}`} title="剩余陨星令">{tokens}</span>}
             {cdFrac > 0 && us.ok && <span className="mobile-cd-sweep" style={{ '--cd-frac': cdFrac }} />}
             {cd > 0.05 && us.ok && <span className="eteru-hotbar-cd">{cd >= 1 ? Math.ceil(cd) : cd.toFixed(1)}</span>}

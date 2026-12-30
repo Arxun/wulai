@@ -7,7 +7,7 @@ import { closeTalkForce, setDialogueInputGuard } from '../story/storyStore';
 import { abortCutscene } from '../story/cutsceneStore';
 import { forceStopFlightOverlay } from '../story/escortFlightOverlayStore';
 import { isStoryPresentationBusy } from '../story/storyBusy';
-import { syncProgressAccessories } from '../story/accessoryRewards';
+import { syncProgressAccessories, clearPendingAccessoryToast } from '../story/accessoryRewards';
 import { syncCarFromPlayer, vehicle } from '../vehicles/runtime';
 import { resetMoves } from '../../../lib/animation/combatMoves';
 import { drift } from './driftStore';
@@ -29,6 +29,7 @@ import {
   combat,
   statsAt,
   world,
+  clearPlayerDebuffs,
 } from './combatStore';
 
 /** 浏览器本地存档。10 页，每页 10 格，后写的覆盖同一格。 */
@@ -78,11 +79,12 @@ export function normalizeSlot(raw) {
   if (!pots[quickPot]) quickPot = POTION_ORDER.find((id) => pots[id] > 0) || 'hp';
   // 永久成长药：属性加成上限固定为各项封顶总和；背包计数 0..该药 cap。
   const srcPermanent = raw.permanent && typeof raw.permanent === 'object' ? raw.permanent : {};
+  const permCapBonus = (id) => (PERMANENT_ITEMS[id]?.cap || 0) * (PERMANENT_ITEMS[id]?.amount || 0);
   const permanent = {
-    maxHp: clamp(Math.round(num(srcPermanent.maxHp, 0)), 0, 8 * PERMANENT_ITEMS.bodyDew.amount),
-    maxMp: clamp(Math.round(num(srcPermanent.maxMp, 0)), 0, 5 * PERMANENT_ITEMS.spiritDew.amount),
-    atk: clamp(Math.round(num(srcPermanent.atk, 0)), 0, 5 * PERMANENT_ITEMS.edgeSand.amount),
-    def: clamp(Math.round(num(srcPermanent.def, 0)), 0, 5 * PERMANENT_ITEMS.guardPowder.amount),
+    maxHp: clamp(Math.round(num(srcPermanent.maxHp, 0)), 0, permCapBonus('bodyDew')),
+    maxMp: clamp(Math.round(num(srcPermanent.maxMp, 0)), 0, permCapBonus('spiritDew')),
+    atk: clamp(Math.round(num(srcPermanent.atk, 0)), 0, permCapBonus('edgeSand')),
+    def: clamp(Math.round(num(srcPermanent.def, 0)), 0, permCapBonus('guardPowder')),
   };
   const srcPermanentPots = raw.permanentPots && typeof raw.permanentPots === 'object' ? raw.permanentPots : {};
   const permanentPots = {};
@@ -286,6 +288,7 @@ export async function applySave(slot) {
   combat.ownedAccessory = { ...data.ownedAccessory };
   combat.buffPots = { ...data.buffPots };
   combat.buffs = { atk: 0, def: 0, maxHp: 0, mpRegen: 0 };
+  clearPlayerDebuffs();
   combat.pots = { ...data.pots };
   combat.quickPot = data.quickPot;
   combat.permanent = { ...data.permanent };
@@ -307,15 +310,21 @@ export async function applySave(slot) {
     data.z = land.z;
   }
   applyChapter(data.chapter, data.map, data.relics);
-  syncProgressAccessories(chapter);
+  const accGrantedOnLoad = syncProgressAccessories(chapter);
+  if (accGrantedOnLoad.length) clearPendingAccessoryToast();
   combat.skills = data.skills.slice();
   combat.dead = false;
   combat.deathAge = 0;
   combat.deathStain = null;
   combat.wulaiCd = 0;
   combat.whirlCd = 0;
-  combat.toast = `读档 · ${data.place} · ${data.level} 级`;
-  combat.toastAge = 2.4;
+  if (accGrantedOnLoad && accGrantedOnLoad.length) {
+    combat.toast = `读档 · ${data.place} · 补发配饰 ${accGrantedOnLoad.length} 件（背包「配饰」栏可穿戴）`;
+    combat.toastAge = 5.4;
+  } else {
+    combat.toast = `读档 · ${data.place} · ${data.level} 级`;
+    combat.toastAge = 2.4;
+  }
   drift.nitro = data.nitro;
   drift.dist = data.nitroDist;
   drift.progress = 0;

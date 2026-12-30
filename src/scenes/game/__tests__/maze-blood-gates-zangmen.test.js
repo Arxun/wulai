@@ -189,7 +189,7 @@ describe('血纹碑门开墙机关 + 隐藏暗室 + 剑冢专属剧情与血狱�
     }
   });
 
-  it('剑冢专属剧情：未开剑冢门不出现剑冢；开启后触发 16 句剧情，头像说话时晚宁/青芜立绘各 1 个在近处同框，播完拿剑并装备攻 228、立绘即隐', async () => {
+  it('剑冢专属剧情：未开剑冢门不出现剑冢；开启后触发 15 句小武与封门铭文演出（无失忆晚宁/入口青芜乱入）', async () => {
     const ch1 = await import('../story/chapter1');
     const reg = await import('../maps/registry');
     const ss = await import('../story/storyStore');
@@ -224,14 +224,8 @@ describe('血纹碑门开墙机关 + 隐藏暗室 + 剑冢专属剧情与血狱�
     for (let guard = 0; ss.story.talkId && guard < 60; guard++) {
       totalLines++;
       const ln = ss.currentLine();
-      const cast = ch1.getZangmenTombCast();
-      expect(cast, '剧情进行中立绘站位必须存在').toBeTruthy();
-      // 立绘站位互不重叠且贴地不嵌墙
-      expect(Math.hypot(cast.wan.x - cast.qing.x, cast.wan.z - cast.qing.z)).toBeGreaterThan(1.5);
-      for (const st of [cast.wan, cast.qing]) {
-        const r = resolvePlayerObstacles(st.x, st.z);
-        expect(Math.hypot(r.x - st.x, r.z - st.z)).toBeLessThan(0.05);
-      }
+      // 剑冢演出改为小武与封门铭文（旁白+小武），失忆晚宁与入口青芜不再乱入现场，全程不挂二人立牌
+      expect(ch1.getZangmenTombCast()).toBeNull();
       if (ln?.name === '晚宁' && ln.portrait) {
         wanPortraitLines++;
         expect(Math.hypot(cast.wan.x - sim.world.x, cast.wan.z - sim.world.z)).toBeLessThan(8);
@@ -242,9 +236,9 @@ describe('血纹碑门开墙机关 + 隐藏暗室 + 剑冢专属剧情与血狱�
       }
       ss.advanceTalk();
     }
-    expect(totalLines).toBe(16);
-    expect(wanPortraitLines).toBeGreaterThanOrEqual(3);
-    expect(qingPortraitLines).toBeGreaterThanOrEqual(3);
+    expect(totalLines).toBe(15);
+    expect(wanPortraitLines).toBe(0);
+    expect(qingPortraitLines).toBe(0);
 
     // 剧情结束后：剑冢标记、给剑并自动装备、立绘立即隐藏、剑冢不再出现
     expect(ch1.chapter.picked.mazeZangmenTaken).toBe(true);

@@ -43,6 +43,8 @@ export const MERGED_CHAT_LABELS = Object.freeze({
   'ch5-view-menu|qwWant+wnHold': '跟晚宁聊聊耳环，也问问青芜',
   'ch5-view-menu|qwWant+wnPact': '跟晚宁聊聊耳环，也问问青芜',
   'ch5-view-menu|qwWant+wnPre': '跟晚宁聊聊耳环，也问问青芜',
+  'ch5-view-menu|qwOne+qwSui': '问青芜“岁”是什么，再问只能带走一样的话',
+  'ch5-view-menu|qwLamp+qwSui': '看看青芜的灯，再问青芜“岁”是什么',
   'inn-sister-hub|ask_change+ask_temple': '问观里来人没有，也问她临走的话',
   'inn-wan-look-again|ask_alone+ask_window': '问问店里就她一人不，在修什么',
   'inn-wan-look|ask_alone+ask_window': '问问店里就她一人不，在修什么',
@@ -56,6 +58,7 @@ export const MERGED_CHAT_LABELS = Object.freeze({
   'song-wan-more|qin+wraith': '问残魂来历和木棚里的老人',
   'song-xie-after-hub|ask_leave+ask_wulai': '问向山的代价，问他去观里吗',
   'song-xie-chat|chat_fog+chat_live': '问残魂的事，也问他怎么住这儿',
+  'song-xie-chat|chat_fog+chat_gourd+chat_live': '问问雾里的残魂、他的住处与酒葫芦',
 });
 
 export function mergedChatLabel(menuId, sortedIds) {

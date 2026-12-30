@@ -23,6 +23,7 @@ import { InscriptionBatch, useChapterFlags } from '../kit/Ch6Scenery';
 import { enterCloudroadGate, pollCh6GateEnter, returnMarketBFromCloudroad } from '../../story/chapter1';
 import Stand from '../../story/Stand';
 import { groundPaint } from './dress';
+import WorldExtraNpcStands from '../kit/WorldExtraNpcStands';
 import { CLOUD_Y, GRID_X, GRID_Z, terrainHeight } from './heightfield';
 import {
   ALL_INSTANCES, BAMBOO_ITEMS, BROKEN_STELE, BOARDS, ENGRAVED_STEP, GATE_LAMPS, GATE_SPIRIT, LAMP_FLAME_SPOTS, LORE_SPOTS, MIST_WALLS,
@@ -239,6 +240,7 @@ export default function CloudroadScene() {
       </Suspense>
       <WarmLamps lamps={spiritLights} />
 
+      <WorldExtraNpcStands mapId="ch6-cloudroad" yAt={terrainHeight} />
       {BACK_MARKET ? (
         <MapGate {...BACK_MARKET} marker={false} onEnter={returnMarketBFromCloudroad} />
       ) : null}

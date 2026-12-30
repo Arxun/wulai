@@ -213,9 +213,18 @@ function buildBorder(pos, colors, eps) {
   return flat;
 }
 
+// 模块级几何缓存：React 18 在未提交的 Suspense 渲染重试时会丢弃 useMemo 结果；24 万顶点地形只算一次，切回/重试直接复用
+const _groundGeomCache = new Map();
+const _farRangeGeomCache = new Map();
+
 function Ground() {
   const geom = useMemo(() => {
     const SEG = getGamePerf().terrainSegments;
+    const cached = _groundGeomCache.get(SEG);
+    if (cached) {
+      registerGroundHeights(SEG, cached.heights);
+      return cached.geom;
+    }
     const g = new THREE.PlaneGeometry(MAP_SIZE, MAP_SIZE, SEG, SEG);
     g.rotateX(-Math.PI / 2);
     const pos = g.attributes.position;
@@ -245,7 +254,9 @@ function Ground() {
     const nonIdx = g.toNonIndexed();
     g.dispose();
     smoothNormals(nonIdx, { crease: 36 });
-    return { inner: nonIdx, border };
+    const nextGeom = { inner: nonIdx, border };
+    _groundGeomCache.set(SEG, { geom: nextGeom, heights });
+    return nextGeom;
   }, []);
 
   return (
@@ -278,24 +289,25 @@ const RANGES = [
 ];
 
 function FarMountains() {
-  const geoms = useMemo(
-    () =>
-      RANGES.map((r) =>
-        makeMountainRange({
-          width: 460,
-          depth: r.depth,
-          segX: 120,
-          segZ: 12,
-          peaks: r.peaks,
-          baseY: 0,
-          seed: r.seed,
-          color: r.color,
-          snowColor: r.snow,
-          scale: 0.1,
-        }),
-      ),
-    [],
-  );
+  const geoms = useMemo(() => {
+    if (_farRangeGeomCache.has('r')) return _farRangeGeomCache.get('r');
+    const built = RANGES.map((r) =>
+      makeMountainRange({
+        width: 460,
+        depth: r.depth,
+        segX: 120,
+        segZ: 12,
+        peaks: r.peaks,
+        baseY: 0,
+        seed: r.seed,
+        color: r.color,
+        snowColor: r.snow,
+        scale: 0.1,
+      }),
+    );
+    _farRangeGeomCache.set('r', built);
+    return built;
+  }, []);
   return (
     <group>
       {RANGES.map((r, i) => (

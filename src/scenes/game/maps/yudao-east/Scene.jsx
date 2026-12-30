@@ -17,7 +17,7 @@ const GATE = gateOf('yudao-east', 'yudao');
 function Plantain() {
   const ref = useRef(null);
   useFrame(() => {
-    if (ref.current) ref.current.visible = !chapter.picked.plantain && !hasRelic('plantain');
+    if (ref.current) ref.current.visible = !hasRelic('plantain');
   });
   const y = terrainHeight(HERB.x, HERB.z);
   return (

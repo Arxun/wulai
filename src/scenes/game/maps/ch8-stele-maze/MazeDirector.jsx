@@ -14,7 +14,7 @@ import { edgeOver } from './heightfield';
 /**
  * 浅滩骨道·残碑滩迷宫剧情与支线导演：
  * - 4 处秘藏石函（永久成长药 + 高阶武器/护心 + 大额经验；Boss 宝箱需先击倒残碑血魔）；
- * - 3 块古碑拓印收集支线（预埋后续扩展状态字段），集齐到无字镇魂碑解锁秘藏；
+ * - 3 块古碑拓印收集支线，集齐到无字镇魂碑解锁秘藏（mazeSecretDone 在结局四银针拆线处回响）；
  * - 每帧对迷宫鬼怪做碑墙 OBB 推挤与深水防入，保证怪不穿墙、不站深水。
  */
 export default function MazeDirector() {
@@ -61,8 +61,9 @@ export default function MazeDirector() {
         mod.ch8Toast('【开启秘藏石函】', 2.8);
 
         if (chestId === 'mazeChestA') {
+          const hadStorm = chestHasWeapon('storm');
           if (!mod.getCh8().chestARewardGiven) {
-            if (!chestHasWeapon('storm')) {
+            if (!hadStorm) {
               grantWeapon('storm');
             } else {
               gainXp(2800);
@@ -71,44 +72,54 @@ export default function MazeDirector() {
             gainXp(1400);
             patch.chestARewardGiven = true;
           }
-          mod.ch8Toast('【获得：淬骨露（永久成长药）' + (!getCh8StormGiven(patch) ? '' : '') + '】', 3.5);
-          mod.ch8Toast('获得 淬骨露 ×1 与秘藏厚赏', 3.6);
+          mod.ch8Toast(hadStorm ? '【秘藏石函】获得 淬骨露 ×1 与丰厚修为' : '【秘藏石函】获得 雷纹刀、淬骨露 ×1 与修为', 4.2);
           lines = [
-            mod.ch8Line('narr', '石函里没有邪物，只有前人用油布裹好的一小瓶淬骨露，和压在底下的一点旧物。'),
-            mod.ch8Line('narr', '瓶身上贴着褪色的签：「留给后来还肯往碑滩深处走的人。」（淬骨露已进背包，可在系统菜单服用永久加生命）'),
+            mod.ch8Line('narr', '石函里没有邪物，只有前人用油布裹好的一小瓶淬骨露。油布底下还压着一柄连鞘的厚背刀——抽出半截，刃上刻满细密的雷纹，在暗红光里走着一层青白电光。'),
+            mod.ch8Line('narr', hadStorm
+              ? '瓶身上贴着褪色的签：「留给后来还肯往碑滩深处走的人。」那柄雷纹刀与你随身兵刃同出一炉，出鞘便化作一股温厚劲力，顺着掌心尽数没入四肢百骸。'
+              : '小武将那柄雷纹刀连鞘负在背上，又把淬骨露收进药囊。瓶身上贴着褪色的签：「留给后来还肯往碑滩深处走的人。」', [{ type: 'key', text: '留给后来还肯往碑滩深处走的人' }]),
           ];
         } else if (chestId === 'mazeChestB') {
           grantPermanentItem('edgeSand', 1);
           grantBuffItem('giantSoup', 1);
           gainXp(1500);
           const gotBook = giveRelic('skillShuang');
+          mod.ch8Toast(gotBook
+            ? '【秘藏石函】获得 砺锋砂 ×1、壮魂汤，参悟《霜岚双诀》'
+            : '【秘藏石函】获得 砺锋砂 ×1、壮魂汤 与修为', 4.5);
           lines = [
             mod.ch8Line('narr', gotBook
-              ? '一匣磨剑的砺锋旧砂，一包烈骨补气的热汤料。匣子最底下还压着一卷薄绢，展开是两套交错的运剑路子。'
-              : '一匣磨剑的砺锋旧砂，一包烈骨补气的热汤料。砂粒在暗红光里泛着冷铁色。'),
+              ? '一匣磨剑的砺锋旧砂，一壶封好的壮魂老汤。匣子最底下还压着一卷薄绢，展开来，是两套交错的运剑路子。'
+              : '一匣磨剑的砺锋旧砂，一壶封好的壮魂老汤。砂粒在暗红光里泛着冷铁色。'),
             mod.ch8Line('narr', gotBook
-              ? '（获得 砺锋砂 ×1、壮骨汤补给，并参悟武功秘籍《霜岚双诀》：已习得术法「霜岚·双刃」，按 5 施展）'
-              : '（获得 砺锋砂 ×1：服用后永久增加 2 点攻击；另获壮骨汤补给与经验）'),
+              ? '薄绢末款写着《霜岚双诀》四字。小武照着上头交错的剑路缓缓推了一遍，两套剑式已随呼吸沉进心底。'
+              : '小武把砺锋砂与壮魂汤仔细收进背囊。前人磨剑剩下的这点心意，到了他手里正好使得上。'),
           ];
         } else if (chestId === 'mazeChestC') {
           grantPermanentItem('guardPowder', 1);
           grantPermanentItem('spiritDew', 1);
           gainXp(1300);
+          mod.ch8Toast('【秘藏石函】获得 固元散 ×1、澄神露 ×1', 4.0);
           lines = [
-            mod.ch8Line('narr', '两小包封得极严实的药散，纸包外写着「固本」「澄神」四个小字。'),
-            mod.ch8Line('narr', '（获得 固元散 ×1、澄神露 ×1：永久增加防御与法力上限）'),
+            mod.ch8Line('narr', '两小包封得极严实的药散，纸包外写着「固本」「澄神」四个小字。拆开一线封口，一股清苦药香冲散了四周的潮腥气。'),
+            mod.ch8Line('narr', '小武把两包药散收进随身药囊——前人用命留下的这点药，总比外头买的实在。'),
           ];
         } else if (chestId === 'mazeChestBoss') {
+          const hadVest = combatHasArmor('bloodVest');
           grantPermanentItem('edgeSand', 1);
           grantPermanentItem('bodyDew', 1);
           grantPermanentItem('guardPowder', 1);
-          if (!combatHasArmor('bloodVest')) grantArmor('bloodVest');
+          if (!hadVest) grantArmor('bloodVest');
           else gainXp(3000);
           gainXp(3200);
+          mod.ch8Toast(hadVest
+            ? '【镇魂秘藏】获得 砺锋砂、淬骨露、固元散 各 ×1 与丰厚修为'
+            : '【镇魂秘藏】获得 血海玄纹护心 与三份固本奇药', 4.8);
           lines = [
-            mod.ch8Line('narr', '镇魂碑下压着最大的一只石函。残碑血魔倒下后，它身上的暗红潮气终于散了。'),
-            mod.ch8Line('narr', '函里三份极难寻得的固本奇物，还有一枚刻着玄纹的旧护心（若已持有护心则折算额外经验与补给）。'),
-            mod.ch8Line('narr', '（获得 砺锋砂、淬骨露、固元散 各 ×1 与丰厚经验！）'),
+            mod.ch8Line('narr', '镇魂碑下压着最大的一只石函。残碑血魔倒下后，附在函盖上的暗红潮气终于散了。'),
+            mod.ch8Line('narr', hadVest
+              ? '函里整整齐齐码着砺锋砂、淬骨露、固元散三份固本奇药；原先垫底的护心早已被人取走，只留一层暗红玄纹，碰上去便化作一股暖流归入气海。'
+              : '函里整整齐齐码着砺锋砂、淬骨露、固元散三份固本奇药；最底下垫着一枚刻着玄纹的暗红护心，入手沉实，护住心脉正合适——正是血海玄纹护心。'),
           ];
         }
 
@@ -181,21 +192,27 @@ export default function MazeDirector() {
               return true;
             }
             if (count >= 3) {
+              const hadEmber = chestHasWeapon('ember');
               grantPermanentItem('spiritDew', 1);
               grantWeaponSafe('ember');
               gainXp(2600);
               mod.patchCh8({ mazeSecretDone: true });
-              mod.ch8Toast('【无字碑秘藏开启】获得澄神露与厚赏', 4.2);
+              mod.ch8Toast(hadEmber
+                ? '【无字碑秘藏开启】获得 澄神露 ×1 与丰厚修为'
+                : '【无字碑秘藏开启】获得 澄神露 ×1、赤焰矛 与修为', 4.5);
               mod.playCh8Dialog([
-                mod.ch8Line('narr', '三张拓纸拼在一起，碑面那些被水泡掉的字竟然对上了半边。无字碑底部传来一声很轻的石头涩响，一道暗槽开了。'),
-                mod.ch8Line('narr', '暗槽里封着一滴澄神露和一卷保存完好的旧刀谱，还有一行刻字：「若有一日你从血海领不回她，别拆门——替她留一条自己回来的路。」', [{ type: 'key', text: '替她留一条自己回来的路' }]),
-                mod.ch8Line('narr', '（获得 澄神露 ×1、旧刀谱厚赏与额外经验；此发现已记入探索状态，供后续支线接续）'),
+                mod.ch8Line('narr', '三张拓纸拼在一起，碑面那些被水泡掉的字竟对上了半边。无字碑底部传来一声很轻的石头涩响，一道暗槽缓缓开了。'),
+                mod.ch8Line('narr', hadEmber
+                  ? '暗槽里封着一瓶澄神露，底下横着一杆通体赤纹的长矛。矛尖烧着一层不熄的暗火，遇上你的掌心山印，便化作一道灼热火流归入气海。'
+                  : '暗槽里封着一瓶澄神露，底下还横着一杆通体赤纹的长矛——矛尖烧着一层不熄的暗火，热浪扑面，正是碑刻上画的那杆赤焰矛。', [{ type: 'key', text: '赤焰矛' }]),
+                mod.ch8Line('narr', '暗槽最里侧的石头上，还刻着一行小字：「若有一日你从血海领不回她，别拆门——替她留一条自己回来的路。」', [{ type: 'key', text: '替她留一条自己回来的路' }]),
+                mod.ch8Line('xiaowu', '……不拆门，替她留一条回来的路。这碑要后人记住的，不是怎么把门砸开，是怎么把人领回来。'),
               ]);
               return true;
             }
             mod.playCh8Dialog([
               mod.ch8Line('narr', '碑身光得反常——不是被磨平的，是被人把字一点点凿去了。碑脚有一圈浅浅的暗槽，像要嵌进三张拓纸。'),
-              mod.ch8Line('qingwu', '（她声音隔着石道远远传来，像只留在入口等你）这碑不是镇人的，是记事用的。你把碑林里另外三块古碑拓下来，说不定能拼出它藏的话。'),
+              mod.ch8Line('xiaowu', '这碑不是镇人的，是记事用的。碑林里还立着几块一样的古碑，把上头的旧刻拓下来，兴许能拼出它原本记的话。'),
             ]);
             return true;
           }
@@ -263,7 +280,6 @@ export default function MazeDirector() {
 import { combat } from '../../stores/combatStore';
 function chestHasWeapon(id) { return Boolean(combat.owned?.[id]); }
 function combatHasArmor(id) { return Boolean(combat.ownedArmor?.[id]); }
-function getCh8StormGiven() { return ''; }
 function grantWeaponSafe(id) {
   if (!chestHasWeapon(id)) grantWeapon(id);
   else gainXp(2000);

@@ -1,7 +1,4 @@
-import { OrbitControls } from '@react-three/drei';
-import { Canvas } from '@react-three/fiber';
 import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import * as THREE from 'three';
 import ControlPanel from './lib/components/ControlPanel';
 import { urlParam } from './lib/hooks/useUrlParams';
 // 二期暂时停用低多边形参考照片；恢复时把本文件里带「参考照片停用」的注释一起放开
@@ -12,7 +9,7 @@ import { resolveRigWeapon, rigWeaponSlot, RIG_PREVIEW_WEAPONS } from './config/r
 import { beginGameLoad, noteGameLoadStage, resetGameLoad } from './scenes/game/stores/gameLoadingStore';
 import HomeScreen from './scenes/home/HomeScreen';
 import { isGamePerfMobile, setGamePerfMobile } from './scenes/game/config/perf';
-import { applyGpuAccelDomClass, buildCanvasGlOptions } from './scenes/game/lib/gpuAccel';
+import { applyGpuAccelDomClass } from './scenes/game/lib/gpuAccel';
 import { useGameMobile } from './lib/hooks/useGameMobile';
 import { useMobileInputGuard } from './lib/hooks/useMobileInputGuard';
 import { usePageBox } from './lib/hooks/usePageBox';
@@ -20,79 +17,16 @@ import { computeMobileViewLayout, isPortraitViewport, mobileCanvasKey } from './
 import './App.css';
 import './scenes/game/ui/gameUi.css';
 import './scenes/game/ui/heroHud.css';
+import './scenes/game/ui/activeBuffBar.css';
 
-const GameCanvasInner = lazy(() => import('./scenes/game/GameCanvasInner'));
+const ModeCanvas = lazy(() => import('./ModeCanvas'));
 const GameModeUi = lazy(() => import('./scenes/game/GameModeUi'));
-const LowPolyScene = lazy(() => import('./scenes/lowpoly/LowPolyScene'));
 const MobileGameFrame = lazy(() => import('./scenes/game/mobile/MobileGameFrame'));
 const MonsterGallery = lazy(() => import('./scenes/game/monsters/MonsterGallery'));
 const ItemGallery = lazy(() => import('./scenes/game/equipment/ItemGallery'));
 const MobileRotateFab = lazy(() => import('./scenes/game/mobile/MobileRotateFab'));
 const MobileViewRotator = lazy(() => import('./scenes/game/mobile/MobileViewRotator'));
 const lowPolyHero = resolveLowPolyHero(urlParam.string('hero'));
-
-/** 渲染当前模式的场景（画布配置来自 MODES） */
-function ModeCanvas({ mode, autoRotate, controlsRef, canvasKey = 'normal', mobileLayoutSync = false, rigAction, rigWeapon }) {
-  const cfg = MODES[mode];
-  const isGame = mode === 'game';
-  const [perf, setPerf] = useState(null);
-
-  useLayoutEffect(() => {
-    if (!isGame) {
-      setPerf(null);
-      return;
-    }
-    import('./scenes/game/config/perf').then((m) => setPerf(m.getGamePerf()));
-  }, [isGame, mobileLayoutSync]);
-
-  const glOptions = useMemo(
-    () =>
-      buildCanvasGlOptions({
-        antialias: isGame ? !mobileLayoutSync : true,
-        preserveDrawingBuffer: !isGame,
-        alpha: !isGame,
-        // 几猫同款：材质里做 ACES，不再开一条后处理通道
-        ...(isGame
-          ? { toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.08 }
-          : {}),
-      }),
-    [isGame, mobileLayoutSync],
-  );
-
-  return (
-    <Canvas
-      key={isGame ? `${mode}-${canvasKey}` : mode}
-      shadows={isGame ? 'soft' : mode === 'lowpoly'}
-      dpr={isGame && perf ? perf.dpr : isGame ? [1, 1.5] : [1, 2]}
-      camera={cfg.camera}
-      gl={glOptions}
-      resize={{ scroll: false, debounce: { scroll: 0, resize: 0 } }}
-      style={{ display: 'block', width: '100%', height: '100%' }}
-    >
-      {isGame && (
-        <Suspense fallback={null}>
-          <GameCanvasInner mobileLayoutSync={mobileLayoutSync} />
-        </Suspense>
-      )}
-      {mode === 'lowpoly' && (
-        <Suspense fallback={null}>
-          <LowPolyScene hero={lowPolyHero} rigAction={rigAction} rigWeapon={rigWeapon} />
-          <OrbitControls
-            ref={controlsRef}
-            makeDefault
-            target={cfg.target}
-            enableDamping
-            autoRotate={autoRotate}
-            autoRotateSpeed={1.2}
-            minDistance={0.8}
-            maxDistance={10}
-            maxPolarAngle={Math.PI / 2 + 0.15}
-          />
-        </Suspense>
-      )}
-    </Canvas>
-  );
-}
 
 const RIG_ACTIONS = {
   idle: '站立', walk: '走路', jog: '小跑', run: '奔跑', runarmed: '持械奔跑', jump: '跳跃',
@@ -278,19 +212,23 @@ export default function App() {
         {mobileGame ? (
           <Suspense fallback={null}>
             <MobileGameFrame enabled>
-              <ModeCanvas
-                mode={mode}
-                autoRotate={autoRotate}
-                controlsRef={controlsRef}
-                canvasKey={canvasKey}
-                mobileLayoutSync
-              />
+              <Suspense fallback={null}>
+                <ModeCanvas
+                  mode={mode}
+                  autoRotate={autoRotate}
+                  controlsRef={controlsRef}
+                  canvasKey={canvasKey}
+                  mobileLayoutSync
+                />
+              </Suspense>
               {gameUi}
             </MobileGameFrame>
           </Suspense>
         ) : (
           <>
-            <ModeCanvas mode={mode} autoRotate={autoRotate} controlsRef={controlsRef} rigAction={rigAction} rigWeapon={rigWeapon} />
+            <Suspense fallback={null}>
+              <ModeCanvas mode={mode} autoRotate={autoRotate} controlsRef={controlsRef} rigAction={rigAction} rigWeapon={rigWeapon} />
+            </Suspense>
             {gameUi}
           </>
         )}

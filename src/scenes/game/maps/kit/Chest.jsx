@@ -11,7 +11,7 @@ import {
 
 const CHEST_URL = publicUrl('/models/props/chest.glb');
 const DRACO_PATH = publicUrl('/draco/gltf/');
-useGLTF.preload(CHEST_URL, DRACO_PATH, false);
+// 移除模块顶层 preload：HiddenChests 已包局部 <Suspense>，当前图有可见宝箱时才按需加载宝箱模型。
 
 function paintChest(root) {
   root.traverse((node) => {

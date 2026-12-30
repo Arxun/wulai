@@ -72,18 +72,14 @@ function WatchRoad() {
 }
 
 function ZhouStand() {
-  const [gone, setGone] = useState(() => chapter.zhouDone);
-  useFrame(() => {
-    setGone((prev) => (prev === chapter.zhouDone ? prev : chapter.zhouDone));
-  });
-  if (gone) return null;
+  // 老周委托完成后不蒸发：仍守在石阶货担旁，玩家可随时上前搭话（送别平安结短对白由 talkZhou 播）
   return <Stand url={ZHOU} position={[6.0, terrainHeight(6.0, 4.7), 4.7]} />;
 }
 
 function RoadFind() {
-  const [key, setKey] = useState(() => `${chapter.zhouSalt ? 1 : 0}|${chapter.zhouOil ? 1 : 0}|${chapter.riceOnGround && !hasRelic('rice') ? 1 : 0}|${chapter.zhouMet && !chapter.zhouPass && !chapter.zhouDone ? 1 : 0}`);
+  const [key, setKey] = useState(() => `${chapter.zhouSalt ? 1 : 0}|${chapter.zhouOil ? 1 : 0}|${chapter.riceOnGround && !hasRelic('rice') ? 1 : 0}|${chapter.zhouMet && !chapter.zhouDone ? 1 : 0}`);
   useFrame(() => {
-    const next = `${chapter.zhouSalt ? 1 : 0}|${chapter.zhouOil ? 1 : 0}|${chapter.riceOnGround && !hasRelic('rice') ? 1 : 0}|${chapter.zhouMet && !chapter.zhouPass && !chapter.zhouDone ? 1 : 0}`;
+    const next = `${chapter.zhouSalt ? 1 : 0}|${chapter.zhouOil ? 1 : 0}|${chapter.riceOnGround && !hasRelic('rice') ? 1 : 0}|${chapter.zhouMet && !chapter.zhouDone ? 1 : 0}`;
     setKey((prev) => (prev === next ? prev : next));
   });
   const [salt, oil, rice, hunt] = key.split('|');

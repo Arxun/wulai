@@ -55,16 +55,55 @@ export function routeFrameAtZ(route, z) {
  * 路线有符号距离：折线胶囊（路宽随点变化），首尾按端面切平。
  * 弯道用圆角，避免分段矩形在弯外侧留假缺口；端面只切端点那一头。
  */
+const _routeSegCache = new WeakMap();
+
+/** 懒缓存折线段的 dx/dz/len2 与包围盒（按 route.points 引用键控，WeakMap 随对象回收不泄漏；兼容手写 route 对象）。 */
+function getRouteSegs(P) {
+  let segs = _routeSegCache.get(P);
+  if (segs) return segs;
+  segs = new Array(P.length);
+  for (let i = 0; i < P.length; i++) {
+    const a = P[i];
+    segs[i] = { x: a[0], z: a[1], w: a[2] };
+  }
+  for (let i = 0; i < P.length - 1; i++) {
+    const a = P[i];
+    const b = P[i + 1];
+    const s = segs[i];
+    s.dx = b[0] - a[0];
+    s.dz = b[1] - a[1];
+    s.len2 = s.dx * s.dx + s.dz * s.dz || 1;
+    s.maxHalf = Math.max(a[2], b[2]);
+    s.minX = a[0] < b[0] ? a[0] : b[0];
+    s.maxX = a[0] > b[0] ? a[0] : b[0];
+    s.minZ = a[1] < b[1] ? a[1] : b[1];
+    s.maxZ = a[1] > b[1] ? a[1] : b[1];
+  }
+  _routeSegCache.set(P, segs);
+  return segs;
+}
+
 export function routeSdf(route, x, z) {
   const P = route.points;
   const n = P.length;
+  const segs = getRouteSegs(P);
   let best = 1e9;
   for (let i = 0; i < n - 1; i++) {
     const a = P[i];
     const b = P[i + 1];
-    const dx = b[0] - a[0];
-    const dz = b[1] - a[1];
-    const len2 = dx * dx + dz * dz || 1;
+    const sg = segs[i];
+    // AABB 粗筛（仅中间圆角段：其公式 d = L2 - w 严格 >= boxDist - maxHalf；首尾平端面分支用 L∞ max(e,lat-w) 公式，保留原精算不动）
+    if (i > 0 && i < n - 2) {
+      const lim = best + sg.maxHalf;
+      if (lim > 0) {
+        const ddx = x < sg.minX ? sg.minX - x : x > sg.maxX ? x - sg.maxX : 0;
+        const ddz = z < sg.minZ ? sg.minZ - z : z > sg.maxZ ? z - sg.maxZ : 0;
+        if (ddx * ddx + ddz * ddz > lim * lim) continue;
+      }
+    }
+    const dx = sg.dx;
+    const dz = sg.dz;
+    const len2 = sg.len2;
     const len = Math.sqrt(len2);
     const tx = dx / len;
     const tz = dz / len;
@@ -97,22 +136,45 @@ export function routeSdf(route, x, z) {
   return best;
 }
 
+const _polyEdgeCache = new WeakMap();
+
+function getPolyEdges(poly) {
+  let edges = _polyEdgeCache.get(poly);
+  if (edges) return edges;
+  edges = new Array(poly.length);
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const xi = poly[i][0], zi = poly[i][1];
+    const xj = poly[j][0], zj = poly[j][1];
+    const dx = xj - xi, dz = zj - zi;
+    edges[i] = {
+      xi, zi, dx, dz,
+      len2: dx * dx + dz * dz || 1,
+      minX: xi < xj ? xi : xj, maxX: xi > xj ? xi : xj,
+      minZ: zi < zj ? zi : zj, maxZ: zi > zj ? zi : zj,
+    };
+  }
+  _polyEdgeCache.set(poly, edges);
+  return edges;
+}
+
 /** 闭合多边形的有符号距离：里面为负，外面为正。 */
 export function polySdf(poly, x, z) {
   let inside = false;
   let best = 1e9;
+  const edges = getPolyEdges(poly);
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const xi = poly[i][0];
-    const zi = poly[i][1];
-    const xj = poly[j][0];
-    const zj = poly[j][1];
-    if (((zi > z) !== (zj > z)) && (x < ((xj - xi) * (z - zi)) / (zj - zi) + xi)) inside = !inside;
-    const dx = xj - xi;
-    const dz = zj - zi;
-    const len2 = dx * dx + dz * dz || 1;
-    let t = ((x - xi) * dx + (z - zi) * dz) / len2;
+    const e = edges[i];
+    // inside 奇偶判定与原公式逐字一致（所有边照常检查）
+    if (((e.zi > z) !== (poly[j][1] > z)) && (x < (e.dx * (z - e.zi)) / (poly[j][1] - e.zi) + e.xi)) inside = !inside;
+    // 距离剪枝：若 best >= 0 且点到边包围盒距离已 > best，则点到该边任意点距离必 > best（同理会 >= 原 d），跳过 hypot 精算
+    if (best >= 0) {
+      const ddx = x < e.minX ? e.minX - x : x > e.maxX ? x - e.maxX : 0;
+      const ddz = z < e.minZ ? e.minZ - z : z > e.maxZ ? z - e.maxZ : 0;
+      if (ddx * ddx + ddz * ddz > best * best) continue;
+    }
+    let t = ((x - e.xi) * e.dx + (z - e.zi) * e.dz) / e.len2;
     t = t < 0 ? 0 : t > 1 ? 1 : t;
-    const d = Math.hypot(x - (xi + dx * t), z - (zi + dz * t));
+    const d = Math.hypot(x - (e.xi + e.dx * t), z - (e.zi + e.dz * t));
     if (d < best) best = d;
   }
   return inside ? -best : best;

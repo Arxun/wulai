@@ -52,10 +52,10 @@ describe('离线派生缩略图与立牌 WebP（原文件不动，独立目录�
     expect(avatarThumb('')).toBe('');
   });
 
-  it('50 张 -stand.png 立牌全部有有效 WebP 派生文件（RIFF/WEBP 头）且显著更小；上层 st.url 仍指原 .png', () => {
+  it('70 张 -stand.png 立牌全部有有效 WebP 派生文件（RIFF/WEBP 头）且显著更小；上层 st.url 仍指原 .png', () => {
     const root = path.resolve('public/portraits');
     const stands = walkFiles(root).filter((f) => f.endsWith('-stand.png'));
-    expect(stands.length).toBe(50);
+    expect(stands.length).toBe(70);
     for (const f of stands) {
       const rel = path.relative(root, f).replace(/-stand\.png$/, '-stand.webp');
       const wp = path.join('public/portrait-stands', rel);
@@ -73,15 +73,26 @@ describe('离线派生缩略图与立牌 WebP（原文件不动，独立目录�
     }
   });
 
-  it('主角 GLB 候选副本为合法 glTF 二进制且原文件未动；RiggedXiaowu 默认仍走原模型路径', () => {
+  it('主角 GLB 默认走 Meshopt 无损压缩版且原文件保留作回退；体积预算锁防止回到超大未压缩包', () => {
     for (const name of ['xiaowu-rig.opt1024.glb', 'xiaowu-rig.lod60.glb']) {
       const p = path.join('public/models/hero', name);
       expect(fs.existsSync(p)).toBe(true);
       expect(fs.readFileSync(p).toString('ascii', 0, 4)).toBe('glTF');
     }
+    // 原文件保留未动：离线烘焙工具与 ?heroGlb=orig 回退继续使用
     expect(fs.statSync('public/models/hero/xiaowu-rig.glb').size).toBeGreaterThan(12_000_000);
+    const packedPath = path.join('public/models/hero', 'xiaowu-rig.meshopt.glb');
+    const packed = fs.readFileSync(packedPath);
+    expect(packed.toString('ascii', 0, 4)).toBe('glTF');
+    expect(packed.length).toBeLessThan(6_500_000); // 11.48MB -> 5.85MB 体积预算锁
+    const jsonLen = packed.readUInt32LE(12);
+    const json = JSON.parse(packed.subarray(20, 20 + jsonLen).toString('utf8'));
+    expect(json.extensionsRequired).toContain('EXT_meshopt_compression');
+
     const rigSrc = fs.readFileSync('src/scenes/game/hero/RiggedXiaowu.jsx', 'utf8');
-    expect(rigSrc).toContain("const MODEL = publicUrl('/models/hero/xiaowu-rig.glb?v=run-shoulder-1');");
+    expect(rigSrc).toContain('const MODEL = HERO_RIG_MODEL;');
+    expect(rigSrc).toContain("orig: publicUrl('/models/hero/xiaowu-rig.glb?v=run-shoulder-1'),");
+    expect(rigSrc).toContain('useGLTF(modelUrl, false, true)');
   });
 
   it('Ch5NpcStands 不使用 useTexture（守原合批测试约束）且带 WebP 失败回退', () => {

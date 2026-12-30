@@ -1,0 +1,92 @@
+{
+  "lines": [
+    {
+      "id": "ch6-alchemy-learn-1",
+      "scene": "ch6-inner-tea",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "茶寮里炭炉正旺，炉上坐着一只黑陶药吊子，咕嘟咕嘟冒着白汽。见你们朝茶桌这边来，掌炉的老道人放下蒲扇，朝你们招了招手，先把你们拦到了炉边。",
+      "next": "ch6-alchemy-learn-2"
+    },
+    {
+      "id": "ch6-alchemy-learn-2",
+      "scene": "ch6-inner-tea",
+      "kind": "say",
+      "speaker": "wn_tghostTeaElder",
+      "text": "来得巧，我这锅药露正好到火候！后生，过来搭把手——别干站着，看你包袱鼓鼓囊囊的，塞了不少山下买来的丹药吧？",
+      "next": "ch6-alchemy-learn-3"
+    },
+    {
+      "id": "ch6-alchemy-learn-3",
+      "scene": "ch6-inner-tea",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "攒了些寻常回血丹和清心露，就是低阶药吃着不顶大伤，碰上硬茬几口就喝空了。",
+      "next": "ch6-alchemy-learn-4"
+    },
+    {
+      "id": "ch6-alchemy-learn-4",
+      "scene": "ch6-inner-tea",
+      "kind": "say",
+      "speaker": "wn_tghostTeaElder",
+      "text": "这不就对喽！寻常丹药不是没用，是杂质多、药力散，囫囵吞下去，十成里留不下三成。老道我在这观里煎了四十年茶，也看了四十年的药，这点门道还能不知道？",
+      "next": "ch6-alchemy-learn-5"
+    },
+    {
+      "id": "ch6-alchemy-learn-5",
+      "scene": "ch6-inner-tea",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他拿长竹筷从罐里夹起一颗灰扑扑的丹丸，在滚水上一涮，外皮化开，露出里头紧实的赤金色丹心。",
+      "next": "ch6-alchemy-learn-6"
+    },
+    {
+      "id": "ch6-alchemy-learn-6",
+      "scene": "ch6-inner-tea",
+      "kind": "say",
+      "speaker": "wn_tghostTeaElder",
+      "text": "瞧见没？寻常回血丹里三成都是糠皮杂质。拿三颗回血丹搁小铜钵里文火慢煨，去芜存菁，三颗正好凝成一颗凝元丹，劲道厚实得多！",
+      "next": "ch6-alchemy-learn-7"
+    },
+    {
+      "id": "ch6-alchemy-learn-7",
+      "scene": "ch6-inner-tea",
+      "kind": "say",
+      "speaker": "wn_tghostTeaElder",
+      "text": "要是手里有凝元丹，那更值钱——两颗凝元丹并做一炉，再添半刻文火收膏，就能炼出一颗还魂丹。那玩意儿才是上山救命的硬货。",
+      "next": "ch6-alchemy-learn-8"
+    },
+    {
+      "id": "ch6-alchemy-learn-8",
+      "scene": "ch6-inner-tea",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "那回内力的清心露也能合？我行功运剑最费内力，几招下来丹田就发空，清心露老是觉得不够喝。",
+      "next": "ch6-alchemy-learn-9"
+    },
+    {
+      "id": "ch6-alchemy-learn-9",
+      "scene": "ch6-inner-tea",
+      "kind": "say",
+      "speaker": "wn_tghostTeaElder",
+      "text": "也能！两份清心露倒进隔水瓷盏里蒸，不使大火，把水性蒸浓——两份收一份凝神露。记数别记岔喽：回血丹三颗熬凝元，凝元两颗炼还魂，清心两份蒸凝神。",
+      "next": "ch6-alchemy-learn-10"
+    },
+    {
+      "id": "ch6-alchemy-learn-10",
+      "scene": "ch6-inner-tea",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "老道人扯过一张粗黄纸，用烧过的炭条在上面画了三道方子，写完吹了吹炭灰，抬手塞进你怀里。",
+      "next": "ch6-alchemy-learn-11"
+    },
+    {
+      "id": "ch6-alchemy-learn-11",
+      "scene": "ch6-inner-tea",
+      "kind": "say",
+      "speaker": "wn_tghostTeaElder",
+      "text": "收好了，这套「去芜存菁」的合药方子往后就是你的了！回头翻开背包的「材料」页，底下就能照着合药。料够了自己动手，省得回回求人！行了，药方收好——外头矮桌旁陆观主等你们半天了，要问名册，找他问去。",
+      "next": null
+    }
+  ]
+}

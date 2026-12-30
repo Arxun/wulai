@@ -112,7 +112,7 @@ describe('门前两位重量级 Boss：模型、血量与技能引擎', () => {
     }
   });
 
-  it('两只 Boss 血量均高于血海魔主（28000）：幽都魔尊 36000，执律雷尊本体 48000 + 四雷钉', () => {
+  it('两只 Boss 血量均高于血海魔主（28000）：幽都之主 36000，执律雷尊本体 48000 + 四雷钉', () => {
     expect(BLOOD_LORD_CONFIG.maxHp).toBe(28000);
     expect(rt.SOVEREIGN_CONFIG.maxHp).toBe(36000);
     expect(rt.SOVEREIGN_CONFIG.maxHp).toBeGreaterThan(BLOOD_LORD_CONFIG.maxHp);
@@ -120,7 +120,7 @@ describe('门前两位重量级 Boss：模型、血量与技能引擎', () => {
     expect(rt.AVATAR_CONFIG.maxHp).toBeGreaterThan(rt.SOVEREIGN_CONFIG.maxHp);
   });
 
-  it('幽都魔尊会施放具名技能（万手抓名/门环震狱等）与大招「夹缝吞天」，引魂灯光罩内免伤', () => {
+  it('幽都之主会施放具名技能（万手抓名/门环震狱等）与大招「夹缝吞天」，引魂灯光罩内免伤', () => {
     rt.resetCh9BossRuntime();
     const fakeBoss = { hp: 36000, maxHp: 36000, x: 4, z: -3, yaw: 0, swingId: 0 };
     let px = 4, pz = -2, taken = 0;
@@ -651,8 +651,8 @@ describe('第九程门前双局定命 · 剧情状态机与旗标持久化', () 
     expect(tFinal).toContain('今夜，仙界不执第二次');
     expect(story.choices.map((c) => c.id)).toEqual(['ch9FinalHold', 'ch9FinalLetHer']);
     const lblLet = story.choices.find((c) => c.id === 'ch9FinalLetHer').label;
-    expect(lblLet).toContain('天快亮了');
-    expect(lblLet).toContain('你想要什么样的日子');
+    expect(lblLet).toContain('跟我往山跟前去');
+    expect(lblLet).toContain('亲口说给我听');
     expect(lblLet).not.toContain('完美');
 
     choose('ch9FinalLetHer');

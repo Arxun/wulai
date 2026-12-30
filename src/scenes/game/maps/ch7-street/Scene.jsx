@@ -15,6 +15,7 @@ import {
 } from '../kit/ch7Geometry';
 import { chapter, leaveStreetToStair, leaveStreetToGate } from '../../story/chapter1';
 import { groundPaint } from './dress';
+import WorldExtraNpcStands from '../kit/WorldExtraNpcStands';
 import { BASE, GRID_X, GRID_Z, ROUTES, terrainHeight } from './heightfield';
 import {
   ABACUS_COUNTER, ARCHES, BARRIERS, BUILDINGS, BOWL_STOOL, CLOTHES, DEAD_TREES, FOOD, GHOST_SPOTS,
@@ -163,6 +164,7 @@ export default function StreetScene() {
       ))}
 
       <GhostCrowd ghosts={GHOST_SPOTS} yAt={terrainHeight} />
+      <WorldExtraNpcStands mapId="ch7-street" yAt={terrainHeight} />
       <PeopleAndFire />
       <WarmLamps lamps={LAMPS.map((l) => ({ ...l, y: l.y != null ? l.y : terrainHeight(l.x, l.z) }))} />
       <WarmHalo x={0} y={BASE + 13.5} z={-101} size={3.2} color="#f4ae66" />

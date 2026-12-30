@@ -135,15 +135,18 @@ describe('终极魔剑「血狱·葬门」（攻 228 + 血煞狂潮被动）', (
 function maxHpCap(r, maxHp) { return maxHp * r; }
 
 describe('用户新拍板：直接进背包 + 墙后不放大人物 + 遮罩透明度 20%', () => {
-  it('血狱·葬门开局只进背包不自动换装：挂进 GameScene 补 owned，但绝不自动写 combat.weapon', async () => {
+  it('正式版契约：开局绝不免费送葬门（已移除 ZangmenBagDrop），新档无葬门、初始武器不变，只走第八章剑冢认主正常获取', async () => {
     const { readFileSync } = await import('node:fs');
     const gs = readFileSync(`${process.cwd()}/src/scenes/game/GameScene.jsx`, 'utf-8');
-    expect(gs).toContain('function ZangmenBagDrop()');
-    expect(gs).toContain('<ZangmenBagDrop />');
-    const block = gs.slice(gs.indexOf('function ZangmenBagDrop()'), gs.indexOf('function GameSceneInner'));
-    expect(block).toContain('combat.owned.zangmen = true');
-    expect(block).not.toContain('combat.weapon =');
+    expect(gs).not.toContain('ZangmenBagDrop');
+    expect(gs).not.toContain('owned.zangmen = true');
     expect(gs).not.toContain('zangmenBagEquipOnce');
+    resetCombat();
+    expect(combat.owned.zangmen).toBeFalsy();
+    expect(combat.weapon).not.toBe('zangmen');
+    // 正常获取渠道仍接在第八章剑冢交互上（完整 15 句认主流程由 zzfixCoreRuntime / maze-blood-gates-zangmen 行为测试锁定）
+    const ch1 = readFileSync(`${process.cwd()}/src/scenes/game/story/chapter1.js`, 'utf-8');
+    expect(ch1).toContain("grantWeapon('zangmen')");
   });
 
   it('墙后透视遮罩透明程度锁为 20%（只透 20% 点阵像素、不再全挖穿），保留缓存键与几何纯函数契约', async () => {
@@ -160,7 +163,7 @@ describe('用户新拍板：直接进背包 + 墙后不放大人物 + 遮罩透�
     const { readFileSync } = await import('node:fs');
     const p = readFileSync(`${process.cwd()}/src/scenes/game/hero/Player.jsx`, 'utf-8');
     expect(p).toContain("getMapId() === 'ch8-stele-maze'");
-    expect(p).toContain('if (!isSteleMazeCam && camObbs.length)');
+    expect(p).toContain('!isSteleMazeCam && camObbs.length');
     expect(p).toContain('cameraSegmentSafeT'); // 其它地图仍保留防穿墙函数
     expect(p).toContain('cameraObstacles()');
     expect(p).toContain('group.current.scale.setScalar(1)'); // 人物模型本身从不缩放放大

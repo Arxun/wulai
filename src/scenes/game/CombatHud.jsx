@@ -2,7 +2,7 @@ import { memo, useEffect, useState } from 'react';
 import { moveOf } from './skills';
 import { HERO_NAME } from '../../config/lore';
 import { LEVEL_MAX, POTIONS, combat, liveStats, usePotion } from './stores/combatStore';
-import EteruHotbar from './ui/EteruHotbar';
+import PcMartialHotbar from './ui/PcMartialHotbar';
 import PcQuickPotions from './ui/PcQuickPotions';
 import { drinkQuickPotionWithFeedback } from './ui/potionClick';
 import { publicUrl } from '../../lib/publicUrl';
@@ -177,7 +177,7 @@ function CombatHud({ mobileCompact = false, onOpenMenu }) {
           </div>
         )}
       </div>
-      <EteruHotbar mobileCompact={mobileCompact} />
+      <PcMartialHotbar mobileCompact={mobileCompact} />
       <PcQuickPotions mobileCompact={mobileCompact} />
     </>
   );

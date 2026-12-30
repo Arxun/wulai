@@ -1,6 +1,8 @@
 import { createPortal } from 'react-dom';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { publicUrl } from '../../../lib/publicUrl';
+import { POSTURE_SPEC } from '../monsters/postureRules';
 import * as THREE from 'three';
 import { FxLight } from '../fx/FxLight';
 import { terrainHeight } from '../maps/ground';
@@ -395,8 +397,50 @@ function buildSparkData() {
 }
 
 /** 挂在 ch7-gate/Scene.jsx（Canvas 内）的韩戍 Boss 导演与精模组件。 */
+
+function brokenRingVisible(pbLeft, show) { return Boolean(pbLeft > 0 && show); }
+const _hanshuFxTexCache = new Map();
+function getHanshuRuneTex() {
+  if (_hanshuFxTexCache.has('rune')) return _hanshuFxTexCache.get('rune');
+  const t = new THREE.TextureLoader().load(publicUrl('/props/fx/magic-circle-runes.png'));
+  t.colorSpace = THREE.SRGBColorSpace;
+  _hanshuFxTexCache.set('rune', t);
+  return t;
+}
+function getHanshuBreakLabelTex() {
+  if (_hanshuFxTexCache.has('label')) return _hanshuFxTexCache.get('label');
+  let tex = null;
+  if (typeof document !== 'undefined') {
+    const c = document.createElement('canvas');
+    c.width = 384; c.height = 128;
+    const ctx = c.getContext('2d');
+    if (ctx) {
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = 'bold 74px "Songti SC","STSong","Noto Serif SC",serif';
+      ctx.shadowColor = 'rgba(255,190,40,0.85)'; ctx.shadowBlur = 18;
+      ctx.lineWidth = 8; ctx.strokeStyle = '#3a2202';
+      ctx.strokeText('破防！', 192, 66);
+      const g = ctx.createLinearGradient(0, 20, 0, 112);
+      g.addColorStop(0, '#fff7cf'); g.addColorStop(0.5, '#ffd54a'); g.addColorStop(1, '#ffae2b');
+      ctx.fillStyle = g;
+      ctx.fillText('破防！', 192, 66);
+      tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+    }
+  }
+  _hanshuFxTexCache.set('label', tex);
+  return tex;
+}
+
 export function Ch7HanshuBossStage({ resolvePlayerObstacles = null }) {
   const groupRef = useRef();
+  const kneelGroupRef = useRef(null);
+  const breakCircleRef = useRef(null);
+  const breakOuterRef = useRef(null);
+  const breakInnerRef = useRef(null);
+  const breakLabelRef = useRef(null);
+  const breakLabelMatRef = useRef(null);
   const sparkRef = useRef();
   const fxLightRef = useRef();
   const model = useMemo(() => buildHanshuModel(), []);
@@ -448,6 +492,31 @@ export function Ch7HanshuBossStage({ resolvePlayerObstacles = null }) {
     }
     if (fxLightRef.current) {
       fxLightRef.current.intensity = show ? (3.2 + (hanshu.phase === 2 ? 1.5 : 0) + Math.sin(now * 5) * 0.4) : 0;
+    }
+
+    // 架势崩解（破防）：下沉 0.45m + 前倾 0.5rad 跪地姿态 + 脚下金色旋转法阵 + 头顶「破防！」金字
+    const pbLeft = Math.max(hanshu.postureBrokenT || 0, ent ? (ent.postureBrokenT || 0) : 0);
+    const pbK = pbLeft > 0 ? Math.max(0, Math.min(1, (POSTURE_SPEC.duration - pbLeft) / 0.16, pbLeft / 0.3)) : 0;
+    if (kneelGroupRef.current) {
+      kneelGroupRef.current.position.y = -0.45 * pbK;
+      kneelGroupRef.current.rotation.x = 0.5 * pbK;
+    }
+    const showBreak = brokenRingVisible(pbLeft, show);
+    if (breakCircleRef.current) {
+      breakCircleRef.current.visible = showBreak;
+      if (showBreak) {
+        breakCircleRef.current.position.set(hanshu.x, terrainHeight(hanshu.x, hanshu.z) + 0.14, hanshu.z);
+        if (breakOuterRef.current) { breakOuterRef.current.rotation.z += dt * 1.4; breakOuterRef.current.scale.setScalar(0.85 + pbK * 0.3); }
+        if (breakInnerRef.current) breakInnerRef.current.rotation.z -= dt * 2.1;
+      }
+    }
+    if (breakLabelRef.current) {
+      breakLabelRef.current.visible = showBreak;
+      if (showBreak) {
+        breakLabelRef.current.position.set(hanshu.x, terrainHeight(hanshu.x, hanshu.z) + 3.45 + Math.sin(now * 5.5) * 0.08, hanshu.z);
+        breakLabelRef.current.scale.set(2.3 * (0.85 + pbK * 0.25), 0.78 * (0.85 + pbK * 0.25), 1);
+      }
+      if (breakLabelMatRef.current) breakLabelMatRef.current.opacity = Math.min(1, pbK * 1.2);
     }
 
     // 魂火星
@@ -530,13 +599,30 @@ export function Ch7HanshuBossStage({ resolvePlayerObstacles = null }) {
   return (
     <group>
       <group ref={groupRef} visible={false}>
-        <primitive object={model.root} />
+        <group ref={kneelGroupRef}>
+          <primitive object={model.root} />
+        </group>
         <FxLight ref={fxLightRef} position={[0, 2.1, 0.6]} color="#4de8ff" intensity={3.2} distance={11} decay={2} />
         <instancedMesh ref={sparkRef} args={[undefined, undefined, 36]} frustumCulled={false} visible={false}>
           <sphereGeometry args={[1, 6, 5]} />
           <meshBasicMaterial color="#6bf5ff" toneMapped={false} />
         </instancedMesh>
       </group>
+
+      {/* 破防金色旋转裂纹法阵与头顶「破防！」金字（复用离线符文法阵贴图，纯视觉零音效） */}
+      <group ref={breakCircleRef} visible={false}>
+        <mesh ref={breakOuterRef} rotation={[-Math.PI / 2, 0, 0]} renderOrder={6}>
+          <planeGeometry args={[5.4, 5.4]} />
+          <meshBasicMaterial map={getHanshuRuneTex()} color="#ffcf4a" transparent opacity={0.92} blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} toneMapped={false} />
+        </mesh>
+        <mesh ref={breakInnerRef} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]} renderOrder={6}>
+          <planeGeometry args={[3.6, 3.6]} />
+          <meshBasicMaterial map={getHanshuRuneTex()} color="#ffe694" transparent opacity={0.85} blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} toneMapped={false} />
+        </mesh>
+      </group>
+      <sprite ref={breakLabelRef} visible={false} renderOrder={8}>
+        <spriteMaterial ref={breakLabelMatRef} map={getHanshuBreakLabelTex()} transparent depthWrite={false} toneMapped={false} />
+      </sprite>
 
       {/* 三种技能地面预警 */}
       <mesh ref={teleRefs.circleO} geometry={geo.circle} visible={false} renderOrder={4}>
@@ -625,7 +711,7 @@ export function Ch7HanshuBossHud() {
               position: posMode, top: 8, left: '50%', transform: 'translateX(-50%)',
               width: 'min(460px, 50%)', background: 'rgba(10,14,20,0.8)', boxSizing: 'border-box',
               border: '1px solid rgba(110,230,255,0.34)', borderRadius: 8,
-              padding: '5px 11px 6px', boxShadow: '0 3px 12px rgba(0,0,0,0.35)',
+              padding: '6px 11px 9px', boxShadow: '0 3px 12px rgba(0,0,0,0.35)',
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 4 }}>
@@ -635,6 +721,15 @@ export function Ch7HanshuBossHud() {
             <div style={{ position: 'relative', height: 8, background: '#1a1418', borderRadius: 4, overflow: 'hidden', border: '1px solid rgba(255,255,255,0.14)' }}>
               <div style={{ width: `${pct}%`, height: '100%', background: 'linear-gradient(90deg,#8a0d18,#e01b2c 65%,#ff6a4a)', transition: 'width 80ms linear' }} />
               <div style={{ position: 'absolute', left: '50%', top: 0, bottom: 0, width: 1, background: 'rgba(255,255,255,0.45)' }} />
+            </div>
+            <div style={{ marginTop: 3 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 9.5, lineHeight: '11px', color: v.postureBroken ? '#ffe58a' : '#d7bd79', marginBottom: 2, fontWeight: v.postureBroken ? 700 : 400 }}>
+                <span>{v.postureBroken ? '架势崩解 · 承伤 +30%' : '架势'}</span>
+                <span>{v.postureBroken ? `${(v.postureBrokenLeft || 0).toFixed(1)}s` : `${v.posture || 0} / ${v.postureMax || 100}`}</span>
+              </div>
+              <div style={{ position: 'relative', height: 5, background: '#1b150b', borderRadius: 3, overflow: 'hidden', border: '1px solid rgba(255,210,90,0.34)' }}>
+                <div style={{ width: `${v.postureBroken ? 100 : Math.min(100, ((v.posture || 0) / (v.postureMax || 100)) * 100)}%`, height: '100%', background: v.postureBroken ? 'linear-gradient(90deg,#fff2b0,#ffd24a,#fff8dc)' : 'linear-gradient(90deg,#9e7226,#ffd45a)', transition: 'width 80ms linear' }} />
+              </div>
             </div>
             {v.moveLabel || v.stage === 'intro' ? (
               <div style={{

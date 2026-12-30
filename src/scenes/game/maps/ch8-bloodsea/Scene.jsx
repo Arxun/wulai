@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import BloodseaGround from './BloodseaGround';
 import BloodseaSea from './BloodseaSea';
 import BloodseaScenery from './BloodseaScenery';
@@ -31,7 +32,7 @@ const BONE_AVOID_SEGMENTS = [
 
 export default function Scene() {
   const leaves = LINKS['ch8-bloodsea']?.leave || [];
-  const bones = buildBonesPack({
+  const bones = useMemo(() => buildBonesPack({
     walkSdf: (x, z) => edgeOver(x, z),
     terrainHeight,
     waterY: 0.03,
@@ -41,7 +42,7 @@ export default function Scene() {
     avoidSegments: BONE_AVOID_SEGMENTS,
     scale: 0.85,
     waterSkulls: 64,
-  });
+  }), []);
   return (
     <group>
       <BloodseaGround />

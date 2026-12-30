@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import CombatHud from './CombatHud';
+import ActiveBuffBar from './ui/ActiveBuffBar';
 import MapHudHeader from './MapHudHeader';
 import { combat, fx, world } from './stores/combatStore';
 import { drift, BOOST_TIME, NITRO_COST, NITRO_MAX } from './stores/driftStore';
@@ -10,6 +11,7 @@ import { installMobileInputSafety, releaseMobileHolds } from './mobile/mobileInp
 import SystemMenu from './SystemMenu';
 import TutorialModal from './ui/TutorialModal';
 import SkillProgressionWatcher from './ui/SkillProgressionWatcher';
+import SkillLearnToast from './ui/SkillLearnToast';
 import { WulaiTitle } from './skills/fx';
 import Dialogue from './story/Dialogue';
 import BattleSay from './BattleSay';
@@ -67,7 +69,9 @@ export default function GameHud({ mobileActive = false }) {
   /** 系统菜单（背包）。PC 点头像或 Esc，移动端点头像。打开时 SystemMenu 把 world.paused 设上 */
   const [menuOpen, setMenuOpen] = useState(false);
   const openMenu = useCallback(() => {
-    if (isStoryPresentationBusy()) return;
+    // 菜单选项展示中（story.choices 非空）允许打开系统菜单（会暂停世界），玩家可随时读档自救；正常剧本翻页中仍保持原锁
+    const inChoiceMenu = Array.isArray(story.choices) && story.choices.length > 0;
+    if (isStoryPresentationBusy() && !inChoiceMenu) return;
     setMenuOpen(true);
   }, []);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
@@ -80,7 +84,9 @@ export default function GameHud({ mobileActive = false }) {
         e.preventDefault();
         return;
       }
-      if (story.talkId) {
+      // 选项菜单展示中时 closeTalk 无法关闭（story.text 非空），改走下方开关系统菜单（系统菜单内读档会强制清对话恢复存档）
+      const inChoiceMenu = Array.isArray(story.choices) && story.choices.length > 0;
+      if (story.talkId && !inChoiceMenu) {
         e.preventDefault();
         closeTalk();
         return;
@@ -115,29 +121,42 @@ export default function GameHud({ mobileActive = false }) {
     const id = setInterval(
       () => {
         tickStoryFade(0.05);
-        setV({
-          ...drift,
-          hurt: combat.hurt,
-          hitAngle: combat.hitAngle,
-          hitGuard: combat.hitGuard,
-          skill: fx.skill,
-          nearCar: vehicle.near,
-          inCar: vehicle.inCar,
-          vehicleReady: vehicle.ready,
-          hasCar: hasSu7(),
-          dead: combat.dead,
-          talkActive: Boolean(story.talkId),
-          ch5EventOn: isCh5EventActiveFlag(),
-          mist: world.mistLost,
-          toast: combat.toastAge > 0 ? combat.toast : '',
-          riteOn: rite.on,
-          riteValue: rite.value,
-          riteCallout: rite.callout
+        setV((prev) => {
+          const nextCallout = rite.callout
             ? { name: rite.callout.name, text: rite.callout.text, alpha: rite.callout.age > 2.3 ? Math.max(0, 1 - (rite.callout.age - 2.3) / 0.9) : 1 }
-            : null,
-          fadeKind: storyFade.kind,
-          fadeText: storyFade.text,
-          fadeAmt: storyFadeAmount(),
+            : null;
+          const next = {
+            ...drift,
+            hurt: combat.hurt,
+            hitAngle: combat.hitAngle,
+            hitGuard: combat.hitGuard,
+            skill: fx.skill,
+            nearCar: vehicle.near,
+            inCar: vehicle.inCar,
+            vehicleReady: vehicle.ready,
+            hasCar: hasSu7(),
+            dead: combat.dead,
+            talkActive: Boolean(story.talkId),
+            ch5EventOn: isCh5EventActiveFlag(),
+            mist: world.mistLost,
+            toast: combat.toastAge > 0 ? combat.toast : '',
+            riteOn: rite.on,
+            riteValue: rite.value,
+            riteCallout: nextCallout,
+            fadeKind: storyFade.kind,
+            fadeText: storyFade.text,
+            fadeAmt: storyFadeAmount(),
+          };
+          // 字段全未变时返回 prev 阻断 React 重渲染，消除静止期每秒 20 次全 HUD 空转（含手机面板与子组件树）
+          let same = true;
+          for (const k in next) {
+            if (k === 'riteCallout') {
+              const a = prev.riteCallout, b = next.riteCallout;
+              if (a === b) continue;
+              if (!a || !b || a.name !== b.name || a.text !== b.text || a.alpha !== b.alpha) { same = false; break; }
+            } else if (prev[k] !== next[k]) { same = false; break; }
+          }
+          return same ? prev : next;
         });
       },
       50,
@@ -207,10 +226,12 @@ export default function GameHud({ mobileActive = false }) {
       <div className={`hud-left${mobileActive ? ' hud-left--mobile' : ''}`}>
         <MapHudHeader />
         <CombatHud mobileCompact={mobileActive} onOpenMenu={openMenu} />
+        <ActiveBuffBar />
       </div>
       {menuOpen && <SystemMenu pc={!mobileActive} onClose={closeMenu} />}
       <TutorialModal />
       <SkillProgressionWatcher />
+      <SkillLearnToast mobile={mobileActive} />
       <div className={`speedlines${v.boost > 0 ? ' on' : ''}`} />
       <div className={`speedlines fine${v.boost > 0 ? ' on' : ''}`} />
 

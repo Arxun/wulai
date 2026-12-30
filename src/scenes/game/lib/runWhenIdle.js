@@ -10,8 +10,11 @@ export function runWhenIdle(fn, { timeout = 2500 } = {}) {
     };
     if (typeof requestIdleCallback === 'function') {
       requestIdleCallback(run, { timeout });
+    } else if (typeof requestAnimationFrame === 'function') {
+      // iOS Safari / iOS 微信无 rIC：先等当前帧画完再排宏任务，防多个闲时任务挤在同一帧前阻塞首绘
+      requestAnimationFrame(() => setTimeout(run, 0));
     } else {
-      setTimeout(run, 80);
+      setTimeout(run, 16);
     }
   });
 }

@@ -66,6 +66,7 @@ export function tryStartBackstep(dirX, dirZ) {
   backstepState.dur = BACKSTEP_SPEC.duration;
   backstepState.invuln = Math.max(backstepState.invuln, BACKSTEP_SPEC.invuln);
   backstepState.cd = BACKSTEP_SPEC.cooldown;
+  backstepState.distance = BACKSTEP_SPEC.distance;
   backstepState.active = true;
   backstepState.serial += 1;
   return true;
@@ -82,12 +83,26 @@ export function tickBackstep(dt) {
   const clampedNext = Math.min(backstepState.dur, nextT);
   backstepState.t = clampedNext;
   if (nextT >= backstepState.dur) backstepState.active = false;
-  return backstepStepDistance(prevT, clampedNext, BACKSTEP_SPEC.distance, backstepState.dur);
+  return backstepStepDistance(prevT, clampedNext, backstepState.distance || BACKSTEP_SPEC.distance, backstepState.dur);
 }
 
 export function cancelBackstepMotion() {
   backstepState.active = false;
   backstepState.t = backstepState.dur;
+}
+
+/** 破气强闪专用瞬移冲刺：复用 backstep 位移与无敌通道，但【不写入也不检查 backstepState.cd】（独立走强闪自己的 CD） */
+export function startQiBreakDash(dirX, dirZ, { duration = 0.2, invuln = 0.5, distance = 5.4 } = {}) {
+  const len = Math.hypot(dirX, dirZ) || 1;
+  backstepState.dirX = dirX / len;
+  backstepState.dirZ = dirZ / len;
+  backstepState.t = 0;
+  backstepState.dur = duration;
+  backstepState.invuln = Math.max(backstepState.invuln, invuln);
+  backstepState.distance = distance;
+  backstepState.active = true;
+  backstepState.serial += 1;
+  return true;
 }
 
 export function resetBackstep() {

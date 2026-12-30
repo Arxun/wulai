@@ -5,9 +5,11 @@ import { GAME_PERF } from '../config/perf';
 /** 遮罩最短展示（不阻塞玩，只防闪一下）。画面出来之后只短暂停一下再揭开 */
 const MIN_VISIBLE_MS = 180;
 const ENTER_HOLD_MS = 80;
-/** 换一程时章节图至少停这么久，再揭开 */
-const PLATE_MIN_MS = 1100;
-const PLATE_HOLD_MS = 280;
+/** 换一程时章节图最短停留（正常路径等新图首帧信号 markGameLoadCriticalReady 触发，最短满 PLATE_MIN_MS 即收） */
+const PLATE_MIN_MS = 400;
+const PLATE_HOLD_MS = 160;
+/** 切图章节图兜底硬上限：极端首帧不来时按时收盖防黑屏（仍小于旧硬等 1380ms） */
+const PLATE_RELEASE_FALLBACK_MS = 950;
 
 /** 首屏阶段进度：只涨不降，不等 SU7 */
 const BOOT_PROGRESS = { boot: 8, chunk: 46, canvas: 72 };
@@ -157,10 +159,11 @@ export function showChapterPlate(plate) {
   return token;
 }
 
-/** 地图模块到了。首屏仍等第一帧；之后换图就按最短停留揭开 */
+/** 地图模块到了。正常由 GameScene 的 ReportFirstFrame(key=mapId) 在新图首帧画完后调 markGameLoadCriticalReady 立即收；此处计时器仅作防黑屏兜底。 */
 export function releaseChapterPlate(token) {
   if (!token || token !== plateToken || !painted) return;
-  const wait = Math.max(0, PLATE_MIN_MS - (Date.now() - startedAt));
+  const minLeft = Math.max(0, PLATE_MIN_MS - (Date.now() - startedAt));
+  const wait = Math.max(PLATE_RELEASE_FALLBACK_MS, minLeft);
   clearPlateTimer();
   plateTimer = setTimeout(() => {
     plateTimer = null;

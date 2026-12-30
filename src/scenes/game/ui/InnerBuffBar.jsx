@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { GameIcon } from './gameIcons';
 import { INNER_BUFF_SKILLS } from '../skills/buff/buffSkillDefs';
@@ -13,9 +13,18 @@ import { story } from '../story/storyStore';
 /** 底部术法栏上方的内功增益技能条 + 快捷药格：四格内功点击即可叠 buff（快捷键亦可用），末尾快捷药点击即喝。 */
 export default function InnerBuffBar({ mobileCompact = false }) {
   const [, setTick] = useState(0);
+  const sigRef = useRef('');
 
   useEffect(() => {
-    const id = setInterval(() => setTick((t) => t + 1), 100);
+    const id = setInterval(() => {
+      let parts = `${Math.floor(combat.mp)}|${Math.round(combat.pots.hp || 0)}|${Math.round(combat.pots.mp || 0)}|${Boolean(story.talkId)}|${Boolean(world.paused)}|${Boolean(vehicle.inCar)}|${combat.dead ? 1 : 0}`;
+      for (const d of INNER_BUFF_SKILLS) {
+        parts += `|${Math.ceil(getInnerBuffCd(d.id) * 10)}:${Math.ceil(getInnerBuffActive(d.id) * 10)}`;
+      }
+      if (sigRef.current === parts) return;
+      sigRef.current = parts;
+      setTick((t) => t + 1);
+    }, 100);
     return () => clearInterval(id);
   }, []);
 
@@ -30,8 +39,8 @@ export default function InnerBuffBar({ mobileCompact = false }) {
       className={`inner-buff-bar${mobileCompact ? ' is-mobile' : ''}${talkOpen ? ' is-dimmed' : ''}`}
       aria-label="内功增益状态"
     >
-      <span className="inner-buff-bar__tag">{dualInnerResonanceActive(combat.innerBuffs) ? '金身锐锋 · 暴击+10%' : '内功 · 点一下叠 buff'}</span>
-      {INNER_BUFF_SKILLS.map((d, i) => {
+      <span className="inner-buff-bar__tag">{dualInnerResonanceActive(combat.innerBuffs) ? '金身锐锋 · 暴击+10%' : (INNER_BUFF_SKILLS.some((d) => innerUnlockStatus(d).ok) ? '内功 · 点一下叠 buff' : '内功 · 未习得时不显示')}</span>
+      {INNER_BUFF_SKILLS.map((d, origIdx) => ({ d, i: origIdx })).filter(({ d }) => innerUnlockStatus(d).ok).map(({ d, i }) => {
         const cd = getInnerBuffCd(d.id);
         const active = getInnerBuffActive(d.id);
         const us = innerUnlockStatus(d);
@@ -50,7 +59,6 @@ export default function InnerBuffBar({ mobileCompact = false }) {
             onClick={() => requestInnerBuff(d.id, { verbose: true })}
           >
             <GameIcon name={d.icon} color={active > 0 ? d.color : undefined} className="inner-buff-icon" />
-            {!us.ok && <span className="skill-lock-badge">{us.shortTag}</span>}
             {us.ok && cdFrac > 0 && active <= 0 && <span className="mobile-cd-sweep" style={{ '--cd-frac': cdFrac }} />}
             {active > 0 ? (
               <span className="inner-buff-left">{Math.ceil(active)}</span>

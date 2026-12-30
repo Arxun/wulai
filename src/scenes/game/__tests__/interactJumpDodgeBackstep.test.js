@@ -18,6 +18,7 @@ import { bindExtraKey, setInnerBuffKeyCode, setEteruKeyCode, resetExtraKeys } fr
 import Dialogue from '../story/Dialogue';
 import { playLines, closeTalkForce, story } from '../story/storyStore';
 import MobileSkillDock from '../mobile/MobileSkillDock';
+import { giveRelic, resetRelics } from '../story/relics';
 import { hanshu, tickHanshuBoss, abortHanshuBossRuntime } from '../story/ch7BossRuntime';
 import { forceLordMove, setLordTarget, tickBloodseaLord, abortBloodseaLord } from '../story/bloodseaBoss';
 
@@ -84,7 +85,8 @@ describe('交互统一：F / 鼠标点击交互，空格回归纯跳跃', () => 
     expect(p).toContain('interact(story.promptId);');
     expect(p).toContain('tryStartBackstep(dir.x, dir.z)');
     expect(p).toContain('backstepState.playerAirHeight =');
-    expect(p).toContain('interact(spot.id)'); // 鼠标直接点场景热点
+    expect(p).toContain('startSpotApproach(auto, target.ref.id, getMapId())'); // 鼠标/触屏点场景热点：走近后 interact 交互
+    expect(p).toContain('if (r.interactSpotId) interact(r.interactSpotId);');
 
     for (const rel of ['story/Cutscene.jsx', 'story/Ch7Cinema.jsx', 'story/EscortFlightOverlay.jsx']) {
       const src = fs.readFileSync(`src/scenes/game/${rel}`, 'utf8');
@@ -201,14 +203,29 @@ describe('后撤步（瞬移闪避）计时、距离、方向与冷却契约', (
     expect(tryStartBackstep(1, 0)).toBe(true);
   });
 
-  it('手机「闪」圆钮渲染且保留原技能 4 格 + 药瓶结构；桌面闪按钮挂载于 GameHud', () => {
-    const html = renderToString(React.createElement(MobileSkillDock));
-    expect(html).toContain('mobile-backstep-btn');
-    expect(html).toContain('aria-label="闪避"');
-    expect(html).toContain('>闪</span>');
-    expect(html).toContain('data-slot="0"');
-    expect(html).toContain('data-slot="3"');
-    expect(html).toContain('dock-arc-pot__btn');
+  it('手机「闪」圆钮渲染与药瓶结构保留；8 技能槽未习得保留占位、习得后原位点亮；桌面闪按钮挂载于 GameHud', () => {
+    const oldLv = combat.level;
+    try {
+      resetRelics();
+      combat.level = 1;
+      const lockedHtml = renderToString(React.createElement(MobileSkillDock));
+      expect(lockedHtml).toContain('mobile-backstep-btn');
+      expect(lockedHtml).toContain('aria-label="闪避"');
+      expect(lockedHtml).toContain('>闪</span>');
+      // 用户拍板 2026-12-30：8 个技能按键始终保留，开局没技能时显示暗色占位
+      expect(lockedHtml).toMatch(/<button[^>]*data-slot="0"[^>]*data-learned="false"/);
+      expect(lockedHtml).toContain('data-slot="7"');
+      expect(lockedHtml).toContain('dock-arc-pot__btn');
+
+      combat.level = 5;
+      giveRelic('skillBeng');
+      const html = renderToString(React.createElement(MobileSkillDock));
+      expect(html).toMatch(/<button[^>]*data-slot="0"[^>]*data-learned="true"/); // 崩击学会后原位点亮
+      expect(html).toContain('data-slot="3"');
+    } finally {
+      combat.level = oldLv;
+      resetRelics();
+    }
 
     const hudSrc = fs.readFileSync('src/scenes/game/GameHud.jsx', 'utf8');
     expect(hudSrc).toContain('<BackstepDesktop />');

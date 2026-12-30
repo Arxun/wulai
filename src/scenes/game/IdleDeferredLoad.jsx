@@ -27,12 +27,16 @@ export default function IdleDeferredLoad() {
 
   useEffect(() => {
     let cancelled = false;
+    // 挂载即先行发起 SU7 模型/AO 的网络下载（prefetchSu7 内部幂等），不等 loading 遮罩关闭，
+    // 确保赶在 Monsters 批量拉怪模（黄山图含 8.5MB wyrm.glb）之前先把车模推进缓存。
+    try { prefetchSu7(); } catch (_) { /* 预取失败不阻断 */ }
 
     const start = () => {
       if (cancelled || started.current) return;
       started.current = true;
-      // 进图阶段一开始就暖 SU7（走 loader 缓存，不在首帧抢主线程；远早于玩家走到角落或触发发奖）
-      void runWhenIdle(() => prefetchSu7(), { timeout: 500 });
+      // SU7 预取只发起网络下载 + Worker Draco 解码（1.1MB），不占主线程，进图立刻开始暖缓存；
+      // 正式挂载 Su7Block 与 PMREM 环境光仍走下方闲时分档，避开首帧。
+      try { prefetchSu7(); } catch (_) { /* 预取失败由正式挂载流程自行兜底 */ }
       void (async () => {
         await runWhenIdle(() => {}, { timeout: 180 });
         if (cancelled) return;

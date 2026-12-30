@@ -11,6 +11,7 @@ import {
 } from '../kit/ch7Geometry';
 import { routeFrameAtZ } from '../kit/ch5Network';
 import { groundPaint } from './dress';
+import WorldExtraNpcStands from '../kit/WorldExtraNpcStands';
 import { leaveStairToStreet } from '../../story/chapter1';
 import { BASE, GRID_X, GRID_Z, ROUTES, STAIR_BOTTOM_Z, WELL_TOP_Z, terrainHeight } from './heightfield';
 import {
@@ -101,6 +102,7 @@ export default function StairScene() {
       ))}
 
       <GhostCrowd ghosts={GHOST_SPOTS} yAt={terrainHeight} />
+      <WorldExtraNpcStands mapId="ch7-stair" yAt={terrainHeight} />
       <WarmLamps lamps={LAMPS.map((l) => ({ ...l, y: l.y != null ? l.y : terrainHeight(l.x, l.z) }))} />
       {/* 井口上方残存的一点天光/井灯暖光，往下迅速暗掉 */}
       <WarmLamps lamps={[{ x: 0, z: 45.5, y: BASE + 9.6, intensity: 5.5, distance: 16, color: '#c8a878', core: false }]} />

@@ -99,8 +99,21 @@
               "CH05_side_seven": "done"
             }
           }
+        },
+        {
+          "id": "viewLeave",
+          "label": "先走吧，风大了。",
+          "next": "ch5-view-leave"
         }
       ]
+    },
+    {
+      "id": "ch5-view-leave",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小武收回望向云海的目光，转身走下木台。身后的云还在翻，夜市里的灯火和吆喝声一下又近了。",
+      "next": null
     },
     {
       "id": "ch5-child-hub",
@@ -210,27 +223,23 @@
         },
         {
           "id": "b9",
-          "label": "再问一句：小武那半条魂去哪儿了。",
+          "label": "再问一句：半条魂现在落在哪儿？",
           "next": "ch5-child-halfsoul-again",
           "when": {
             "flagEq": {
-              "CH05_unrest_cleared": false,
-              "CH05_saw_wan_tag": false,
-              "CH05_pact": true,
-              "CH05_refused_return": true
+              "CH05_unrest_cleared": true,
+              "CH05_child_last_words": true
             }
           }
         },
         {
           "id": "b5",
-          "label": "再问一句：小武那半条魂去哪儿了。",
+          "label": "小武那半条魂，到底去哪儿了？",
           "next": "ch5-child-halfsoul-again",
           "when": {
             "flagEq": {
-              "CH05_unrest_cleared": false,
-              "CH05_saw_wan_tag": true,
-              "CH05_pact": true,
-              "CH05_refused_return": true
+              "CH05_unrest_cleared": true,
+              "CH05_child_door_talked": true
             }
           }
         },
@@ -264,7 +273,7 @@
         {
           "id": "bye",
           "label": "行，先聊到这儿。",
-          "next": "ch5-bye-1"
+          "next": "ch5-bye-child"
         }
       ]
     },
@@ -319,7 +328,7 @@
         {
           "id": "bye",
           "label": "不换了，走。",
-          "next": "ch5-bye-1"
+          "next": "ch5-bye-letter"
         }
       ]
     },
@@ -344,7 +353,7 @@
         {
           "id": "go",
           "label": "这就去找，您甭急。",
-          "next": "ch5-bye-1"
+          "next": "ch5-bye-granny"
         }
       ]
     },
@@ -377,7 +386,7 @@
         {
           "id": "bye",
           "label": "先不逼他，回头再来。",
-          "next": "ch5-bye-1"
+          "next": "ch5-bye-greed"
         }
       ]
     },
@@ -387,6 +396,86 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "那人朝摊上瞅了一眼，又去招呼别的客人了。",
+      "next": null
+    },
+    {
+      "id": "ch5-bye-child",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "孩子朝你摆了摆小手，又蹲下身去捡地上散落的碎岁了。",
+      "next": null
+    },
+    {
+      "id": "ch5-bye-letter",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "信摊先生把旧信笺收回木匣，向你颔首致意。",
+      "next": null
+    },
+    {
+      "id": "ch5-bye-granny",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "婆婆攥着你的手紧了紧，浑浊的眼里泛起一点光，连声叮嘱你路上小心。",
+      "next": null
+    },
+    {
+      "id": "ch5-bye-greed",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他抱着岁瓶蹲在原地喘着粗气，没再拦你，只低声嘟囔着什么年份、什么年头。",
+      "next": null
+    },
+    {
+      "id": "ch5-bye-porter",
+      "scene": "ch5-nightroad",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "老邱摆了摆手，把肩上的扁担往腋下一夹，咧嘴笑了笑。",
+      "next": null
+    },
+    {
+      "id": "ch5-bye-wanderer",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "老蒲把竹篓往身边拢了拢，眯着眼笑呵呵地朝你摆了摆手。",
+      "next": null
+    },
+    {
+      "id": "ch5-bye-teaqin",
+      "scene": "ch5-nightroad",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "秦伯往炉上添了块炭，笑呵呵地冲你点头：有空再来喝口热的。",
+      "next": null
+    },
+    {
+      "id": "ch5-bye-teasan",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "三嫂利落地擦了擦桌面，笑着招呼你下回再来坐。",
+      "next": null
+    },
+    {
+      "id": "ch5-bye-lantern",
+      "scene": "ch5-market-a",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "阿篾低头继续削竹篾，指尖麻利地翻飞起来，抬眼笑着目送你离开。",
+      "next": null
+    },
+    {
+      "id": "ch5-bye-lampmender",
+      "scene": "ch5-market-b",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "鲁伯点点头，又拿起手头的旧灯架忙活起来，嘴里哼起一支老调子。",
       "next": null
     },
     {
@@ -411,6 +500,22 @@
       "kind": "say",
       "speaker": "xiaowu",
       "text": "真比刚才强多了。刚在剑上疼得我想喊，这会儿就剩闷闷的一下一下。",
+      "next": "fix2-ch5-homesick-1"
+    },
+    {
+      "id": "fix2-ch5-homesick-1",
+      "scene": "ch5-nightroad",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "他把手拢回袖口里，本想含混应一句没事就揭过去——方才疼得最狠那一下，脑子里闪过的不是别的，是家里饭桌边，他妈喊他回家吃饭的声音。",
+      "next": "fix2-ch5-homesick-2"
+    },
+    {
+      "id": "fix2-ch5-homesick-2",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "……没事。就是忽然想起我妈喊我回家吃饭了。隔得再远，这声儿我也得记牢。",
       "next": "ch5-road-open__h4"
     },
     {
@@ -814,7 +919,15 @@
       "scene": "ch5-nightroad",
       "kind": "say",
       "speaker": "lampMother",
-      "text": "说好了春天年例灯帖一交，人就放回来探亲。可您看这——今年灯帖收走了，说好的回执和新火引一直没发。屋里灯苗一天比一天青，矮得只剩豆儿大！",
+      "text": "说好了五十年一遭的大换灯帖一交，人就放回来探亲。可您看这——今年大换灯帖收走了，说好的回执和新火引一直没发。前儿有人捎话下来，说封关要核旧册，把他留在观里帮厨核账，暂缓探亲！屋里灯苗一天比一天青，矮得只剩豆儿大！",
+      "next": "fix2-ch5-danian-note"
+    },
+    {
+      "id": "fix2-ch5-danian-note",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "lampMother",
+      "text": "我们灯户把五十年一换叫大年，也叫大换灯帖；年年开春交的那回才叫年例。今年偏赶上大年封关，规矩全乱了。",
       "next": "ch5-lamp-mother-1__h8"
     },
     {
@@ -863,6 +976,14 @@
       "kind": "say",
       "speaker": "wanning",
       "text": "我姐。十天前走的，一点消息都没有。",
+      "next": "fix2-ch5-gensheng-promise"
+    },
+    {
+      "id": "fix2-ch5-gensheng-promise",
+      "scene": "ch5-nightroad",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "芸娘你别急，等我们上了天都观，我替你向核档的老执事打听打听根生——总得给你带个准信回来。",
       "next": "ch5-lamp-mother-1__h14"
     },
     {
@@ -878,7 +999,7 @@
       "scene": "ch5-nightroad",
       "kind": "say",
       "speaker": "wanning",
-      "text": "嫂子，你先回灯跟前去，灯离不开人。还有句我姐信里的话，我送你——往后要是有人让你替谁应个名、画个押，千万看清了再按，别替人认下啥。",
+      "text": "嫂子，你先回灯跟前去，灯离不开人。还有句我自个儿琢磨的话，我送你——往后要是有人让你替谁应个名、画个押，千万看清了再按，别替人认下啥。",
       "next": "ch5-lamp-mother-1__h16"
     },
     {
@@ -1120,6 +1241,22 @@
       "kind": "say",
       "speaker": "suiVendor",
       "text": "人没了，没过完的那些日子不就撂下了？风一吹全散了，手快的人捡一捧。",
+      "next": "fix2-ch5-sui-rule-1"
+    },
+    {
+      "id": "fix2-ch5-sui-rule-1",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiVendor",
+      "text": "活人也能剪岁——剪的是寿数，沾着那点日子的记性；人死了剩下的寿数也一样收。别信外头说什么活人身上剪不下来。",
+      "next": "fix2-ch5-sui-rule-2"
+    },
+    {
+      "id": "fix2-ch5-sui-rule-2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiVendor",
+      "text": "市牌上写「不收金银」，那是给上头看的面子规矩。说白了，明面上不收金银、不要命，收的是寿数；私底下收几个铜板让人读牌，谁查谁装瞎。",
       "next": "ch5-sui-main-1__h8"
     },
     {
@@ -1287,7 +1424,7 @@
       "scene": "ch5-market-a",
       "kind": "say",
       "speaker": "wanning",
-      "text": "跟您打听个事。今年灯帖不都在驿口交吗？咋改成直送峰顶了？",
+      "text": "跟您打听个事。往年灯帖交在驿口就成了，今年五十年大换偏要直送峰顶，还听说人去了就不好回来——您知道观里到底在核什么吗？",
       "next": "ch5-sui-lamp-q__h2"
     },
     {
@@ -1546,7 +1683,7 @@
       "scene": "ch5-market-a",
       "kind": "say",
       "speaker": "wanning",
-      "text": "不换我也睡不着。真有那么一天她啥都忘了，好歹还有点儿暖留在她那儿。",
+      "text": "换了就换了，我不后悔。真有那么一天她啥都忘了，好歹还有点儿暖留在她那儿。",
       "next": "ch5-view-menu"
     },
     {
@@ -1896,8 +2033,9 @@
       "scene": "ch5-market-a",
       "kind": "say",
       "speaker": "wanning",
-      "text": "你到底是人是鬼？",
-      "next": "ch5-child-who__h6"
+      "text": "连名字都不肯应了……你在这夜市里活着，到底算人还是算鬼？",
+      "next": "ch5-child-who__h6",
+      "aside": "晚宁蹲下身，跟他平视，声音放缓了些。"
     },
     {
       "id": "ch5-child-who__h6",
@@ -2152,7 +2290,7 @@
       "scene": "ch5-market-a",
       "kind": "say",
       "speaker": "suiChild",
-      "text": "不是！岁又不是人。人死了才掉岁，你别把岁当成人，傻不傻。",
+      "text": "不是！岁又不是人。人死掉剩下的叫落岁，活人身上也能剪——活人剪了疼，我可下不去手。",
       "next": "ch5-child-hub"
     },
     {
@@ -2387,8 +2525,11 @@
       "scene": "ch5-market-a",
       "kind": "say",
       "speaker": "suiChild",
-      "text": "还是不换的好。别人的东西填进去，迟早还得饿。",
-      "next": "ch5-child-halfsoul-again__h2"
+      "text": "那半条魂说到底还在山里押着，急也急不来。别人的岁填进去，当时暖和，迟早还得饿——还是不去碰别人的好。",
+      "next": "ch5-child-halfsoul-again__h2",
+      "set": {
+        "CH05_refused_return": true
+      }
     },
     {
       "id": "ch5-child-halfsoul-again__h2",
@@ -2403,12 +2544,27 @@
       "scene": "ch5-market-a",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "刚才那些小妖抢人的时候，你为啥还去救他？",
-      "next": "ch5-child-last__h2",
+      "text": "夜市要散了，你往后上哪儿去？",
+      "next": "fix2-ch5-child-last-where",
       "set": {
-        "CH05_child_last_words": true,
-        "CH05_market_closed": true
+        "CH05_child_last_words": true
       }
+    },
+    {
+      "id": "fix2-ch5-child-last-where",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiChild",
+      "text": "哪儿有掉岁，我就上哪儿去呗。等收市铜铃一响，我去灯街北墙根蹲着，总有漏下的一两粒。",
+      "next": "fix2-ch5-child-last-ask"
+    },
+    {
+      "id": "fix2-ch5-child-last-ask",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "那刚才小妖抢人的时候，你为啥还去救贪寿的？",
+      "next": "ch5-child-last__h2"
     },
     {
       "id": "ch5-child-last__h2",
@@ -2562,8 +2718,7 @@
       "text": "岁街深处一张摊子上，一块小木牌蒙着层白雾。牌面露着半个字——「晚」。晚宁站住不动了，伸手就要去碰。",
       "next": "ch5-wan-tag__h2",
       "set": {
-        "CH05_saw_wan_tag": true,
-        "CH05_met_child": true
+        "CH05_saw_wan_tag": true
       }
     },
     {
@@ -2571,7 +2726,7 @@
       "scene": "ch5-market-a",
       "kind": "narr",
       "speaker": "narr",
-      "text": "一只手比她更快，啪地把木牌翻过去扣在摊上。卖岁的孩子不知啥时候挤到了摊前。",
+      "text": "一只手比她更快，拽过袖口垫着手，把木牌拨得背了过去。卖岁的孩子不知啥时候挤到了摊前。",
       "next": "ch5-wan-tag__h3"
     },
     {
@@ -2643,7 +2798,7 @@
       "scene": "ch5-market-a",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "我们找一个人。她姓晚，叫晚姝。十天前上山送灯帖，一直没回来。你收着的这块牌，是在哪儿捡的？",
+      "text": "我们找一个人。她姓晚，叫晚姝。十天前上山送灯帖，一直没回来。摊上这块牌，原先是在哪儿收的？",
       "next": "ch5-wan-tag__h12"
     },
     {
@@ -2723,7 +2878,7 @@
       "scene": "ch5-market-a",
       "kind": "narr",
       "speaker": "narr",
-      "text": "摊子上空了，只剩一小摊散不掉的雾。晚宁在那儿站了一会儿，转身往灯街方向走。",
+      "text": "摊上那块木牌不知什么时候被人收走了，只剩一小摊散不掉的雾。晚宁在那儿站了一会儿，转身往灯街方向走。",
       "next": null
     },
     {
@@ -2927,7 +3082,7 @@
       "scene": "ch5-market-a",
       "kind": "say",
       "speaker": "suiChild",
-      "text": "跟你血脉连着呢，在你身上。别人偷不走。",
+      "text": "你姐那点岁已经跟着封进契里了。暖气先跟你血脉连着，在你这儿存住，往后贴近她，自会渡到她身上去。",
       "next": "ch5-pact-a__h7"
     },
     {
@@ -3071,6 +3226,14 @@
       "kind": "say",
       "speaker": "suiVendor",
       "text": "哎哟——！岁签！岁签活了！快来人呐，护住箱子！",
+      "next": "fix2-ch5-unrest-cause"
+    },
+    {
+      "id": "fix2-ch5-unrest-cause",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "suiHalfYearV",
+      "text": "谁把写名的帖角混进岁堆了？名字一动，满堆的岁全炸了！",
       "next": "ch5-unrest-start__h3"
     },
     {
@@ -3137,7 +3300,7 @@
       "scene": "ch5-market-a",
       "kind": "say",
       "speaker": "suiVendor",
-      "text": "我的“半年”呢？刚才明明摞在这儿的……哪个挨千刀的给我啃走三块！",
+      "text": "我的“半年”呢？刚才明明摞在这儿的……哪个挨千刀的把岁牌掀得七零八落，也不知叫风卷走了几块！",
       "next": "ch5-unrest-resolve__h3"
     },
     {
@@ -3331,7 +3494,7 @@
       "id": "ch5-half-soup__h2",
       "scene": "ch5-market-a",
       "kind": "say",
-      "speaker": "suiVendor",
+      "speaker": "soupVendor",
       "text": "喝了吧，收摊了卖不成。不要钱，白送的。",
       "next": "ch5-half-soup__h3"
     },
@@ -3347,7 +3510,7 @@
       "id": "ch5-half-soup__h4",
       "scene": "ch5-market-a",
       "kind": "say",
-      "speaker": "suiVendor",
+      "speaker": "soupVendor",
       "text": "怕有毒啊？喝完把碗搁车上就行。",
       "next": "ch5-half-soup__h5"
     },
@@ -3419,8 +3582,8 @@
       "id": "ch5-hot-soup-daily__h2",
       "scene": "ch5-market-a",
       "kind": "say",
-      "speaker": "suiVendor",
-      "text": "来一碗？便宜，不要你的岁——把你今天头一件想不起来的小事儿告诉我就行。",
+      "speaker": "soupVendor",
+      "text": "来一碗？便宜，不要你的岁——给我讲一件你今天刚遇上的琐碎小事，解解闷就行。",
       "next": "ch5-hot-soup-daily__h3"
     },
     {
@@ -3435,7 +3598,7 @@
       "id": "ch5-hot-soup-daily__h4",
       "scene": "ch5-market-a",
       "kind": "say",
-      "speaker": "suiVendor",
+      "speaker": "soupVendor",
       "text": "哎，明白人。那你还喝不？",
       "next": "ch5-hot-soup-daily__h5"
     },
@@ -3451,7 +3614,7 @@
       "id": "ch5-hot-soup-daily__h6",
       "scene": "ch5-market-a",
       "kind": "say",
-      "speaker": "suiVendor",
+      "speaker": "soupVendor",
       "text": "不喝拉倒，省得你们说汤里兑了迷魂汤。",
       "next": null
     },
@@ -3479,7 +3642,7 @@
       "scene": "ch5-market-a",
       "kind": "say",
       "speaker": "hotSoupBoss",
-      "text": "我给他舀了碗热汤，他一口不碰，就搁在鼻子底下闻，闻得汤都凉透了。后来不是闹岁签嘛，把他吓得抱起罐子就往无名巷那头跑。",
+      "text": "我给他舀了碗热汤，他一口不碰，就搁在鼻子底下闻，闻得汤都凉透了。后来听见街那头铜铃催得急，他慌慌张张抱起罐子就往灯街那头跑。",
       "next": "ch5-soup-clue__h4"
     },
     {
@@ -3495,7 +3658,7 @@
       "scene": "ch5-market-a",
       "kind": "say",
       "speaker": "hotSoupBoss",
-      "text": "桌底下有一截红绳头，还有碎纸，我没扫呢，你们要就自己看去。哎别碰我凳子腿！",
+      "text": "他跑到掌灯婆婆摊前撞了摊腿，封罐的红绳硬扯断了一截，掉在婆婆摊脚边的灰里！你们往那儿找找准在——哎别碰我凳子腿！",
       "next": null
     },
     {
@@ -3653,6 +3816,14 @@
       "kind": "say",
       "speaker": "wanning",
       "text": "到了天都峰地界了。",
+      "next": "fix2-ch5-letter-read"
+    },
+    {
+      "id": "fix2-ch5-letter-read",
+      "scene": "ch6-cloudroad",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "小武把姐姐那封信上的话，从头到尾原原本本讲给晚宁听，连信末那句「莫要替谁应名」也一字没落。他顿了顿，低声道：「这些话，早该说给你听。」晚宁抬眼看了他一下，指尖无意识攥紧衣袖，很久没有说话。",
       "next": "ch5-leave-epilogue__h14"
     },
     {
@@ -3676,7 +3847,7 @@
       "scene": "ch6-cloudroad",
       "kind": "say",
       "speaker": "wanning",
-      "text": "还有，别人要喊你名字、让你应一声、或者画个押，你先别应。姐姐信末尾那句话咋说的来着——“莫要替谁应名”。",
+      "text": "还有，别人要喊你名字、让你应一声、或者画个押，你先别应。姐姐信末尾那句“莫要替谁应名”，是写给咱们的，你我都记着。",
       "next": "ch5-leave-epilogue__h17"
     },
     {
@@ -3700,16 +3871,7 @@
       "scene": "ch6-cloudroad",
       "kind": "say",
       "speaker": "wanning",
-      "text": "那就走。上去看看他们葫芦里卖的什么药。",
-      "next": "ch5-leave-epilogue__h20"
-    },
-    {
-      "id": "ch5-leave-epilogue__h20",
-      "scene": "ch6-cloudroad",
-      "kind": "narr",
-      "speaker": "narr",
-      "text": "第五程 · 云海夜市 完",
-      "next": null
+      "text": "那就走。上去看看他们葫芦里卖的什么药。"
     },
     {
       "id": "ch5-tag-pile",
@@ -3826,7 +3988,7 @@
       "scene": "ch5-market-a",
       "kind": "narr",
       "speaker": "narr",
-      "text": "月洞门里侧砖缝里卡着一只陶罐盖，边儿磕掉了一小块。翻过来一看，盖里头用炭画着个歪脑袋小人，旁边一个老大的「七」字。",
+      "text": "月洞门里侧砖缝里卡着一小截沾着红绳的碎罐耳——是黑陶罐外壁磕下来的罐耳尖，断茬里缠的红绳还捻着红纸丝。",
       "next": "ch5-jar-lid__h2",
       "set": {
         "CH05_clue_lid": true
@@ -3837,7 +3999,7 @@
       "scene": "ch5-market-a",
       "kind": "say",
       "speaker": "wanning",
-      "text": "小孩子自己画的。这就是婆婆丢的那只罐子的盖儿！",
+      "text": "封罐用的就是这种掺红纸丝的绳……婆婆那只罐子磕掉了点罐耳，可罐子本体还在那人手里！",
       "next": "ch5-jar-lid__h3"
     },
     {
@@ -3845,7 +4007,7 @@
       "scene": "ch5-market-a",
       "kind": "narr",
       "speaker": "narr",
-      "text": "盖子旁边散着几片撕碎的岁签纸，上面断断续续写着字。",
+      "text": "碎罐耳旁边散着几片撕碎的岁签纸，上面断断续续写着字。",
       "next": "ch5-jar-lid__h4"
     },
     {
@@ -4121,9 +4283,9 @@
     {
       "id": "ch5-amb-lamp-empty__h2",
       "scene": "ch5-market-b",
-      "kind": "say",
-      "speaker": "paperVendor",
-      "text": "哎别碰那些！那是给人留的空灯。保不齐哪天谁回来，得有盏灯能点啊。",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "空灯壳底下压着一截旧灯芯，灯座擦得干干净净。留着灯壳的人家，大概还在等谁回来，好有盏灯能点。",
       "next": null
     },
     {
@@ -4298,7 +4460,7 @@
       "scene": "ch5-market-b",
       "kind": "say",
       "speaker": "lampGranny",
-      "text": "还没找着？唉，指望你们几个外乡人……我脚边那截断红绳看见了没？不是扎灯笼的绳！",
+      "text": "你们在外头跑了这一趟，婆婆我记挂着呢。我脚边这截断红绳，掺着红纸丝，跟外头扎灯笼的绳不一样——真捡着东西，拿来我摸摸！",
       "next": "ch5-granny-remind__h2"
     },
     {
@@ -4306,8 +4468,41 @@
       "scene": "ch5-market-b",
       "kind": "say",
       "speaker": "lampGranny",
-      "text": "再去食街问那帮卖汤的，那老东西馋热汤味儿。无名巷口破砖烂瓦也多，踢一脚看看罐盖是不是卡砖缝里了！",
-      "next": "ch5-granny-remind-menu"
+      "text": "还没凑齐也不要紧：食街卖汤的知道那老东西坐哪，婆婆摊脚边和无名巷口砖缝里也再替我瞅瞅。",
+      "next": "fix2-ch5-clue-fb-string"
+    },
+    {
+      "id": "fix2-ch5-clue-fb-string",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampGranny",
+      "text": "这截断红绳……断口毛毛糙糙，上头还沾着灯街灯笼油味儿！是它，是我封罐的那根绳——定是那老东西硬扯断的！",
+      "next": "fix2-ch5-clue-fb-soup",
+      "when": {
+        "flag": "CH05_clue_string"
+      }
+    },
+    {
+      "id": "fix2-ch5-clue-fb-soup",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampGranny",
+      "text": "汤摊老板也瞧见他了？要了热汤不喝，搁鼻子底下闻……那就是老糊涂！他馋的不是汤，是汤里那点热乎日子！",
+      "next": "fix2-ch5-clue-fb-lid",
+      "when": {
+        "flag": "CH05_clue_soup"
+      }
+    },
+    {
+      "id": "fix2-ch5-clue-fb-lid",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "lampGranny",
+      "text": "沾着红绳的碎罐耳？对，我这罐子外沿磕了个小缺口，红绳头顺着罐耳缠过——这碎片错不了，罐身就在他怀里！",
+      "next": "ch5-granny-remind-menu",
+      "when": {
+        "flag": "CH05_clue_lid"
+      }
     },
     {
       "id": "ch5-granny-lamp-tips",
@@ -4346,7 +4541,7 @@
       "scene": "ch5-market-b",
       "kind": "narr",
       "speaker": "narr",
-      "text": "小武把小陶罐递回婆婆手里。婆婆两只手死死抱住，先摸了摸封口红绳断没断，又把罐口凑到耳朵边上听了听。",
+      "text": "小武把小陶罐递回婆婆手里。婆婆两只手死死抱住，先摸了摸罐耳上那处新磕掉的缺口，又把罐口凑到耳朵边上听了听。",
       "next": "ch5-granny-done__h2",
       "set": {
         "CH05_side_seven": "done",
@@ -4577,7 +4772,18 @@
       "kind": "say",
       "speaker": "xiaowu",
       "text": "罐子跑丢了，你心里没数吗？那是灯街掌灯婆婆的“七岁”。",
-      "next": "ch5-greed-confront__h3"
+      "next": "fix2-ch5-confront-clue"
+    },
+    {
+      "id": "fix2-ch5-confront-clue",
+      "scene": "ch5-market-b",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "红绳、罐耳碎片都在我们手里攥着，桩桩件件都指着婆婆那只“七岁”——你还要说那是你公平买来的？",
+      "next": "ch5-greed-confront__h3",
+      "when": {
+        "flag": "CH05_clue_lid"
+      }
     },
     {
       "id": "ch5-greed-confront__h3",
@@ -4773,7 +4979,7 @@
       "scene": "ch5-market-b",
       "kind": "say",
       "speaker": "suiChild",
-      "text": "你看，这样不就吐出来了。",
+      "text": "你看，这不就好好儿还回来了。",
       "next": "ch5-greed-lamp-a__h15"
     },
     {
@@ -4945,7 +5151,7 @@
       "scene": "ch5-market-b",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "你真是……不记得我们这些天找你的事了？",
+      "text": "你真是……不记得我们方才找你的事了？",
       "next": "ch5-greed-calm-well__h4"
     },
     {
@@ -5076,7 +5282,7 @@
       "scene": "ch5-market-a",
       "kind": "say",
       "speaker": "pactScribe",
-      "text": "你们身上……是不是立了张“走脉”的契？怪了，账本上查不着你们这一笔。",
+      "text": "你们身上……是不是立了张赎岁的契？怪了，这笔不走阳寿账，账本上查不着你们这一笔。",
       "next": "ch5-scribe-pact-tail__h3"
     },
     {
@@ -5092,7 +5298,7 @@
       "scene": "ch5-market-a",
       "kind": "say",
       "speaker": "pactScribe",
-      "text": "得，那就是进心的。进心的账最麻烦，没法改也没法赖。祝你们遇上个讲信用的立契人，别碰上赖账的。",
+      "text": "得，那就是进心的。进心的账最麻烦，没法改也没法赖。立契那小子嘴上说没准，往后灵不灵，就得看你们的造化了。",
       "next": null
     },
     {
@@ -5136,6 +5342,23 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "她一边叨叨一边麻利地烫碗倒茶。",
+      "next": "fix2-ch5-grain-price-1"
+    },
+    {
+      "id": "fix2-ch5-grain-price-1",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "我们那儿秋里谷子一多，糙米贱得狠，两块半一斗可不便宜——买米都嫌贵，谁舍得拿寿数去换？",
+      "next": "fix2-ch5-grain-price-2",
+      "aside": "小武接过茶碗，顺口跟她算了笔账。"
+    },
+    {
+      "id": "fix2-ch5-grain-price-2",
+      "scene": "ch5-market-a",
+      "kind": "say",
+      "speaker": "teaGrannyA",
+      "text": "哎哟，外头米贱成这样？那敢情好，省得当牛做马还吃不饱饭！小兄弟懂行情，嫂子领你这份情！",
       "next": "ch5-tea-granny-a-1__h5"
     },
     {
@@ -5895,12 +6118,12 @@
       "scene": "ch5-nightroad",
       "kind": "say",
       "speaker": "roadPorter",
-      "text": "路记下了吧？……哎，等等，我这儿还有包好东西给你。",
+      "text": "路记下了吧？走山路别光赶路，渴了饿了就停下来歇口气。",
       "next": null,
       "choices": [
         {
           "id": "take",
-          "label": "收下（老邱的砺锋砂：永久最大攻击+2）",
+          "label": "收下老邱递来的这包药砂。",
           "next": "ch5-gift-porter-take",
           "when": {
             "flagEq": {
@@ -5921,7 +6144,7 @@
         {
           "id": "byeNew",
           "label": "还是不用啦，你自己留着吧。",
-          "next": "ch5-bye-1",
+          "next": "ch5-bye-porter",
           "when": {
             "flagEq": {
               "CH05_gift_porter": false
@@ -5931,7 +6154,7 @@
         {
           "id": "byeOld",
           "label": "好，先聊到这儿，谢啦。",
-          "next": "ch5-bye-1",
+          "next": "ch5-bye-porter",
           "when": {
             "flagEq": {
               "CH05_gift_porter": true
@@ -5950,7 +6173,8 @@
       "scene": "ch5-nightroad",
       "kind": "say",
       "speaker": "roadPorter",
-      "text": "走上山道的谁没个磕磕碰碰！这两包药砂不值几个钱，固本壮力的好东西。", "aside": "他放下扁担，从腰间布囊里摸出个小纸包，倒出一点暗红的细砂托在掌心",
+      "text": "走上山道的谁没个磕磕碰碰！这一包砂子不值几个钱，固本壮力的好东西。",
+      "aside": "他放下扁担，从腰间布囊里摸出个小纸包，倒出一点暗红的细砂托在掌心",
       "next": "ch5-gift-porter-take__g2",
       "when": {
         "flagNot": "CH05_gift_porter"
@@ -5991,12 +6215,12 @@
       "scene": "ch5-market-a",
       "kind": "say",
       "speaker": "suiWanderer",
-      "text": "……哎，你别走呀。我这儿还有个硌牙的破烂给你！",
+      "text": "……哎，坐下歇会儿再走呀，陪俺晒晒月亮。",
       "next": null,
       "choices": [
         {
           "id": "take",
-          "label": "收下老蒲递来的那包黑沙子（砺锋砂）",
+          "label": "收下老蒲递来的那包黑沙面子。",
           "next": "ch5-gift-wanderer-take",
           "when": {
             "flagEq": {
@@ -6006,7 +6230,7 @@
         },
         {
           "id": "got",
-          "label": "老蒲，你送的那包药砂我们收下了！",
+          "label": "老蒲，那包黑沙面子我们收好了。",
           "next": "ch5-gift-wanderer-thanks",
           "when": {
             "flagEq": {
@@ -6017,7 +6241,7 @@
         {
           "id": "byeNew",
           "label": "还是不用啦，你自己留着吧。",
-          "next": "ch5-bye-1",
+          "next": "ch5-bye-wanderer",
           "when": {
             "flagEq": {
               "CH05_gift_wanderer": false
@@ -6027,7 +6251,7 @@
         {
           "id": "byeOld",
           "label": "好，先聊到这儿，谢啦。",
-          "next": "ch5-bye-1",
+          "next": "ch5-bye-wanderer",
           "when": {
             "flagEq": {
               "CH05_gift_wanderer": true
@@ -6046,7 +6270,8 @@
       "scene": "ch5-market-a",
       "kind": "say",
       "speaker": "suiWanderer",
-      "text": "给。这药治不了我的腿，就剩这一粒没舍得吃，听说止血还成。", "aside": "他在破衣兜里摸了半天，掏出用干净纸包着的一粒回血丹，纸都被焐热了",
+      "text": "给。这包黑沙面子是前头药摊抵账抵给我的，俺眼神不济使不惯，你拿去用。",
+      "aside": "他在破衣兜里摸了半天，掏出一个用干净纸包好的小包，纸角都被焐软了",
       "next": "ch5-gift-wanderer-take__g2",
       "when": {
         "flagNot": "CH05_gift_wanderer"
@@ -6063,7 +6288,7 @@
       "scene": "ch5-market-a",
       "kind": "say",
       "speaker": "suiWanderer",
-      "text": "那包“黑沙子”你没扔沟里吧？没扔就好，反正俺咬不动。嘿嘿，给了人用出去才不算糟蹋。",
+      "text": "那包黑沙面子你没扔沟里吧？没扔就好。俺使不惯的东西，给你用正合适。",
       "next": "ch5-gift-wanderer-menu"
     },
     {
@@ -6095,12 +6320,12 @@
       "scene": "ch5-market-a",
       "kind": "say",
       "speaker": "teaGrannyA",
-      "text": "话都说到这份上了，嫂子送你两瓶压箱底的好茶露！",
+      "text": "话都说到这份上了，跟嫂子还客气啥，坐下喝碗热茶。",
       "next": null,
       "choices": [
         {
           "id": "take",
-          "label": "收下（三嫂秘制的凝神露 ×2）",
+          "label": "收下三嫂这份心意。",
           "next": "ch5-gift-tea-a-take",
           "when": {
             "flagEq": {
@@ -6110,7 +6335,7 @@
         },
         {
           "id": "got",
-          "label": "嫂子给的凝神露早喝完啦，提神真管用！",
+          "label": "嫂子给的凝神露我们收好了，提神真管用！",
           "next": "ch5-gift-tea-a-thanks",
           "when": {
             "flagEq": {
@@ -6121,7 +6346,7 @@
         {
           "id": "byeNew",
           "label": "还是不用啦，你自己留着吧。",
-          "next": "ch5-bye-1",
+          "next": "ch5-bye-teasan",
           "when": {
             "flagEq": {
               "CH05_gift_tea_a": false
@@ -6131,7 +6356,7 @@
         {
           "id": "byeOld",
           "label": "好，先聊到这儿，谢啦。",
-          "next": "ch5-bye-1",
+          "next": "ch5-bye-teasan",
           "when": {
             "flagEq": {
               "CH05_gift_tea_a": true
@@ -6150,7 +6375,8 @@
       "scene": "ch5-market-a",
       "kind": "say",
       "speaker": "teaGrannyA",
-      "text": "两瓶凝神露，都是实打实回法力的好药！不值什么钱，我熬汤顺道做的！", "aside": "她从柜台底下摸出两个粗瓷小瓶，用红布兜着推过来",
+      "text": "两瓶凝神露，都是实打实提气解乏的好东西！不值什么钱，我熬汤顺道做的！",
+      "aside": "她从柜台底下摸出两个粗瓷小瓶，用红布兜着推过来",
       "next": "ch5-gift-tea-a-take__g2",
       "when": {
         "flagNot": "CH05_gift_tea_a"
@@ -6167,7 +6393,7 @@
       "scene": "ch5-market-a",
       "kind": "say",
       "speaker": "teaGrannyA",
-      "text": "凝神露喝着够劲儿吧？两口就能把神提起来。喜欢喝路过再进来坐坐，嫂子这儿管够。",
+      "text": "凝神露喝着可还顺口？两口就能把神提起来。喜欢喝路过再进来坐坐，陪嫂子说说话。",
       "next": "ch5-gift-tea-a-menu"
     },
     {
@@ -6191,12 +6417,12 @@
       "scene": "ch5-market-a",
       "kind": "say",
       "speaker": "lanternWeaver",
-      "text": "你们进了深山要跟人动手吧？我这两包壮胆的东西给你。",
+      "text": "你们进了深山要跟人动手吧？凡事别硬撑，招呼好了自己再往前走。",
       "next": null,
       "choices": [
         {
           "id": "take",
-          "label": "收下（阿篾配的烈骨散、厚土膏各 1）",
+          "label": "收下阿篾姐这份心意。",
           "next": "ch5-gift-lantern-take",
           "when": {
             "flagEq": {
@@ -6206,7 +6432,7 @@
         },
         {
           "id": "got",
-          "label": "那两包加攻加防的散膏收着呢，谢谢阿篾姐！",
+          "label": "阿篾姐给的药散膏收好了，谢谢阿篾姐！",
           "next": "ch5-gift-lantern-thanks",
           "when": {
             "flagEq": {
@@ -6217,7 +6443,7 @@
         {
           "id": "byeNew",
           "label": "还是不用啦，你自己留着吧。",
-          "next": "ch5-bye-1",
+          "next": "ch5-bye-lantern",
           "when": {
             "flagEq": {
               "CH05_gift_lantern_weaver": false
@@ -6227,7 +6453,7 @@
         {
           "id": "byeOld",
           "label": "好，先聊到这儿，谢啦。",
-          "next": "ch5-bye-1",
+          "next": "ch5-bye-lantern",
           "when": {
             "flagEq": {
               "CH05_gift_lantern_weaver": true
@@ -6246,7 +6472,8 @@
       "scene": "ch5-market-a",
       "kind": "say",
       "speaker": "lanternWeaver",
-      "text": "这是我们扎灯人自个儿配的壮骨散和厚土膏。熏松针炒料调的，进山前跟人动手时最派得上用场！", "aside": "她从围裙兜里掏出个小牛皮纸包，用麻线扎了个十字结递过来",
+      "text": "这是我们扎灯人自个儿配的烈骨散和厚土膏。熏松针炒料调的，进山前跟人动手时最派得上用场！",
+      "aside": "她从围裙兜里掏出个小牛皮纸包，用麻线扎了个十字结递过来",
       "next": "ch5-gift-lantern-take__g2",
       "when": {
         "flagNot": "CH05_gift_lantern_weaver"
@@ -6296,12 +6523,12 @@
       "scene": "ch5-market-b",
       "kind": "say",
       "speaker": "lampMender",
-      "text": "老段那档子事啊，说到底也是个苦字。你们是要往上走的人吧？来，这个拿上。",
+      "text": "老段那档子事啊，说到底也是个苦字。你们是要往上走的人，路上多保重。",
       "next": null,
       "choices": [
         {
           "id": "take",
-          "label": "收下（鲁伯压箱底的还魂丹 ×1）",
+          "label": "收下鲁伯这份心意。",
           "next": "ch5-gift-lamp-take",
           "when": {
             "flagEq": {
@@ -6322,7 +6549,7 @@
         {
           "id": "byeNew",
           "label": "还是不用啦，你自己留着吧。",
-          "next": "ch5-bye-1",
+          "next": "ch5-bye-lampmender",
           "when": {
             "flagEq": {
               "CH05_gift_lamp_mender": false
@@ -6332,7 +6559,7 @@
         {
           "id": "byeOld",
           "label": "好，先聊到这儿，谢啦。",
-          "next": "ch5-bye-1",
+          "next": "ch5-bye-lampmender",
           "when": {
             "flagEq": {
               "CH05_gift_lamp_mender": true
@@ -6351,7 +6578,8 @@
       "scene": "ch5-market-b",
       "kind": "say",
       "speaker": "lampMender",
-      "text": "拿着。这是老火匠传到我手里，就剩这一粒还魂丹了。", "aside": "他从贴身内袋摸出个小锦盒，一层层揭开红布，里面是一粒紫润的丹丸",
+      "text": "拿着。这是老火匠传到我手里，就剩这一粒还魂丹了。",
+      "aside": "他从贴身内袋摸出个小锦盒，一层层揭开红布，里面是一粒紫润的丹丸",
       "next": "ch5-gift-lamp-take__g2",
       "when": {
         "flagNot": "CH05_gift_lamp_mender"
@@ -6392,12 +6620,12 @@
       "scene": "ch5-nightroad",
       "kind": "say",
       "speaker": "nightTeaKeeper",
-      "text": "炉边再暖暖。对了，我还有个固本的小方子给你带一份。",
+      "text": "炉边再暖暖。坐得住就多说两句，外头风大，别急。",
       "next": null,
       "choices": [
         {
           "id": "take",
-          "label": "收下（秦伯的固元散：永久最大防御+1）",
+          "label": "收下秦伯这份心意。",
           "next": "ch5-gift-tea-take",
           "when": {
             "flagEq": {
@@ -6407,7 +6635,7 @@
         },
         {
           "id": "got",
-          "label": "固元散我们收好了，谢谢老丈。",
+          "label": "固元散我们收好了，谢谢秦伯。",
           "next": "ch5-gift-tea-thanks",
           "when": {
             "flagEq": {
@@ -6418,7 +6646,7 @@
         {
           "id": "byeNew",
           "label": "还是不用啦，你自己留着吧。",
-          "next": "ch5-bye-1",
+          "next": "ch5-bye-teaqin",
           "when": {
             "flagEq": {
               "CH05_gift_tea_keeper": false
@@ -6428,7 +6656,7 @@
         {
           "id": "byeOld",
           "label": "好，先聊到这儿，谢啦。",
-          "next": "ch5-bye-1",
+          "next": "ch5-bye-teaqin",
           "when": {
             "flagEq": {
               "CH05_gift_tea_keeper": true
@@ -6447,7 +6675,8 @@
       "scene": "ch5-nightroad",
       "kind": "say",
       "speaker": "nightTeaKeeper",
-      "text": "拿着。这是我早年跟山脚一个老药农讨的方子配的，叫固元散，固本培元的实在东西。", "aside": "老头从怀里摸出个拿红纸绳扎好的小纸包，塞进小武手里",
+      "text": "拿着。这是我早年跟山脚一个老药农讨的方子配的，叫固元散，固本培元的实在东西。",
+      "aside": "老头从怀里摸出个拿红纸绳扎好的小纸包，塞进小武手里",
       "next": "ch5-gift-tea-take__g2",
       "when": {
         "flagNot": "CH05_gift_tea_keeper"
@@ -6576,7 +6805,7 @@
       "scene": "ch5-market-a",
       "kind": "narr",
       "speaker": "narr",
-      "text": "小武接过来打开一角——纸包里哪里是沙子，分明是一小撮细密的黑亮药砂：砺锋砂！那摊主把好东西夹在药包里充数，他自己不识货，当沙子送了人。",
+      "text": "小武接过来打开一角——纸包里是细密乌亮的药砂，正是上好的「砺锋砂」。前头药摊拿它当磨刀的粗砂抵给老头，老蒲只当是什么草药面子。",
       "next": "ch5-gift-wanderer-take__g3",
       "when": {
         "flagNot": "CH05_gift_wanderer"
@@ -6587,7 +6816,7 @@
       "scene": "ch5-market-a",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "老蒲，这可不是沙子，这是能涨力气的宝贝药砂。还是你留着……",
+      "text": "老蒲，这可不是寻常的沙子，是上好的砺锋砂，金贵着呢。还是你留着……",
       "next": "ch5-gift-wanderer-take__g4",
       "when": {
         "flagNot": "CH05_gift_wanderer"
@@ -6598,7 +6827,8 @@
       "scene": "ch5-market-a",
       "kind": "say",
       "speaker": "suiWanderer",
-      "text": "俺不听俺不听！俺送出去的东西从来不往回拿！俺咬不动，你要嫌，那就丢沟里！", "aside": "他把两只耳朵一捂，脑袋摇得像拨浪鼓",
+      "text": "俺粗手笨脚使不来这细玩意儿！给你正合适——俺送出去的东西，可不兴往回拿。",
+      "aside": "他把两只手背到身后，脑袋摇得像拨浪鼓",
       "next": "ch5-gift-wanderer-take__g5",
       "when": {
         "flagNot": "CH05_gift_wanderer"
@@ -6642,7 +6872,7 @@
       "scene": "ch5-market-a",
       "kind": "say",
       "speaker": "teaGrannyA",
-      "text": "那能一样吗！外头清心露一瓶才回三十五点的法力，嫂子这一瓶凝神露足足回九十！你们熬夜跑腿费神，喝这个最提神！",
+      "text": "那能一样吗！寻常清心露只顶半盏浓茶，嫂子这瓶能顶你连喝三碗还解乏！你们熬夜跑腿费神，喝这个最提神！",
       "next": "ch5-gift-tea-a-take__g4",
       "when": {
         "flagNot": "CH05_gift_tea_a"
@@ -6686,7 +6916,7 @@
       "scene": "ch5-market-a",
       "kind": "say",
       "speaker": "lanternWeaver",
-      "text": "开打之前先用上！短短几十息工夫里，「烈骨散」能让你攻击力涨 15%，出手更狠；「厚土膏」让你皮肉像糊了层厚泥，防御多扛 20%！不过是短效药，药效一过就歇，留着应急最划算！",
+      "text": "开打之前先用上！短短几十息工夫里，服了「烈骨散」，刀沉三分力气足，出手更狠；抹上「厚土膏」，皮肉像糊了层厚泥，挨一下少褪层皮！不过是短效药，药效一过就歇，留着应急最划算！",
       "next": "ch5-gift-lantern-take__g5",
       "when": {
         "flagNot": "CH05_gift_lantern_weaver"
@@ -6708,7 +6938,7 @@
       "scene": "ch5-market-a",
       "kind": "say",
       "speaker": "lanternWeaver",
-      "text": "扎灯熏烟顺手配的，拿好了，打架前别忘了喝！",
+      "text": "扎灯熏烟顺手配的，拿好了，打架前该服的服、该抹的抹，别忘了用！",
       "next": null,
       "when": {
         "flagNot": "CH05_gift_lantern_weaver"
@@ -6730,7 +6960,7 @@
       "scene": "ch5-market-b",
       "kind": "say",
       "speaker": "lampMender",
-      "text": "再贵也是拿来救命的！真到了命悬一线、一口气快接不上的时候灌下去，能把人从鬼门关门口拽回来半步！服下能回四百多点气血，是救命的药，可不是起死回生的仙丹。",
+      "text": "再贵也是拿来救命的！真到了命悬一线、一口气快接不上的时候灌下去，能把人从鬼门关门口拽回来半步！这是救命的猛药，可不是起死回生的仙丹。",
       "next": "ch5-gift-lamp-take__g4",
       "when": {
         "flagNot": "CH05_gift_lamp_mender"

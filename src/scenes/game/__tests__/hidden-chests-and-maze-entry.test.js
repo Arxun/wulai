@@ -59,11 +59,12 @@ describe('后期各章隐秘角落木宝箱（14 个，离主路隐蔽、真能�
     ss.resetStory();
   });
 
-  it('数量与章节分布：14 个宝箱覆盖第 5~9 章，id/flag 一一对应且奖励绝不含铜钱、永久药总量远低于 cap', () => {
+  it('数量与章节分布：14 个宝箱覆盖第 5~9 章，id/flag 一一对应且奖励绝不含铜钱、每种永久药投放不超 cap', async () => {
     expect(HIDDEN_CHESTS).toHaveLength(14);
     const ids = new Set();
     const chapters = new Set();
     let permCount = 0;
+    const permByKind = {};
     for (const c of HIDDEN_CHESTS) {
       expect(c.flag).toBe(c.id);
       expect(HIDDEN_CHEST_BY_ID[c.id]).toBe(c);
@@ -74,10 +75,16 @@ describe('后期各章隐秘角落木宝箱（14 个，离主路隐蔽、真能�
       const s = JSON.stringify(c.loot);
       expect(s).not.toContain('coin');
       expect(s).not.toContain('铜钱');
-      if (c.loot.perm) permCount += 1;
+      if (c.loot.perm) { permCount += 1; permByKind[c.loot.perm] = (permByKind[c.loot.perm] || 0) + 1; }
     }
     expect([...chapters].sort()).toEqual(['ch5', 'ch6', 'ch7', 'ch8', 'ch9']);
-    expect(permCount).toBeLessThanOrEqual(4); // 每种永久药 cap 8，全图合计最多 4 件且不同种，绝不浪费
+    // 投放契约：每种永久药在隐藏木箱中的投放不超过其自身 cap；攻/防药按拍板在 6~9 章加塞
+    const { PERMANENT_ITEMS } = await import('../stores/combatStore');
+    for (const [pid, n] of Object.entries(permByKind)) {
+      expect(PERMANENT_ITEMS[pid]).toBeTruthy();
+      expect(n).toBeLessThanOrEqual(PERMANENT_ITEMS[pid].cap);
+    }
+    expect(permCount).toBeGreaterThanOrEqual(4);
   });
 
   it('物理与位置验证：箱体不压碰撞、玩家在 1.15m 内可站稳开箱、离门牌/落点远、严格偏离主路', async () => {

@@ -6,6 +6,7 @@ import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { moveProgress } from '../../../lib/animation/combatMoves';
 import { normalizeModel } from '../../../lib/three/normalizeModel';
 import { publicUrl } from '../../../lib/publicUrl';
+import { HERO_RIG_MODEL } from '../../../config/assets';
 import { makeWeaponMesh } from '../equipment/weaponModels';
 import { ZangmenRigAuraFX } from '../equipment/ZangmenSwordFX';
 import { runWhenIdle } from '../lib/runWhenIdle';
@@ -14,9 +15,11 @@ import { vehicle } from '../vehicles/runtime';
 import { makeWeaponPreviewFx } from '../../lowpoly/weaponPreviewFx';
 import { attackClipPhase, gaitCycleMeters, playbackFor, weaponFxPhase } from './rigPlayback';
 
-const MODEL = publicUrl('/models/hero/xiaowu-rig.glb?v=run-shoulder-1');
+// 默认走 Meshopt 位级无损压缩版；?heroGlb=orig 可随时切回未压缩原模型做对比
+const MODEL = HERO_RIG_MODEL;
 // 离线另存的画质/减面候选副本（原 GLB 未动）：默认仍用 MODEL，仅 URL 带 ?heroGlb=opt1024 或 ?heroGlb=lod60 时切对比
 const HERO_MODEL_CANDIDATES = {
+  orig: publicUrl('/models/hero/xiaowu-rig.glb?v=run-shoulder-1'),
   opt1024: publicUrl('/models/hero/xiaowu-rig.opt1024.glb'),
   lod60: publicUrl('/models/hero/xiaowu-rig.lod60.glb'),
 };
@@ -42,7 +45,7 @@ function chainVisible(obj) {
 
 export default function RiggedXiaowu({ ghost = false }) {
   const modelUrl = useMemo(resolveHeroModelUrl, []);
-  const gltf = useGLTF(modelUrl, false);
+  const gltf = useGLTF(modelUrl, false, true); // 第 3 参显式启用本地内嵌 WASM 的 MeshoptDecoder（无外部 CDN 请求）
   const getThree = useThree((state) => state.get);
   const lightKey = useId();
   const outer = useRef();
@@ -71,11 +74,14 @@ export default function RiggedXiaowu({ ghost = false }) {
       if (ghostMat) obj.material = ghostMat;
     });
     const mixer = new AnimationMixer(root);
-    const actions = Object.fromEntries(gltf.animations.map((clip) => [clip.name, mixer.clipAction(clip)]));
+    // 动作按需懒绑定：Three 的 mixer.clipAction 内部按 clip.uuid + root.uuid 缓存同一实例，
+    // 首次用到哪个招才绑定哪个招的轨道，避免挂载瞬间同步绑定全部 26 个动作的几千条 PropertyBinding。
+    const clipsByName = Object.fromEntries(gltf.animations.map((clip) => [clip.name, clip]));
+    const getAction = (name) => mixer.clipAction(clipsByName[name] || clipsByName.Idle);
     return {
       root,
       mixer,
-      actions,
+      getAction,
       motion: root.getObjectByName('Motion'),
       carry: root.getObjectByName('RightWeaponAnchor'),
       sword: root.getObjectByName('WeaponEdge'),
@@ -150,7 +156,7 @@ export default function RiggedXiaowu({ ghost = false }) {
   }
 
   function play(name, mode) {
-    const next = actor.actions[name] || actor.actions.Idle;
+    const next = actor.getAction(name);
     const state = playState.current;
     if (state.action === next) return next;
     const previous = state.action;

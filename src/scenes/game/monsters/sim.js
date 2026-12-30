@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mulberry32 } from '../../../lib/math/random';
 import { craterHit, hitTest, moveOf, MOVES } from '../../../lib/animation/combatMoves';
+import { applyPostureOnHit, postureDamageMult, tickPostureOnMonster, POSTURE_SPEC } from './postureRules';
 import {
   bang,
   combat,
@@ -14,9 +15,11 @@ import {
   rollDamage,
   rollPlayerHit,
   rollDrops,
+  accessoryLifestealHeal,
   spawnFloat,
   takeHit,
   world,
+  rollMonsterOnHitStatus,
 } from '../stores/combatStore';
 import { mapHalf, pickMonsterSpot, terrainHeight } from '../maps/ground';
 import { getMapId } from '../maps/registry';
@@ -46,6 +49,8 @@ function strikePlayer(m, spec, dist, tx, tz, resetCd = true) {
     const resist = liveStats().slowResist || 0;
     combat.slow = Math.max(combat.slow, 3.2 * (1 - resist));
   }
+  // 特定怪物攻击附带的冰封/中毒特效（spec.onHitStatus 纯数据声明；后撤步无敌帧已在函数开头提前 return 不挂）
+  rollMonsterOnHitStatus(spec);
   if (!world.lock) bang({ knockX: nx * 6.4, knockZ: nz * 6.4 });
   // 交手的另一方也轻微顿一下：怪砍中霸体玩家自己吃 22ms 反震顿帧，砍实则双方同顿 32ms；外部 AI 驱动的 Boss 不改其节奏
   if (!isScriptedDrive(m)) m.hitstop = Math.max(m.hitstop || 0, playerArmored ? HITSTOP.guard : HITSTOP.hit);
@@ -203,6 +208,11 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame, frozen = false 
       m.hurt = 0;
       m.hitLock = 0;
       m.burnLock = 0;
+      m.posture = 0;
+      m.postureBrokenT = 0;
+      m.postureBroken = false;
+      m.postureIdleT = 0;
+      m.qiBreakStun = 0;
       m.barPrev = null;
       m.barLag = null;
       m.barFlash = 0;
@@ -228,6 +238,8 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame, frozen = false 
   m.cd = Math.max(0, m.cd - dt);
   m.hurt = Math.max(0, m.hurt - dt * 2.4);
   m.stun = Math.max(0, (m.stun || 0) - dt);
+  tickPostureOnMonster(m, dt, false);
+  m.qiBreakStun = Math.max(0, (m.qiBreakStun || 0) - dt);
 
   const playerTarget = !vehicle.inCar;
 
@@ -244,6 +256,8 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame, frozen = false 
         dmg = Math.max(1, Math.round(dmg * 0.22));
         crit = false;
       }
+      // 架势破防期间承伤 +30%（对所有近战招式统一生效）
+      dmg = Math.max(1, Math.round(dmg * postureDamageMult(m)));
       let zangmenActiveSwing = false;
       if (combat.weapon === 'zangmen') {
         // 终极魔剑「血狱·葬门」被动「血煞狂潮」：连击叠层增伤（4 秒断档清零，横扫同一刀只叠 1 层）
@@ -257,6 +271,8 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame, frozen = false 
         m.hurt = 0.18;
       } else {
       m.hp -= dmg;
+      const lsHeal = accessoryLifestealHeal(dmg, combat.hp, me.maxHp, me.lifesteal);
+      if (lsHeal > 0) combat.hp = Math.min(me.maxHp, combat.hp + lsHeal);
       if (zangmenActiveSwing) {
         const zr = zangmenPassive.settleHit({
           target: m,
@@ -289,6 +305,17 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame, frozen = false 
         }
       }
       const killed = m.hp <= 0;
+      if (!killed) {
+        const pr = applyPostureOnHit(m, spec, mv.id);
+        if (pr.brokenJustNow) {
+          // 架势崩解：清格挡、断前摇、延后反击，头顶飘金色「破防！」大字（零音效）
+          m.guarded = false;
+          m.swing = 0;
+          m.swingHit = true;
+          m.cd = Math.max(m.cd || 0, POSTURE_SPEC.duration + 0.4);
+          spawnFloat(m.x, m.y + 2.05 * (spec.scale || 1), m.z, '破防！', '#ffd24a', 1.25, { style: 'crit', label: '', crit: true });
+        }
+      }
       m.hurt = crit ? 0.58 : world.move === 'whirl' ? 0.34 : mv.mult >= 1.5 ? 0.5 : 0.36;
       m.stun = mv.mult >= 1.5 ? 0.12 : 0.07;
       m.hitLock = mv.hitLock;
@@ -373,8 +400,9 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame, frozen = false 
   if (!frozen) m.moving = false;
   let tx = 0;
   let tz = 0;
-  if (frozen) {
-    // 顿帧中：不重新决策移动/游荡目标，保持当前位置与动作
+  const controlLocked = (m.postureBrokenT || 0) > 0 || (m.qiBreakStun || 0) > 0;
+  if (frozen || controlLocked) {
+    // 顿帧或架势破防/震气硬直中：不决策移动与出手
   } else if (m.hold) {
     tx = 0;
     tz = 0;
@@ -422,7 +450,7 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame, frozen = false 
     }
   }
   const len = Math.hypot(tx, tz);
-  if (!frozen) m.moving = Boolean(!m.stun && len > 0.15 && dist > spec.range * 0.85);
+  if (!frozen) m.moving = Boolean(!m.stun && !controlLocked && len > 0.15 && dist > spec.range * 0.85);
   // 顿帧(frozen)时保持当前位置不移动：原先 frozen 下 tx/tz=0 而 m.moving 残留 true，(0/0)*0=NaN 会把活怪坐标变成 NaN 直接蒸发
   if (!frozen && m.moving && Number.isFinite(len) && len > 0.15) {
     const step = spec.speed * dt;
@@ -431,7 +459,7 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame, frozen = false 
     m.yaw = Math.atan2(tx, tz);
   }
   // 停下出手时也要面向玩家，不然攻击动作看着像打空气（顿帧冻结时朝向一并锁住）。
-  if (!frozen && !m.hold && playerTarget && !combat.dead && dist < spec.aggro && dist > 0.05) {
+  if (!frozen && !controlLocked && !m.hold && playerTarget && !combat.dead && dist < spec.aggro && dist > 0.05) {
     m.yaw = Math.atan2(px - m.x, pz - m.z);
   }
   // 兜底自愈：若旧会话/外部驱动遗留了非有限坐标(NaN)，拉回驻守点 homeX/homeZ 恢复可见，避免永远隐形不刷新
@@ -451,10 +479,13 @@ export function tickMonster(m, refs, { dt, dtRaw, camera, frame, frozen = false 
     m._gx = m.x; m._gz = m.z; m._gm = mId;
   }
 
+  const pbNow = m.postureBrokenT || 0;
+  const kneelK = pbNow > 0 ? Math.max(0, Math.min(1, (POSTURE_SPEC.duration - pbNow) / 0.18, pbNow / 0.3)) : 0;
   if (group) {
-    group.position.set(m.x, m.y, m.z);
+    group.position.set(m.x, m.y - 0.38 * kneelK, m.z);
     _look.setFromAxisAngle(_axis, m.yaw);
     group.quaternion.slerp(_look, 1 - Math.exp(-8 * dt));
+    if (kneelK > 0) group.rotateX(0.55 * kneelK);
   }
   if (body) {
     const punch = 1 + m.hurt * 1.15;

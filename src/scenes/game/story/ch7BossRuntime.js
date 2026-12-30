@@ -1,3 +1,4 @@
+import { POSTURE_SPEC } from '../monsters/postureRules';
 import { combat, world, takeHit, liveStats, rollDamage, gainXp } from '../stores/combatStore';
 import { canGroundAoeDodge, isPlayerInvulnerable } from '../stores/dodgeStore';
 import { getMonsterPack, bumpMonsterPack, makeMonsterState } from '../monsters/pack';
@@ -69,6 +70,7 @@ export const hanshu = {
   shockRings: [], // { x, z, t, dur, maxR }
   fallbackTimer: 0, // victory 下兜底计时（无对话时累计）
   cinemaStarted: false,
+  postureBrokenT: 0,
 };
 
 let targetM = null;
@@ -221,6 +223,8 @@ export function startHanshuBossBattle({ placePlayer = true } = {}) {
   if (isCh7HanshuFightActiveFlag()) return false;
   hanshu.maxHp = specOf().hp || 22000;
   hanshu.hp = hanshu.maxHp;
+  hanshu.postureBrokenT = 0;
+  if (targetM) { targetM.posture = 0; targetM.postureBrokenT = 0; targetM.postureBroken = false; targetM.postureIdleT = 0; }
   hanshu.phase = 1;
   hanshu.x = HANSHU_HOME.x;
   hanshu.z = HANSHU_HOME.z;
@@ -545,6 +549,19 @@ export function tickHanshuBoss(rawDt) {
     return;
   }
 
+  // 架势崩解（破防）：破防秒数由 sim.js 主循环递减；此处镜像到 hanshu 并令 Boss 原地跪地停招。
+  // 注意上方已先执行 pullEntityHpFromSim 与死亡判定，因此破防期间玩家照样能砍掉最后一滴血正常击杀！
+  const pbLeft = targetM ? (targetM.postureBrokenT || 0) : 0;
+  hanshu.postureBrokenT = pbLeft;
+  if (pbLeft > 0) {
+    if (hanshu.moveId || hanshu.warnKind || (hanshu.followZones && hanshu.followZones.length)) clearAttackFields();
+    hanshu.cool = Math.max(hanshu.cool || 0, pbLeft + 0.5);
+    hanshu.animClip = 'Idle';
+    hanshu.yOffset = 0;
+    syncEntityFromState();
+    return;
+  }
+
   // 外部伤害（如意外来源把玩家打倒）兜底保护
   if (combat.dead || combat.hp <= 0) {
     enterWipe();
@@ -700,5 +717,9 @@ export function readHanshuHud() {
     phase: hanshu.phase,
     moveLabel: hanshu.moveId ? (HANSHU_MOVES[hanshu.moveId]?.label || '') : '',
     moveProgress: hanshu.moveDur > 0 ? Math.min(1, hanshu.moveT / hanshu.moveDur) : 0,
+    posture: targetM ? Math.max(0, Math.round(targetM.posture || 0)) : 0,
+    postureMax: (targetM && targetM.postureMax) || POSTURE_SPEC.bossMax,
+    postureBroken: Boolean(targetM && (targetM.postureBrokenT || 0) > 0),
+    postureBrokenLeft: targetM ? (targetM.postureBrokenT || 0) : 0,
   };
 }

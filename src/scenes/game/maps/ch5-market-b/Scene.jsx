@@ -31,6 +31,7 @@ import { MarketBDressing } from '../kit/Ch5Dressing';
 import * as L from './layout';
 import * as H from './heightfield';
 import { groundPaint } from './dress';
+import WorldExtraNpcStands from '../kit/WorldExtraNpcStands';
 import {
   BASE, GRID_X, GRID_Z, ROUTES, edgeOver, terrainHeight,
 } from './heightfield';
@@ -278,6 +279,7 @@ export default function MarketBScene() {
       <VendorBatch items={VENDOR_ITEMS} yAt={terrainHeight} />
 
       <MarketBDressing L={L} H={H} />
+      <WorldExtraNpcStands mapId="ch5-market-b" yAt={terrainHeight} />
 
       {GATE_BACK ? <MapGate {...GATE_BACK} onEnter={leaveMarketBToA} /> : null}
       {/* 天都峰北出口：石阶与旧「天都峰」碑已摆在场上，只挂不可见切换触发盒，人走进石阶口即切到云海长路 */}

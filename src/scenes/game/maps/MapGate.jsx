@@ -1,3 +1,6 @@
+import { MAPS, getMapId } from './registry';
+import { LINKS } from './links';
+import { runWhenIdle } from '../lib/runWhenIdle';
 import { useGLTF } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { Suspense, useMemo, useRef } from 'react';
@@ -13,11 +16,8 @@ const STELE_URL = publicUrl('/models/exits/exit-stele.glb');
 const ARRAY_URL = publicUrl('/models/exits/exit-array.glb');
 const MARK_URL = publicUrl('/models/exits/exit-mark.glb');
 const DRACO_PATH = publicUrl('/draco/gltf/');
-useGLTF.preload(STONE_GATE_URL, DRACO_PATH, false);
-useGLTF.preload(SIGN_URL, DRACO_PATH, false);
-useGLTF.preload(STELE_URL, DRACO_PATH, false);
-useGLTF.preload(ARRAY_URL, DRACO_PATH, false);
-useGLTF.preload(MARK_URL, DRACO_PATH, false);
+// 不在模块顶层无差别预拉全部 5 种门模型（会把当前图用不到的 593KB 石门也拉下来并抢首屏带宽）；
+// 各门子组件均带局部 <Suspense>，挂载到哪一扇才按需 useGLTF 加载哪一扇，经 GLTFLoader/drei 缓存复用。
 
 const signs = new Map();
 
@@ -226,6 +226,25 @@ function EnterMark({ bob, pulse }) {
  * 法阵只留给剧情传送或去奇异地图，走路能到的下一张图不用它。
  * 牌子上方有会动的进入标记。人走进标记就换图。`yaw` 让字朝向来路。
  */
+let _lastMapPrefetchMs = 0;
+
+/** 在浏览器空闲时预取当前图相邻出口地图的 JS chunk（只 import 模块不挂载场景、不改当前地图状态；失败静默忽略）。 */
+function scheduleNeighborPrefetch() {
+  const now = performance.now();
+  if (now - _lastMapPrefetchMs < 2500) return;
+  _lastMapPrefetchMs = now;
+  runWhenIdle(() => {
+    const cur = getMapId();
+    const leaves = LINKS[cur]?.leave || [];
+    for (const l of leaves) {
+      const target = l.to;
+      if (target && MAPS[target]) {
+        try { MAPS[target].load().catch(() => {}); } catch (_) { /* 忽略预取失败 */ }
+      }
+    }
+  }, { timeout: 1600 }).catch(() => {});
+}
+
 export default function MapGate({ x, z, label, yaw = 0, kind = 'sign', onEnter, marker = true, showModel = true, halfW, halfD }) {
   const latched = useRef(false);
   const bob = useRef();
@@ -251,6 +270,8 @@ export default function MapGate({ x, z, label, yaw = 0, kind = 'sign', onEnter, 
       glow.current.material.opacity = 0.16 + (Math.sin(t * 2.1) * 0.5 + 0.5) * 0.22;
       glow.current.scale.y = 0.92 + Math.sin(t * 1.7) * 0.08;
     }
+    // 距任一门牌 <16m 且未在对话中：节流调度浏览器空闲预取相邻地图 JS chunk
+    if (!story.talkId && Math.abs(world.x - x) <= 16 && Math.abs(world.z - z) <= 16) scheduleNeighborPrefetch();
     const hit = inside(kind, x, z, halfW, halfD);
     if (!hit) {
       latched.current = false;
@@ -258,7 +279,13 @@ export default function MapGate({ x, z, label, yaw = 0, kind = 'sign', onEnter, 
     }
     if (latched.current || story.talkId) return;
     latched.current = true;
-    onEnter?.();
+    // 触发切图：若 onEnter 抛错或返回的 Promise reject，解锁 latched 让玩家可重试，并吸收异常避免 unhandledrejection
+    try {
+      const p = onEnter?.();
+      if (p && typeof p.catch === 'function') p.catch(() => { latched.current = false; });
+    } catch (_) {
+      latched.current = false;
+    }
   });
 
   return (

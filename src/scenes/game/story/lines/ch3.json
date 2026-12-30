@@ -324,7 +324,7 @@
       "scene": "village",
       "kind": "say",
       "speaker": "wanning",
-      "text": "若他们都是残魂，青芜又是谁？为什么只有她没有石化，还能在院里走动？",
+      "text": "原来青芜真是吃百家饭长大的活人……补山石替她吊住了命，可仙家要抽的，也是那份补山的本源。",
       "marks": [
         {
           "type": "name",
@@ -425,7 +425,7 @@
       "scene": "village",
       "kind": "narr",
       "speaker": "narr",
-      "text": "青芜手里的竹匾掉在地上，青褐的松针散了一地。她腰间那根补衣服的旧银针轻轻一震，又暗下去。人若只是走出村子，夹缝还在。",
+      "text": "青芜手里的竹匾掉在地上，青褐的松针散了一地。白岑指间一缕金线先缠过来，猛地一收——青芜掌心里那根旧银针像被线拽住，脱手落进界碑内侧的尘土里。针身普通，一点神光也没有，动的从来不是针自己。人若只当逃出个村子便算完，夹缝里的魂一样散在外头——村里困住的，从来不只是一道门。",
       "marks": [
         {
           "type": "name",
@@ -483,7 +483,7 @@
       "scene": "village",
       "kind": "narr",
       "speaker": "narr",
-      "text": "仙法印在他胸口。人撞在界碑旁，气息萎了，仍用身子卡住村口。旧银针还在青芜腰间。碎开的符印里落下一片山纹玉片。北面的步道通向请山台。",
+      "text": "仙法印在他胸口。人撞在界碑旁，气息萎了，仍用身子卡住村口。旧银针落在界碑内侧的尘土里，一点神光也没有。碎开的符印里落下一片山纹玉片。北面的步道通向请山台。",
       "fx": {
         "id": "envoy-seal",
         "at": "xie",
@@ -646,6 +646,70 @@
       "kind": "say",
       "speaker": "xiaowu",
       "text": "他不是不想出门迎客。他是出不去。",
+      "next": "fix1-ch3-qinapo-1"
+    },
+    {
+      "id": "fix1-ch3-qinapo-1",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "elder",
+      "text": "后生眼毒。这村里困着的都是残魂，只有青芜一个喘气的活人。把她拉扯大的秦阿婆——周秦氏，前些日子也走了。",
+      "next": "fix1-ch3-qinapo-2"
+    },
+    {
+      "id": "fix1-ch3-qinapo-2",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "就是看着青芜长大的这位阿婆？怎么没在村里见着她人？",
+      "next": "fix1-ch3-qinapo-3"
+    },
+    {
+      "id": "fix1-ch3-qinapo-3",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "elder",
+      "text": "见不着了。阿婆生前在阳间是接生、采药的婆婆，无儿无女，死后留在村里做残魂；前些日子灯油耗尽，在门槛边安安稳稳散了。她把青芜的衣裳饭食照应大，全村都念她的好。",
+      "next": "fix1-ch3-qinapo-4"
+    },
+    {
+      "id": "fix1-ch3-qinapo-4",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "残魂养大的丫头，怎么会是活人？",
+      "next": "fix1-ch3-qinapo-5"
+    },
+    {
+      "id": "fix1-ch3-qinapo-5",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "elder",
+      "text": "她是阿婆在山口雪窝里抱回来的弃婴，脚还是热的，抱回来时只剩一口气。阿婆和我把祠里镇坛的一块“补山石”碎屑封进她心口，才吊住命。",
+      "next": "fix1-ch3-qinapo-6"
+    },
+    {
+      "id": "fix1-ch3-qinapo-6",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "elder",
+      "text": "观里的旧公文管这叫“山妃”，把她体内的力气叫“补山本源”——名头听着尊贵，其实是仙家拿她当补山的器物。可在村里人眼里，她就是吃百家饭长大的丫头。",
+      "next": "fix1-ch3-qinapo-7"
+    },
+    {
+      "id": "fix1-ch3-qinapo-7",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "仙家既盯上她，名册上该有她的名字吧？",
+      "next": "fix1-ch3-qinapo-8"
+    },
+    {
+      "id": "fix1-ch3-qinapo-8",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "elder",
+      "text": "名册记的是守灯户的户名，不记她，点册反倒寻不着“青芜”。倒是她自己总过意不去——她个子照长，我们困在夹缝里出不去也老不成，她觉着是欠了大伙儿。",
       "next": "door-6"
     },
     {
@@ -653,7 +717,7 @@
       "scene": "village",
       "kind": "say",
       "speaker": "elder",
-      "text": "后生，帮老朽个忙。前些日子风大，村里三块门牌被吹落了：一块在晒场石磨旁，一块在村西沟渠边，一块在荒废祠堂后。我这腿脚弯不下去，你路过时替我留意一眼。",
+      "text": "后生，仙家的事急不得，老朽先托你办桩小事。前些日子风大，村里三块门牌被吹落了：一块在晒场石磨旁，一块在村西篱笆院，一块在荒废祠堂后。门前有了姓氏，走散的人才找得着家——我腿脚弯不下去，你路过时替我留意一眼。",
       "next": "door-7",
       "set": {
         "sideDoors": "open"
@@ -671,7 +735,7 @@
       "scene": "village",
       "kind": "say",
       "speaker": "elder",
-      "text": "三块门牌还没找齐。晒场、村西沟渠边、荒废祠堂后，都替我看看。"
+      "text": "三块门牌还没找齐。晒场、村西篱笆院、荒废祠堂后，都替我看看。"
     },
     {
       "id": "door-plates-done-0",
@@ -679,6 +743,9 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "三块旧门牌摆在门槛上，泥擦干净了。老村长一块一块摸过去，念出上面的姓。",
+      "give": [
+        "mistPack"
+      ],
       "next": "door-plates-done-1",
       "set": {
         "sideDoors": "done"
@@ -697,7 +764,7 @@
       "scene": "village",
       "kind": "say",
       "speaker": "elder",
-      "text": "后山岩壁那边，前些日雷响，裂了一块青石。你们要上请山台，路过看看。",
+      "text": "这包驱雾散你们拿着。山上雾大，拿水化开撒出去，雾就能散开一片——前头山路滑，比什么石头都管用。",
       "next": "door-plates-done-3"
     },
     {
@@ -712,7 +779,7 @@
       "scene": "village",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "你脚上没有石头，影子里也没有兽形。",
+      "text": "你方才说，不知道山外的云海是什么模样？",
       "next": "qing-met-5"
     },
     {
@@ -720,7 +787,7 @@
       "scene": "village",
       "kind": "say",
       "speaker": "qingwu",
-      "text": "阿婆说我是山里捡来的。我也没见过山外的云海。",
+      "text": "嗯。每天抬头的只有雾。阿婆说，云比雾高得多，一眼望不到边。",
       "next": "qing-met-6"
     },
     {
@@ -802,7 +869,7 @@
       "scene": "village",
       "kind": "say",
       "speaker": "asang",
-      "text": "路过也能坐。这村里平日里，能从巷头走到巷尾的活人声音，就我们几个，听都听熟了。",
+      "text": "路过也能坐。这村里，喘气的活人拢共就青芜一个，剩下的都是我们这样舍不得走的旧人。平日里能从巷头走到巷尾的声音，我听都听熟了。",
       "next": "asang-5"
     },
     {
@@ -883,7 +950,7 @@
       "scene": "village",
       "kind": "narr",
       "speaker": "narr",
-      "text": "小武把找回来的针、线轴和空篮放回摊上。阿桑把筐里最后一只小鞋补完，轻轻拍了拍。",
+      "text": "小鞋已经送去了村口木凳。小武把找回来的粗针和线轴放回摊上，阿桑接过来，一样样摆回案上，指尖在磨亮的针尾上停了一停。",
       "next": "asang-reward-1"
     },
     {
@@ -978,7 +1045,7 @@
       "scene": "village",
       "kind": "say",
       "speaker": "xiaoman",
-      "text": "你会做风筝吗？我有竹篾，可是没有纸。阿桑姨的旧纸都拿去纳鞋底了。你们要是帮我找到纸，我就能糊个大的！",
+      "text": "你会做风筝吗？我先前攒的竹篾都受潮折了，阿桑姨的旧纸又全拿去纳鞋底了。篱笆院后的墙根下还有些旧竹子能劈篾，晒场边也压着旧纸——你们要是帮我找来，我就能糊个大的！",
       "next": "xiaoman-8"
     },
     {
@@ -1004,7 +1071,7 @@
       "scene": "village",
       "kind": "say",
       "speaker": "xiaoman",
-      "text": "纸在晒场边，竹篾在篱笆院后。找到就来找我！"
+      "text": "纸在晒场边的木架下，竹篾在篱笆院后墙根。找齐了两样就来找我！"
     },
     {
       "id": "kite-fly-1",
@@ -1062,7 +1129,15 @@
       "scene": "village",
       "kind": "say",
       "speaker": "qingwu",
-      "text": "不是风筝飞不过去。是这村子，不让我们出去。",
+      "text": "不是纸鸢扎得不好。是这道界线……本来就不许村里的旧人出去。",
+      "next": "fix1-ch3-kite-ward"
+    },
+    {
+      "id": "fix1-ch3-kite-ward",
+      "scene": "village",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "纸鸢摇摇晃晃落回村道上，竹篾没有断，只是那道看不见的界线轻轻一颤——像连这点沾了村中人念想的轻物，也不许飞出去。",
       "next": "kite-fly-8"
     },
     {
@@ -1070,7 +1145,7 @@
       "scene": "village",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "等我们弄明白村外的事。总有一天，让风把它送过界碑。",
+      "text": "等我们弄明白村外的事。总有一天，让风把它送过这道界线。",
       "next": "kite-fly-9"
     },
     {
@@ -1086,7 +1161,7 @@
       "scene": "village",
       "kind": "narr",
       "speaker": "narr",
-      "text": "小满把线轴小心收进怀里，仰头看着雾里的村口。"
+      "text": "小满把旧线轴塞进小武手里，请他收着留个念想，约好下回再来，替他放一回更大的。说完，他仰头看着雾里高高的屋檐。"
     },
     {
       "id": "xiaoman-again",
@@ -1193,7 +1268,7 @@
       "scene": "village",
       "kind": "narr",
       "speaker": "narr",
-      "text": "村西沟渠边的落叶下露出一角木牌，上面刻着一个“满”字。"
+      "text": "村西篱笆院的落叶下露出一角木牌，上面刻着一个“满”字。"
     },
     {
       "id": "quest-bamboo",
@@ -1355,6 +1430,30 @@
       "kind": "say",
       "speaker": "xiaowu",
       "text": "站远一点，别让光丝碰到你。剩下的我来。",
+      "next": "fix1-ch3-seal-vow-1"
+    },
+    {
+      "id": "fix1-ch3-seal-vow-1",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "仙家说我碰不得契约。可我不是来认契约的——我是来拆的。",
+      "next": "fix1-ch3-seal-vow-2"
+    },
+    {
+      "id": "fix1-ch3-seal-vow-2",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "凡人也能拆么……好。这条别人替我定的归路，我不认。小武，我不怕疼，你拆。",
+      "next": "fix1-ch3-seal-vow-3"
+    },
+    {
+      "id": "fix1-ch3-seal-vow-3",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "听见没有？她的路，她自己走。你们谁也别替她应名。",
       "next": "envoy-rite-6"
     },
     {
@@ -1513,7 +1612,39 @@
       "scene": "village",
       "kind": "say",
       "speaker": "envoy",
-      "text": "垭口仙印不落，谁也上不得这道山脊。半山居今年倒识相，把灯帖送上来，名册才算续上——你们既急着问天都观的事，就先掂量自己能不能过山。",
+      "text": "正垭口仙印不落，谁也上不得这道山脊。半山居今年倒识相，把灯帖送上来，名册才算续上——你们既急着上山找人，总不能在这儿耗到老。",
+      "next": "fix1-ch3-envoy-retreat-1"
+    },
+    {
+      "id": "fix1-ch3-envoy-retreat-1",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "envoy",
+      "text": "接引时辰已误，正口仙规不得强摄生人；三符既断，今日我不与你们耗。正垭口的仙印我照封——仙印不落，谁也上不得山脊。",
+      "next": "fix1-ch3-envoy-retreat-2"
+    },
+    {
+      "id": "fix1-ch3-envoy-retreat-2",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "envoy",
+      "text": "至于西麓那条猎户砍柴踩出来的野道，仙家嫌窄嫌脏，从不设栏。你们有命，便从那儿绕。",
+      "next": "fix1-ch3-envoy-retreat-3"
+    },
+    {
+      "id": "fix1-ch3-envoy-retreat-3",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "正口过不去，我们就绕西麓黄山步道去请山台。名册上若真记了人的名——白岑，我姐姐的“晚姝”二字，可也在你口里那本册上？",
+      "next": "fix1-ch3-envoy-retreat-4"
+    },
+    {
+      "id": "fix1-ch3-envoy-retreat-4",
+      "scene": "village",
+      "kind": "say",
+      "speaker": "envoy",
+      "text": "名册递的是守灯户的名，与那丫头不在一处。你既想问天都观的事，先掂量自己过不过得了乱石与观门。",
       "next": "envoy-13"
     },
     {
@@ -1521,7 +1652,7 @@
       "scene": "village",
       "kind": "narr",
       "speaker": "narr",
-      "text": "白岑和身后仙箓人影化作几缕金线退入村界外雾中。金色威压散去，村子里的竹筛声重新响了一下，又停住。",
+      "text": "白岑身影一晃，连同四周浮动的仙光余影化作几缕金线退入村界外雾中。金色威压散去，村子里的竹筛声重新响了一下，又停住。",
       "next": "envoy-14"
     },
     {
@@ -1617,7 +1748,7 @@
       "scene": "village",
       "kind": "narr",
       "speaker": "narr",
-      "text": "村后的小坡通向山脊。风从上面吹下来，带着一点高处的凉，也带着更远的云气。",
+      "text": "三人并肩朝西麓黄山步道的方向走去。山风从坡外吹进来，带着一点高处的凉，也带着更远的云气。",
       "next": "envoy-26"
     },
     {
@@ -1641,7 +1772,7 @@
       "scene": "village",
       "kind": "say",
       "speaker": "wanning",
-      "text": "你刚才不是说，要去问山吗？",
+      "text": "向山问？它若不肯答呢？",
       "next": "envoy-29"
     },
     {
@@ -1657,7 +1788,7 @@
       "scene": "village",
       "kind": "narr",
       "speaker": "narr",
-      "text": "雾更浓了。山脊上有风。风上面，是请山台。"
+      "text": "雾更浓了。西麓山道在风里往深处延去，请山台还藏在山脊尽头的云雾里。"
     },
     {
       "id": "needle-pick-1",
@@ -1757,7 +1888,7 @@
       "scene": "village",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "她不一定愿意被抽走。我们没时间想了。",
+      "text": "代价再重，也得先去问个明白——青芜等不起，我们没时间慢慢想了。",
       "next": "xie-after-8"
     },
     {
@@ -1789,7 +1920,7 @@
       "scene": "bujian",
       "kind": "say",
       "speaker": "qingwu",
-      "text": "你认得这个村子？",
+      "text": "当年你没带出来的那些人……也困在这里？",
       "next": null
     },
     {
@@ -1797,7 +1928,7 @@
       "scene": "bujian",
       "kind": "say",
       "speaker": "xie",
-      "text": "认得。当年我没带出来的人，都在这儿。",
+      "text": "嗯，都在。当年没走出去的人，如今就在这道村界里。",
       "next": "xie-after-13"
     },
     {
@@ -1888,7 +2019,7 @@
       "scene": "village",
       "kind": "narr",
       "speaker": "narr",
-      "text": "这人双脚是冷灰的石头，神情惊惶。刀砍上去，夹缝把人弹开。只能安抚，或者绕开。"
+      "text": "这人双脚是冷灰的石头，神情惊惶，周身的灰雾随着喘息一涨一缩。他不敢迈步，也容不得旁人硬碰。"
     },
     {
       "id": "yard-woman",
@@ -1968,7 +2099,7 @@
       "scene": "village",
       "kind": "narr",
       "speaker": "narr",
-      "text": "小武按住他的肩。灰雾淡了些。他退回门框边，喘着气。刀砍上去只会被弹开，人不会倒。"
+      "text": "小武按住他的肩。灰雾淡了些。他退回门框边，扶着门框喘匀了气，再看向巷外时，眼神没那么慌了。"
     },
     {
       "id": "stone-alley-calm",

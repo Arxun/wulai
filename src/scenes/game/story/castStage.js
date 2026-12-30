@@ -27,7 +27,7 @@ const QING = publicUrl('/portraits/qingwu/qingwu-stand.png');
 const ELDER = publicUrl('/portraits/villager/elder-stand.png');
 const GUEST_VILLAGER = publicUrl('/portraits/yardwoman/yardwoman-stand.png');
 
-const VILLAGE_SHOW_BEATS = new Set(['hearth', 'rite', 'envoy', 'village']);
+const VILLAGE_SHOW_BEATS = new Set(['hearth', 'rite', 'envoy', 'village', 'ask']);
 
 const ROLE_KEYS = ['wanning', 'qingwu', 'elder'];
 const ROLE_URL = { wanning: WAN, qingwu: QING, elder: ELDER };

@@ -179,7 +179,7 @@ export const CH5_STORY_SPOTS = {
     childIntro: { id: 'childIntro', label: '无名巷口·捡岁的孩子', x: 9.07, z: -4.96, reach: 3.0, note: 'CH05_met_child 孩子捡岁登场过场触发位（月洞门内）' },
     childTalk: { id: 'childTalk', label: '与卖岁的孩子对话', x: 10.0, z: -11.0, reach: 2.8, note: '名字/饿的人/魂饥镜像/赎岁契/归途问价', npcAnchor: { x: 11.5, z: -12.5, yaw: -2.35 } },
     tagPile: { id: 'tagPile', label: '无名木牌堆', x: 7.2, z: -42.5, reach: 2.8, note: '5.3 无名巷旧木牌堆环境旁白' },
-    redStringJarLid: { id: 'jarLidClue', label: '巷口陶罐盖与碎岁签', x: -2.2, z: -4.2, reach: 2.2, note: '支线线索 C：罐盖内侧小人与「七」' },
+    redStringJarLid: { id: 'jarLidClue', label: '巷口碎罐耳与碎岁签', x: -2.2, z: -4.2, reach: 2.2, note: '支线线索 C：沾红绳碎罐耳断茬与婆婆陶罐缺口对应' },
     emptyStall: { id: 'emptyStall', label: '空摊「等」字木牌', x: 7.4, z: -32.0, reach: 2.8, note: '4.4 无名巷空摊「等」字牌与旧铜钱' },
     orphanSui: { id: 'orphanSui', label: '无主之岁', x: -32.0, z: 56.0, reach: 2.4, note: '环境偶遇：触碰无主之岁（鞋/木门/热汤/回来就好）' },
     viewCloud: { id: 'viewCloud', label: '街尾看云·青芜望云', x: 4.8, z: -88.5, reach: 3.0, note: 'CH05_qingwu_wish 青芜的愿望：云海边' },

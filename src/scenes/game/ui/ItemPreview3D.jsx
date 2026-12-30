@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { HERO_RIG_MODEL } from '../../../config/assets';
 import { clone as cloneSkel } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { makeWeaponMesh } from '../equipment/weaponModels';
 import { ZangmenRigAuraFX } from '../equipment/ZangmenSwordFX';
@@ -145,7 +147,7 @@ function PickupGlbMesh({ id }) {
 let heroPreviewGltfPromise = null;
 function loadHeroPreviewGltf() {
   if (!heroPreviewGltfPromise) {
-    heroPreviewGltfPromise = new GLTFLoader().loadAsync(publicUrl('/models/hero/xiaowu-rig.glb?v=run-shoulder-1'));
+    heroPreviewGltfPromise = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(HERO_RIG_MODEL);
   }
   return heroPreviewGltfPromise;
 }
@@ -220,15 +222,26 @@ export function ItemModelPreview({ kind, id, iconName, color }) {
       <PreviewBoundary fallback={iconFallback}>
         <Canvas
           dpr={[1, 1.5]}
-          camera={{ position: [0, 0.2, 2.65], fov: 30 }}
+          camera={{ position: [0, 0.12, 3.05], fov: 30 }}
           gl={{ alpha: true, antialias: true }}
           style={{ background: 'transparent', width: '100%', height: '100%' }}
         >
           <LookAt y={0} />
           {stageLights}
-          <SpinGroup>
+          <SpinGroup speed={0.75}>
             <group>{canWeapon ? <WeaponModelMesh id={id} /> : <PickupGlbMesh id={id} />}</group>
           </SpinGroup>
+          {/* 展台底座柔光细环（不随模型转动，衬托环绕展示层次） */}
+          <group position={[0, -0.68, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <mesh raycast={() => null}>
+              <ringGeometry args={[0.56, 0.62, 48]} />
+              <meshBasicMaterial color="#d8b36a" transparent opacity={0.38} side={THREE.DoubleSide} depthWrite={false} />
+            </mesh>
+            <mesh raycast={() => null}>
+              <circleGeometry args={[0.56, 40]} />
+              <meshBasicMaterial color="#d8b36a" transparent opacity={0.06} side={THREE.DoubleSide} depthWrite={false} />
+            </mesh>
+          </group>
         </Canvas>
       </PreviewBoundary>
     </div>

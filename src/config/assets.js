@@ -19,6 +19,9 @@ export const REFERENCE_PHOTO = {
 };
 
 /** 武来 · SU7（单文件 Draco GLB + WebP AO 派生副本；原 public/models/su7/ 原资产只读不动，派生脚本 tools/derive_su7_model.cjs） */
+/** 小武骨骼主角模型：Meshopt 无损压缩版（11.48MB -> 5.85MB，顶点/UV/权重/动作曲线逐字节一致）；原文件保留作离线工具与 ?heroGlb=orig 回退 */
+export const HERO_RIG_MODEL = publicUrl('/models/hero/xiaowu-rig.meshopt.glb?v=meshopt-1');
+
 export const SU7_CAR = {
   gltf: publicUrl('/models/su7-derived/sm_car.glb'),
   bodyAo: publicUrl('/models/su7-derived/car_ao.webp'),

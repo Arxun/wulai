@@ -5,16 +5,18 @@ import GearBagScreen from './ui/GearBagScreen';
 import SkillBindScreen from './ui/SkillBindScreen';
 import SaveBookScreen from './ui/SaveBookScreen';
 import ControlsGuideScreen from './ui/ControlsGuideScreen';
+import JournalScreen from './ui/JournalScreen';
 
 const TABS = [
   { id: 'bag', label: '背包', icon: 'uiBag' },
   { id: 'skill', label: '技能', icon: 'uiSkill' },
   { id: 'save', label: '存档', icon: 'uiSave' },
+  { id: 'journal', label: '记事', icon: 'uiRelic' },
   { id: 'guide', label: '操作指南', icon: 'uiRelic' },
 ];
 
 /**
- * 宣纸墨韵 · 鎏金武侠风系统菜单（背包 / 技能 / 存档）。
+ * 宣纸墨韵 · 鎏金武侠风系统菜单（背包 / 技能 / 存档 / 记事 / 操作指南）。
  * 挂在 GameHud 内，移动端随整页容器旋转；按钮统一 onClick。打开时暂停世界，关闭恢复。
  */
 export default function SystemMenu({ onClose, pc = false }) {
@@ -44,7 +46,7 @@ export default function SystemMenu({ onClose, pc = false }) {
             <span className="paper-seal">武来</span>
             <span className="sysmenu__pause paper-pause">战斗已暂停</span>
           </div>
-          <nav className="sysmenu__tabs paper-nav" role="tablist" aria-label="系统分类">
+          <nav className="sysmenu__tabs paper-nav" role="tablist" aria-label="系统分类" style={{ flexWrap: 'nowrap' }}>
             {TABS.map((t) => (
               <button
                 key={t.id}
@@ -71,6 +73,7 @@ export default function SystemMenu({ onClose, pc = false }) {
           {tab === 'bag' && <GearBagScreen pc={pc} />}
           {tab === 'skill' && <SkillBindScreen pc={pc} />}
           {tab === 'save' && <SaveBookScreen onClose={onClose} />}
+          {tab === 'journal' && <JournalScreen pc={pc} />}
           {tab === 'guide' && <ControlsGuideScreen />}
         </div>
       </div>

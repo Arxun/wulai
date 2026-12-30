@@ -1,5 +1,5 @@
 import { useFrame } from '@react-three/fiber';
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { combat } from '../stores/combatStore';
 import { peekPlayerState } from '../stores/gameSession';
@@ -193,11 +193,19 @@ export default function ZangmenPassiveFx() {
     const newBursts = zangmenPassive.drainBursts();
     for (const b of newBursts) active.current.push({ x: b.x, y: b.y, z: b.z, start: now });
     if (active.current.length > MAX_ACTIVE_BURSTS) active.current.splice(0, active.current.length - MAX_ACTIVE_BURSTS);
-    active.current = active.current.filter((b) => now - b.start < BURST_LIFE);
+    // 原地压缩存活 burst 列表，避免每帧 filter 新建数组
+    let writeIdx = 0;
+    for (let readIdx = 0; readIdx < active.current.length; readIdx++) {
+      const b = active.current[readIdx];
+      if (now - b.start < BURST_LIFE) active.current[writeIdx++] = b;
+    }
+    active.current.length = writeIdx;
 
     const im = spikeMeshRef.current;
     if (im) {
-      im.visible = active.current.length > 0;
+      const hasActive = active.current.length > 0;
+      im.visible = hasActive;
+      if (!hasActive) return; // 不可见时跳过 72 个实例矩阵写入与 GPU 缓冲重传，省每帧 CPU 与带宽
       for (let slot = 0; slot < MAX_ACTIVE_BURSTS; slot++) {
         const b = active.current[slot];
         for (let k = 0; k < SPIKES_PER_BURST; k++) {
@@ -222,6 +230,11 @@ export default function ZangmenPassiveFx() {
       im.instanceMatrix.needsUpdate = true;
     }
   });
+
+  useEffect(() => () => {
+    outerTex?.dispose?.();
+    innerTex?.dispose?.();
+  }, [outerTex, innerTex]);
 
   return (
     <group>

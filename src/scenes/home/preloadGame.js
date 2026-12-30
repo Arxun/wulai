@@ -86,8 +86,20 @@ async function warmMobile() {
   await import('../game/mobile/MobileViewRotator');
 }
 
+function shouldSkipWarmOnNetwork() {
+  try {
+    const c = typeof navigator !== 'undefined' ? navigator.connection : null;
+    if (!c) return false;
+    if (c.saveData) return true;
+    return c.effectiveType === 'slow-2g' || c.effectiveType === '2g';
+  } catch (_) {
+    return false;
+  }
+}
+
 export function preloadGame({ mobile = false } = {}) {
   if (typeof window === 'undefined') return;
+  if (shouldSkipWarmOnNetwork()) return;
   if (!coreStarted) {
     coreStarted = true;
     void warmCore();

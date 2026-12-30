@@ -103,3 +103,56 @@ export function cameraSegmentSafeT(origin, target, obbs, opts = DEFAULT_SAFE_OPT
   const allowedDist = Math.max(0.45, bestT * len - pad);
   return Math.min(1, allowedDist / len);
 }
+
+/**
+ * 有限速率双向低通平滑安全距离（“快缩慢放、但都不瞬跳”）——彻底滤除墙盒边缘 safeT 高频跳变。
+ * 物理原理：低通滤波的输出函数处处连续，输入 rawAllowed 即便在相邻 OBB 边缘来回跳变，输出也绝不含突变断点；
+ * 与旧版“先 lerp 再对中间点径向截断”相比，不会在 拉回→爬出→拉回 之间形成锯齿极限环。
+ */
+export function nextSmoothSafeDist(prev, rawAllowed, dt, snap = false, shrinkRate = 14, recoveryRate = 3.5) {
+  if (snap || prev == null || !Number.isFinite(prev) || !(prev > 0) || !Number.isFinite(rawAllowed)) return rawAllowed;
+  const step = Math.min(Math.max(dt || 0.016, 0.001), 0.1);
+  const rate = rawAllowed < prev ? shrinkRate : recoveryRate;
+  return prev + (rawAllowed - prev) * (1 - Math.exp(-rate * step));
+}
+
+/**
+ * 点级相机防嵌墙（只把“真正进入墙 OBB 内部”的相机点沿最小穿透的水平面法线推出盒外 pad 米，贴着墙外滑动）。
+ * 不同于沿 target→cam 射线径向截断（会把相机往主角脸上拽、产生弹跳），点级推出只作用于穿模瞬间且方向沿墙法线，
+ * 不拉回视线、不制造径向锯齿。仅处理水平 XZ（y 高度需落在墙体 y0..y1 区间内才判定嵌墙），绝不压入地面。
+ * 直接修改并返回传入的 out 向量对象（{x,y,z}），零 GC。
+ */
+export function pushCamOutOfObbs(out, obbs, pad = 0.24) {
+  if (!out || !Array.isArray(obbs) || !obbs.length) return out;
+  for (let i = 0; i < obbs.length; i++) {
+    const b = obbs[i];
+    if (!b || !(b.hw > 0) || !(b.hd > 0)) continue;
+    const yaw = b.yaw || 0;
+    const c = Math.cos(yaw);
+    const sn = Math.sin(yaw);
+    const dx = out.x - b.x;
+    const dz = out.z - b.z;
+    const lx = dx * c - dz * sn;
+    const lz = dx * sn + dz * c;
+    const y0 = Number.isFinite(b.y0) ? b.y0 : 0;
+    const y1 = Number.isFinite(b.y1) ? b.y1 : 6;
+    // 高度只算实际壁厚（上下各给 0.05m 容差），相机在屋顶上方不算嵌墙
+    if (out.y < y0 - 0.05 || out.y > y1 + 0.05) continue;
+    const ox = b.hw + pad - Math.abs(lx);
+    const oz = b.hd + pad - Math.abs(lz);
+    if (ox <= 0 || oz <= 0) continue;
+    // 选水平穿透深度最小的轴推出，法线方向与局部坐标一致：lx 方向世界为 (c, sn)，lz 方向世界为 (-sn, c)
+    if (ox < oz) {
+      const sgn = lx >= 0 ? 1 : -1;
+      const push = ox * sgn;
+      out.x += push * c;
+      out.z += push * sn;
+    } else {
+      const sgn = lz >= 0 ? 1 : -1;
+      const push = oz * sgn;
+      out.x += push * -sn;
+      out.z += push * c;
+    }
+  }
+  return out;
+}

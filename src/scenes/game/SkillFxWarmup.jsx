@@ -1,4 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber';
+import EteruPoolWarmup from './skills/eteru/EteruPoolWarmup';
 import { useRef } from 'react';
 import { getGamePerf, isGamePerfMobile } from './config/perf';
 import { runWhenIdle } from './lib/runWhenIdle';
@@ -78,5 +79,5 @@ export default function SkillFxWarmup() {
     void run();
   });
 
-  return null;
+  return <EteruPoolWarmup />;
 }

@@ -1,5 +1,4 @@
 import { DEFAULT_MAP_ID, setMapId } from '../maps/registry';
-import '../story/chapter1';
 import { resetStory } from '../story/storyStore';
 import { resetCombat } from './combatStore';
 import { resetDrift } from './driftStore';
@@ -41,4 +40,5 @@ export function resetGameSession() {
   vehicle.fitStable = false;
 }
 
-resetGameSession();
+// 注：不在模块顶层自执行 resetGameSession()——避免动态分包首次 import 本模块时把进行中的剧情/战斗状态清空；
+// 会话重置统一由 App.jsx 退出游戏模式或测试显式调用 resetGameSession()。各 store 模块自身初始化即默认状态。

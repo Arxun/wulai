@@ -5,7 +5,8 @@ import { NightSky, SkyLanterns } from '../kit/NightSky';
 import { MistDrift, CloudGlow, WarmPools, FloatingIsles, BirdFlock, SpringPool } from '../kit/SceneryFx';
 import MapGate from '../MapGate';
 import { gateOf } from '../links';
-import { leaveNightroad, leaveNightroadToTingfeng } from '../../story/chapter1';
+import { leaveNightroad } from '../../story/chapter1';
+import TeleportMagicCircle from '../../fx/TeleportMagicCircle';
 import {
   VendorBatch,
   Deck,
@@ -41,7 +42,6 @@ import {
 } from './layout';
 
 const GATE = gateOf('ch5-nightroad', 'ch5-market-a');
-const GATE_TO_TINGFENG = gateOf('ch5-nightroad', 'ch4-tingfeng');
 
 const VENDOR_ITEMS = [
   ...BUILDINGS.map((b) => ({ id: b.id, x: b.x, z: b.z, y: BASE, yaw: b.yaw, scale: b.scale })),
@@ -122,7 +122,8 @@ export default function NightroadScene() {
 
       <NightroadDressing L={L} H={H} />
 
-      {GATE_TO_TINGFENG ? <MapGate {...GATE_TO_TINGFENG} onEnter={leaveNightroadToTingfeng} /> : null}
+      {/* 原回听风台石碑门牌已撤：回程直接走传送法阵回听风台 */}
+      <TeleportMagicCircle x={15.2} z={102.6} radius={1.8} tint="#7ef5e2" accent="#ffe3a3" />
       {GATE ? <MapGate {...GATE} marker={false} onEnter={leaveNightroad} /> : null}
     </group>
   );

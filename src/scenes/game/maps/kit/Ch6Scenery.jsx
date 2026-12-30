@@ -29,8 +29,8 @@ export function InscriptionBatch({ texts = [] }) {
         const key = JSON.stringify([t.lines, t.options, t.w, t.h]);
         let mat = matCache.current.get(key);
         if (!mat) {
+          // textTexture 为共享缓存贴图（CanvasTexture 创建时已自动标记 needsUpdate）；此处不再重复置 true，避免每次挂载把共享字牌贴图重传 GPU
           const map = textTexture({ ...(t.options || {}), lines: t.lines, aspect: t.w / t.h });
-          map.needsUpdate = true;
           const transp = !!t.options?.transparentBg;
           mat = new THREE.MeshBasicMaterial({
             map, toneMapped: false, side: THREE.DoubleSide,

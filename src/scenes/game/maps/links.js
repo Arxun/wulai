@@ -547,7 +547,7 @@ export const LINKS = {
   },
 
   // 第八程血海四图（用户 2026-12-24 扩展：坠落石台 → 浅滩石脊主战区 → 退路逃亡长图；残碑骨道为偏僻支线秘境）
-  // 回古井不走普通路牌：到旧门阶尽头石门后黑屏切既有 ch6-well（land.south）。
+  // 回古井不走普通路牌：在 ch8-steps 山顶古井石门完成撤退由 completeCh8RetreatToWell 切第九章 ch9-well（place: 'fromWell'，祖井栏边），不再回第六章 ch6-well。
   'ch8-fall': {
     leave: [
       { to: 'ch8-bloodsea', kind: 'gate', x: 0, z: -31, yaw: 0, label: '血海浅滩', hotspot: { id: 'toBloodsea', label: '下往血海浅滩' } },

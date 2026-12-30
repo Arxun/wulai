@@ -1,0 +1,185 @@
+/* 左上「生效中药力与倒计时」条（玄墨金令牒同系）
+ * 放在 .hud-left 内 CombatHud 下方，跟随令牒折叠自动上移；纯展示 pointer-events:none 穿透点击。 */
+
+.hud-left .abuffs {
+  pointer-events: none;
+  align-self: flex-start;
+  width: 276px;
+  margin-left: -4px;
+  padding: 6px 9px 7px;
+  border: 1px solid rgba(210, 179, 122, 0.36);
+  border-left: 2px solid rgba(210, 179, 122, 0.68);
+  border-radius: 4px;
+  background: linear-gradient(160deg, rgba(15, 17, 22, 0.88), rgba(10, 12, 16, 0.82));
+  box-shadow: inset 0 0 0 1px rgba(210, 179, 122, 0.08), 0 4px 14px rgba(0, 0, 0, 0.28);
+  font-family: var(--hud-sans, system-ui, "PingFang SC", sans-serif);
+  color: #efe7d6;
+  transition: opacity 0.18s ease;
+}
+
+.hud-left .abuffs.is-dimmed {
+  opacity: 0.78;
+}
+
+.abuffs__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: rgba(240, 214, 155, 0.88);
+  margin-bottom: 5px;
+}
+
+.abuffs__seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 2px;
+  background: rgba(164, 42, 34, 0.9);
+  color: #f8e8d0;
+  font-size: 10px;
+  font-family: var(--hud-serif, serif);
+  line-height: 1;
+}
+
+.abuffs__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.abuff {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.abuff__icon {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--bc) 45%, transparent);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--bc);
+}
+
+.abuff__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--bc);
+  box-shadow: 0 0 6px var(--bc);
+}
+
+.abuff__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.abuff__line1 {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  line-height: 1.15;
+}
+
+.abuff__name {
+  font-size: 12px;
+  font-weight: 700;
+  color: #f4ead6;
+  white-space: nowrap;
+}
+
+.abuff__effect {
+  flex: 1;
+  min-width: 0;
+  font-style: normal;
+  font-size: 11px;
+  color: rgba(239, 231, 214, 0.74);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.abuff__time {
+  font-size: 14px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #f0d69b;
+}
+
+.abuff__time small {
+  font-size: 10px;
+  font-weight: 600;
+  margin-left: 1px;
+  color: rgba(240, 214, 155, 0.7);
+}
+
+.abuff.is-expiring .abuff__time,
+.abuff.is-expiring .abuff__time small {
+  color: #ff7d5c;
+}
+
+.abuff.is-expiring .abuff__bar-fill {
+  background: #ff7d5c;
+}
+
+.abuff__bar {
+  display: block;
+  width: 100%;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.abuff__bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--bc);
+  transition: width 0.1s linear;
+}
+
+.abuff.is-debuff .abuff__name {
+  color: #f0b08c;
+}
+.abuff.is-debuff .abuff__time {
+  color: #f0a37c;
+}
+.abuff.is-debuff .abuff__icon {
+  background: rgba(217, 140, 98, 0.12);
+}
+
+/* 移动端令牒变窄时同步收紧 */
+.mobile-game .hud-left .abuffs,
+.chud--mobile ~ .abuffs {
+  width: 224px;
+  padding: 5px 7px 6px;
+}
+
+.abuff__effect {
+  font-size: 10px;
+}
+
+@media (max-width: 700px) {
+  .hud-left .abuffs {
+    width: 224px;
+  }
+}
+
+.abuff--freeze .abuff__time,
+.abuff--freeze .abuff__time small { color: #9fe5ff; }
+.abuff--freeze .abuff__icon { background: rgba(143, 220, 255, 0.14); }
+.abuff--poison .abuff__time,
+.abuff--poison .abuff__time small { color: #9bf08a; }
+.abuff--poison .abuff__name { color: #b8f5a8; }

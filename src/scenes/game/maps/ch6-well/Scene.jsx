@@ -21,6 +21,7 @@ import {
   InscriptionBatch, SmallFlame, WallSeepStream, WellBlackMist, WellSlidingDoor, WellStairLamps, WellWaterSurface, useChapterFlags,
 } from '../kit/Ch6Scenery';
 import { groundPaint } from './dress';
+import WorldExtraNpcStands from '../kit/WorldExtraNpcStands';
 import { BASE, CLOUD_Y, GRID_X, GRID_Z, ROUTE_LIST, terrainHeight } from './heightfield';
 import {
   ALL_INSTANCES, BAMBOO_ITEMS, COMPANIONS, LORE_SPOTS, MOON_ENTRY, OTHER_LAMPS, PADS, POOLS, SEEP_STREAM, STAIR_GATE, WELL, WELL_LAMP, WELL_MARK, XUANYI_POS, paveSdf,
@@ -174,6 +175,7 @@ export default function WellScene() {
       </Suspense>
 
 
+      <WorldExtraNpcStands mapId="ch6-well" yAt={terrainHeight} />
       {BACK_INNER ? (
         <MapGate {...BACK_INNER} marker={false} onEnter={() => enterMap('ch6-inner', { place: 'east' })} />
       ) : null}

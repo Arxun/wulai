@@ -8,12 +8,14 @@ import { canUseWulai } from '../story/chapter1';
 import { vehicle } from '../vehicles/runtime';
 import { requestInnerBuff } from '../skills/buff/buffSkillRuntime';
 import { INNER_BUFF_BY_ID } from '../skills/buff/buffSkillDefs';
+import { isPoolSkillLearned } from '../skills/skillUnlocks';
+import { MOBILE_SKILL_BY_POOL_ID } from './mobileSkillSlots';
 import { requestEteruSkill } from '../skills/eteru/eteruSkillRuntime';
 import { beginMobileHold, endMobileHold, isPrimaryPointer, emitMobilePress } from './mobileInputStore';
 
 /**
  * 手机右侧区域：
- * - 非驾驶：大普攻圆钮 + 左侧到上方环抱弧线的 4 个当前页技能格 + 弧顶切换键（切换技能 1–4 与 5–8）+ 上方两个药瓶。
+ * - 非驾驶：大普攻圆钮 + 环抱大普攻的双弧 8 个技能键（1～4 内圈贴普攻、5～8 外圈，未习得保留占位）+ 左侧跳/闪 + 上方两个药瓶。
  *   摆放位置在系统菜单「技能」与「背包」里指定。
  * - 驾驶中：下车 / 氮气 / 漂移按钮（保持原逻辑不变）。
  */
@@ -60,6 +62,12 @@ export default function MobileRightPanel() {
   /** 自定义技能格触发入口：外功走原手机按键通道，内功与术法走各自 runtime。 */
   const triggerDockSkill = (poolId) => {
     if (combat.dead || vehicle.inCar) return;
+    if (!isPoolSkillLearned(poolId)) {
+      const metaName = MOBILE_SKILL_BY_POOL_ID[poolId]?.name || '该技能';
+      combat.toast = `「${metaName}」尚未习得`;
+      combat.toastAge = 1.3;
+      return;
+    }
     if (poolId === 'attack') {
       emitMobilePress('KeyJ');
       return;

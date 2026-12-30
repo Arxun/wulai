@@ -396,3 +396,12 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
     if (!e.key || e.key === INNER_KEY_STORAGE) innerSource = undefined;
   });
 }
+
+/** PC 快捷栏外功格展示的键位标签：玩家若给该外功录入过自定义键，优先显示最近录入的那个键（如把武来改成 M 就显示 M）；未自定义则显示常驻默认键。 */
+export function outerHotbarKeyLabel(skillId) {
+  const b = bindingsForSkill(skillId);
+  const list = b.extras || [];
+  // 跳过出厂默认鼠标副键（如崩击默认 MouseRight）——左上角只展示玩家自定义录入的键盘键；无键盘自定义键则显示默认主键
+  const customKeyboard = [...list].reverse().find((c) => /^(Key|Digit|Numpad)/.test(c));
+  return formatKeyLabel(customKeyboard || b.fixed);
+}

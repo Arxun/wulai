@@ -1,5 +1,6 @@
 import { useFrame } from '@react-three/fiber';
-import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { clearPlayerDebuffs } from './stores/combatStore';
+import { memo, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import SkyDome from '../../lib/components/SkyDome';
 import { getGamePerf } from './config/perf';
 import IdleDeferredLoad from './IdleDeferredLoad';
@@ -11,6 +12,7 @@ import BloodStain from './fx/BloodStain';
 import SkidMarks from './SkidMarks';
 import SpeedLines from './SpeedLines';
 import { Player } from './hero';
+import PlayerDebuffVisuals from './hero/PlayerDebuffVisuals';
 import SightCutout from './hero/SightCutoutLayer';
 import BackstepFx from './fx/BackstepFx';
 import { enterMap, getMapId, loadedMap, subscribeMap, takePlaceRequest } from './maps/registry';
@@ -93,13 +95,6 @@ function placeIfAsked() {
 const PERF_PARAM = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('perf') : null;
 const HOLD_PARAM = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('hold') : null;
 
-/** 「血狱·葬门」放进背包供查看与手动换装：只补齐 owned，绝不自动装备/替换玩家当前武器（用户拍板 2026-12-29）。 */
-function ZangmenBagDrop() {
-  useEffect(() => {
-    combat.owned.zangmen = true;
-  }, []);
-  return null;
-}
 
 function GameSceneInner() {
   const lightRef = useRef();
@@ -123,6 +118,7 @@ function GameSceneInner() {
       }
       clearStoryFx();
       clearBattleSay();
+      clearPlayerDebuffs();
       setMapId(id);
     });
     enterMap(getMapId());
@@ -141,7 +137,7 @@ function GameSceneInner() {
 
   return (
     <>
-      <ReportFirstFrame />
+      <ReportFirstFrame key={`report-${mapId}`} />
       <GameDiagnostics />
       <SkillFxWarmup />
       {PERF_PARAM && <PerfProbe auto={PERF_PARAM === 'auto'} />}
@@ -170,24 +166,35 @@ function GameSceneInner() {
       <FxLightPool />
 
       <group key={mapId}>
+        {/* 细粒度局部 Suspense：地形/植被/怪群/热点各自异步提交互不拖累，杜绝任一摆件加载挂起触发整棵 GameScene 卸载重挂与地形 useMemo 重算 */}
         <group ref={sceneryRef}>
-          <Terrain />
-          {Scatter ? <Scatter /> : null}
+          <Suspense fallback={null}>
+            <Terrain />
+          </Suspense>
+          <Suspense fallback={null}>
+            {Scatter ? <Scatter /> : null}
+          </Suspense>
         </group>
-        <Monsters mapId={mapId} />
-        <Hotspots />
+        <Suspense fallback={null}>
+          <Monsters mapId={mapId} />
+        </Suspense>
+        <Suspense fallback={null}>
+          <Hotspots />
+        </Suspense>
       </group>
       <WulaiCrater />
       <StoryFx />
       <EteruSkillFx />
-      <Player lightRef={lightRef} skidRef={skidRef} lineRef={lineRef} />
+      <Suspense fallback={null}>
+        <Player lightRef={lightRef} skidRef={skidRef} lineRef={lineRef} />
+      </Suspense>
+      <PlayerDebuffVisuals />
       <BackstepFx />
       <SightCutout groupRef={sceneryRef} mapId={mapId} />
       <ResumeSave />
       <IdleDeferredLoad />
       <HiddenChests />
       <ZangmenPassiveFx />
-      <ZangmenBagDrop />
       <Loot />
       <FloatTexts />
       <HitSparks />

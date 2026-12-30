@@ -14,8 +14,15 @@ export default function InnerBuffBridge() {
 
   useEffect(() => {
     const unsub = subscribeInnerBuffVisuals(setVisuals);
-    ensureInnerBuffVisualModule();
+    // 不在挂载即解析 1.35MB 特效包以免抢进图主线程；延后空闲预取备着，首次放内功时 requestInnerBuff 内 ensure 也会立即加载
+    let idleHandle = null;
+    const timer = setTimeout(() => {
+      if (typeof requestIdleCallback === 'function') idleHandle = requestIdleCallback(() => ensureInnerBuffVisualModule(), { timeout: 2000 });
+      else ensureInnerBuffVisualModule();
+    }, 4000);
     return () => {
+      clearTimeout(timer);
+      if (idleHandle != null && typeof cancelIdleCallback === 'function') cancelIdleCallback(idleHandle);
       unsub();
       clearInnerBuffVisuals();
     };

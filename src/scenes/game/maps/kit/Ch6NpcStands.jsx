@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { Suspense, useLayoutEffect, useMemo, useRef } from 'react';
 import { standTextureUrl } from '../../story/thumbAssetUrls';
 import { useFrame } from '@react-three/fiber';
 import { useTexture } from '@react-three/drei';
@@ -10,7 +10,7 @@ import { getCh6NpcStands } from '../ch6NpcData';
 
 const _v = new THREE.Vector3();
 
-function NpcStand({ url, x, z, height, charHfrac, botPad, aspect, yAt }) {
+function NpcStandInner({ url, x, z, height, charHfrac, botPad, aspect, yAt }) {
   const map = useTexture(standTextureUrl(url));
   const ref = useRef();
   const groundY = yAt(x, z);
@@ -42,6 +42,14 @@ function NpcStand({ url, x, z, height, charHfrac, botPad, aspect, yAt }) {
         <meshBasicMaterial map={map} transparent alphaTest={0.22} side={THREE.DoubleSide} />
       </mesh>
     </group>
+  );
+}
+
+function NpcStand(props) {
+  return (
+    <Suspense fallback={null}>
+      <NpcStandInner {...props} />
+    </Suspense>
   );
 }
 

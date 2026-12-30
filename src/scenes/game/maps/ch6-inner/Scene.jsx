@@ -23,6 +23,7 @@ import { InscriptionBatch } from '../kit/Ch6Scenery';
 import { Ch6NpcStands } from '../kit/Ch6NpcStands';
 import * as INNER_LAYOUT from './layout';
 import { groundPaint } from './dress';
+import WorldExtraNpcStands from '../kit/WorldExtraNpcStands';
 import { BASE, CLOUD_Y, GRID_X, GRID_Z, ROUTE_LIST, terrainHeight } from './heightfield';
 import {
   ALL_INSTANCES, BAMBOO_ITEMS, CORRIDOR_LINES, CORRIDOR_SEGMENTS, COURT_STELES, LORE_SPOTS, MOON_EAST, MOON_NORTH, MOON_SOUTH, PADS,
@@ -140,6 +141,7 @@ export default function InnerScene() {
       <FxLight position={[firePos.x, firePos.y, firePos.z]} color="#ff8a3d" intensity={4.2} distance={11} decay={2} />
       <Steam x={steamPos.x} y={steamPos.y} z={steamPos.z} count={7} rise={1.6} spread={0.32} size={0.18} />
 
+      <WorldExtraNpcStands mapId="ch6-inner" yAt={terrainHeight} />
       {BACK_OUTER ? (
         <MapGate {...BACK_OUTER} marker={false} onEnter={() => enterMap('ch6-outer', { place: 'north' })} />
       ) : null}

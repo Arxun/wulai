@@ -33,7 +33,7 @@ describe('第四章半魂与第六七章名册一致性', () => {
     const { giveRelic, hasRelic, resetRelics } = await import('../story/relics');
     expect(checkScript()).toEqual([]);
 
-    for (const [hasLetter, hasPage] of [[true, false], [false, true], [false, false]]) {
+    for (const [hasLetter, hasPage] of [[true, false], [false, true], [false, false], [true, true]]) {
       ss.closeTalkForce(); ss.resetStory(); resetRelics(); resetChapterForTests();
       chapter.where = 'ch7-gate';
       chapter.ch6FoundRegisterPage = hasPage;
@@ -52,12 +52,13 @@ describe('第四章半魂与第六七章名册一致性', () => {
       expect(chapter.ch7MetWanshu).toBe(true);
       expect(chapter.ch7SistersTalked).toBe(true);
       expect(hasRelic('roster')).toBe(true);
-      expect(texts.some((t) => t.includes('名册副页'))).toBe(hasLetter);
-      expect(texts.some((t) => t.includes('你改的？'))).toBe(!hasLetter && !hasPage);
+      expect(texts.some((t) => t.includes('名册副页'))).toBe(true);
+      expect(texts.some((t) => t.includes('你改的？'))).toBe(!hasPage);
+      expect(texts.some((t) => t.includes('她在观里旧纸槽暗格亲手拈出来'))).toBe(hasPage);
       expect(texts[texts.length - 1]).toContain('先坐下说吧');
-      // 校验顺序：「我宁愿和你一起想办法」必须出现在「贴身收拢在手心」之前（对白在递纸/收纸前）
+      // 校验顺序：「我宁愿和你一起想办法」必须出现在收纸对质交接之前（对白在递纸/收纸前）
       const iArg = joined.indexOf('我宁愿和你一起想办法');
-      const iMerge = joined.indexOf('贴身收拢在手心');
+      const iMerge = joined.indexOf('交到小武手里让他收作凭据');
       expect(iArg).toBeGreaterThan(0);
       expect(iMerge).toBeGreaterThan(iArg);
     }
@@ -413,7 +414,7 @@ describe('护魂灯芯支线 + 守门台实时 3D 过场动画与七→八接通
     expect(reg.getMapId()).toBe('ch8-fall');
   });
 
-  it('装备铁律：第 8 章之前刷的怪不掉血棘魔剑；铁铺三点不用铜钱免费升当前武器一档，封顶血棘魔剑；晚宁木杖赠杖不覆盖好武器', async () => {
+  it('装备铁律：第 8 章之前刷的怪不掉血棘魔剑；铁铺三点不用铜钱免费升当前武器一档，封顶血棘魔剑；木杖赠雷纹刀可去铁铺升血棘魔剑、不覆盖好武器', async () => {
     const ch1 = await import('../story/chapter1');
     const ss = await import('../story/storyStore');
     const reg = await import('../maps/registry');
@@ -464,8 +465,15 @@ describe('护魂灯芯支线 + 守门台实时 3D 过场动画与七→八接通
     expect(ch1.spots().find((s) => s.id === 'ch7SmithLow').label).toContain('已满档');
     void grantWeapon; void equipWeapon;
 
-    // 2) 玩家拿木杖且半魂已补：点主线先播晚宁赠杖对话，播完自动装备霜华杖再进 Boss 战
+    // 1.5) 非线性铁铺：雷纹刀在 Boss 战外随时可免费升血棘魔剑（非必经前置）
     resetCombat();
+    grantWeapon('storm'); equipWeapon('storm');
+    expect(ch1.upgradeCh7WeaponFree()).toBe(true);
+    expect(combat.weapon).toBe('blood');
+
+    // 2) 玩家拿木杖：点主线播赠雷纹刀保底对话，播完装备雷纹刀并【直接开打】韩戍（雷纹刀即保底，不强制去铁铺）
+    resetCombat();
+    boss.abortHanshuBossRuntime();
     expect(combat.weapon).toBe('wood');
     ch1.chapter.where = 'ch7-gate';
     ch1.chapter.ch7MetWanshu = true; ch1.chapter.ch7SistersTalked = true;
@@ -476,18 +484,19 @@ describe('护魂灯芯支线 + 守门台实时 3D 过场动画与七→八接通
     ch1.chapter.where = 'ch7-gate';
 
     ch1.interact('ch7RiftSurge');
-    expect(ss.story.talkId).toBeTruthy(); // 有晚宁立绘在场的赠杖对话，不是直接买
+    expect(ss.story.talkId).toBeTruthy(); // 有晚姝立绘在场的赠雷纹刀对话
     const texts = [];
     for (let g = 0; ss.story.talkId && g++ < 20;) { texts.push(ss.currentLine()?.text || ''); ss.advanceTalk(); }
-    expect(texts.join('').includes('霜华杖')).toBe(true);
-    expect(combat.weapon).toBe('frost');
-    expect(combat.owned.frost).toBe(true);
-    expect(boss.isCh7HanshuFightActiveFlag()).toBe(true);
+    expect(texts.join('').includes('雷纹刀')).toBe(true);
+    expect(texts.join('').includes('血棘魔剑')).toBe(true);
+    expect(combat.weapon).toBe('storm');
+    expect(combat.owned.storm).toBe(true);
+    expect(boss.isCh7HanshuFightActiveFlag()).toBe(true); // 雷纹刀保底，播完直接开打
 
     boss.retreatHanshuBoss();
     ss.closeTalkForce();
 
-    // 3) 玩家已经有雷纹刀：不赠杖、不覆盖玩家自己的武器，直接开打
+    // 3) 玩家已经有雷纹刀：不重复赠刀、不覆盖玩家自己的武器，直接开打
     resetCombat();
     grantWeapon('storm'); equipWeapon('storm');
     ch1.interact('ch7RiftSurge');

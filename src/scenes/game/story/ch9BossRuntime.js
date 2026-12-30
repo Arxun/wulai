@@ -2,7 +2,7 @@
  * 第九程《抉择》门前「双局定命」Boss 战纯逻辑核心（无 React / 无 three，可在 vitest 直接驱动与单测）。
  *
  * 两只独立 Boss（血量均高于血海魔主 28000）：
- * - index 1：幽都魔尊（thresholdSovereign）HP 36000 / def 55 —— 黑红魔躯魔冕（只写幽都魔尊名号，不写死魔界尊主身份），门缝法阵与扇形绝学
+ * - index 1：幽都之主（thresholdSovereign）HP 36000 / def 55 —— 黑红魔躯魔冕（只写幽都之主名号，不写死魔界尊主身份），门缝法阵与扇形绝学
  * - index 2：执律雷尊（thunderAvatar）HP 48000 / def 65 —— 仙界雷部正神，白玉鎏金人形武神，四雷钉破甲 + 雷池领域 + 天罚光罩绝学
  *
  * 规则口径：
@@ -603,7 +603,7 @@ function chooseNextMove() {
   const hpRatio = st.hp / st.maxHp;
   const M = moves();
   if (st.index === 1) {
-    // 幽都魔尊：二阶段解锁大招「夹缝吞天」
+    // 幽都之主：二阶段解锁大招「夹缝吞天」
     const pool = hpRatio <= 0.5
       ? ['nameHands', 'ringQuake', 'summonTide', 'skyGate', 'sweep', 'nameHands', 'claw', 'ringQuake']
       : ['nameHands', 'claw', 'ringQuake', 'sweep', 'summonTide', 'claw', 'ringQuake', 'sweep'];

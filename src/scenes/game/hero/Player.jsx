@@ -1,5 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useRef } from 'react';
 import * as THREE from 'three';
 import {
   RUN_SPEED,
@@ -15,15 +15,21 @@ import { moveAxis, useKeyboard } from '../../../lib/hooks/useKeyboard';
 import { normalizeKeyCode } from '../skills/keybinds';
 import { hasSu7 } from '../story/ride';
 import { advanceTalk, closeTalk, story } from '../story/storyStore';
-import { canUseWulai, interact, notePlayerDown, spots } from '../story/chapter1';
+import { canUseWulai, chapter, interact, notePlayerDown, spots } from '../story/chapter1';
 import { physicalUnlockStatus } from '../skills/skillUnlocks';
 import { HOTSPOT_REACH } from '../story/hotspotPick';
-import { backstepState, cancelBackstepMotion, computeBackstepDir, tickBackstep, tryStartBackstep } from '../stores/dodgeStore';
+import { backstepState, cancelBackstepMotion, computeBackstepDir, tickBackstep, tryStartBackstep, startQiBreakDash } from '../stores/dodgeStore';
+import { QI_BREAK_SPEC, checkQiBreak, commitQiBreakSuccess, computeQiBreakShock, tickQiBreak } from '../stores/qiBreakStore';
+import { battleSay } from '../stores/battleSayStore';
+import { performLightAttack, performSkill, performWhirl, setMeleeTargetFinder } from '../skills';
+import { tickMoveDash } from '../../../lib/animation/combatMoves';
+import DerivedMoveFx from '../skills/fx/DerivedMoveFx';
+import QiBreakFx from '../skills/fx/QiBreakFx';
 import { mobileLayout } from '../mobile/mobileLayoutStore';
 import { mobileView } from '../mobile/mobileViewStore';
 import { pointerDeltaForView } from '../mobile/viewRotationCoords';
 import RiggedXiaowu from './RiggedXiaowu';
-import { cameraSegmentSafeT } from './cameraBlockers';
+import { cameraSegmentSafeT, nextSmoothSafeDist, pushCamOutOfObbs } from './cameraBlockers';
 import { ULT_SKILL_NAME } from '../../../config/lore';
 import { activeMap, getMapId } from '../maps/registry';
 import { yawFacingAway } from '../maps/place';
@@ -82,7 +88,20 @@ import {
   tickBuffs,
   tryPickup,
   usePotion,
-  world, playerSpeedMult } from '../stores/combatStore';
+  world, playerSpeedMult, loot } from '../stores/combatStore';
+import { mapGroundSuppliesForMap } from '../maps/kit/supplyBoostData';
+import {
+  LIGHT_CLICK_SLOP,
+  cancelMouseAuto,
+  classifySpotCursor,
+  createMouseAutoState,
+  pickGroundPickupOnRay,
+  startLootApproach,
+  startMonsterChase,
+  startSpotApproach,
+  startSupplyApproach,
+  stepMouseAuto,
+} from './mouseAutoControl';
 import { guardFrame } from '../debug/reportError';
 import { getPlayerState } from '../stores/gameSession';
 import { surfaceHeight } from '../vehicles/carGround';
@@ -174,6 +193,73 @@ function wrapAngle(d) {
   return d;
 }
 
+/** 破气强闪执行：耗蓝破冰、独立 CD 强闪冲出 + 震开周围 3.5m 小怪（纯画面零音效） */
+// 追魂突刺「短吸附」目标查找：在朝向 ±66° 扇形内找 maxRange 内最近的存活非消散怪（模块级无闭包陈旧风险）
+setMeleeTargetFinder((x, z, yaw, maxRange) => {
+  let best = null, bestD = maxRange;
+  for (const m of getMonsterPack() || []) {
+    if (!m || m.dead || m.dissolved || m.spawned === false || (m.hp || 0) <= 0) continue;
+    const dx = m.x - x, dz = m.z - z;
+    const d = Math.hypot(dx, dz);
+    if (d > bestD || d < 1e-4) continue;
+    let diff = Math.atan2(dx, dz) - yaw;
+    diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+    if (Math.abs(diff) > 1.15) continue;
+    best = m; bestD = d;
+  }
+  return best ? { x: best.x, z: best.z } : null;
+});
+
+function runQiBreakDodge(dirX, dirZ) {
+  const chk = checkQiBreak({ frozen: combat.frozen, mp: combat.mp });
+  if (!chk.ok) {
+    if (chk.reason === 'mp') {
+      combat.toast = '内力不足，无法冲开冰封';
+      combat.toastAge = 2.4;
+      battleSay('', '内力不足，无法冲开冰封', { priority: 3, duration: 3.0, key: 'qi-break-low-mp' });
+    } else if (chk.reason === 'cd') {
+      combat.toast = `破气强闪冷却中 · ${Math.ceil(chk.cdLeft || 0)}s`;
+      combat.toastAge = 1.5;
+    }
+    return false;
+  }
+  combat.mp = Math.max(0, combat.mp - QI_BREAK_SPEC.mpCost);
+  combat.frozen = 0;
+  combat.freezeImmune = QI_BREAK_SPEC.freezeImmuneAfter;
+  battleSay('', '破气强闪！震开近身敌人（内力 -30）', { priority: 2, duration: 2.2, key: 'qi-break-ok' });
+  startQiBreakDash(dirX, dirZ, {
+    duration: QI_BREAK_SPEC.dashDuration,
+    invuln: QI_BREAK_SPEC.invuln,
+    distance: QI_BREAK_SPEC.dashDistance,
+  });
+  const serial = commitQiBreakSuccess(world.x, world.z, dirX, dirZ);
+  void serial;
+  // 震开 3.5m 内非 Boss 小怪（带碰撞防穿墙，附加短停顿与攻击 CD 延后；不掉血不加音效）
+  const pack = getMonsterPack() || [];
+  const pushed = computeQiBreakShock(pack, world.x, world.z, {
+    isBossLike: (m) => Boolean(m.bossAi || m.kind === 'hanshuGeneral' || m.kind === 'guest'),
+  });
+  for (const it of pushed) {
+    if (!it.pushed) continue;
+    const col = resolvePlayerObstacles(it.nx, it.nz, { ignoreSu7: true });
+    it.m.x = col && col.hit && Number.isFinite(col.x) ? col.x : it.nx;
+    it.m.z = col && col.hit && Number.isFinite(col.z) ? col.z : it.nz;
+    it.m.qiBreakStun = QI_BREAK_SPEC.stunDuration;
+    it.m.cd = Math.max(it.m.cd || 0, 1.2);
+    it.m.swing = 0;
+    it.m.swingHit = true;
+    it.m.moving = false;
+  }
+  world.move = '';
+  world.swing = 0;
+  world.heavy = 0;
+  world.striking = false;
+  world.queued = false;
+  world.deriveWindow = 0;
+  world.deriveFrom = '';
+  return true;
+}
+
 export default function Player({ lightRef, skidRef, lineRef }) {
   const keys = useKeyboard(
     (code) => {
@@ -194,10 +280,16 @@ export default function Player({ lightRef, skidRef, lineRef }) {
         const mx = fwdX * iyIn + rightX * ixIn;
         const mz = fwdZ * iyIn + rightZ * ixIn;
         const dir = computeBackstepDir(mx, mz, s.yaw);
+        // 破气强闪 · 破冰震气：冰封状态下按「闪」改走强闪判定（耗蓝/独立 CD/震开周围小怪，不占普通闪 CD）
+        if ((combat.frozen || 0) > 0) {
+          runQiBreakDodge(dir.x, dir.z);
+          return;
+        }
         if (!tryStartBackstep(dir.x, dir.z)) return;
         world.move = ''; world.swing = 0; world.heavy = 0; world.striking = false; world.queued = false;
         s.lunged = false; s.charging = false; s.charge = 0; s.wantJump = false; s.steer = 0;
         s.knock.set(0, 0, 0);
+        cancelMouseAuto(s.mouseAuto);
         return;
       }
       if (code === 'ControlLeft' || code === 'ControlRight') {
@@ -224,6 +316,7 @@ export default function Player({ lightRef, skidRef, lineRef }) {
       if (world.lock || vehicle.inCar || world.cast) return;
       // 空格回归纯跳跃（不再交互、不翻对话、不开箱子）：落地按住蓄力、松开起跳
       if (code === 'Space' && !s.air) {
+        cancelMouseAuto(s.mouseAuto);
         s.charging = true;
         s.charge = 0;
         return;
@@ -234,41 +327,15 @@ export default function Player({ lightRef, skidRef, lineRef }) {
         return;
       }
       if (code === 'KeyE') {
-        const wu = physicalUnlockStatus('whirl');
-        if (!wu.ok) {
-          combat.toast = wu.hint;
-          combat.toastAge = 2.6;
-          return;
-        }
-        if (combat.whirlCd > 0) {
-          combat.toast = `回旋斩冷却中 · ${Math.ceil(combat.whirlCd)}s`;
-          combat.toastAge = 1.2;
-          return;
-        }
-        if (combat.mp < WHIRL_MP) {
-          combat.toast = `蓝不够 · 回旋斩需要 ${WHIRL_MP}`;
-          combat.toastAge = 1.4;
-          return;
-        }
-        if (tryWhirl(world)) {
-          combat.mp -= WHIRL_MP;
-          combat.whirlCd = WHIRL_CD;
-        }
+        performWhirl(world);
         return;
       }
       if (code === 'KeyJ') {
-        tryLightAttack(world, { air: s.air });
+        performLightAttack(world, { air: s.air });
         return;
       }
       if (code === 'KeyK') {
-        const wu = physicalUnlockStatus('heavy');
-        if (!wu.ok) {
-          combat.toast = wu.hint;
-          combat.toastAge = 2.6;
-          return;
-        }
-        if (combat.mp < HEAVY_MP) return;
-        if (trySkill(world)) combat.mp -= HEAVY_MP;
+        performSkill(world);
         return;
       }
       if (code === 'KeyR') {
@@ -359,6 +426,9 @@ export default function Player({ lightRef, skidRef, lineRef }) {
   });
   // 菜单打开时帧循环是停的，存档要读到正在画面上的这份，不能另找一份可能被清掉的记录
   world.player = s;
+  if (!s.mouseAuto) s.mouseAuto = createMouseAutoState();
+  const lockRingRef = useRef(null);
+  const lockRingMatRef = useRef(null);
 
   // Canvas remount 时沿用会话里的状态；只清掉跟旧画布绑定的拖拽手势。
   // 新画布的镜头还停在默认远景，这一帧要直接落到跟随位。
@@ -367,37 +437,35 @@ export default function Player({ lightRef, skidRef, lineRef }) {
     s.camSnap = true;
   }, [s]);
 
-  // 鼠标拖动转视角 + 滚轮缩放。指到怪时左键改走普攻，不转镜头
+  // 鼠标 / 触屏统一操作：
+  // - 鼠标左键或右键按住拖动 / 手机手指滑动：旋转视角（位移小于阈值才算轻点，按住拖动绝不误砍）；
+  // - 轻点怪物（鼠标变红剑）：自动追击到普攻距离内并连续普攻（手机轻点怪同样生效，怪脚下出红环）；
+  // - 轻点 NPC（鼠标变对话气泡）或宝箱/门牌/掉落/补给（鼠标变小手）：自动走近后交互（掉落与补给由原有走近自动拾取入包）；
+  // - 轻点空白地面：不移动、不乱挥刀（只取消当前自动追击/寻路并站定；按 WASD/方向键或推摇杆立即打断自动跑）。
   useEffect(() => {
     const el = gl.domElement;
     const ndc = new THREE.Vector2();
     const raycaster = new THREE.Raycaster();
-    const monsterAt = (clientX, clientY) => {
-      if (vehicle.inCar || world.lock || combat.dead) return null;
+    const setRayFrom = (clientX, clientY) => {
       const rect = el.getBoundingClientRect();
-      if (rect.width < 1 || rect.height < 1) return null;
+      if (rect.width < 1 || rect.height < 1) return false;
       ndc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
       ndc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(ndc, camera);
+      return true;
+    };
+    const monsterAt = (clientX, clientY) => {
+      if (vehicle.inCar || world.lock || combat.dead) return null;
+      if (!setRayFrom(clientX, clientY)) return null;
       const o = raycaster.ray.origin;
       const d = raycaster.ray.direction;
       return pickMonsterOnRay(o.x, o.y, o.z, d.x, d.y, d.z, getMonsterPack());
-    };
-    const setSword = (on) => {
-      el.classList.toggle('sword-cursor', on);
-    };
-    const setHotspotCursor = (on) => {
-      el.classList.toggle('hotspot-cursor', on);
     };
     // 鼠标直接点击场景中的热点（NPC 立牌、箱子、门牌等）：按当前激活 spots() 做射线到立式胶囊近似距离拾取
     const tmpP = new THREE.Vector3();
     const hotspotAt = (clientX, clientY) => {
       if (story.talkId || world.paused || combat.dead || vehicle.inCar) return null;
-      const rect = el.getBoundingClientRect();
-      if (rect.width < 1 || rect.height < 1) return null;
-      ndc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-      ndc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
-      raycaster.setFromCamera(ndc, camera);
+      if (!setRayFrom(clientX, clientY)) return null;
       const o = raycaster.ray.origin;
       const d = raycaster.ray.direction;
       let best = null;
@@ -405,11 +473,10 @@ export default function Player({ lightRef, skidRef, lineRef }) {
       for (const spot of spots()) {
         if (!spot || !Number.isFinite(spot.x) || !Number.isFinite(spot.z)) continue;
         const gy = Number.isFinite(spot.y) ? spot.y : terrainHeight(spot.x, spot.z);
-        // 三个高度采样点（腰 0.5m、胸 1.05m、头/牌 1.7m）近似一根可点竖条，兼顾矮箱子与立牌门牌
         for (const lift of [0.5, 1.05, 1.7]) {
           tmpP.set(spot.x, gy + lift, spot.z);
           const dx = tmpP.x - o.x, dy = tmpP.y - o.y, dz = tmpP.z - o.z;
-          if (d.x * dx + d.y * dy + d.z * dz <= 0) continue; // 镜头背后不拾取
+          if (d.x * dx + d.y * dy + d.z * dz <= 0) continue;
           const lineDist = raycaster.ray.distanceToPoint(tmpP);
           if (lineDist <= 0.85 && lineDist < bestLineDist) {
             bestLineDist = lineDist;
@@ -419,57 +486,86 @@ export default function Player({ lightRef, skidRef, lineRef }) {
       }
       return best;
     };
-    // 鼠标点按 vs 拖拽转镜头：位移小于阈值才算点按；点在热点上优先交互（不普攻、不转镜头打断点击），拖拽仍转镜头。
-    const click = { button: -1, x: 0, y: 0, lx: 0, ly: 0, dist: 0, attacked: false, hotspotId: '' };
+    const groundPickupAt = (clientX, clientY) => {
+      if (story.talkId || world.paused || combat.dead || vehicle.inCar) return null;
+      if (!setRayFrom(clientX, clientY)) return null;
+      const o = raycaster.ray.origin;
+      const d = raycaster.ray.direction;
+      const supplies = mapGroundSuppliesForMap(getMapId()).filter((it) => !chapter.picked[it.flag]);
+      return pickGroundPickupOnRay(o.x, o.y, o.z, d.x, d.y, d.z, loot, supplies, terrainHeight);
+    };
+
+    // 目标拾取优先级：地面小掉落/药瓶（小且易被怪挡） → 怪物（红剑） → NPC/宝箱/门牌热点（对话气泡或小手）
+    const pickTargetAt = (clientX, clientY) => {
+      const g = groundPickupAt(clientX, clientY);
+      if (g) return { kind: g.kind, ref: g.item, cursorKind: 'hand' };
+      const m = monsterAt(clientX, clientY);
+      if (m) return { kind: 'monster', ref: m, cursorKind: 'sword' };
+      const hs = hotspotAt(clientX, clientY);
+      if (hs) return { kind: 'spot', ref: hs, cursorKind: classifySpotCursor(hs) };
+      return null;
+    };
+
+    const syncCursorClasses = (kind) => {
+      el.classList.toggle('sword-cursor', kind === 'sword');
+      el.classList.toggle('talk-cursor', kind === 'talk');
+      el.classList.toggle('hotspot-cursor', kind === 'hand');
+    };
+
+    const click = { button: -1, pointerId: -1, pointerType: 'mouse', x: 0, y: 0, lx: 0, ly: 0, dist: 0, target: null };
+
+    const applyClickTarget = (target, button) => {
+      const auto = s.mouseAuto;
+      if (target?.kind === 'monster') {
+        startMonsterChase(auto, target.ref, getMapId());
+        return;
+      }
+      if (target?.kind === 'spot') {
+        startSpotApproach(auto, target.ref.id, getMapId());
+        return;
+      }
+      if (target?.kind === 'loot') {
+        startLootApproach(auto, target.ref, getMapId());
+        return;
+      }
+      if (target?.kind === 'supply') {
+        startSupplyApproach(auto, target.ref, getMapId());
+        return;
+      }
+      // 点空白处：取消自动移动/追击并原地站定（左键不再空挥普攻；右键轻点保留原崩击）
+      cancelMouseAuto(auto);
+      if (button === 2) keys.press?.(normalizeKeyCode('MouseRight'));
+    };
+
     const down = (e) => {
       if (world.paused || story.talkId) return;
+      if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 2) return;
+      // 多指同时触摸画布时，后落下的手指不抢占正在进行的转镜头拖拽
+      if (s.dragging && click.pointerId !== -1 && e.pointerId !== click.pointerId) return;
       const ae = document.activeElement;
       if (ae && ae !== document.body && typeof ae.blur === 'function') ae.blur();
-      if (e.pointerType === 'mouse') {
-        click.button = e.button;
-        click.x = click.lx = e.clientX;
-        click.y = click.ly = e.clientY;
-        click.dist = 0;
-        click.attacked = false;
-        click.hotspotId = '';
-        if (e.button === 0) {
-          const hs = hotspotAt(e.clientX, e.clientY);
-          if (hs) {
-            click.hotspotId = hs.id;
-            click.attacked = true; // 点在可交互热点上：松开执行交互，绝不误挥刀打它
-          } else if (monsterAt(e.clientX, e.clientY)) {
-            tryLightAttack(world, { air: s.air });
-            click.attacked = true;
-            return;
-          }
-        }
-      }
+      click.button = e.pointerType === 'mouse' ? e.button : 0;
+      click.pointerId = e.pointerId;
+      click.pointerType = e.pointerType || 'mouse';
+      click.x = click.lx = e.clientX;
+      click.y = click.ly = e.clientY;
+      click.dist = 0;
+      click.target = pickTargetAt(e.clientX, e.clientY);
       s.dragging = true;
       el.setPointerCapture?.(e.pointerId);
     };
     const up = (e) => {
-      if (e.pointerType === 'mouse' && e.button === click.button) {
-        const moved = click.dist + Math.hypot(e.clientX - click.lx, e.clientY - click.ly);
-        if (moved < 8 && !world.paused && !story.talkId) {
-          if (e.button === 0 && click.hotspotId) {
-            const spot = spots().find((s0) => s0 && s0.id === click.hotspotId);
-            if (spot) {
-              const reach = Math.max(spot.reach ?? HOTSPOT_REACH, 4.5); // 鼠标点场景立牌交互距离（最多 4.5m）
-              if (Math.hypot(world.x - spot.x, world.z - spot.z) <= reach) {
-                interact(spot.id);
-              } else {
-                combat.toast = `走近一点再交互：${spot.label || '目标'}`;
-                combat.toastAge = 2.0;
-              }
-            }
-          } else if (!click.attacked) {
-            if (e.button === 0) keys.press?.(normalizeKeyCode('MouseLeft'));
-            else if (e.button === 2) keys.press?.(normalizeKeyCode('MouseRight'));
-          }
+      const matched = e.pointerType !== 'mouse' ? click.pointerId === e.pointerId : e.button === click.button;
+      if (matched) {
+        const totalMoved = Math.hypot(e.clientX - click.x, e.clientY - click.y);
+        const moved = click.dist + totalMoved;
+        if (moved < LIGHT_CLICK_SLOP && !world.paused && !story.talkId) {
+          applyClickTarget(click.target, click.button);
         }
-        click.button = -1;
-        click.hotspotId = '';
       }
+      click.button = -1;
+      click.pointerId = -1;
+      click.target = null;
       s.dragging = false;
       try {
         el.releasePointerCapture?.(e.pointerId);
@@ -479,22 +575,24 @@ export default function Player({ lightRef, skidRef, lineRef }) {
     };
     const move = (e) => {
       if (s.dragging) {
-        if (e.pointerType === 'mouse' && click.button !== -1) {
-          click.dist += Math.hypot(e.clientX - click.lx, e.clientY - click.ly);
-          click.lx = e.clientX;
-          click.ly = e.clientY;
-        }
-        const { dx, dy } = pointerDeltaForView(e.movementX, e.movementY, mobileLayout.viewRotation);
-        // 指针偶尔会吐出几百像素的跳变，转镜头会甩一下。几猫直接丢掉这种采样
-        if (Math.abs(dx) > 400 || Math.abs(dy) > 400) return;
-        s.camYaw -= dx * 0.005;
-        s.camPitch = clamp(s.camPitch + dy * 0.004, -0.25, 1.15);
+        if (e.pointerType === 'mouse' && click.pointerId !== -1 && e.pointerId !== click.pointerId) return;
+        const dx = e.clientX - click.lx;
+        const dy = e.clientY - click.ly;
+        click.dist += Math.hypot(dx, dy);
+        click.lx = e.clientX;
+        click.ly = e.clientY;
+        const rawMx = Number.isFinite(e.movementX) ? e.movementX : dx;
+        const rawMy = Number.isFinite(e.movementY) ? e.movementY : dy;
+        const { dx: vdx, dy: vdy } = pointerDeltaForView(rawMx, rawMy, mobileLayout.viewRotation);
+        // 指针偶尔会吐出几百像素的跳变，转镜头会甩一下。直接丢掉这种采样
+        if (Math.abs(vdx) > 400 || Math.abs(vdy) > 400) return;
+        s.camYaw -= vdx * 0.005;
+        s.camPitch = clamp(s.camPitch + vdy * 0.004, -0.25, 1.15);
         return;
       }
       if (e.pointerType !== 'mouse') return;
-      const hoverHs = hotspotAt(e.clientX, e.clientY);
-      setHotspotCursor(!!hoverHs);
-      setSword(!hoverHs && !!monsterAt(e.clientX, e.clientY));
+      const t = pickTargetAt(e.clientX, e.clientY);
+      syncCursorClasses(t ? t.cursorKind : '');
     };
     const wheel = (e) => {
       e.preventDefault();
@@ -503,31 +601,31 @@ export default function Player({ lightRef, skidRef, lineRef }) {
     const loseDrag = () => {
       s.dragging = false;
       click.button = -1;
-      click.hotspotId = '';
+      click.pointerId = -1;
+      click.target = null;
     };
     const contextMenu = (e) => e.preventDefault();
     el.addEventListener('contextmenu', contextMenu);
     el.addEventListener('pointerdown', down);
     el.addEventListener('pointerup', up);
-    el.addEventListener('pointercancel', up);
+    el.addEventListener('pointercancel', loseDrag);
     el.addEventListener('pointermove', move);
     el.addEventListener('wheel', wheel, { passive: false });
-    const leave = () => { setSword(false); setHotspotCursor(false); };
+    const leave = () => { syncCursorClasses(''); };
     window.addEventListener('blur', loseDrag);
     el.addEventListener('pointerleave', leave);
     return () => {
-      setSword(false);
-      setHotspotCursor(false);
+      syncCursorClasses('');
       el.removeEventListener('contextmenu', contextMenu);
       el.removeEventListener('pointerleave', leave);
       el.removeEventListener('pointerdown', down);
       el.removeEventListener('pointerup', up);
-      el.removeEventListener('pointercancel', up);
+      el.removeEventListener('pointercancel', loseDrag);
       el.removeEventListener('pointermove', move);
       el.removeEventListener('wheel', wheel);
       window.removeEventListener('blur', loseDrag);
     };
-  }, [gl, camera, s]);
+  }, [gl, camera, s, keys]);
 
   const tmp = useRef({
     fwd: new THREE.Vector3(),
@@ -568,18 +666,64 @@ export default function Player({ lightRef, skidRef, lineRef }) {
       backstepDs = tickBackstep(rawStep);
     }
     updateCarProximity(s.pos.x, s.pos.z);
-    if (!combat.dead && !talking) tickMoves(world, dt);
+    tickQiBreak(dt);
+    if (!combat.dead && !talking) {
+      tickMoves(world, dt);
+      const dashStep = tickMoveDash(world, dt);
+      s.moveDashDx = dashStep.dx;
+      s.moveDashDz = dashStep.dz;
+    } else {
+      s.moveDashDx = 0;
+      s.moveDashDz = 0;
+    }
 
     if (vehicle == null) throw new Error('vehicle runtime 未就绪');
     const inCar = vehicle.inCar;
     if (inCar && fxWrap.current) fxWrap.current.visible = false;
     else if (fxWrap.current) fxWrap.current.visible = true;
 
-    let { x: ix, y: iy, drift: driftKey } = moveAxis(keys.current);
-    if (talking || combat.dead || (world.lock && !inCar) || (world.cast && !inCar)) {
+    const kbAxis = moveAxis(keys.current);
+    let ix = kbAxis.x;
+    let iy = kbAxis.y;
+    let driftKey = kbAxis.drift;
+    const frozenNow = (combat.frozen || 0) > 0;
+    if (talking || combat.dead || (world.lock && !inCar) || (world.cast && !inCar) || frozenNow) {
       ix = 0;
       iy = 0;
       driftKey = false;
+    }
+
+    // ---- 鼠标/触屏点怪追击、点宝箱NPC自动走近（只注入方向输入，碰撞/拾取/开箱仍走原管线） ----
+    const autoCtl = s.mouseAuto;
+    if (autoCtl) {
+      const r = stepMouseAuto(autoCtl, {
+        px: s.pos.x,
+        pz: s.pos.z,
+        camYaw: s.camYaw,
+        mapId: getMapId(),
+        dt,
+        keyboardActive: kbAxis.x !== 0 || kbAxis.y !== 0 || s.charging || s.wantJump || backstepDs > 0,
+        menuOrTalkBlocked: Boolean(talking || world.paused || combat.dead || inCar),
+        hardBlocked: Boolean(!inCar && (world.lock || world.cast || frozenNow || s.air)),
+        swingBusy: false,
+        monsterPack: getMonsterPack(),
+        lootList: loot,
+        findSpot: (id) => spots().find((sp) => sp && sp.id === id) || null,
+        isSupplyPicked: (it) => Boolean(chapter.picked[it.flag]),
+      });
+      if (!inCar && !talking && !combat.dead) {
+        if (r.ix !== 0 || r.iy !== 0) {
+          ix = r.ix;
+          iy = r.iy;
+        }
+        if (r.faceYaw != null) s.yaw = r.faceYaw;
+        if (r.attack) performLightAttack(world, { air: s.air });
+        if (r.interactSpotId) interact(r.interactSpotId);
+        if (r.toast) {
+          combat.toast = r.toast;
+          combat.toastAge = 2.2;
+        }
+      }
     }
 
     // ---- 氮气倒计时（触发在上面的 onPress 里）----
@@ -751,7 +895,13 @@ export default function Player({ lightRef, skidRef, lineRef }) {
       (inCar ? activeVehicleSpeedMult() : 1) *
       plant *
       (combat.slow > 0 ? 0.72 : 1) *
+      (frozenNow ? 0 : 1) *
       playerSpeedMult();
+    if (frozenNow && !s.air) {
+      s.vel.x *= 0.08;
+      s.vel.z *= 0.08;
+      s.charging = false;
+    }
 
     if (s.air) {
       // 空中：水平速度原样带着走。还按着方向的话只转朝向，不改快慢。
@@ -800,8 +950,8 @@ export default function Player({ lightRef, skidRef, lineRef }) {
     if (backstepDs > 0) { s.vel.x = 0; s.vel.z = 0; } // 后撤冲刺段清掉旧奔跑惯性，保证瞬移距离干净可控
     speed = Math.hypot(s.vel.x, s.vel.z);
     drift.speed = speed;
-    const stepDx = backstepDs > 0 ? backstepState.dirX * backstepDs : 0;
-    const stepDz = backstepDs > 0 ? backstepState.dirZ * backstepDs : 0;
+    const stepDx = (backstepDs > 0 ? backstepState.dirX * backstepDs : 0) + (backstepDs > 0 ? 0 : (s.moveDashDx || 0));
+    const stepDz = (backstepDs > 0 ? backstepState.dirZ * backstepDs : 0) + (backstepDs > 0 ? 0 : (s.moveDashDz || 0));
     s.pos.x += (s.vel.x + s.knock.x) * dt + stepDx;
     s.pos.z += (s.vel.z + s.knock.z) * dt + stepDz;
     const limit = mapHalf() - 5;
@@ -1055,32 +1205,60 @@ export default function Player({ lightRef, skidRef, lineRef }) {
       tmp.camPos.z += Math.cos(t * 43) * amp;
       fx.shake = Math.max(0, fx.shake - dtRaw * 1.7);
     }
-    if (s.camSnap) {
-      camera.position.copy(tmp.camPos);
-      s.camSnap = false;
-    } else {
-      camera.position.lerp(tmp.camPos, 1 - Math.exp(-13 * rawStep));
-    }
-    // 相机防穿墙（只挡实心墙/月门墩/牌坊柱 OBB，不挡薄摊棚顶）：对平滑后的实际机位再做线段安全约束，
-    // 保证拉近立即生效且 lerp 过渡过程也绝不插值穿墙；薄棚布/屋檐的视觉遮挡交给点阵透视孔。
+    // 相机防穿墙（有限速率低通 + 点级防嵌墙双层方案）：
+    // 旧写法“先朝未约束远处 lerp、再对中间位置径向截断”会在相邻墙盒/OBB 接缝边缘把相机拉回→爬出→拉回，
+    // 形成持续锯齿抖动（靠近自动触发剧情时镜头转向侧后方贴墙处尤其明显）。
+    // 现改为：理想机位允许距离先过有限速率低通（快缩慢放、不瞬跳）得出平滑安全机位，相机平滑趋近，
+    // 末端仅做点级防嵌墙推出（穿模才沿墙法线推出，不拽视线），保证全程连续无断点且不嵌墙。
     const camObbs = cameraObstacles();
     // 残碑迷宫改走 20% 透明度透视看墙后人物：不让碑墙触发 cameraSegmentSafeT 把镜头拉到脸上/弹远（杜绝人物忽大忽小）
     const isSteleMazeCam = getMapId() === 'ch8-stele-maze';
-    if (!isSteleMazeCam && camObbs.length) {
-      const safeT = cameraSegmentSafeT(tmp.target, camera.position, camObbs);
-      if (safeT < 1) {
+    const useObbSafe = !isSteleMazeCam && camObbs.length > 0;
+    const rawLen = Math.hypot(tmp.camPos.x - tmp.target.x, tmp.camPos.y - tmp.target.y, tmp.camPos.z - tmp.target.z);
+    const snapCamNow = Boolean(s.camSnap);
+    if (s.camSnap) s.camSnap = false;
+
+    if (useObbSafe && rawLen > 1e-4) {
+      const safeTGoal = cameraSegmentSafeT(tmp.target, tmp.camPos, camObbs);
+      const rawAllowed = rawLen * safeTGoal;
+      const smoothAllowed = nextSmoothSafeDist(s.camSafeDist, rawAllowed, rawStep, snapCamNow);
+      s.camSafeDist = smoothAllowed;
+      const ratio = clamp(smoothAllowed / rawLen, 0.001, 1);
+      const gx = tmp.target.x + (tmp.camPos.x - tmp.target.x) * ratio;
+      const gy = tmp.target.y + (tmp.camPos.y - tmp.target.y) * ratio;
+      const gz = tmp.target.z + (tmp.camPos.z - tmp.target.z) * ratio;
+
+      if (snapCamNow) {
+        camera.position.set(gx, gy, gz);
+      } else {
+        const k = 1 - Math.exp(-13 * rawStep);
         camera.position.set(
-          tmp.target.x + (camera.position.x - tmp.target.x) * safeT,
-          tmp.target.y + (camera.position.y - tmp.target.y) * safeT,
-          tmp.target.z + (camera.position.z - tmp.target.z) * safeT,
+          lerp(camera.position.x, gx, k),
+          lerp(camera.position.y, gy, k),
+          lerp(camera.position.z, gz, k),
         );
       }
+      // 末端仅做“点级防嵌墙推出”（只有相机点真的嵌进墙盒内部才沿水平法线推到墙外，绝不沿视线往脸上拽）
+      pushCamOutOfObbs(camera.position, camObbs, 0.22);
       const minCamY = terrainHeight(camera.position.x, camera.position.z) + 0.35;
       if (camera.position.y < minCamY) camera.position.y = minCamY;
     } else if (isSteleMazeCam) {
+      s.camSafeDist = rawLen;
+      if (snapCamNow) {
+        camera.position.copy(tmp.camPos);
+      } else {
+        camera.position.lerp(tmp.camPos, 1 - Math.exp(-13 * rawStep));
+      }
       // 只做柔和防沉底（以主角脚底高度为基准），不拉近距离、不缩放人物
       const floorY = s.pos.y + 0.85;
       if (camera.position.y < floorY) camera.position.y += (floorY - camera.position.y) * (1 - Math.exp(-16 * rawStep));
+    } else {
+      // 无 OBB 约束的开阔区域：保持原平滑跟随手感
+      s.camSafeDist = rawLen;
+      if (snapCamNow) camera.position.copy(tmp.camPos);
+      else camera.position.lerp(tmp.camPos, 1 - Math.exp(-13 * rawStep));
+      const minCamY = terrainHeight(camera.position.x, camera.position.z) + 0.35;
+      if (camera.position.y < minCamY) camera.position.y = minCamY;
     }
     camera.lookAt(tmp.target);
 
@@ -1130,6 +1308,28 @@ export default function Player({ lightRef, skidRef, lineRef }) {
       };
     }
 
+    // 选中目标指示环：追怪显示红色锁定环，自动走向宝箱/NPC/掉落显示金色引导环（手机无鼠标指针也能看清目标）
+    if (lockRingRef.current) {
+      const t = autoCtl?.target || null;
+      let show = false;
+      let tx = 0, tz = 0, rs = 1, color = '#ff3b4e';
+      if (t && t.type === 'monster' && t.m && !t.m.dead && (t.m.hp || 0) > 0) {
+        tx = t.m.x; tz = t.m.z; rs = Math.max(1.05, 1.0); color = '#ff3b4e'; show = true;
+      } else if (t && t.type === 'spot') {
+        const sp = spots().find((it) => it && it.id === t.id);
+        if (sp) { tx = sp.x; tz = sp.z; rs = 1.15; color = '#ffd166'; show = true; }
+      } else if (t && (t.type === 'loot' || t.type === 'supply')) {
+        tx = t.item.x; tz = t.item.z; rs = 0.8; color = '#ffd166'; show = true;
+      }
+      lockRingRef.current.visible = show;
+      if (show) {
+        lockRingRef.current.position.set(tx, terrainHeight(tx, tz) + 0.07, tz);
+        lockRingRef.current.scale.setScalar(rs);
+        lockRingRef.current.rotation.y += (dtRaw || 0.016) * 2.2;
+        if (lockRingMatRef.current) lockRingMatRef.current.color.set(color);
+      }
+    }
+
     world.x = s.pos.x;
     world.y = s.pos.y;
     world.z = s.pos.z;
@@ -1149,15 +1349,28 @@ export default function Player({ lightRef, skidRef, lineRef }) {
   );
 
   return (
-    <group ref={group}>
-      <RiggedXiaowu />
-      <group ref={fxWrap}>
-        <AttackFx />
-        <HeavySkillFx />
-        <WhirlFx />
-        <WulaiUlt />
+    <>
+      <group ref={lockRingRef} visible={false}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
+          <ringGeometry args={[0.62, 0.8, 36]} />
+          <meshBasicMaterial ref={lockRingMatRef} color="#ff3b4e" transparent opacity={0.88} side={THREE.DoubleSide} depthWrite={false} />
+        </mesh>
       </group>
-      <NitroFlame stateRef={flameRef} />
-    </group>
+      <group ref={group}>
+        {/* 局部 Suspense：主角模型在后台异步下载解析时，地形/首帧上报/IdleDeferredLoad 立即并行挂载，不被整树挂起 */}
+        <Suspense fallback={null}>
+          <RiggedXiaowu />
+        </Suspense>
+        <group ref={fxWrap}>
+          <AttackFx />
+          <DerivedMoveFx />
+          <QiBreakFx />
+          <HeavySkillFx />
+          <WhirlFx />
+          <WulaiUlt />
+        </group>
+        <NitroFlame stateRef={flameRef} />
+      </group>
+    </>
   );
 }

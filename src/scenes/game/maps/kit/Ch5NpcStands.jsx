@@ -89,13 +89,15 @@ function StandTextureGroup({ url, list, yAt }) {
     };
   }), [list, yAt]);
 
-  const writeMatrices = (clockTime) => {
+  // 与主线 <Stand> / 第 6 章立牌一致：立牌只绕竖直 Y 轴实时转向镜头，正脸始终面朝玩家（脚底不动、不露侧纸片）
+  const writeMatrices = (clockTime, camPos = null) => {
     if (!ref.current) return;
     for (let i = 0; i < prepared.length; i++) {
       const p = prepared[i];
       const sy = 1 + Math.sin(clockTime * 1.15 + p.phase) * 0.0045;
+      const faceYaw = camPos ? Math.atan2(camPos.x - p.x, camPos.z - p.z) : p.yaw;
       _standDummy.position.set(p.x, p.groundY + p.cyFactor * sy, p.z);
-      _standDummy.rotation.set(0, p.yaw, 0);
+      _standDummy.rotation.set(0, faceYaw, 0);
       _standDummy.scale.set(p.planeW, p.planeH * sy, 1);
       _standDummy.updateMatrix();
       ref.current.setMatrixAt(i, _standDummy.matrix);
@@ -108,8 +110,8 @@ function StandTextureGroup({ url, list, yAt }) {
     ref.current?.computeBoundingSphere?.();
   }, [prepared]);
 
-  useFrame(({ clock }) => {
-    writeMatrices(clock.elapsedTime);
+  useFrame(({ clock, camera }) => {
+    writeMatrices(clock.elapsedTime, camera.position);
   });
 
   return <instancedMesh ref={ref} args={[geo, mat, list.length]} frustumCulled={false} renderOrder={2} />;

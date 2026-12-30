@@ -64,7 +64,7 @@
       "scene": "ch6-road",
       "kind": "say",
       "speaker": "qingwu",
-      "text": "右边石阶上有脚印。像是新的。",
+      "text": "右边石阶上有脚印，边缘还没被风磨平，是刚踩上去的。",
       "next": "ch6-road-fork-9"
     },
     {
@@ -106,7 +106,7 @@
       "scene": "ch6-peak-stele",
       "kind": "narr",
       "speaker": "narr",
-      "text": "青芜从随身布囊里摸出【山纹玉片】。手一靠近石碑，就停住了。",
+      "text": "小武从怀里取出那枚山纹玉片，拿在手里。手一靠近石碑，就停住了。",
       "next": "ch6-peak-stele-3"
     },
     {
@@ -122,7 +122,7 @@
       "scene": "ch6-peak-stele",
       "kind": "narr",
       "speaker": "narr",
-      "text": "她把玉片贴近石碑。玉片和碑上的刻纹差着半分，没能完全合上。可一挨近，玉片就热了起来，碑上的纹也极淡地亮了一下，又暗下去。",
+      "text": "小武把玉片贴近石碑。玉片和碑上的刻纹差着半分，没能完全合上。可一挨近，玉片就热了起来，碑上的纹也极淡地亮了一下，又暗下去。",
       "next": "ch6-peak-stele-5"
     },
     {
@@ -604,7 +604,7 @@
       "scene": "ch6-outer",
       "kind": "say",
       "speaker": "qinghe",
-      "text": "那个……如果你们要去后山，能不能顺手帮个忙？东侧旧木门的门缝里总漏风，走夜路的人看不清阶。",
+      "text": "那个……如果你们要进内院，能不能顺手帮个忙？东侧旧侧门的门缝里总漏风，走夜路的人看不清阶。",
       "next": "ch6-qinghe-greet-9"
     },
     {
@@ -612,14 +612,14 @@
       "scene": "ch6-outer",
       "kind": "say",
       "speaker": "qinghe",
-      "text": "后山茶寮灶边有一壶灯油。取一点，替我添到东侧门石阶边的灯座里，好不好？别让师兄看见。"
+      "text": "内院灶边的杂物架上有一壶灯油。取一点，替我添到东侧旧侧门石阶边的灯座里，好不好？别让师兄看见。"
     },
     {
       "id": "ch6-qinghe-remind-oil-1",
       "scene": "ch6-outer",
       "kind": "say",
       "speaker": "qinghe",
-      "text": "灯油在后山茶寮的灶边杂物架上，铜壶嘴缺了一小块，很好认。",
+      "text": "灯油在内院灶边的杂物架上，铜壶嘴缺了一小块，很好认。",
       "next": "ch6-qinghe-remind-oil-2"
     },
     {
@@ -627,21 +627,21 @@
       "scene": "ch6-outer",
       "kind": "say",
       "speaker": "qinghe",
-      "text": "取到了，就送到咱们外院东边那扇旧木侧门，门边墙上有个小灯龛。"
+      "text": "取到了，就送到咱们外院东侧旧侧门，门边墙上有个小灯龛。"
     },
     {
       "id": "ch6-qinghe-remind-door-1",
       "scene": "ch6-outer",
       "kind": "say",
       "speaker": "qinghe",
-      "text": "灯油够不够？够了就快去东侧门吧，往东院走到底，白墙中间那扇旧木门就是。"
+      "text": "灯油够不够？够了就快去东侧旧侧门吧，往外院东边走到底，白墙中间那扇旧侧门就是。"
     },
     {
       "id": "ch6-qinghe-thanks-1",
       "scene": "ch6-outer",
       "kind": "narr",
       "speaker": "narr",
-      "text": "小道童从廊角探出头，往东侧门的方向望了一眼。那边的暖黄灯光透过门缝照出一小截石阶。",
+      "text": "小道童从廊角探出头，往东侧旧侧门的方向望了一眼。那边的暖黄灯光透过门缝照出一小截石阶。",
       "next": "ch6-qinghe-thanks-2"
     },
     {
@@ -675,7 +675,7 @@
       "scene": "ch6-inner",
       "kind": "narr",
       "speaker": "narr",
-      "text": "灶边有只旧灯油壶，壶身擦得很干净，壶嘴缺了一小块。旁边压着一张折起来的纸条，字迹歪歪扭扭。",
+      "text": "内院灶边的杂物架上有只旧灯油壶，壶身擦得很干净，壶嘴缺了一小块。旁边压着一张折起来的纸条，字迹歪歪扭扭。",
       "next": "ch6-oil-take-2"
     },
     {
@@ -736,22 +736,22 @@
       "scene": "ch6-outer",
       "kind": "narr",
       "speaker": "narr",
-      "text": "门缝外黑漆漆的。灯焰在风里晃了两下，稳稳立住了。",
+      "text": "火苗起先被门风推着直晃，慢慢收住，稳稳立住了。",
       "next": "ch6-side-lamp-light-4"
     },
     {
       "id": "ch6-side-lamp-light-4",
       "scene": "ch6-outer",
-      "kind": "say",
-      "speaker": "qinghe",
-      "text": "亮了！谢谢你们！"
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "有了这一点亮，往后摸黑上下这道石阶的人，总不至于看不清脚下了。"
     },
     {
       "id": "ch6-side-lamp-dry-1",
       "scene": "ch6-outer",
       "kind": "narr",
       "speaker": "narr",
-      "text": "东侧旧木门的门板很厚，门缝对着山道。石阶边墙上有个凹槽，放着半截旧灯座和干了的灯芯。",
+      "text": "东侧旧侧门的门板很厚，门缝对着山道。石阶边墙上有个凹槽，放着半截旧灯座和干了的灯芯。",
       "next": "ch6-side-lamp-dry-2"
     },
     {
@@ -833,7 +833,7 @@
       "scene": "ch6-outer-star",
       "kind": "say",
       "speaker": "qingwu",
-      "text": "往观后去。不是水槽……旧石头把什么东西往回引。像是非常旧的一条路。"
+      "text": "往观后去。看着不像过水的槽……倒像拿这些旧石头砌了道暗渠，把什么东西往观后引。这手艺，比这座观老得多。"
     },
     {
       "id": "ch6-armory-items-1",
@@ -1009,10 +1009,13 @@
       "scene": "huangshan",
       "kind": "narr",
       "speaker": "narr",
-      "text": "晚宁抽出那页名册副页。纸上写得清清楚楚：「本轮祭名：晚宁」；晚宁两个字被一道浓墨重重划去，旁边覆盖着「晚姝」，墨色旁边压着一枚小小的私印。",
+      "text": "晚宁从纸槽暗格里拈出那一角折起的纸页——是姐姐从名册副页上撕下来的一角，另一角她自己收着。就着天光展开，这一角上正好留着那一行字：「本轮祭名：晚宁」；晚宁两个字被一道浓墨重重划去，旁边覆盖着「晚姝」，墨色旁边压着一枚小小的私印。",
       "set": {
         "ch6FoundRegisterPage": true
       },
+      "give": [
+        "page"
+      ],
       "next": "ch6-paper-take"
     },
     {
@@ -1020,7 +1023,7 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "wanning",
-      "text": "祭名本来写的是我。……她把纸的一角撕下来藏在这儿，自己的名字盖上去的时候，手有没有抖过？",
+      "text": "祭名本来写的是我。……她把名册副页撕下一角藏进纸槽，另一角贴身收走。把名字盖上去的时候，她的手有没有抖过？",
       "next": "ch6-paper-xiaowu"
     },
     {
@@ -1028,7 +1031,7 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "把这张副页收好。等见到她，让她亲口跟你说。",
+      "text": "把这一角纸页收好。等见到她，让她亲口跟你说。",
       "next": "ch6-paper-end"
     },
     {
@@ -1044,7 +1047,7 @@
       "scene": "huangshan",
       "kind": "narr",
       "speaker": "narr",
-      "text": "晚宁把名册副页按原来的折痕折好，贴身收进怀里，没有交给任何人保管。"
+      "text": "晚宁把那一角名册副页按原来的折痕折好，递给小武，让他贴身收作凭据。"
     },
     {
       "id": "ch6-luchen-tea-1",
@@ -1059,7 +1062,7 @@
       "scene": "ch6-inner-tea",
       "kind": "say",
       "speaker": "luchen",
-      "text": "坐。茶刚倒好，喝不喝随你们。桌上这一盏凉了也不换——慢慢喝的人，才听得了后面的话。",
+      "text": "贫道陆沉，忝为天都观观主。坐。茶刚倒好，喝不喝随你们。桌上这一盏凉了也不换——慢慢喝的人，才听得了后面的话。",
       "next": "ch6-luchen-tea-3"
     },
     {
@@ -1075,7 +1078,7 @@
       "scene": "ch6-inner-tea",
       "kind": "say",
       "speaker": "luchen",
-      "text": "你想知道不见村为什么存在。行，中间不好听的那几段，我照实讲给你听。",
+      "text": "你想知道不见村为什么存在。行，中间不好听的那几段规矩，我照实讲给你听。名字先搁一搁，规矩没听明白，说了名字你也只当听了个故事。",
       "next": "ch6-luchen-tea-5",
       "set": {
         "ch6MetLuchen": true
@@ -1086,15 +1089,39 @@
       "scene": "ch6-inner-tea",
       "kind": "say",
       "speaker": "luchen",
-      "text": "五十年前，地府门失衡，阴潮入世，山体受损，来城压着门。仙界与山有旧约，每五十年要一个活人守门。",
+      "text": "五十年前，地府门失衡，阴潮入世，山体受损，来城压着门。仙界与山有旧约，每五十年要一个活人守门——可这份旧约要的，从来不只一样东西。",
+      "next": "fix2-ch6-pact-two-1"
+    },
+    {
+      "id": "fix2-ch6-pact-two-1",
+      "scene": "ch6-inner-tea",
+      "kind": "say",
+      "speaker": "luchen",
+      "text": "旧约要的是两样：一样，补山的器物归位，填山体旧伤；另一样，一个活人站进门前，替山扛阴潮。",
+      "next": "fix2-ch6-pact-two-2"
+    },
+    {
+      "id": "fix2-ch6-pact-two-2",
+      "scene": "ch6-inner-tea",
+      "kind": "say",
+      "speaker": "luchen",
+      "text": "守灯人家的名册只管后一样——掌灯送帖的人家，谁点灯守夜就写谁。青芜名字不在册上，仙家要拿的是她心口补山本源，好填前一样旧伤。",
+      "next": "fix2-ch6-pact-two-3"
+    },
+    {
+      "id": "fix2-ch6-pact-two-3",
+      "scene": "ch6-inner-tea",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "所以仙使去不见村抓青芜，观里催姐姐的名帖——原是同一张旧约的两头。",
       "next": "ch6-luchen-tea-6"
     },
     {
       "id": "ch6-luchen-tea-6",
       "scene": "ch6-inner-tea",
       "kind": "say",
-      "speaker": "luchen",
-      "text": "名册按旧例填，不抽签，只写世代给山道留灯、往观里送灯帖的那几户人家——哪家这一代点灯守夜，就写哪家的名字。半山居守了多少代灯，这一代每天点灯的是晚宁。",
+      "speaker": "wanning",
+      "text": "那册子上今年写的，是哪个守灯人？",
       "next": "ch6-luchen-tea-7"
     },
     {
@@ -1102,7 +1129,7 @@
       "scene": "ch6-inner-tea",
       "kind": "say",
       "speaker": "luchen",
-      "text": "晚姝替家里送帖上山，才看到名册写的是妹妹。",
+      "text": "名册按旧例填，不抽签，只写世代给山道留灯、往观里送灯帖的守灯人家。至于今年写的那个名字——名字写了，笔却不在你我手里，没到核档落定那一刻，我说了也不算。",
       "next": "ch6-luchen-tea-8"
     },
     {
@@ -1126,7 +1153,7 @@
       "scene": "ch6-inner-tea",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "那她为什么能改？",
+      "text": "那写进册里的名字，还能改么？",
       "next": "ch6-luchen-tea-11"
     },
     {
@@ -1134,7 +1161,7 @@
       "scene": "ch6-inner-tea",
       "kind": "say",
       "speaker": "luchen",
-      "text": "名册上的字只是提名，不是真正绑定。绑定要本人亲自走到门前承担。她趁未确认前把名字覆上去，然后自己走下来，站在门前。山认了她。",
+      "text": "名册上的字只是提名，不是真正绑定。要本人亲自走到门前承担，才算落定；在此之前，规矩上总还留着一道窄缝。",
       "next": "ch6-luchen-tea-12"
     },
     {
@@ -1142,7 +1169,7 @@
       "scene": "ch6-inner-tea",
       "kind": "say",
       "speaker": "wanning",
-      "text": "你早就知道。",
+      "text": "……这规矩，你一直都知道？",
       "next": "ch6-luchen-tea-13"
     },
     {
@@ -1150,7 +1177,7 @@
       "scene": "ch6-inner-tea",
       "kind": "say",
       "speaker": "luchen",
-      "text": "知道。我没有拦。拦，就是违约。",
+      "text": "知道。旧约立在我前头，我能守着外头的阵眼，改不了名册上的字。拦着规矩不放，就是违约。",
       "next": "ch6-luchen-tea-14"
     },
     {
@@ -1269,7 +1296,7 @@
       "scene": "ch6-well",
       "kind": "say",
       "speaker": "xuanyi",
-      "text": "数了四十多年。记住每年落叶，就知道自己还在。",
+      "text": "打给第一任守门人点下井灯那年起就没断过。记住每年落叶，就知道自己还在。",
       "next": "ch6-xuanyi-intro-7"
     },
     {
@@ -1400,11 +1427,7 @@
       "kind": "narr",
       "speaker": "narr",
       "text": "玄一接过去，一片片摆进簸箕，摆得很齐。",
-      "next": "ch6-well-leaves-3",
-      "set": {
-        "ch6WellLeavesDone": true,
-        "ch6SideWell": "open"
-      }
+      "next": "ch6-well-leaves-3"
     },
     {
       "id": "ch6-well-leaves-3",
@@ -1427,14 +1450,31 @@
       "scene": "ch6-well",
       "kind": "say",
       "speaker": "xuanyi",
-      "text": "数齐了，就知道又过了一年。"
+      "text": "数齐了，就知道又过了一年。",
+      "next": "fix2-ch6-leaf-gift-1"
+    },
+    {
+      "id": "fix2-ch6-leaf-gift-1",
+      "scene": "ch6-well",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "玄一从簸箕最底下拣出一片压得最平、叶脉还没断的旧叶，在袖口上擦了擦，递到小武面前。",
+      "next": "fix2-ch6-leaf-gift-2"
+    },
+    {
+      "id": "fix2-ch6-leaf-gift-2",
+      "scene": "ch6-well",
+      "kind": "say",
+      "speaker": "xuanyi",
+      "text": "这片不记年，送你夹书页。外头的路难记，带片井边的叶子在身上，走远了也知道是从哪口井边出来的。",
+      "next": null
     },
     {
       "id": "ch6-well-lamp-oil-1",
       "scene": "ch6-well",
       "kind": "narr",
       "speaker": "narr",
-      "text": "灯芯干很久了，一添油就吸进去。火折子一吹，挡着风，灯焰在井口亮起来。很小，却把井沿青苔照得发暖。",
+      "text": "井台边搁着口旧陶油罐，里面还剩小半罐玄一添灯用的陈油。小武提过来舀进灯盏，干灯芯一吸就透了。火折子一吹，挡着风，灯焰在井口亮起来——很小，却把井沿青苔照得发暖。",
       "next": "ch6-well-lamp-oil-2",
       "set": {
         "ch6WellLampLit": true,
@@ -1462,7 +1502,7 @@
       "scene": "ch6-well",
       "kind": "say",
       "speaker": "xuanyi",
-      "text": "看不见。是给上面的人看的。上面有灯，下去的人就知道还有人等。",
+      "text": "灯是点给上面等的人看的，火苗亮着，下去的人心里就不空。",
       "next": "ch6-well-lamp-oil-5"
     },
     {
@@ -1519,16 +1559,16 @@
       "id": "ch6-well-song-4",
       "scene": "ch6-well-song",
       "kind": "say",
-      "speaker": "wanning",
-      "text": "这是……我姐姐。",
+      "speaker": "qingwu",
+      "text": "这调子……是谁在唱？",
       "next": "ch6-well-song-5"
     },
     {
       "id": "ch6-well-song-5",
       "scene": "ch6-well-song",
       "kind": "say",
-      "speaker": "qingwu",
-      "text": "谁唱的？",
+      "speaker": "wanning",
+      "text": "这是……我姐姐。",
       "next": "ch6-well-song-6"
     },
     {
@@ -1536,7 +1576,7 @@
       "scene": "ch6-well-song",
       "kind": "narr",
       "speaker": "narr",
-      "text": "晚宁没有回答。她扶着井沿的手在抖，目光却落在水面深处。青芜怀里的山纹玉片在这时慢慢热了起来。",
+      "text": "她的声音轻得发颤。晚宁扶着井沿的手在抖，目光却落在水面深处。小武怀里的山纹玉片在这时慢慢热了起来。",
       "next": "ch6-well-song-7"
     },
     {
@@ -1544,7 +1584,7 @@
       "scene": "ch6-well-song",
       "kind": "say",
       "speaker": "qingwu",
-      "text": "玉片在热……它一直往西边指。西侧井壁那边，有东西在应它。"
+      "text": "玉片热了……它一直往西边指。西侧井壁那边，有东西在应它。"
     },
     {
       "id": "ch6-well-water-still-1",
@@ -1704,12 +1744,20 @@
       "id": "ch6-well-descend-1",
       "scene": "ch6-well-descend",
       "kind": "say",
-      "speaker": "xiaowu",
-      "text": "我陪你。",
-      "next": "ch6-well-descend-2",
+      "speaker": "wanning",
+      "text": "我跟你下去。姐姐一个人在下头守着那道门，我不能再把她丢在那儿。",
+      "next": "fix2-ch6-well-descend-answer",
       "set": {
         "ch6QingwuGoesDown": true
       }
+    },
+    {
+      "id": "fix2-ch6-well-descend-answer",
+      "scene": "ch6-well-descend",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "我陪你。",
+      "next": "ch6-well-descend-2"
     },
     {
       "id": "ch6-well-descend-2",
@@ -1811,7 +1859,7 @@
       "scene": "ch6-well-warn",
       "kind": "narr",
       "speaker": "narr",
-      "text": "井口上方，陆沉站在旧石灯旁，没有拦。他看了一眼移开的石门，又看向门内斜下去的石阶。",
+      "text": "头顶井口方向传来陆沉遥遥的一句话，声音顺着井壁传下来——他还站在井边的旧石灯旁，没有跟下来。",
       "next": "ch6-well-luchen-warn-2"
     },
     {
@@ -1891,7 +1939,7 @@
       "scene": "ch6-well-warn",
       "kind": "narr",
       "speaker": "narr",
-      "text": "他退后一步，让开井口，却又看了一眼观后古井。",
+      "text": "头顶的声音停了一停。三人还立在移开的井壁石门前，门里那一排旧石灯顺着石阶，静静往深处排去。",
       "next": "ch6-well-luchen-warn-close"
     },
     {
@@ -1900,7 +1948,7 @@
       "kind": "say",
       "speaker": "luchen",
       "text": "门隙稳不住，底下万事都是空谈。进去以后守好你们的人——别信那些张口就许诺把谁带回来的话。",
-      "next": "ch6-well-final-1"
+      "next": null
     },
     {
       "id": "ch6-well-final-1",
@@ -1915,7 +1963,7 @@
       "scene": "ch6-well-end",
       "kind": "narr",
       "speaker": "narr",
-      "text": "小武回头看了一眼井口。石缝里好像有一缕极淡的黑气，顺着他的脚步往下滑了一寸。",
+      "text": "小武回头看了一眼头顶井口漏光的方向。石缝里好像有一缕极淡的黑气，顺着他的脚步往下滑了一寸。",
       "next": "ch6-well-final-3",
       "set": {
         "ch6BlackfogFollowed": true
@@ -1934,7 +1982,7 @@
       "scene": "ch6-well-end",
       "kind": "narr",
       "speaker": "narr",
-      "text": "石阶往山腹里去。上面是观，下面是城。晚姝在井下来的城里。她到底在守什么？"
+      "text": "石阶往山腹里去。上面是观，下面是城。晚姝就在井下通着的这座城里。她到底在守什么？"
     },
     {
       "id": "ch6-cloud-wanning-1",
@@ -2024,7 +2072,7 @@
       "scene": "ch6-inner",
       "kind": "say",
       "speaker": "qingwu",
-      "text": "茶寮灶边有灯油。清和拜托的那盏灯，别忘了添。"
+      "text": "内院灶边的杂物架上有灯油。清和拜托的那盏灯，别忘了添。"
     },
     {
       "id": "ch6-well-wanning-1",
@@ -2063,7 +2111,9 @@
       "speaker": "patrolSenior",
       "text": "外客在前院和碑廊看看可以。东侧门和后院核档的地方，观规不许乱闯。",
       "next": "ch6-patrol-2",
-      "set": { "ch6MetPatrolSenior": true }
+      "set": {
+        "ch6MetPatrolSenior": true
+      }
     },
     {
       "id": "ch6-patrol-2",
@@ -2087,7 +2137,10 @@
       "speaker": "patrolSenior",
       "text": "外客在前院和碑廊看看可以。东侧门和后院核档的地方，观规不许乱闯。",
       "next": "ch6-patrol-lamp-2",
-      "set": { "ch6MetPatrolSenior": true, "ch6PatrolLampNoted": true }
+      "set": {
+        "ch6MetPatrolSenior": true,
+        "ch6PatrolLampNoted": true
+      }
     },
     {
       "id": "ch6-patrol-lamp-2",
@@ -2110,7 +2163,9 @@
       "kind": "say",
       "speaker": "patrolSenior",
       "text": "东侧门那盏灯……看完了就走，别在门边久站。",
-      "set": { "ch6PatrolLampNoted": true }
+      "set": {
+        "ch6PatrolLampNoted": true
+      }
     },
     {
       "id": "ch6-patrol-daily-1",
@@ -2126,7 +2181,9 @@
       "speaker": "xiaowu",
       "text": "这些木梳、草鞋，还有那只小木马……都是谁留下的？",
       "next": "ch6-archive-2",
-      "set": { "ch6MetArchiveAttendant": true }
+      "set": {
+        "ch6MetArchiveAttendant": true
+      }
     },
     {
       "id": "ch6-archive-2",
@@ -2165,7 +2222,9 @@
       "speaker": "registryDeacon",
       "text": "外客止步。戒律廊的碑能看，旧纸槽里的册页，不能碰。",
       "next": "ch6-registry-2",
-      "set": { "ch6MetRegistryDeacon": true }
+      "set": {
+        "ch6MetRegistryDeacon": true
+      }
     },
     {
       "id": "ch6-registry-2",
@@ -2204,6 +2263,270 @@
       "kind": "say",
       "speaker": "registryDeacon",
       "text": "仙印没落之前，册上的字就还没成铁案。想知道写的谁，去观后茶寮问观主。"
+    },
+    {
+      "id": "ch6-motive-gate-1",
+      "scene": "ch6-cloudroad",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "山门的白石牌坊就在坡顶。晚宁忽然停下脚，望着门柱上挂的旧灯——十天前，姐姐就是背着灯帖，一级一级走上了这条石阶。",
+      "next": "ch6-motive-gate-2"
+    },
+    {
+      "id": "ch6-motive-gate-2",
+      "scene": "ch6-cloudroad",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "姐姐替家里送灯帖上山，十天没有音讯。在夜市我已经听明白了：送帖不是送一封信，是往观里的名册上递一个名字——如今我只想知道，这一轮名册上写定的是谁。",
+      "next": "ch6-motive-gate-3"
+    },
+    {
+      "id": "ch6-motive-gate-3",
+      "scene": "ch6-cloudroad",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "姐姐信末尾那句“莫要替谁应名”，我们都听见了。名字写进册里，过几日封关落定仙印，就应了五十年守门的旧约。",
+      "next": "ch6-motive-gate-4"
+    },
+    {
+      "id": "ch6-motive-gate-4",
+      "scene": "ch6-cloudroad",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "观里正在核名册封关。说玄了是规矩，说白了就一件事——他们要把一个活人的名字写定，替所有人去守那道门。",
+      "next": "ch6-motive-gate-5"
+    },
+    {
+      "id": "ch6-motive-gate-5",
+      "scene": "ch6-cloudroad",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "所以姐姐的名字不能就这么留在册上。要么名册上写的另有其人，要么她已经替谁站到了门跟前。",
+      "next": "ch6-motive-gate-6"
+    },
+    {
+      "id": "ch6-motive-gate-6",
+      "scene": "ch6-cloudroad",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "进去问清楚：这一轮名册原本写的是谁，为什么后来改了，改名的那个人又去了哪儿。",
+      "next": "ch6-motive-gate-7"
+    },
+    {
+      "id": "ch6-motive-gate-7",
+      "scene": "ch6-cloudroad",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "晚宁把外衣袖口往上挽了挽，第一个迈上最后一级石阶。石阶前站着那个没有影子的道童，垂手立在原地，就等他们先开口。",
+      "next": null
+    },
+    {
+      "id": "ch6-luchen-reveal-1",
+      "scene": "ch6-inner",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "说了半天的规矩，还没答我进门那一句。陆沉，名册上原来写的，到底是谁？",
+      "next": "ch6-luchen-reveal-2"
+    },
+    {
+      "id": "ch6-luchen-reveal-2",
+      "scene": "ch6-inner",
+      "kind": "say",
+      "speaker": "luchen",
+      "text": "写的就是你，晚宁。这一代的灯帖出自半山居，按旧例填守灯人家的名，轮到的是你，不是你姐姐。",
+      "next": "ch6-luchen-reveal-3"
+    },
+    {
+      "id": "ch6-luchen-reveal-3",
+      "scene": "ch6-inner",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "炭炉上的水汽斜斜冒上来。晚宁站在桌边，手指慢慢攥住了袖口。",
+      "next": "ch6-luchen-reveal-4"
+    },
+    {
+      "id": "ch6-luchen-reveal-4",
+      "scene": "ch6-inner",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "……姐姐当真把我的名字划掉，写上了她自己的。",
+      "next": "ch6-luchen-reveal-5"
+    },
+    {
+      "id": "ch6-luchen-reveal-5",
+      "scene": "ch6-inner",
+      "kind": "say",
+      "speaker": "luchen",
+      "text": "是。她十日前来送帖，在核档房看见了副页。仙印未落，名字就没跟命绑死——她用自己的名字覆住你的，当天夜里就走了观后祖井。",
+      "next": "ch6-luchen-reveal-6"
+    },
+    {
+      "id": "ch6-luchen-reveal-6",
+      "scene": "ch6-inner",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "下去做什么？井底下是什么地方？",
+      "next": "ch6-luchen-reveal-7"
+    },
+    {
+      "id": "ch6-luchen-reveal-7",
+      "scene": "ch6-inner",
+      "kind": "say",
+      "speaker": "luchen",
+      "text": "不是打水井，也不是矿洞。祖井通着山腹里的来城——一座压在门隙正上方的阴城。上面天都观管名册和灯帖，底下那座城，才是门真正跟前。",
+      "next": "ch6-luchen-reveal-8"
+    },
+    {
+      "id": "ch6-luchen-reveal-8",
+      "scene": "ch6-inner",
+      "kind": "say",
+      "speaker": "luchen",
+      "text": "每五十年要有一个活着的人到门跟前去承担。她把自己填了进去，如今就在来城的旧城门下守着。你们下井，去的也是那座来城。",
+      "next": "fix2-ch6-luchen-halves"
+    },
+    {
+      "id": "fix2-ch6-luchen-halves",
+      "scene": "ch6-inner",
+      "kind": "say",
+      "speaker": "luchen",
+      "text": "晚姝在门隙里以身挡潮，我在外阵替旧约压着阵眼——各守一头，谁也替不了谁。",
+      "next": "ch6-luchen-reveal-9"
+    },
+    {
+      "id": "ch6-luchen-reveal-9",
+      "scene": "ch6-inner",
+      "kind": "say",
+      "speaker": "luchen",
+      "text": "不信我这张嘴，就去戒律廊西墙下的旧纸槽看一眼。她藏进去的那页副稿，要是还没被人取走，应当还在石缝里。",
+      "next": null
+    },
+    {
+      "id": "ch6-well-to-city-1",
+      "scene": "ch6-well",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "三人顺着井道里的旧石阶一路往下。石阶盘旋着往山腹深处去，两侧的旧石灯一盏接一盏，越往里越密。",
+      "next": "ch6-well-to-city-2"
+    },
+    {
+      "id": "ch6-well-to-city-2",
+      "scene": "ch6-well",
+      "kind": "say",
+      "speaker": "qingwu",
+      "text": "这不像井道……石阶宽得能并排走三个人，脚底下是铺过的城砖。",
+      "next": "ch6-well-to-city-3"
+    },
+    {
+      "id": "ch6-well-to-city-3",
+      "scene": "ch6-well",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "陆沉说过，祖井通的是来城。上面那座天都观管名册，底下这座城，才是门真正压着的地方。",
+      "next": "ch6-well-to-city-4"
+    },
+    {
+      "id": "ch6-well-to-city-4",
+      "scene": "ch6-well",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "难怪山道、观里、名册全都围着一口井转。门在山根底下，城就建在门上面，古井石阶是从天都观这边进城的老路。",
+      "next": "ch6-well-to-city-5"
+    },
+    {
+      "id": "ch6-well-to-city-5",
+      "scene": "ch6-well",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "我叫了她一路姐姐，原来她这十天就站在门那边。",
+      "next": "ch6-well-to-city-6"
+    },
+    {
+      "id": "ch6-well-to-city-6",
+      "scene": "ch6-well",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "石阶尽头落着一道单向铁栅，栅子外头透出湿冷的青灰色天光，混着一股陈年的香火味。下面不是洞，是城。",
+      "next": null
+    },
+    {
+      "id": "ch6-well-arrive-city-1",
+      "scene": "ch7-stair",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "从低矮的门洞走出来，头顶门楣上挂着一块旧石匾。匾上刻着两个字，被潮气泡得发暗，却还是认得出——来城。",
+      "next": "ch6-well-arrive-city-2"
+    },
+    {
+      "id": "ch6-well-arrive-city-2",
+      "scene": "ch7-stair",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "来城……姐姐，你这十天，原来一直在这座城里面。",
+      "next": "ch6-well-arrive-city-3"
+    },
+    {
+      "id": "ch6-well-arrive-city-3",
+      "scene": "ch7-stair",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "难怪天都观的山门外看不见她的影子。人从观后的祖井下来，直接就进了这座城的石阶。前面就是门底街。",
+      "next": "ch6-well-arrive-city-4"
+    },
+    {
+      "id": "ch6-well-arrive-city-4",
+      "scene": "ch7-stair",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "街两边的铺子门都开着，灯下却站满了不动的人影。街尽头有一点孤零零的暖光，晚宁没有再看石匾，朝着那一点光走了过去。",
+      "next": null
+    },
+    {
+      "id": "ch6-fix-gensheng",
+      "scene": "ch6-inner",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "执事，山下有位叫芸娘的灯户托我们问一句：她男人根生开春被接进观里，只说留观帮厨，如今还在观里么？",
+      "next": "fix2-ch6-gensheng-2"
+    },
+    {
+      "id": "fix2-ch6-gensheng-2",
+      "scene": "ch6-inner",
+      "kind": "say",
+      "speaker": "registryDeacon",
+      "text": "根生……今年开春随着灯米一块儿进外堂帮厨的那个汉子吧。人没受苦，你叫芸娘宽心。",
+      "next": "fix2-ch6-gensheng-3"
+    },
+    {
+      "id": "fix2-ch6-gensheng-3",
+      "scene": "ch6-inner",
+      "kind": "say",
+      "speaker": "registryDeacon",
+      "text": "可封关核名册时，上头要他替人勾错几个名字，他不肯落笔，眼看就要被记在册子后头清算。",
+      "next": "fix2-ch6-gensheng-4"
+    },
+    {
+      "id": "fix2-ch6-gensheng-4",
+      "scene": "ch6-inner",
+      "kind": "say",
+      "speaker": "registryDeacon",
+      "text": "外堂管灯帖的老执事——就是道号「守拙」、平日总笑呵呵的那位——赶在前头把他悄悄遣回山下，塞了包灯米钱。对家里只说「留观帮厨」，是怕封关再顺着名字攀扯他。",
+      "next": "fix2-ch6-gensheng-5"
+    },
+    {
+      "id": "fix2-ch6-gensheng-5",
+      "scene": "ch6-inner",
+      "kind": "say",
+      "speaker": "registryDeacon",
+      "text": "如今他在山脚开了间小茶铺，烧水煮茶，过寻常日子。你捎这句准话给芸娘——男人平安，比什么名分都强。",
+      "next": "fix2-ch6-gensheng-6"
+    },
+    {
+      "id": "fix2-ch6-gensheng-6",
+      "scene": "ch6-inner",
+      "kind": "say",
+      "speaker": "registryDeacon",
+      "text": "还有桩巧事——守拙老执事前儿递了辞帖，说自己老糊涂要回山脚灯庐养老，上头派来查名册的人扑了个空。他如今就在根生那茶铺对门住着，有他照看根生，芸娘只管放一百个心。",
+      "next": null
     }
   ]
 }

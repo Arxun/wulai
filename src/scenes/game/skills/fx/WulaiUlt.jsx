@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { createPortal, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useSkillFxWarmupRoot } from '../../debug/useSkillFxWarmupRoot';
@@ -478,7 +478,9 @@ export default function WulaiUlt() {
     <>
       <group ref={local} visible={false}>
         <group ref={avatar} visible={false} position={[0, 0, -1.55]}>
-          <RiggedXiaowu ghost />
+          <Suspense fallback={null}>
+            <RiggedXiaowu ghost />
+          </Suspense>
         </group>
       </group>
       {createPortal(

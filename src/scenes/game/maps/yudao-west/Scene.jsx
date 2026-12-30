@@ -19,7 +19,7 @@ const DAMP_GREEN = ['#46563b', '#5c6e45', '#72804f'];
 function RainMushrooms() {
   const ref = useRef(null);
   useFrame(() => {
-    if (ref.current) ref.current.visible = !chapter.picked.mushroom && !hasRelic('mushroom');
+    if (ref.current) ref.current.visible = !hasRelic('mushroom');
   });
   const y = terrainHeight(HERB.x, HERB.z);
   return (

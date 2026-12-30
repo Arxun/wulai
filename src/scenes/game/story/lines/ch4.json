@@ -94,10 +94,7 @@
       "kind": "say",
       "speaker": "xiaowu",
       "text": "那我们再想别的办法。总不能当没听见。",
-      "next": "ch4-look-doors",
-      "when": {
-        "flag": "sideDoors"
-      }
+      "next": "ch4-look-doors"
     },
     {
       "id": "ch4-look-doors",
@@ -106,7 +103,9 @@
       "speaker": "wanning",
       "text": "村口那些门牌，都挂回去了。他们至少记得自己是谁。",
       "when": {
-        "flag": "sideDoors"
+        "flagEq": {
+          "sideDoors": "done"
+        }
       },
       "next": "ch4-look-8"
     },
@@ -362,10 +361,7 @@
       "kind": "say",
       "speaker": "xiaowu",
       "text": "南边风湿，半山居应该在南边。",
-      "next": "ch4-deck-wind",
-      "when": {
-        "flag": "sideWind"
-      }
+      "next": "ch4-deck-wind"
     },
     {
       "id": "ch4-deck-wind",
@@ -516,7 +512,7 @@
       "scene": "huangshan",
       "kind": "narr",
       "speaker": "narr",
-      "text": "站定。不可令山。把话说明白。",
+      "text": "站定。不可令山，唯可请山；请多大，便押多重。把话说明白。",
       "next": "ch4-vow-2"
     },
     {
@@ -533,6 +529,14 @@
       "kind": "say",
       "speaker": "xiaowu",
       "text": "我只求你，让他们能走出村口，看看村外的天。至于之后的路……让他们自己选。",
+      "next": "fix2-ch4-vow-price"
+    },
+    {
+      "id": "fix2-ch4-vow-price",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "请多大的愿，便押多重的本。几十口人困了五十年，要山放他们出村，是改山规的大愿——山若应下，押在台前的怕不止血汗，还有人魂里拆下来的东西。",
       "next": "ch4-vow-4"
     },
     {
@@ -650,8 +654,8 @@
       "id": "ch4-beat-8",
       "scene": "huangshan",
       "kind": "say",
-      "speaker": "xiaowu",
-      "text": "武来不是招式……是顺着风势，把全身力气打出去。",
+      "speaker": "xie",
+      "text": "拳理不是死招式……是顺着风势，把全身力气打出去。",
       "next": "ch4-beat-9"
     },
     {
@@ -672,7 +676,7 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "武来——！",
+      "text": "这一杖——给我破开！",
       "next": "ch4-beat-11",
       "fx": {
         "id": "wulai-cleave",
@@ -809,7 +813,32 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "wanning",
-      "text": "它说允。允你替他们求的那句。"
+      "text": "它说允。允你替他们求的那句。",
+      "next": "fix2-ch4-envoy-leave"
+    },
+    {
+      "id": "fix2-ch4-envoy-leave",
+      "scene": "huangshan",
+      "kind": "narr",
+      "speaker": "narr",
+      "text": "金光收了回去，仙使已不见踪影，只余一句冷音散在风里：你付你的押，仙界算仙界的账。",
+      "next": "fix2-ch4-wulai-name-1"
+    },
+    {
+      "id": "fix2-ch4-wulai-name-1",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "xiaowu",
+      "text": "师父给我的是理，名字得我自己取……往后这一路拳脚，就叫——武来。",
+      "next": "fix2-ch4-wulai-name-2"
+    },
+    {
+      "id": "fix2-ch4-wulai-name-2",
+      "scene": "huangshan",
+      "kind": "say",
+      "speaker": "wanning",
+      "text": "武来。",
+      "next": null
     },
     {
       "id": "ch4-cost",
@@ -867,14 +896,14 @@
       "scene": "huangshan",
       "kind": "narr",
       "speaker": "narr",
-      "text": "山里的回音散了。半条魂押在山里，要不回来了。"
+      "text": "山里的回音散了。半条魂押在山里，一日不解，你这口气便一日不全。"
     },
     {
       "id": "ch4-village",
       "scene": "huangshan",
       "kind": "narr",
       "speaker": "narr",
-      "text": "山下，老村长第一次慢慢迈出了村口。他没有崩解。再走两步，脚下浮起极淡的红纹，他停住，退回村口内侧，却没有转身回屋，只站在那里往远处看。门槛外头，到底让他站住了。",
+      "text": "山下，老村长第一次慢慢迈出了村口。他没有崩解。再走两步，脚下浮起极淡的红纹，他停住，退回门槛内半步，脚尖抵着红纹望着外头，却没有转身回屋。",
       "next": "ch4-village-2"
     },
     {
@@ -976,9 +1005,6 @@
       "kind": "say",
       "speaker": "wanning",
       "text": "半条魂……山应一声，就收人半条命根子做押？它凭什么！",
-      "when": {
-        "flag": "sideWind"
-      },
       "next": "ch4-down-word"
     },
     {
@@ -1018,7 +1044,7 @@
       "scene": "huangshan",
       "kind": "narr",
       "speaker": "narr",
-      "text": "他把这半条魂的账记在心里，山应印记在掌心微亮。第四程到这里。往天都峰的路，还在云更深处。",
+      "text": "他把这半条魂的账记在心里，山应印记在掌心微亮。往天都峰的路还在云更深处——可云缝里那一线青黑的山脊，已经露出来了。",
       "next": "ch4-down-xie-1"
     },
     {
@@ -1034,7 +1060,7 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "wanning",
-      "text": "老秦托人捎话来——谢孤鸿伤重走不了远路，留在不见村界碑外养伤。他亲眼看着老村长迈过门槛，就在碑外坐着守那道刚松开的缝，防仙使回头。",
+      "text": "老秦下山采药路过，替谢孤鸿捎了句话——先前仙使白岑没从村口硬闯，是绕侧崖掠上了请山台。谢孤鸿带着伤守在通往天都观的下山道窄口，替咱们拦下了闻声追来的观里人马；如今他伤重，退回不见村界碑后头歇着呢。",
       "next": "ch4-down-xie-3"
     },
     {
@@ -1042,7 +1068,7 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "他留在那儿，比跟我们上天都峰有用。下头有他看着，上面的事，由我们去办。",
+      "text": "这份情记下了。让他先在界碑后安心养着——下头有人照应，上面的事，由我们去办。",
       "next": null
     },
     {
@@ -1104,7 +1130,7 @@
       "scene": "huangshan",
       "kind": "narr",
       "speaker": "narr",
-      "text": "话音没落，观景台外的云海忽然往两边翻卷。一道青白剑光贴着雾面斜掠上来，绕听风台飞了半圈，稳稳停在栈道外沿的空处，剑风把崖边松针吹得一阵乱响。",
+      "text": "三人话音未落，观景台西侧的石台忽然亮起一圈青白道纹。光纹贴地旋开成一座三尺见方的传送法阵，外圈云海被剑气绞得向两边退开——法阵中央，一道修长的人影正从光里一点点凝出来。",
       "next": "ch4-daozhi-arrive-2"
     },
     {
@@ -1112,7 +1138,7 @@
       "scene": "huangshan",
       "kind": "narr",
       "speaker": "narr",
-      "text": "剑上跳下来个三十七八岁的道人，青灰蓝道袍，外罩深青鹤氅，脚一沾地就把长剑收回鞘里。他先看了一眼小武按在心口的手，又朝北面云深的地方扫了一眼。",
+      "text": "剑光敛尽，那人一步跨出阵纹落到实地：五十来岁的道人，青灰蓝道袍外罩深青鹤氅，长剑归鞘，脚下法阵余光未熄。他先看了一眼小武紧按心口的手，又扫过三人衣摆上的泥痕。",
       "next": "ch4-daozhi-arrive-3"
     },
     {
@@ -1120,47 +1146,47 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "wanning",
-      "text": "道长是哪座观里的？这听风台离地几重山，平时连采药人都少上来……",
+      "text": "道长是哪座观里的？听风台离地几重山，平日连采药人都少上来……您怎么偏偏这时候传阵过来？",
       "next": "ch4-daozhi-arrive-4"
     },
     {
       "id": "ch4-daozhi-arrive-4",
       "scene": "huangshan",
       "kind": "say",
-      "speaker": "daozhi",
-      "text": "（道人亮了亮腰间一块乌木腰牌，声音放得不低）天都观外堂办事的。名号到了落脚处再细报——你们方才在山上把山应印记拍亮，那股山气冲得半边云都发烫，我在外围云里巡灯帖过引，法盘当场就震了。",
+      "speaker": "qingwu",
+      "text": "（青芜往前半步，不动声色地打量他腰间）剑鞘上有天都观的云纹，靴底沾的却是外围野路的黄泥——道长不在观里当值吧？",
       "next": "ch4-daozhi-arrive-5"
     },
     {
       "id": "ch4-daozhi-arrive-5",
       "scene": "huangshan",
       "kind": "say",
-      "speaker": "xiaowu",
-      "text": "你那时就在云底下？那你是不是也听见了，山收了我什么……",
+      "speaker": "daozhi",
+      "text": "（道人低笑一声，解下腰间一块乌木腰牌亮了亮）好眼力。贫道在天都观外堂办事，今夜巡外围云路的灯帖。方才山上把山应印记拍得震天响，那股山气冲得半边云都发烫，我的法盘当场就震了——传阵过来查探，正撞上你们从山上下来。至于名号，到了落脚处，贫道自会报上名来。",
       "next": "ch4-daozhi-arrive-6"
     },
     {
       "id": "ch4-daozhi-arrive-6",
       "scene": "huangshan",
       "kind": "say",
-      "speaker": "daozhi",
-      "text": "（道人目光在他掌心发烫的山印上一停）你们从山上下来那会儿，我驾剑在云外绕了一圈，见你一路扶着心口走。缺了什么贫道不问透——只知道你魂上有亏、心口那道印太扎眼，光靠两条腿，撑不到天都峰顶。",
+      "speaker": "xiaowu",
+      "text": "原来你一直在云外巡灯……那你是不是也听见了？山收了我什么……还能要得回来吗？",
       "next": "ch4-daozhi-arrive-7"
     },
     {
       "id": "ch4-daozhi-arrive-7",
       "scene": "huangshan",
       "kind": "say",
-      "speaker": "wanning",
-      "text": "道长看得准。他这半条魂不能就这么搁着，我姐姐也被扣在观里，我们必须上天都峰查名册、把他们的事弄清楚！",
+      "speaker": "daozhi",
+      "text": "（他目光在小武掌心发烫的山印上停了一瞬，语气沉了些）请山立下的押契，山应一声就落定了。缺了什么贫道不妄断——只看出你魂上有亏、心口那道口子还在漏风。这样一副身子，光靠两条腿撑不到天都峰顶。",
       "next": "ch4-daozhi-arrive-8"
     },
     {
       "id": "ch4-daozhi-arrive-8",
       "scene": "huangshan",
       "kind": "say",
-      "speaker": "daozhi",
-      "text": "自己去撞观门不行。（道人摇头，指了指东南面的上峰山道）南面上山的明路今天查得紧，专查灯帖和外客。你们带着一身山应印气机上观门口报到，先被扣下问话的是你们。",
+      "speaker": "wanning",
+      "text": "道长看得准。他这半条魂不能就这么搁着，我姐姐也被扣在观里，我们必须上天都峰查名册、把他们的事弄清楚！",
       "next": "ch4-daozhi-arrive-9"
     },
     {
@@ -1168,7 +1194,7 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "daozhi",
-      "text": "贫道御剑贴云底送你们一程——绕开巡山的岗哨，不落天都观山门，直落天都峰西坡底下一条临云的湿木栈道。你们下了栈道往北走几步，就是云海夜市的入口牌坊。",
+      "text": "自己去撞观门不行。（道人摇头，朝东南面的上峰山道抬了抬下巴）南面上山的明路今夜查得紧，专查灯帖和外客。你们带着一身山应印气机上观门口报到，头一个被扣下问话的就是你们。",
       "next": "ch4-daozhi-arrive-10"
     },
     {
@@ -1176,7 +1202,7 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "daozhi",
-      "text": "那夜市不挂观里的灯笼，接待的都是跑阴路、掌眼倒消息的人。查名册上的门道、打听魂去了哪儿，去那儿比跪在观门口有用。站过来些，上了剑就别乱动。",
+      "text": "贫道给你们指条活路：我御剑贴云底送你们一程，绕开巡山岗哨，不落天都观山门，直送云海夜市。那夜市不挂观里的灯笼，往来的多是跑阴路、掌眼倒消息的人——查名册上的门道、打听魂去了哪儿，去那儿比跪在观门口求人有用。",
       "next": "ch4-daozhi-arrive-11"
     },
     {
@@ -1184,7 +1210,7 @@
       "scene": "huangshan",
       "kind": "say",
       "speaker": "xiaowu",
-      "text": "（小武低头看了眼掌心发烫的山印，撑直腰点了点头）好。肯给我们指一条能问话的活路，就比在这儿干耗强。晚宁，青芜，跟紧。",
+      "text": "（小武低头看了眼掌心发烫的山印，撑直腰朝道人拱手）多谢道长指这条活路。晚宁，青芜，跟紧我。",
       "next": "ch4-daozhi-arrive-12"
     },
     {
@@ -1192,7 +1218,7 @@
       "scene": "huangshan",
       "kind": "narr",
       "speaker": "narr",
-      "text": "道人不再多言，反手拍开剑鞘，青白长剑嗡然浮起，在三人面前横展成一道宽脊，剑身四周拢起一层淡青剑芒。“踩剑，站稳，扶住旁边人的肩——起剑了。”",
+      "text": "道人点头不再多言，反手拍开剑鞘，青白长剑浮起在三人面前横展成一道宽脊，脚下未散的传送道纹随剑芒一同亮起。「站到我剑侧来，抓稳彼此的肩——走了。」",
       "next": null
     }
   ]

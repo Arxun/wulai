@@ -29,6 +29,8 @@ describe('剧情人物在场保证与同行跟随', () => {
     const { ss, ch1, cast, sim } = env;
     const ln = ss.currentLine();
     if (!ln || !ln.portrait) return null;
+    // 画外回忆声：ch4-beat-8 为「古松下谢孤鸿的话」回忆回响，谢孤鸿本人仍在界碑守线、不在请山台现身
+    if (ss.story.scriptId === 'ch4-beat-8' || ln.scriptId === 'ch4-beat-8') return ln.name || ss.story.speaker;
     const name = ln.name || ss.story.speaker;
     const v = ch1.chapterView();
     const stands = [];

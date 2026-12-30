@@ -516,7 +516,7 @@ export function Ch9BossHudView({ hud, posMode = 'fixed' }) {
         </div>
         <div style={{ fontSize: 12.5, lineHeight: 1.5, color: '#ddd2c2', marginBottom: 6 }}>{hud.defeatLine}</div>
         <div style={{ fontSize: 11.5, lineHeight: 1.45, color: '#b9ad9b', marginBottom: 10 }}>
-          认命即按「{isSov ? '接受魔界的方案' : '接受陆沉的方案'}」记录今夜路线（不会卡关）；再战则原地满状态重打本局。
+          认命后，此败将按「{isSov ? '魔界方案（今夜开门破锁，黄泉阴潮可能一并放出）' : '陆沉方案（青芜本源归位，陆沉守门）'}」记入今夜路线（不会卡关）；再战则原地满状态重打本局。
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <button
@@ -537,7 +537,7 @@ export function Ch9BossHudView({ hud, posMode = 'fixed' }) {
               border: '1px solid rgba(210,92,110,0.65)', background: 'rgba(110,24,40,0.4)', color: '#f6c9cf',
             }}
           >
-            {isSov ? '认命 · 接它的条件（接受魔界方案）' : '认命 · 退一步（接受陆沉方案）'}
+            {isSov ? '认命 · 此败后按魔界方案入夜' : '认命 · 此败后按陆沉方案入夜'}
           </button>
           <button
             type="button"
