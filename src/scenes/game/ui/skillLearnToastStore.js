@@ -10,6 +10,7 @@ export const skillLearnState = {
 };
 
 const listeners = new Set();
+let suppressUntilMs = 0;
 
 function emit() {
   for (const fn of listeners) fn();
@@ -17,6 +18,7 @@ function emit() {
 
 /** 弹出一张技能习得横幅；若当前已有横幅在展示，进入队列依次播放（不互相吞掉）。 */
 export function showSkillLearnToast(entry) {
+  if (Date.now() < suppressUntilMs) return;
   if (!entry || !entry.skillName) return;
   const item = {
     skillName: entry.skillName,
@@ -58,7 +60,22 @@ export function tickSkillLearnToast(dt = 0.05) {
   }
 }
 
+/**
+ * 读档/恢复期间静默技能习得横幅：立即清空当前正在播与队列，并在 durationMs 内丢弃所有新请求。
+ * 防止恢复等级或剧情旗标时把「早已学过的技能」当成新领悟一口气连弹一排横幅。
+ */
+export function suppressSkillLearnToasts(durationMs = 6000) {
+  const until = Date.now() + Math.max(0, durationMs);
+  if (until > suppressUntilMs) suppressUntilMs = until;
+  if (skillLearnState.current || skillLearnState.queue.length) {
+    skillLearnState.current = null;
+    skillLearnState.queue.length = 0;
+    emit();
+  }
+}
+
 export function resetSkillLearnToast() {
+  suppressUntilMs = 0;
   skillLearnState.current = null;
   skillLearnState.queue = [];
   emit();

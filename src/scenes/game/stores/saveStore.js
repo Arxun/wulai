@@ -10,6 +10,7 @@ import { isStoryPresentationBusy } from '../story/storyBusy';
 import { syncProgressAccessories, clearPendingAccessoryToast } from '../story/accessoryRewards';
 import { syncCarFromPlayer, vehicle, placeSu7At, isSu7AllowedMap } from '../vehicles/runtime';
 import { resetMoves } from '../../../lib/animation/combatMoves';
+import { suppressSkillLearnToasts } from '../ui/skillLearnToastStore';
 import { drift } from './driftStore';
 import { peekPlayerState } from './gameSession';
 import {
@@ -275,8 +276,13 @@ export async function applySave(slot) {
   const data = normalizeSlot(slot);
   const s = livePlayer();
   if (!data || !s) return false;
+  // 读档第一刻即开启技能习得横幅静默并清掉旧队列，杜绝恢复等级/旗标时连弹一排「习得 xxx 技能」
+  suppressSkillLearnToasts(9000);
   // 读档兜底清场：静默停掉所有对话、CG、飞行覆盖层与道人出场序列（不执行旧档 after/onDone 闭包），并重置瞬态立牌与输入锁
-  const { cancelDaozhiEscortSequence } = await import('../story/daozhiEscortSequence');
+  const [{ cancelDaozhiEscortSequence }, { syncSkillProgressionAfterLoad }] = await Promise.all([
+    import('../story/daozhiEscortSequence'),
+    import('../skills/skillProgression'),
+  ]);
   cancelDaozhiEscortSequence();
   forceStopFlightOverlay();
   abortCutscene();
@@ -284,6 +290,7 @@ export async function applySave(slot) {
   setDialogueInputGuard(null);
   chapter.ch5DaozhiPresent = false;
   combat.level = data.level;
+  syncSkillProgressionAfterLoad(data.level);
   combat.xp = data.xp;
   combat.hp = data.hp;
   combat.mp = data.mp;
@@ -327,13 +334,12 @@ export async function applySave(slot) {
   combat.deathStain = null;
   combat.wulaiCd = 0;
   combat.whirlCd = 0;
-  if (accGrantedOnLoad && accGrantedOnLoad.length) {
-    combat.toast = `读档 · ${data.place} · 补发配饰 ${accGrantedOnLoad.length} 件（背包「配饰」栏可穿戴）`;
-    combat.toastAge = 5.4;
-  } else {
-    combat.toast = `读档 · ${data.place} · ${data.level} 级`;
-    combat.toastAge = 2.4;
-  }
+  const loadToastText = (accGrantedOnLoad && accGrantedOnLoad.length)
+    ? `读档 · ${data.place} · 补发配饰 ${accGrantedOnLoad.length} 件（背包「配饰」栏可穿戴）`
+    : `读档 · ${data.place} · ${data.level} 级`;
+  const loadToastAge = (accGrantedOnLoad && accGrantedOnLoad.length) ? 5.4 : 2.4;
+  combat.toast = loadToastText;
+  combat.toastAge = loadToastAge;
   drift.nitro = data.nitro;
   drift.dist = data.nitroDist;
   drift.progress = 0;
@@ -379,6 +385,11 @@ export async function applySave(slot) {
   world.camYaw = data.camYaw;
   world.air = false;
   resetMoves(world);
+  // 收尾再对齐一次等级基线并开启落地后短暂静默、清空期间任何残留队列；恢复「读档」提示文字不被中途覆盖
+  syncSkillProgressionAfterLoad(data.level);
+  suppressSkillLearnToasts(6000);
+  combat.toast = loadToastText;
+  combat.toastAge = loadToastAge;
   return true;
 }
 

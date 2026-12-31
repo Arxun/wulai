@@ -80,6 +80,17 @@ const runtime = {
   resonanceToastDone: false,
 };
 
+/**
+ * 读档恢复专用：把调度器记录的「上次等级」对齐到存档等级。
+ * 避免读档把 combat.level 从旧局改到存档等级时被当成「连升多级」补弹一堆领悟横幅和假升级 toast。
+ */
+export function syncSkillProgressionAfterLoad(level = combat.level) {
+  runtime.lastLevel = Number.isFinite(level) ? level : (combat.level || 1);
+  runtime.lastMapId = null;
+  runtime.calmSec = 0;
+  runtime.sceneCooldown = Math.max(runtime.sceneCooldown, 3.0);
+}
+
 export function resetSkillProgressionRuntime() {
   runtime.lastLevel = null;
   runtime.lastMapId = null;
