@@ -34,9 +34,7 @@ echo "[本地打包] 3/3 Gradle 编译 APK…"
 (cd android && ./gradlew assembleDebug)
 
 SRC_APK="android/app/build/outputs/apk/debug/app-debug.apk"
-LATEST="$DEST_DIR/武来-离线版.apk"
-VERSIONED="$DEST_DIR/武来-离线版-v${VERSION}.apk"
-cp "$SRC_APK" "$LATEST"
-cp "$SRC_APK" "$VERSIONED"
+OUT_APK="$DEST_DIR/武来-${VERSION}.apk"
+cp "$SRC_APK" "$OUT_APK"
 echo "已输出到桌面武来文件夹："
-ls -lh "$LATEST" "$VERSIONED"
+ls -lh "$OUT_APK"

@@ -2,7 +2,7 @@
   "name": "wulai",
   "description": "武来 — 主角小武，大招武来",
   "private": true,
-  "version": "1.0.6",
+  "version": "1.0.7",
   "type": "module",
   "scripts": {
     "dev": "vite --host",
