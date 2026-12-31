@@ -1677,6 +1677,7 @@
   .sysmenu .paper-actions { margin-top: 5px; gap: 5px; }
   .sysmenu .paper-btn { min-height: 27px; height: 27px; padding: 2px 9px; font-size: 12px; box-sizing: border-box; }
   .sysmenu .sys-quality-btn { min-height: 26px; height: 26px; padding: 2px 7px; font-size: 11px; }
+  .sysmenu .sysmenu-version { font-size: 10px; }
   .sysmenu .sys-summon-car-btn { min-height: 26px; height: 26px; padding: 2px 8px; font-size: 11px; }
   .sysmenu .paper-kv div { padding: 2px 0; font-size: 11px; }
 
@@ -1748,3 +1749,5 @@
   color: var(--paper-gold-bright);
   white-space: nowrap;
 }
+
+.sysmenu-version { font-size: 11px; color: rgba(210, 179, 122, 0.8); white-space: nowrap; letter-spacing: 0.02em; }

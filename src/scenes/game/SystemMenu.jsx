@@ -9,6 +9,7 @@ import SkillBindScreen from './ui/SkillBindScreen';
 import SaveBookScreen from './ui/SaveBookScreen';
 import ControlsGuideScreen from './ui/ControlsGuideScreen';
 import JournalScreen from './ui/JournalScreen';
+import { version as APP_VERSION } from '../../../package.json';
 
 const TABS = [
   { id: 'bag', label: '背包', icon: 'uiBag' },
@@ -64,6 +65,7 @@ export default function SystemMenu({ onClose, pc = false }) {
           <div className="paper-brand">
             <b className="sysmenu__title paper-logo">系 统</b>
             <span className="paper-seal">武来</span>
+            <span className="sysmenu-version" aria-label={`版本号 v${APP_VERSION}`} title={`武来 · 离线版 v${APP_VERSION}`}>v{APP_VERSION}</span>
             <span className="sysmenu__pause paper-pause">战斗已暂停</span>
           </div>
           <nav className="sysmenu__tabs paper-nav" role="tablist" aria-label="系统分类" style={{ flexWrap: 'nowrap' }}>
