@@ -6,8 +6,11 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT_DIR"
 
 # Node 22（若默认 shell 是旧 node，自动切 nvm node22 目录）
-if [ -d "/Users/dongxun/.nvm/versions/node/v22.22.1/bin" ]; then
-  export PATH="/Users/dongxun/.nvm/versions/node/v22.22.1/bin:$PATH"
+if [ -d "$HOME/.nvm/versions/node" ]; then
+  NVM22_BIN="$(ls -d "$HOME/.nvm/versions/node"/v22.* 2>/dev/null | sort -V | tail -n 1)/bin"
+  if [ -x "$NVM22_BIN/node" ]; then
+    export PATH="$NVM22_BIN:$PATH"
+  fi
 fi
 
 # JDK 17 与 Android SDK（默认本机 Zulu17 + ~/Library/Android/sdk）
