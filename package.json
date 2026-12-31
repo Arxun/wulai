@@ -15,7 +15,7 @@
     "build:apk-web": "python3 tools/apk/prepare_offline_dist.py",
     "apk:sync": "python3 tools/apk/prepare_offline_dist.py && cap sync android",
     "apk:icons": "python3 tools/apk/generate_app_icon.py",
-    "apk:local": "python3 tools/apk/generate_app_icon.py && python3 tools/apk/prepare_offline_dist.py && cap copy android && cd android && ./gradlew assembleDebug"
+    "apk:local": "bash tools/apk/build_local_android.sh"
   },
   "dependencies": {
     "@capacitor/core": "^6.2.4",
@@ -31,6 +31,7 @@
   "devDependencies": {
     "@capacitor/android": "^6.2.4",
     "@capacitor/cli": "^6.2.4",
+    "@capacitor/ios": "^6.2.4",
     "@vitejs/plugin-react": "^4.3.1",
     "vite": "^5.4.0",
     "vitest": "^2.1.9"

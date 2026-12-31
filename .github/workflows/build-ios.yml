@@ -1,0 +1,121 @@
+# 武来 iOS 云端构建（GitHub macos runner 自带完整 Xcode 与 CocoaPods，无需本机装 Xcode）：
+# - 构建阶段：同步离线资源 dist-apk → cap sync ios → xcodebuild 编译 iPhone 模拟器包；
+# - 冒烟验证：把编译出的 App 装进云端 iOS 模拟器真实启动运行并截图回传（验证 WebView 加载本地包与 UI 正常）；
+# - 产物：上传 Actions Artifacts；打 ios-* 标签时同步传到 GitHub Release。
+# 说明：无签名参数的模拟器包只能在 macOS 的 iOS 模拟器中运行，不能直接装真 iPhone。
+# 真 iPhone 安装需 Apple 签名（免费 Apple ID 在 Xcode 登录连机签 7 天；或付费开发者账号走 TestFlight / Ad Hoc）。
+name: Build iOS Simulator App
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'ios-*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-ios:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Ensure CocoaPods and Python Pillow
+        run: |
+          if ! command -v pod >/dev/null 2>&1; then gem install cocoapods --no-document; fi
+          pod --version
+          python3 -m venv .venv-ios
+          .venv-ios/bin/pip install --quiet pillow
+
+      - name: Install JS dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build offline web bundle and slim assets
+        run: .venv-ios/bin/python tools/apk/prepare_offline_dist.py
+
+      - name: Sync Capacitor iOS project and Pods
+        run: npx cap sync ios
+
+      - name: Select Xcode and build iPhone Simulator app
+        run: |
+          sudo xcode-select -s /Applications/Xcode.app/Contents/Developer || true
+          xcodebuild -version
+          xcodebuild -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            -derivedDataPath build/ios-derived \
+            build
+
+      - name: Smoke run on iOS Simulator and capture screenshots
+        run: |
+          mkdir -p out-ios
+          python3 - <<'PY'
+          import json, subprocess, time
+
+          def run(*args, check=True):
+              r = subprocess.run(list(args), capture_output=True, text=True)
+              if check and r.returncode != 0:
+                  raise RuntimeError(f"cmd {args} failed: {r.stderr}\n{r.stdout}")
+              return r.stdout
+
+          raw = json.loads(run('xcrun', 'simctl', 'list', 'devices', 'available', '-j'))
+          candidates = []
+          for runtime, devs in raw.get('devices', {}).items():
+              for d in devs:
+                  if d.get('isAvailable') and 'iPhone' in d.get('name', ''):
+                      candidates.append((runtime, d['name'], d['udid']))
+          if not candidates:
+              raise RuntimeError('No available iPhone simulator runtime on runner')
+          # 优先选 iPhone 16 Pro / iPhone 16（刘海或灵动岛 + Home 条，能检验安全区适配）
+          candidates.sort(key=lambda x: ('16 Pro' not in x[1], '16' not in x[1], x[1]))
+          runtime, name, udid = candidates[0]
+          print(f'Using simulator: {name} ({udid}) on {runtime}')
+          run('xcrun', 'simctl', 'boot', udid, check=False)
+          run('xcrun', 'simctl', 'bootstatus', udid, '-b')
+          # 打开 Simulator 前端让 Metal/GPU 正常渲染
+          run('open', '-a', 'Simulator', check=False)
+          time.sleep(5)
+          app_path = 'build/ios-derived/Build/Products/Debug-iphonesimulator/App.app'
+          run('xcrun', 'simctl', 'install', udid, app_path)
+          run('xcrun', 'simctl', 'launch', udid, 'com.arxun.wulai')
+          time.sleep(22)
+          run('xcrun', 'simctl', 'io', udid, 'screenshot', 'out-ios/sim-home-screenshot.png')
+          open('out-ios/sim-device-info.txt', 'w').write(f'{name} ({runtime})\n')
+          PY
+
+      - name: Package simulator app bundle
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent build/ios-derived/Build/Products/Debug-iphonesimulator/App.app out-ios/wulai-ios-simulator.app.zip
+          ls -lh out-ios/
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: wulai-ios-simulator-package
+          path: out-ios/
+          retention-days: 30
+
+      - name: Publish to GitHub Release (tag builds)
+        if: startsWith(github.ref, 'refs/tags/ios-')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            out-ios/wulai-ios-simulator.app.zip \
+            out-ios/sim-home-screenshot.png \
+            out-ios/sim-device-info.txt \
+            --title "武来 · 离线版 iOS 构建包（含模拟器实跑截图） ${GITHUB_REF_NAME}" \
+            --notes "iOS 工程已带刘海/灵动岛/Home 条安全区适配、竖横屏兼容与 iOS 15+ WebGL2 部署配置。包内 wulai-ios-simulator.app.zip 为 iOS 模拟器安装包（仅可在 Mac 的 iOS 模拟器运行，不能直接装真 iPhone）；真机安装需使用 Xcode 登录 Apple ID 签名连机安装，或使用付费开发者账号 TestFlight 分发。附模拟器实跑截图供查看。"

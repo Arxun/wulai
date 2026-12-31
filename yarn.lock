@@ -200,6 +200,11 @@
   dependencies:
     tslib "^2.1.0"
 
+"@capacitor/ios@^6.2.4":
+  version "6.2.4"
+  resolved "https://registry.npmmirror.com/@capacitor/ios/-/ios-6.2.4.tgz"
+  integrity sha512-aZVNpfs1UKhuDpOGt9ZB7wOU4hY2yHkKwhL8jT5TkoTznt5oX13WoyAI7ojDMb1yawtCmNUm0k40X4Y2TVUl7A==
+
 "@dimforge/rapier3d-compat@~0.12.0":
   version "0.12.0"
   resolved "https://registry.npmjs.org/@dimforge/rapier3d-compat/-/rapier3d-compat-0.12.0.tgz"
