@@ -16,3 +16,32 @@ export async function loadMemoryRows() {
     return [];
   }
 }
+
+/** 与 saveStore 的 SAVE_PAGE_SIZE / SAVE_PAGES 保持一致（此处纯常量零依赖，防止首页静态拉 saveStore） */
+export const MEMORY_PAGE_SIZE = 10;
+export const MEMORY_PAGE_COUNT = 10;
+
+/** 槽位下标（0 起）属于第几页（0 起） */
+export function memoryPageOfIndex(index, pageSize = MEMORY_PAGE_SIZE) {
+  const safeIdx = Number.isFinite(index) ? Math.max(0, Math.floor(index)) : 0;
+  return Math.min(MEMORY_PAGE_COUNT - 1, Math.floor(safeIdx / pageSize));
+}
+
+/** 打开「旧的回忆」时默认定位：停在最近存档所在的那一页并选中该档；无存档回第 0 页且不选中 */
+export function pickInitialMemorySelection(rows) {
+  if (!Array.isArray(rows) || rows.length === 0) return { page: 0, selIndex: null };
+  let latest = rows[0];
+  for (const r of rows) {
+    if (!r || r.index == null) continue;
+    if ((r.row?.savedAt || 0) >= (latest.row?.savedAt || 0)) latest = r;
+  }
+  return { page: memoryPageOfIndex(latest.index), selIndex: latest.index };
+}
+
+/** 某页第一个非空槽位下标（翻页时自动选中首个有效存档，找不到返回 null） */
+export function firstFilledIndexOnPage(rows, page, pageSize = MEMORY_PAGE_SIZE) {
+  if (!Array.isArray(rows) || rows.length === 0) return null;
+  const s0 = Math.max(0, Math.floor(page)) * pageSize;
+  const inPage = rows.filter((r) => r && r.index >= s0 && r.index < s0 + pageSize).map((r) => r.index).sort((a, b) => a - b);
+  return inPage.length ? inPage[0] : null;
+}
