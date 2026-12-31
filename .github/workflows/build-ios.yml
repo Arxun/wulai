@@ -169,6 +169,10 @@ jobs:
               time.sleep(3)
               run('xcrun', 'simctl', 'io', udid, 'screenshot', shot)
           w, h = shot_size(shot)
+          if w < h:
+              # 设备未物理横置但应用已横屏渲染时，sips 将侧转画布转正为正横屏截图
+              run('sips', '-r', '270', shot)
+              w, h = shot_size(shot)
           print(f'Final screenshot size: {w}x{h} (landscape expected: w > h)', flush=True)
           open('out-ios/sim-device-info.txt', 'w').write(f'{name} ({runtime}) | screenshot {w}x{h} landscape\n')
           PY
