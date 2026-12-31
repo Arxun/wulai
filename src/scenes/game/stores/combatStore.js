@@ -1,6 +1,7 @@
 import { MOVES, resetMoves } from '../../../lib/animation/combatMoves';
 import { innerBuffModifiers } from '../skills/buff/buffSkillDefs';
 import { getMapId } from '../maps/registry';
+import { isGamePerfMobile } from '../config/perf';
 import { isPlayerInvulnerable, resetBackstep } from './dodgeStore';
 import {
   ACCESSORIES,
@@ -937,8 +938,9 @@ export function tryPickup(x, z) {
     if (pot) {
       combat.pots[pot.id] = (combat.pots[pot.id] || 0) + 1;
       refillQuickPot();
+      // 手机端无 Q 键，统一提示「已放进背包」；桌面端快捷药才提示「按 Q 使用」
       combat.toast =
-        combat.quickPot === pot.id ? `捡到${pot.name} · 按 Q 使用` : `捡到${pot.name} · 已放进背包`;
+        combat.quickPot === pot.id && !isGamePerfMobile() ? `捡到${pot.name} · 按 Q 使用` : `捡到${pot.name} · 已放进背包`;
       combat.toastAge = 2.6;
     } else if (BUFF_ITEMS[it.id]) {
       grantBuffItem(it.id, 1);

@@ -85,11 +85,43 @@ export default function RiggedXiaowu({ ghost = false }) {
       root,
       mixer,
       getAction,
+      clipsByName,
       motion: root.getObjectByName('Motion'),
       carry: root.getObjectByName('RightWeaponAnchor'),
       sword: root.getObjectByName('WeaponEdge'),
     };
   }, [gltf, ghost, ghostMat]);
+
+  // 闲时分片预建动作轨道缓存（只调 mixer.clipAction 建缓存，不 .play() 零视觉副作用）：
+  // 避免每个招式第一次按的时候现场解析轨道插值器导致第一刀微顿；每片预算 4ms，多帧后台做完。
+  useEffect(() => {
+    let cancelled = false;
+    const clips = Object.values(actor.clipsByName || {});
+    // 战斗与移动常用动作优先预建，其余动作排后
+    const scoreOf = (c) => {
+      const n = String(c.name || '').toLowerCase();
+      if (/idle/.test(n)) return 0;
+      if (/attack|slash|punch|sword|heavy|skill/.test(n)) return 1;
+      if (/whirl|wulai|mountain|seal|jump|roll|run|walk/.test(n)) return 2;
+      return 3;
+    };
+    const queue = [...clips].sort((a, b) => scoreOf(a) - scoreOf(b));
+    const step = async () => {
+      while (!cancelled && queue.length) {
+        await runWhenIdle(() => {}, { timeout: 600 });
+        if (cancelled) break;
+        const t0 = performance.now();
+        while (queue.length && performance.now() - t0 < 4) {
+          const clip = queue.shift();
+          if (clip) actor.mixer.clipAction(clip);
+        }
+        // 每片之间让出一帧，绝不和渲染抢主线程
+        await new Promise((r) => { if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => r()); else setTimeout(r, 32); });
+      }
+    };
+    void step();
+    return () => { cancelled = true; };
+  }, [actor]);
 
   useEffect(() => () => {
     actor.mixer.stopAllAction();

@@ -22,9 +22,19 @@ export default function ModeCanvas({ mode, autoRotate, controlsRef, canvasKey = 
   useLayoutEffect(() => {
     if (!isGame) {
       setPerf(null);
-      return;
+      return undefined;
     }
-    import('./scenes/game/config/perf').then((m) => setPerf(m.getGamePerf()));
+    let alive = true;
+    let unsub = null;
+    import('./scenes/game/config/perf').then((m) => {
+      if (!alive) return;
+      setPerf(m.getGamePerf());
+      unsub = m.subscribeQualityMode(() => setPerf(m.getGamePerf()));
+    });
+    return () => {
+      alive = false;
+      if (unsub) unsub();
+    };
   }, [isGame, mobileLayoutSync]);
 
   const glOptions = useMemo(

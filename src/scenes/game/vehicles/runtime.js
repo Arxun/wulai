@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { ZERO_POSE } from '../../../lib/animation/gait';
-import { mapHalf, resolvePlayerObstacles, terrainHeight, vehicleSpawn } from '../maps/ground';
+import { cameraObstacles, mapHalf, resolvePlayerObstacles, terrainHeight, vehicleSpawn } from '../maps/ground';
+import { pushCircleOBBs } from '../maps/push';
 import { getMapId } from '../maps/registry';
 import { fitCarToGround } from './carGround';
 import { hasSu7 } from '../story/ride';
@@ -138,8 +139,17 @@ export function distToCarCenter(px, pz) {
   return Math.hypot(px - vehicle.carX, pz - vehicle.carZ);
 }
 
+// 允许停车/召唤/驾驶的开阔户外道路图（半山居屋内、血海剧情图、来城后期、古井、迷宫等特殊剧情场景不开放，保留剧情边界）
+const SU7_ALLOWED_MAP_SET = new Set([
+  'huangshan', 'ch8-steps',
+  'yudao', 'yudao-east', 'yudao-west',
+  'songjie', 'bujian-edge',
+  'ch4-luanshi', 'ch4-tingfeng', 'ch4-qingshan',
+  'ch5-nightroad', 'ch6-cloudroad',
+]);
+
 export function isSu7AllowedMap(id = getMapId()) {
-  return id === 'huangshan' || id === 'ch8-steps';
+  return SU7_ALLOWED_MAP_SET.has(id);
 }
 
 /** 直接把车摆到指定位置并重置贴地缓存（剧情发奖原地交车、未领支线时的落点摆放用） */
@@ -262,6 +272,80 @@ export function summonVehicleForPlayer(px, pz, yaw) {
   if (!summonVehicleBeside(px, pz, yaw)) return false;
   combat.toast = 'SU7 已到身边';
   combat.toastAge = 2.4;
+  return true;
+}
+
+/**
+ * 系统菜单「召唤车辆」专用（与旧 V 键函数解耦，保留旧函数 ready 守卫契约）：
+ * - 不依赖 vehicle.ready：车模挂载中会由 Su7Car 挂载后读取最新 carX/Z/Yaw 落位；
+ * - 在玩家周围多方向挑不卡建筑墙（OBB）、不卡树石崖边障碍、坡度平缓且留出不压玩家的空地；
+ * - 摆好后立即贴地计算 + 刷新 near（车心距玩家 ≤5m），关闭菜单即可直接点「上车」或按 F。
+ */
+export function summonVehicleToPlayer(px, pz, yaw) {
+  if (combat.dead || vehicle.inCar) return false;
+  if (!hasSu7()) {
+    combat.toast = '还没有这辆车';
+    combat.toastAge = 2.0;
+    return false;
+  }
+  if (!isSu7AllowedMap()) {
+    combat.toast = '此处街巷或室内狭窄，去户外山路再召唤车辆';
+    combat.toastAge = 2.6;
+    return false;
+  }
+  const halfW = (space.halfWidth ?? 1.12) * (space.scale || 1);
+  const fx = Math.sin(yaw);
+  const fz = Math.cos(yaw);
+  const rx = Math.cos(yaw);
+  const rz = -Math.sin(yaw);
+  const limit = playLimit();
+  // 相对玩家的候选方向：正前方 4.4m 优先（抬头就能看到），再右前/左前/两侧/后侧兜底
+  const offsets = [
+    [fx * 4.4, fz * 4.4],
+    [(fx + rx) * 3.0, (fz + rz) * 3.0],
+    [(fx - rx) * 3.0, (fz - rz) * 3.0],
+    [rx * 3.6, rz * 3.6],
+    [-rx * 3.6, -rz * 3.6],
+    [-fx * 3.6, -fz * 3.6],
+    [fx * 6.0, fz * 6.0],
+  ];
+  const boxes = cameraObstacles() || [];
+  let chosen = null;
+  for (const [ox, oz] of offsets) {
+    const x = Math.max(-limit, Math.min(limit, px + ox));
+    const z = Math.max(-limit, Math.min(limit, pz + oz));
+    if (Math.hypot(x - px, z - pz) < 2.8) continue; // 车心不能离人太近
+    let ok = true;
+    for (const lz of [-1.5, 0, 1.5]) {
+      const sx = x + lz * fx;
+      const sz = z + lz * fz;
+      try {
+        const wr = resolvePlayerObstacles(sx, sz, { ignoreSu7: true });
+        if (wr && (wr.hit || Math.hypot(wr.x - sx, wr.z - sz) > 0.42)) { ok = false; break; }
+      } catch (_) { /* 某图 resolvePlayerObstacles 不支持 opts 时忽略 */ }
+      if (!ok) break;
+      if (boxes.length) {
+        const cr = pushCircleOBBs(sx, sz, halfW + 0.05, boxes);
+        if (cr && cr.hit) { ok = false; break; }
+      }
+    }
+    if (ok) { chosen = [x, z]; break; }
+  }
+  if (!chosen) {
+    const bx = Math.max(-limit, Math.min(limit, px + fx * 4.4));
+    const bz = Math.max(-limit, Math.min(limit, pz + fz * 4.4));
+    try {
+      const wr = resolvePlayerObstacles(bx, bz, { ignoreSu7: true });
+      chosen = wr ? [wr.x, wr.z] : [bx, bz];
+    } catch (_) {
+      chosen = [bx, bz];
+    }
+  }
+  placeSu7At(chosen[0], chosen[1], yaw);
+  try { applyCarGroundFit(0); } catch (_) { /* Su7Car 下一帧也会重算贴地 */ }
+  updateCarProximity(px, pz);
+  combat.toast = 'SU7 已召唤到身边，点「上车」或按 F 即可驾驶';
+  combat.toastAge = 2.6;
   return true;
 }
 

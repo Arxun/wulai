@@ -22,7 +22,9 @@ export function groundMeshHeight(x, z) {
 /** 车停在哪。这车目前只在黄山步道停，别的图没有。 */
 export function vehicleSpawn() {
   const map = loadedMap();
-  return map?.vehicleSpawn ?? null;
+  const raw = map?.vehicleSpawn ?? null;
+  if (!raw) return null;
+  return typeof raw === 'function' ? raw() : raw; // 兼容描述符导出函数形式（如 ch8-steps）与普通对象形式
 }
 
 /**

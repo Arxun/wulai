@@ -1390,6 +1390,23 @@
   box-shadow: 0 4px 16px rgba(217, 168, 78, 0.35);
 }
 .tutorial-modal-btn:hover { filter: brightness(1.06); }
+.tutorial-modal-btn:disabled { opacity: 0.62; cursor: not-allowed; filter: grayscale(0.25); box-shadow: none; }
+.tutorial-modal-btn:disabled:hover { filter: grayscale(0.25); }
+.tutorial-modal-mask { container-type: size; }
+@container (max-height: 480px) {
+  .tutorial-modal-mask { padding: 8px 12px; }
+  .tutorial-modal-card { width: 96%; max-height: 96%; padding: 10px 14px 10px; border-radius: 10px; }
+  .tutorial-modal-kicker { font-size: 10px; margin-bottom: 2px; }
+  .tutorial-modal-title { font-size: 16px; margin: 0 0 4px; }
+  .tutorial-modal-lead { font-size: 11px; line-height: 1.4; margin: 0 0 6px; }
+  .tutorial-modal-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .tutorial-modal-box { padding: 6px 8px; }
+  .tutorial-modal-box h3 { font-size: 12px; margin: 0 0 3px; }
+  .tutorial-modal-box p { font-size: 10.5px; line-height: 1.35; margin: 0 0 2px; }
+  .tutorial-modal-foot { margin-top: 6px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .tutorial-modal-hint { font-size: 10.5px; }
+  .tutorial-modal-btn { font-size: 12px; padding: 5px 14px; }
+}
 @media (max-width: 680px) {
   .tutorial-modal-grid { grid-template-columns: 1fr; }
   .inner-buff-bar__tag { display: none; }
@@ -1609,10 +1626,10 @@
     overflow: hidden;
   }
   .sysmenu .paper-bag > * { min-height: 0; min-width: 0; }
-  .sysmenu .paper-doll-card { padding: 5px 8px 6px; overflow: hidden; }
+  .sysmenu .paper-doll-card { padding: 5px 8px 6px; overflow-y: auto; overflow-x: hidden; touch-action: pan-y; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: thin; }
   .sysmenu .paper-doll-head { margin-bottom: 1px; line-height: 15px; flex-shrink: 0; }
   .sysmenu .paper-eyebrow, .sysmenu .paper-lv { font-size: 11px; }
-  .sysmenu .paper-doll-stage { flex: 1 1 auto; min-height: 96px; margin: 1px -2px 4px; }
+  .sysmenu .paper-doll-stage { flex: 1 1 70px; min-height: 70px; margin: 1px -2px 4px; flex-shrink: 1; }
   .sysmenu .paper-doll-slot { width: 36px; height: 42px; padding: 2px 1px 1px; }
   .sysmenu .paper-doll-slot .paper-glyph { width: 20px; height: 20px; }
   .sysmenu .paper-doll-slot i { font-size: 9px; margin-top: 1px; }
@@ -1659,6 +1676,8 @@
   .sysmenu .paper-bonus__tag { padding: 2px 6px; font-size: 11px; }
   .sysmenu .paper-actions { margin-top: 5px; gap: 5px; }
   .sysmenu .paper-btn { min-height: 27px; height: 27px; padding: 2px 9px; font-size: 12px; box-sizing: border-box; }
+  .sysmenu .sys-quality-btn { min-height: 26px; height: 26px; padding: 2px 7px; font-size: 11px; }
+  .sysmenu .sys-summon-car-btn { min-height: 26px; height: 26px; padding: 2px 8px; font-size: 11px; }
   .sysmenu .paper-kv div { padding: 2px 0; font-size: 11px; }
 
   /* 其余系统页（技能/存档/记事/指南）也在矮横屏内滚动不撑破 */
@@ -1693,4 +1712,39 @@
   height: 94%; width: auto; object-fit: contain; pointer-events: none;
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
   transition: opacity 0.25s ease;
+}
+
+
+/* ---------- 系统菜单右上：画质切换 & 召唤车辆 ---------- */
+.sys-quality-switch {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(210, 179, 122, 0.38);
+  border-radius: 4px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.sys-quality-btn {
+  border: 0;
+  background: rgba(20, 23, 30, 0.6);
+  color: var(--paper-muted);
+  font-size: 12px;
+  font-family: inherit;
+  padding: 5px 10px;
+  min-height: 28px;
+  cursor: pointer;
+  line-height: 1.2;
+}
+.sys-quality-btn.is-on {
+  background: rgba(210, 179, 122, 0.22);
+  color: var(--paper-gold-bright);
+  font-weight: 700;
+}
+.sys-summon-car-btn {
+  min-height: 28px;
+  padding: 4px 10px;
+  font-size: 12px;
+  border-color: rgba(210, 179, 122, 0.5);
+  color: var(--paper-gold-bright);
+  white-space: nowrap;
 }

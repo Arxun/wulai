@@ -112,3 +112,27 @@
 - [x] 正式版删掉开局免费送「血狱·葬门」：移除 GameScene.jsx `ZangmenBagDrop`（用户 12-30 19:15 明确拍板删除，覆盖此前「保留到发话」约定）；`zangmen-weapon.test.js` 改为「正式版禁止开局赠送、正常剑冢 grantWeapon 契约」；相关 5 测试文件 58 项全过。正常获取途径为第 8 章残碑迷宫 `mazeZangmenTomb` 15 句认主剧情后 `grantWeapon('zangmen')` 并装备
 - [ ] **等另一个 agent 彻底结束**（19:15–19:17 仍在活跃写 `relics.js`、`starPlateScene.js`、`star-plate-meteor-learn.test.js` 等星盘/陨石习得相关文件）——在它结束前绝不 commit、不 tag、不打正式发布 commit
 - [ ] 发版执行顺序（用户确认范围后）：① 核对近 5 分钟无并行写入且无 vitest/build 在跑 → ② 全量 `npx vitest run` 0 失败（nvm use 22）→ ③ 按用户圈定范围 `git add`（注意必须用含未跟踪文件的 add，不能只 `git commit -am`，否则漏 `xiaowu-rig.meshopt.glb` 5.85MB、85+ 立绘资源、89+ src 新模块导致克隆构建即坏）→ ④ `git commit` + `git tag` → ⑤ 提交后再次 `npm run build` 产出最新 `dist/` 并做静态冒烟 → ⑥ 汇报 commit hash、tag 名、dist 大小与验收结果
+
+---
+
+# 武来 Android 离线 APK 打包计划（Capacitor 6 + 全十章精简资源 + GitHub Actions）
+
+- [ ] 安装 @capacitor/core、@capacitor/cli、@capacitor/android（v6，JDK17 / compileSdk34 兼容）
+- [ ] 写离线资源精简收集脚本（只带实际用到的模型压缩版/WebP立牌/缩略图/道具图/压缩CG，剔除未用模型候选副本、-stand.png 原图、外部网络依赖），生成 `dist-apk/`
+- [ ] 配置 `capacitor.config.json`（appId、appName「武来」、webDir `dist-apk`）并 `cap add android` 生成原生工程，配置横屏与 configChanges 防旋转重载
+- [ ] 在忽略规则中加入 `dist-apk` 与 `android/app/src/main/assets/public`（不把离线大包二进制重复提交进 git）
+- [ ] 本地启动静态服务器加载 `dist-apk` 遍历全部 31 张地图验证：0 外部网络请求、0 资源 404、首屏与立牌/模型正常显示
+- [ ] 本地使用 JDK17 + ~/Library/Android/sdk 执行 `./gradlew assembleDebug` 编译出可直接安装的 APK 并验证 APK 体积与内容
+- [ ] 新增 `.github/workflows/build-android-apk.yml`（workflow_dispatch + tag `apk-*` 触发，云端编译并用 GitHub Releases 发布 APK）
+
+---
+
+# 移动端/APK 七项问题修复计划（2026-12-31）
+- [x] 1. 自制矢量「武」字武侠风 App 图标（PIL/SVG 程序化绘制，不调生图 API），替换安卓各密度 ic_launcher / round / foreground 与启动背景
+- [x] 2. 新增「流畅 / 高清」画质切换：原生离线 APK 默认高清（dpr 提高、阴影 1024、贴图上限 2048），可一键切回流畅；系统菜单提供切换入口
+- [x] 3. 修复章节进图封面一闪而过（PLATE_MIN_MS 400→1800ms，局中点跳过仍可秒关），确认章节图正常展示不被误删
+- [x] 4. 不见村拆完石碑回村仙使剧情：镜头与主角朝向面向仙使/谢方向；核实并汇报当前剧情（僵持去青山台 vs 打完 NPC 消失）状态
+- [x] 5. 修复移动端新摇杆开车轻滑即漂移：漂移仅在按住漂移键时触发
+- [x] 6. 系统菜单加「召唤车辆」按钮（有 SU7 时显示，跨地图可在允许路段召唤到身边再上车，不可用车区域明确提示）
+- [x] 7. 不见村出来的操作介绍弹窗加 3 秒倒计时关闭（倒计时内点按钮/遮罩/Esc 均不可关）
+- [ ] 全量测试与 build、重新生成离线 APK 到桌面、提交 push 并触发云端 Releases APK 打包

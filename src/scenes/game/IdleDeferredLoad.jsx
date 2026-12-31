@@ -5,7 +5,7 @@ import { getMapId, subscribeMap } from './maps/registry';
 import { hasSu7, subscribeRide } from './story/ride';
 import { SU7_CORNER } from './maps/huangshan/layout';
 import { chapter } from './story/chapter1';
-import { placeSu7At } from './vehicles/runtime';
+import { placeSu7At, isSu7AllowedMap } from './vehicles/runtime';
 
 const GameEnvironment = lazy(() => import('./GameEnvironment'));
 const Su7Block = lazy(() => import('./vehicles/su7/Su7Deferred'));
@@ -16,9 +16,9 @@ const Su7Block = lazy(() => import('./vehicles/su7/Su7Deferred'));
  * ch8-steps 仍保持发奖后挂载。挂载状态由 Su7Car 自身维护（isSu7PlacementMounted）。
  */
 export default function IdleDeferredLoad() {
-  const [tier, setTier] = useState(0);
   const [owned, setOwned] = useState(hasSu7);
   const [curMapId, setCurMapId] = useState(getMapId);
+  const [tier, setTier] = useState(() => (hasSu7() && isSu7AllowedMap(getMapId()) ? 1 : 0));
   const started = useRef(false);
 
   useEffect(() => subscribeMap((id) => setCurMapId(id)), []);
@@ -26,7 +26,8 @@ export default function IdleDeferredLoad() {
 
   // 只在真正会出现 SU7 的地图（黄山步道、领车后的旧门阶）才预取车模与组件，
   // 且推迟约 2.2s 让当前图的立牌、主角、地形模型优先下完，绝不在每张图开局都抢跑 SU7 抢带宽。
-  const needCar = curMapId === 'huangshan' || (curMapId === 'ch8-steps' && owned);
+  const allowHere = isSu7AllowedMap(curMapId);
+  const needCar = curMapId === 'huangshan' || (owned && allowHere);
   useEffect(() => {
     if (!needCar) return undefined;
     let cancelled = false;
@@ -56,7 +57,11 @@ export default function IdleDeferredLoad() {
     placeSu7At(SU7_CORNER.x, SU7_CORNER.z, SU7_CORNER.yaw);
   }, [curMapId, owned, tier]);
 
-  const showCar = (curMapId === 'huangshan' && tier >= 1) || (owned && curMapId === 'ch8-steps' && tier >= 1);
+  // 已领车玩家在任意允许停车的地图都立即挂车（tier>=1），方便随时召唤或上车；不再局限于黄山/旧门阶
+  useEffect(() => {
+    if (needCar) setTier((t) => Math.max(t, 1));
+  }, [needCar, owned, curMapId]);
+  const showCar = (curMapId === 'huangshan' || (owned && allowHere)) && tier >= 1;
   const [envReady, setEnvReady] = useState(false);
   useEffect(() => {
     const t = setTimeout(() => setEnvReady(true), needCar ? 2200 : 1400);

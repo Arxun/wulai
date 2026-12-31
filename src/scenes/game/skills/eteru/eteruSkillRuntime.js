@@ -357,6 +357,18 @@ export function ensureStagePooledInstance(stageId, createEffectById) {
   return fx;
 }
 
+/** 闲时预热补池：把某 stage.id 池内空闲数补到 targetCount（封顶 STAGE_POOL_MAX_PER_ID=2），只返回本次新建的实例（已满则返回 null）。 */
+export function topUpStagePoolForWarmup(stageId, createEffectById, targetCount = 1) {
+  const target = Math.max(1, Math.min(STAGE_POOL_MAX_PER_ID, Math.round(targetCount) || 1));
+  let bucket = stagePool.get(stageId);
+  if (bucket && bucket.length >= target) return null;
+  if (!bucket) { bucket = []; stagePool.set(stageId, bucket); }
+  const fx = createFreshStageEffect(stageId, createEffectById);
+  if (fx?.group) fx.group.visible = false;
+  bucket.push(fx);
+  return fx;
+}
+
 /** 测试与预热检查用：当前各 stage.id 空闲实例总数。 */
 export function getStagePoolIdleCount(stageId) {
   const b = stagePool.get(stageId);

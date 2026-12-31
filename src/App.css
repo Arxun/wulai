@@ -1981,24 +1981,28 @@ html.mobile-touch-guard #root {
   /* 画面内左/右/下边对应的物理安全区（刘海、灵动岛、圆角、Home 条）；旋转后要换边 */
   --safe-l: env(safe-area-inset-left, 0px);
   --safe-r: env(safe-area-inset-right, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
 }
 
 .mobile-view-rotator[data-rotation='90'] {
   --safe-l: env(safe-area-inset-top, 0px);
   --safe-r: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-right, 0px);
   --safe-b: env(safe-area-inset-left, 0px);
 }
 
 .mobile-view-rotator[data-rotation='180'] {
   --safe-l: env(safe-area-inset-right, 0px);
   --safe-r: env(safe-area-inset-left, 0px);
+  --safe-t: env(safe-area-inset-bottom, 0px);
   --safe-b: env(safe-area-inset-top, 0px);
 }
 
 .mobile-view-rotator[data-rotation='270'] {
   --safe-l: env(safe-area-inset-bottom, 0px);
   --safe-r: env(safe-area-inset-top, 0px);
+  --safe-t: env(safe-area-inset-left, 0px);
   --safe-b: env(safe-area-inset-right, 0px);
 }
 

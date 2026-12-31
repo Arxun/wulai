@@ -1,0 +1,74 @@
+# 武来 Android 离线 APK 云端构建：
+# - 手动触发 workflow_dispatch 或在任意分支打 tag `apk-*`（如 git tag apk-v1.0.2 && git push origin apk-v1.0.2）；
+# - 云端执行离线 Vite 构建 + 精简资源收集 → cap sync android → 编译可直接安装的签名 Debug APK；
+# - 打 tag 触发时把 APK 上传到同名 GitHub Release（手机浏览器打开 Releases 页即可直接下载安装）。
+name: Build Android Offline APK
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'apk-*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install JS dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Setup Python Pillow (for offline image downscaling)
+        run: python3 -m pip install pillow
+
+      - name: Build offline web bundle and slim assets
+        run: python3 tools/apk/prepare_offline_dist.py
+
+      - name: Sync Capacitor Android project
+        run: npx cap sync android
+
+      - name: Build installable APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Rename APK artifact
+        run: |
+          mkdir -p out-apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk out-apk/wulai-offline-full.apk
+          ls -lh out-apk/
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wulai-offline-apk
+          path: out-apk/wulai-offline-full.apk
+          retention-days: 30
+
+      - name: Publish to GitHub Release (tag builds)
+        if: startsWith(github.ref, 'refs/tags/apk-')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" out-apk/wulai-offline-full.apk \
+            --title "武来 · 离线安装包 ${GITHUB_REF_NAME}" \
+            --notes "全十章离线资源内嵌（约百余 MB），安装后游玩无需连接境外服务器拉取模型与立绘。Android 手机下载后允许「安装未知来源应用」即可安装。"

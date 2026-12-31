@@ -8,7 +8,7 @@ import { abortCutscene } from '../story/cutsceneStore';
 import { forceStopFlightOverlay } from '../story/escortFlightOverlayStore';
 import { isStoryPresentationBusy } from '../story/storyBusy';
 import { syncProgressAccessories, clearPendingAccessoryToast } from '../story/accessoryRewards';
-import { syncCarFromPlayer, vehicle } from '../vehicles/runtime';
+import { syncCarFromPlayer, vehicle, placeSu7At, isSu7AllowedMap } from '../vehicles/runtime';
 import { resetMoves } from '../../../lib/animation/combatMoves';
 import { drift } from './driftStore';
 import { peekPlayerState } from './gameSession';
@@ -165,6 +165,10 @@ export function normalizeSlot(raw) {
     camDist: clamp(num(raw.camDist, 5.2), 2.8, 9),
     su7: !!raw.su7,
     inCar: !!raw.inCar && !!raw.su7,
+    // 车位快照（停在某地的车位置随档入存；旧档无此字段时 null，保持地图默认车位）
+    carX: Number.isFinite(raw.carX) && Number.isFinite(raw.carZ) ? clamp(Number(raw.carX), -400, 400) : null,
+    carZ: Number.isFinite(raw.carX) && Number.isFinite(raw.carZ) ? clamp(Number(raw.carZ), -400, 400) : null,
+    carYaw: Number.isFinite(raw.carX) && Number.isFinite(raw.carZ) ? num(raw.carYaw, 0) : null,
     nitro: clamp(Math.round(num(raw.nitro, 0)), 0, 3),
     nitroDist: Math.max(0, num(raw.nitroDist, 0)),
   };
@@ -242,6 +246,9 @@ export function captureSave() {
     camDist: s.camDist,
     map: getMapId(),
     su7: hasSu7(),
+    carX: Number.isFinite(vehicle.carX) ? vehicle.carX : null,
+    carZ: Number.isFinite(vehicle.carZ) ? vehicle.carZ : null,
+    carYaw: Number.isFinite(vehicle.carYaw) ? vehicle.carYaw : 0,
     relics: relicSnapshot(),
     mats: matSnapshot(),
     chapter: snapshotChapter(),
@@ -289,6 +296,8 @@ export async function applySave(slot) {
   combat.buffPots = { ...data.buffPots };
   combat.buffs = { atk: 0, def: 0, maxHp: 0, mpRegen: 0 };
   clearPlayerDebuffs();
+  // 读档同步清掉上局残留的临时内功光环视觉实例，避免数值已清零但特效还挂身上
+  void import('../skills/buff/buffSkillRuntime').then((m) => m.clearInnerBuffVisuals?.()).catch(() => {});
   combat.pots = { ...data.pots };
   combat.quickPot = data.quickPot;
   combat.permanent = { ...data.permanent };
@@ -341,7 +350,8 @@ export async function applySave(slot) {
   s.camYaw = data.camYaw;
   s.camPitch = data.camPitch;
   s.camDist = data.camDist;
-  const canRestoreInCar = data.inCar && data.su7 && (data.map === 'huangshan' || data.map === 'ch8-steps');
+  // 与 isSu7AllowedMap 的户外山路开车名单保持一致（原来写死黄山/旧门阶，扩开后山路车内存档会掉回车外）
+  const canRestoreInCar = data.inCar && data.su7 && isSu7AllowedMap(data.map);
   s.camEyeY = y + (canRestoreInCar ? 1.15 : 1.3);
   s.camSnap = true;
   s.vy = 0;
@@ -357,6 +367,10 @@ export async function applySave(slot) {
     syncCarFromPlayer(s);
   } else {
     vehicle.inCar = false;
+    // 恢复存档时车停的位置（必须在 await enterMap 触发默认停车之后执行，避免被 parkVehicleOnMap 覆盖）
+    if (data.su7 && data.carX != null && data.carZ != null && isSu7AllowedMap(data.map)) {
+      placeSu7At(data.carX, data.carZ, data.carYaw ?? 0);
+    }
   }
   world.x = data.x;
   world.y = y;

@@ -6,8 +6,8 @@ import { GAME_PERF } from '../config/perf';
 const MIN_VISIBLE_MS = 180;
 const ENTER_HOLD_MS = 80;
 /** 换一程时章节图最短停留（正常路径等新图首帧信号 markGameLoadCriticalReady 触发，最短满 PLATE_MIN_MS 即收） */
-const PLATE_MIN_MS = 400;
-const PLATE_HOLD_MS = 160;
+const PLATE_MIN_MS = 1800; // 章节过场图最短停留 1.8 秒，避免本地加载太快一闪而过看不清；局中点跳过仍可立即关闭
+const PLATE_HOLD_MS = 200;
 /** 切图章节图兜底硬上限：极端首帧不来时按时收盖防黑屏（仍小于旧硬等 1380ms） */
 const PLATE_RELEASE_FALLBACK_MS = 950;
 

@@ -1,4 +1,4 @@
-import { memo, useEffect, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { world } from '../stores/combatStore';
 import { closeTutorial, subscribeTutorial, tickTutorialPending, tutorialState, openTutorialNow } from './tutorialStore';
@@ -38,6 +38,8 @@ const CARDS = [
 
 function TutorialModal() {
   const [rev, setRev] = useState(tutorialState.rev);
+  const [remain, setRemain] = useState(0);
+  const remainRef = useRef(0);
 
   useEffect(() => subscribeTutorial(() => setRev(tutorialState.rev)), []);
 
@@ -47,15 +49,35 @@ function TutorialModal() {
     return () => clearInterval(id);
   }, []);
 
+  // 3 秒防误关倒计时：必须用墙钟时间（弹窗打开时 world.paused=true，游戏 dt 不走）
+  useEffect(() => {
+    if (!tutorialState.open) {
+      remainRef.current = 0;
+      setRemain(0);
+      return undefined;
+    }
+    const unlockAt = Date.now() + 3000;
+    const tick = () => {
+      const leftMs = unlockAt - Date.now();
+      const sec = leftMs > 0 ? Math.max(1, Math.ceil(leftMs / 1000)) : 0;
+      remainRef.current = leftMs > 0 ? sec : 0;
+      setRemain(leftMs > 0 ? sec : 0);
+    };
+    tick();
+    const id = setInterval(tick, 100);
+    return () => clearInterval(id);
+  }, [tutorialState.open]);
+
   useEffect(() => {
     if (!tutorialState.open) return undefined;
     const prevPaused = world.paused;
     world.paused = true;
     const onKey = (e) => {
       if (e.code === 'Escape' || e.code === 'Enter' || e.code === 'KeyF') {
+        // 倒计时内也必须 preventDefault + stopPropagation，否则会漏给 GameHud 触发打开系统菜单
         e.preventDefault();
         e.stopPropagation();
-        closeTutorial();
+        if (remainRef.current <= 0 && !e.repeat) closeTutorial();
       }
       if (e.code === 'Space') {
         // 吞掉空格防关闭瞬间误蓄力跳跃（Player 在 paused 时本就不动，这里再兜一层）
@@ -72,9 +94,17 @@ function TutorialModal() {
   void rev;
   if (typeof document === 'undefined' || !tutorialState.open) return null;
 
+  const portalHost = document.querySelector('.mobile-view-rotator') || document.querySelector('.frame.wide') || document.body;
   return createPortal(
-    <div className="tutorial-modal-mask" role="dialog" aria-modal="true" aria-label="新手操作教学">
-      <div className="tutorial-modal-card">
+    <div
+      className="tutorial-modal-mask"
+      role="dialog"
+      aria-modal="true"
+      aria-label="新手操作教学"
+      data-close-lock={remain > 0 ? '1' : '0'}
+      onClick={() => { if (remainRef.current <= 0) closeTutorial(); }}
+    >
+      <div className="tutorial-modal-card" onClick={(e) => e.stopPropagation()}>
         <div className="tutorial-modal-kicker">初入山道 · 上路小引</div>
         <h2 className="tutorial-modal-title">出半山居了，先交代几句路上用的本事</h2>
         <p className="tutorial-modal-lead">
@@ -89,14 +119,25 @@ function TutorialModal() {
           ))}
         </div>
         <div className="tutorial-modal-foot">
-          <span className="tutorial-modal-hint">点击或按 F 关闭 · 系统栏「操作指南」随时可查</span>
-          <button type="button" className="tutorial-modal-btn" onClick={closeTutorial}>
-            记下了，上路！
+          <span className="tutorial-modal-hint">
+            {remain > 0 ? `请先看清操作说明，${remain} 秒后可关闭` : '点击窗口外或按 F / Esc 关闭 · 系统栏「操作指南」随时可查'}
+          </span>
+          <button
+            type="button"
+            className="tutorial-modal-btn"
+            disabled={remain > 0}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (remainRef.current > 0) return;
+              closeTutorial();
+            }}
+          >
+            {remain > 0 ? `记下了，上路！（${remain}s）` : '记下了，上路！'}
           </button>
         </div>
       </div>
     </div>,
-    document.body,
+    portalHost,
   );
 }
 

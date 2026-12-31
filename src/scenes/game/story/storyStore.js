@@ -1,4 +1,5 @@
 import { castById } from './cast';
+import { world } from '../stores/combatStore';
 
 /**
  * 剧情对话。走近谁、说到哪一句，都不走 React。
@@ -71,6 +72,7 @@ export function resetStory() {
   story.after = null;
   story.promptId = '';
   story.promptLabel = '';
+  world.storyCamFocus = null;
   onReset?.();
 }
 
@@ -88,6 +90,8 @@ function showLine(line, choices) {
 
 function touch() {
   story.rev += 1;
+  // 对话结束（含自然播完、Esc/closeTalk、closeTalkForce）同步清掉剧情戏台镜头焦点，立即归还玩家跟随镜头
+  if (!story.talkId) world.storyCamFocus = null;
 }
 
 export function activeLines(id = story.talkId) {

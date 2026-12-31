@@ -216,6 +216,24 @@ function removeMainVisual(id) {
   rebuildVisualList();
 }
 
+/** 闲时预热专用：给某内功主光环空闲池补足 1 个待机实例（不进活跃 visualList、不改视觉列表），返回池中 fx 供预编译。 */
+export function ensureIdleMainVisualForWarmup(buffId) {
+  if (!visualModule) return null;
+  const def = INNER_BUFF_BY_ID[buffId];
+  if (!def?.visual) return null;
+  const found = idleMainVisuals.find((it) => it.id === buffId && it.fx && !it.fx.__disposed);
+  if (found) return found.fx;
+  try {
+    const fx = createLoopVisual(def.visual.presetId, def.visual.scale, def.visual.alpha ?? 0.4);
+    if (!fx) return null;
+    fx.group.visible = false;
+    idleMainVisuals.push({ id: buffId, fx });
+    return fx;
+  } catch (_) {
+    return null;
+  }
+}
+
 function ensureActiveMainVisuals() {
   if (!visualModule) return;
   ensureMaps();

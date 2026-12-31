@@ -1,3 +1,4 @@
+import { subscribeQualityMode } from './config/perf';
 import { useFrame } from '@react-three/fiber';
 import { clearPlayerDebuffs } from './stores/combatStore';
 import { memo, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -102,6 +103,9 @@ function GameSceneInner() {
   const lineRef = useRef();
   const sceneryRef = useRef();
   const [mapId, setMapId] = useState('');
+  const [qRev, setQRev] = useState(0);
+  useEffect(() => subscribeQualityMode(() => setQRev((n) => n + 1)), []);
+  void qRev;
   const perf = getGamePerf();
   const sm = perf.shadowMapSize;
   const shadowRadius = perf.shadowRadius;
@@ -134,6 +138,18 @@ function GameSceneInner() {
     }
     return () => { alive = false; unsub(); };
   }, []);
+
+  // 画质切换时即时重建阴影贴图（释放旧 shadow.map 使 Three 按新 mapSize 重新分配）
+  useEffect(() => {
+    const l = lightRef.current;
+    if (!l || !l.shadow) return;
+    l.shadow.mapSize.set(sm, sm);
+    if (l.shadow.map) {
+      try { l.shadow.map.dispose(); } catch (_) { /* 忽略 */ }
+      l.shadow.map = null;
+    }
+    l.shadow.needsUpdate = true;
+  }, [sm]);
 
   const map = mapId ? loadedMap() : null;
   if (!map) return null;

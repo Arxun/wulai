@@ -2987,8 +2987,12 @@ export function noteEnvoyReturnWatch(px = world.x, pz = world.z) {
   if (getMapId() !== 'bujian' || chapter.where !== 'bujian') return false;
   if (chapter.seals < 3 || chapter.beat !== 'rite' || story.talkId) return false;
   if (Math.hypot(px - ENVOY_CLASH_FOCUS.x, pz - ENVOY_CLASH_FOCUS.z) > ENVOY_CLASH_FOCUS.radius) return false;
-  // 平滑把镜头与身体转向两人之间（仙使 3.2,13.2 与谢孤鸿 2.85,11.5 的真实中点），玩家视线里正好看到谢孤鸿冲刺护人与法印砸胸
-  aimCameraAndBodyAt(px, pz, (VILLAGE.envoy.x + VILLAGE.xie.x) / 2, (VILLAGE.envoy.z + VILLAGE.xie.z) / 2, { pitch: 0.18, minDist: 5.2, maxDist: 7.5 });
+  // 对准谢当前真实站位（开场 ready 站位 -3.3,11.6，而非冲刺后站位）与仙使 (3.2,13.2) 的真实中点：
+  // 镜头直接架在两人正前方约 7.4m（靠 storyCamFocus 把注视中心放到两人中点），谢从一侧冲向另一侧护人的全程都在正中视野内
+  const curXie = chapterView().xiePose;
+  const zx = curXie ? curXie.x : VILLAGE.xie.x;
+  const zz = curXie ? curXie.z : VILLAGE.xie.z;
+  aimCameraAndBodyAt(px, pz, (VILLAGE.envoy.x + zx) / 2, (VILLAGE.envoy.z + zz) / 2, { pitch: 0.18, minDist: 7.4, maxDist: 8.2 });
   playScript('envoy-7');
   return true;
 }
@@ -3004,12 +3008,15 @@ function aimCameraAndBodyAt(px, pz, tx, tz, { pitch = 0.16, dist = null, minDist
     s.camYaw = camYaw;
     s.camPitch = pitch;
     if (dist != null) s.camDist = dist;
-    else s.camDist = Math.max(minDist, Math.min(maxDist, s.camDist || 6));
+    else s.camDist = Math.max(minDist, Math.min(maxDist, s.camDist || 7.4));
     s.yaw = bodyYaw;
     s.vel?.set(0, 0, 0);
+    s.camSnap = true; // 镜头立即吸附到位，不靠慢插值错过开场冲刺动画
   }
   world.camYaw = camYaw;
   world.yaw = bodyYaw;
+  // 戏台聚焦点：对话期间 Player 相机围绕该中点取景（而不是隔着十几米外的小武远望），对话结束自动清回跟随小武
+  world.storyCamFocus = { x: tx, z: tz };
 }
 
 /** envoy-9「法印撞胸」时镜头转向仙使与谢孤鸿的真实新中点（此时谢已被打到界碑旁 xieDown，不再用开场旧站位）。 */
@@ -4151,6 +4158,13 @@ function envoyOnStage() {
   const n = envoyLineNo(id);
   // 说到「化作金线退入村界外雾中」（envoy-13）起当场退走；演完后也不再站在村口
   if (story.talkId && id.startsWith('envoy') && n >= 13 && !id.startsWith('envoy-again')) return false;
+  // 对峙中段（谢挡人→谢挨印→白岑封正垭口与对话）白岑必须一直在场演到 envoy-13 才退走：
+  // envoy-9 会把 chapter.beat 提前写成 'envoy'，若照旧按 beat 隐去，后面 7 句白岑台词就成「空气在讲话」、退场动画也没人了。
+  if (story.talkId && !id.startsWith('envoy-again') && (
+    id.startsWith('envoy-seal-road-') ||
+    id.startsWith('fix1-ch3-envoy-retreat-') ||
+    (n >= 7 && n < 13)
+  )) return true;
   if (chapter.beat === 'rite') return true;
   if (chapter.beat === 'envoy') return false;
   if (chapter.beat === 'hearth' && chapter.metQing && chapter.metDoor) return true;

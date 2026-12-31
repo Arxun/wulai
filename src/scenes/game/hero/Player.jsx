@@ -835,10 +835,7 @@ export default function Player({ lightRef, skidRef, lineRef }) {
 
     const prevSpeed = Math.hypot(s.vel.x, s.vel.z);
 
-    // 车内：前进 + 打方向时自动进漂移，省得同时按「漂」和十字键
-    if (inCar && iy > 0 && ix !== 0 && prevSpeed > DRIFT_MIN_SPEED * 0.82) {
-      driftKey = true;
-    }
+    // 漂移仅在按住 Shift 或手机「漂」键时触发（删除车内自动漂移，避免推摇杆轻滑方向就甩尾）
 
     // ---- 跳跃：按下 / 松开走键盘回调（点按不会被帧间隔吃掉），这里只负责蓄力和起跳。
     if (!inCar && s.charging && !s.air && !s.wantJump) {
@@ -1114,10 +1111,16 @@ export default function Player({ lightRef, skidRef, lineRef }) {
     // ---- 第三人称相机：注视胸口上方，位置在球面上，并且不穿进地面 ----
     // 水平跟死，高度按几猫的 eyeRate（11）平滑，坡上不会一颠一颠
     const eyeLift = inCar ? 1.15 : 1.3;
-    const eyeY = s.pos.y + eyeLift;
+    const talkFocus = story.talkId ? world.storyCamFocus : null;
+    if (!story.talkId && world.storyCamFocus) world.storyCamFocus = null; // 对话一结束焦点立即归还小武，不留镜头漂移
+    const hasFocus = Boolean(talkFocus && Number.isFinite(talkFocus.x) && Number.isFinite(talkFocus.z));
+    const focusX = hasFocus ? talkFocus.x : s.pos.x;
+    const focusZ = hasFocus ? talkFocus.z : s.pos.z;
+    const focusBaseY = hasFocus ? terrainHeight(focusX, focusZ) : s.pos.y;
+    const eyeY = focusBaseY + eyeLift;
     if (typeof s.camEyeY !== 'number' || s.camSnap) s.camEyeY = eyeY;
     else s.camEyeY += (eyeY - s.camEyeY) * (1 - Math.exp(-11 * rawStep));
-    tmp.target.set(s.pos.x, s.camEyeY, s.pos.z);
+    tmp.target.set(focusX, s.camEyeY, focusZ);
     const cp = Math.cos(s.camPitch);
     const boostK = smoothstep(drift.boost, 0, 0.35);
     let skillZoom = 0;

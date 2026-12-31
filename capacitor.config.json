@@ -1,0 +1,13 @@
+{
+  "appId": "com.arxun.wulai",
+  "appName": "武来",
+  "webDir": "dist-apk",
+  "backgroundColor": "#1e2836",
+  "server": {
+    "androidScheme": "https",
+    "hostname": "localhost"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

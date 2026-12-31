@@ -18,3 +18,10 @@ tools/image-to-3d/chrome-profile/
 tools/cast/pydeps
 # 石门建模中间图，出模时由 prep_maps.py 生成，做完删掉
 tools/gates/maps/
+# Android 离线打包产物与 cap sync 拷入目录（由 tools/apk/prepare_offline_dist.py 自动生成，勿提交）
+dist-apk
+dist-apk-web
+apk-web-manifest.json
+android/app/src/main/assets/public
+android/local.properties
+tools/apk/out

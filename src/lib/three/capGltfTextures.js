@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { detectPlatformRuntime } from '../platformUtils';
+import { getQualityMode } from '../../scenes/game/config/perf';
 
 /**
  * GLB 贴图显存封顶与移动端轻量预览判断（纯本地 Canvas 重采样，不调任何外部服务/生图）。
@@ -34,7 +35,11 @@ export function isMobileDeviceRuntime() {
 
 /** 当前设备纹理最大边长：手机/微信 1024，桌面 2048 */
 export function textureMaxSizeForDevice() {
-  return isMobileDeviceRuntime() ? 1024 : 2048;
+  if (isMobileDeviceRuntime()) {
+    // 手机端：高清档 2048（原生离线 APK 默认高清），流畅档 1024（微信省显存）；4096 任何情况都不直接上，防 89MB 显存单图爆炸
+    return getQualityMode() === 'high' ? 2048 : 1024;
+  }
+  return 2048;
 }
 
 /**

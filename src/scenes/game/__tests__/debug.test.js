@@ -58,7 +58,7 @@ describe('诊断 debug/（自检）', () => {
     expect(first).toBeGreaterThan(0);
     expect(showChapterPlate(plateForMap('yudao'))).toBe(0);
     markGameLoadCriticalReady();
-    vi.advanceTimersByTime(1400);
+    vi.advanceTimersByTime(2600); // PLATE_MIN_MS=1800 + 退场淡出，需超过 2000ms
     expect(getGameLoadingState().phase).toBe('hidden');
     expect(getGameLoadingState().plateTitle).toBe('半山夜雨');
 
@@ -67,7 +67,7 @@ describe('诊断 debug/（自检）', () => {
     expect(getGameLoadingState().show).toBe(true);
     expect(getGameLoadingState().plateTitle).toBe('松间石阶');
     releaseChapterPlate(next);
-    vi.advanceTimersByTime(1400);
+    vi.advanceTimersByTime(2600); // PLATE_MIN_MS=1800 + 退场淡出，需超过 2000ms
     expect(getGameLoadingState().phase).toBe('hidden');
     expect(showChapterPlate(plateForMap('songjie'))).toBe(0);
 

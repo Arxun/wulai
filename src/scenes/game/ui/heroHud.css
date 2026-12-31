@@ -23,6 +23,10 @@
 .hud-left .hud-map {
   align-self: flex-start;
   display: inline-flex;
+  width: max-content;
+  max-width: none;
+  flex-shrink: 0;
+  white-space: nowrap;
   align-items: center;
   gap: 8px;
   height: 32px;
@@ -67,6 +71,8 @@
 }
 
 .hud-left .hud-map__name {
+  white-space: nowrap;
+  flex-shrink: 0;
   font-family: var(--hud-serif);
   font-size: 14px;
   font-weight: 700;
@@ -85,6 +91,8 @@
 }
 
 .hud-left .hud-map__coord {
+  white-space: nowrap;
+  flex-shrink: 0;
   padding-left: 8px;
   border-left: 1px solid rgba(210, 179, 122, 0.24);
   font-size: 11px;
