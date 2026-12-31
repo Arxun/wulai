@@ -25,3 +25,5 @@ apk-web-manifest.json
 android/app/src/main/assets/public
 android/local.properties
 tools/apk/out
+dist-electron/
+out-desktop/

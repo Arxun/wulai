@@ -1,0 +1,8 @@
+{
+  "name": "wulai-desktop",
+  "productName": "武来",
+  "private": true,
+  "version": "1.0.10",
+  "type": "module",
+  "main": "main.mjs"
+}

@@ -26,6 +26,16 @@ const TABS = [
 export default function SystemMenu({ onClose, pc = false }) {
   const [tab, setTab] = useState('bag');
   const [quality, setQuality] = useState(getQualityMode);
+  const isDesktop = typeof window !== 'undefined' && Boolean(window.wulaiDesktop?.isDesktop);
+  const [isFs, setIsFs] = useState(false);
+
+  useEffect(() => {
+    if (!isDesktop || !window.wulaiDesktop) return undefined;
+    let alive = true;
+    window.wulaiDesktop.isFullscreen?.().then((f) => { if (alive) setIsFs(Boolean(f)); }).catch(() => {});
+    const off = window.wulaiDesktop.onFullscreenChange?.((f) => setIsFs(Boolean(f)));
+    return () => { alive = false; if (typeof off === 'function') off(); };
+  }, [isDesktop]);
   const [carSnap, setCarSnap] = useState(() => ({ owned: hasSu7(), inCar: Boolean(vehicle.inCar) }));
 
   useEffect(() => subscribeQualityMode(() => setQuality(getQualityMode())), []);
@@ -84,6 +94,17 @@ export default function SystemMenu({ onClose, pc = false }) {
             ))}
           </nav>
           <div className="paper-closebox">
+            {isDesktop && window.wulaiDesktop && (
+              <button
+                type="button"
+                className={`sys-quality-btn sys-fullscreen-btn${isFs ? ' is-on' : ''}`}
+                aria-pressed={isFs}
+                onClick={() => { window.wulaiDesktop.toggleFullscreen(); }}
+                title="切换窗口 / 全屏（快捷键 F11）"
+              >
+                {isFs ? '窗口' : '全屏'}
+              </button>
+            )}
             <div className="sys-quality-switch" role="group" aria-label="画质切换" title="高清：更高渲染分辨率、贴图与阴影（离线 APK 默认）；流畅：省电省显存防发热掉帧，切换即时生效">
               <button type="button" className={`sys-quality-btn${quality === 'low' ? ' is-on' : ''}`} aria-pressed={quality === 'low'} onClick={() => setQualityMode('low')}>流畅</button>
               <button type="button" className={`sys-quality-btn${quality === 'high' ? ' is-on' : ''}`} aria-pressed={quality === 'high'} onClick={() => setQualityMode('high')}>高清</button>

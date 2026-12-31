@@ -1,0 +1,164 @@
+# 武来 PC 桌面离线版构建（Windows 绿色 zip + macOS .app zip），使用 Electron 打包全十章本地资源 dist-apk。
+# - 只由专用标签 `pc-*`（如 `pc-v1.0.10`）或手动 workflow_dispatch 触发，绝不触发 Android / iOS 重打包；
+# - 默认上传到对应版本的 Release（标签 `v<version>`，如 `v1.0.10`），与安卓、iOS 同处一个 Release 方便发同一个链接；
+# - 上传前在真实 GitHub runner 上对打包产物跑 CDP 冒烟验收（离线加载、MP4 Range、4 组窗口拉伸、F11 全屏、游戏画布缩放、菜单全屏按钮）。
+name: Build PC Desktop App
+
+defaults:
+  run:
+    shell: bash
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: '上传到哪个 Release 标签（留空则默认 v<package.json version>）'
+        required: false
+        default: ''
+  push:
+    tags:
+      - 'pc-*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install JS dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Setup Python Pillow for offline assets
+        run: python -m pip install pillow
+
+      - name: Build offline dist-apk bundle
+        run: python tools/apk/prepare_offline_dist.py
+
+      - name: Sync desktop version and build unpacked Windows app
+        run: |
+          node tools/desktop/sync-version.mjs
+          CSC_IDENTITY_AUTO_DISCOVERY=false npx electron-builder --config electron-builder.desktop.yml --win dir
+
+      - name: Smoke test Windows build (resize, fullscreen, F11, WebGL)
+        env:
+          EXPECT_VER: ${{ github.ref_name }}
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          mkdir -p out-desktop
+          EXE_PATH=$(ls dist-electron/win-unpacked/*.exe | head -n 1)
+          mv "$EXE_PATH" dist-electron/win-unpacked/Wulai.exe
+          node tools/desktop/smoke_desktop.mjs --bin "dist-electron/win-unpacked/Wulai.exe" --dist dist-apk --out out-desktop/smoke-win --expect-version "$VER"
+
+      - name: Package green Windows zip (pure ASCII inner paths)
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          python tools/desktop/package_win_zip.py --unpacked dist-electron/win-unpacked --version "$VER" --out "out-desktop/wulai-${VER}-win.zip"
+
+      - name: Upload Windows workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wulai-desktop-win
+          path: out-desktop/*.zip
+          retention-days: 30
+
+      - name: Publish Windows zip to Release
+        if: startsWith(github.ref, 'refs/tags/pc-')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          REL_TAG="${GITHUB_REF_NAME#pc-}"
+          if [ -z "$REL_TAG" ] || [ "$REL_TAG" = "$GITHUB_REF_NAME" ]; then REL_TAG="v${VER}"; fi
+          echo "REL_TAG=$REL_TAG" >> "$GITHUB_ENV"
+          gh release view "$REL_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$REL_TAG" --repo "$GITHUB_REPOSITORY" --title "武来-${VER}" --notes "武来 ${VER} 多平台离线包"
+          cp out-desktop/smoke-win/pc-game-clean-1280x720.png out-desktop/pc-win-game-screenshot.png
+          gh release upload "$REL_TAG" "out-desktop/wulai-${VER}-win.zip" "out-desktop/pc-win-game-screenshot.png" --repo "$GITHUB_REPOSITORY" --clobber
+
+      - name: Append PC download section to Release notes
+        if: startsWith(github.ref, 'refs/tags/pc-')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          node tools/desktop/update_release_notes.mjs "$REL_TAG" "$VER"
+
+  build-macos:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install JS dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Setup Python Pillow for offline assets
+        run: python3 -m pip install pillow
+
+      - name: Build offline dist-apk bundle
+        run: python3 tools/apk/prepare_offline_dist.py
+
+      - name: Sync desktop version and build unsigned Mac .app
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+        run: |
+          node tools/desktop/sync-version.mjs
+          npx electron-builder --config electron-builder.desktop.yml --mac dir
+
+      - name: Ad-hoc codesign and smoke test packaged Mac .app
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          APP_PATH=$(find dist-electron -maxdepth 2 -name "*.app" | head -n 1)
+          codesign --force --deep --sign - "$APP_PATH"
+          codesign -v "$APP_PATH"
+          mkdir -p out-desktop
+          BIN="$APP_PATH/Contents/MacOS/$(basename "$APP_PATH" .app)"
+          node tools/desktop/smoke_desktop.mjs --bin "$BIN" --dist dist-apk --out out-desktop/smoke-mac --expect-version "$VER"
+
+      - name: Package Mac .app zip with ditto
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          APP_PATH=$(find dist-electron -maxdepth 2 -name "*.app" | head -n 1)
+          mkdir -p out-desktop
+          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "out-desktop/wulai-${VER}-mac.zip"
+          ls -lh out-desktop/*.zip
+
+      - name: Upload Mac workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wulai-desktop-mac
+          path: out-desktop/*.zip
+          retention-days: 30
+
+      - name: Publish Mac zip to Release
+        if: startsWith(github.ref, 'refs/tags/pc-')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          REL_TAG="${GITHUB_REF_NAME#pc-}"
+          if [ -z "$REL_TAG" ] || [ "$REL_TAG" = "$GITHUB_REF_NAME" ]; then REL_TAG="v${VER}"; fi
+          echo "REL_TAG=$REL_TAG" >> "$GITHUB_ENV"
+          gh release view "$REL_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$REL_TAG" --repo "$GITHUB_REPOSITORY" --title "武来-${VER}" --notes "武来 ${VER} 多平台离线包"
+          cp out-desktop/smoke-mac/pc-game-clean-1280x720.png out-desktop/pc-mac-game-screenshot.png
+          gh release upload "$REL_TAG" "out-desktop/wulai-${VER}-mac.zip" "out-desktop/pc-mac-game-screenshot.png" --repo "$GITHUB_REPOSITORY" --clobber
+          node tools/desktop/update_release_notes.mjs "$REL_TAG" "$VER"

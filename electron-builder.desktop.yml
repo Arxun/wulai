@@ -1,0 +1,27 @@
+# Electron 桌面离线包打包配置（不依赖 root node_modules 运行，全部运行时代码就是 main.mjs + preload.cjs + dist-apk）
+appId: com.arxun.wulai
+productName: 武来
+copyright: Copyright © 2026 Arxun
+npmRebuild: false
+asar: true
+directories:
+  output: dist-electron
+  buildResources: desktop/build
+files:
+  - "desktop/main.mjs"
+  - "desktop/preload.cjs"
+  - "desktop/package.json"
+  - "desktop/build/icon.png"
+  - "desktop/build/icon.ico"
+  - "dist-apk/**/*"
+  - "!node_modules/**/*"
+extraMetadata:
+  main: desktop/main.mjs
+win:
+  icon: desktop/build/icon.ico
+  artifactName: wulai-${version}-win-setup.${ext}
+mac:
+  icon: desktop/build/icon.icns
+  category: public.app-category.games
+  target:
+    - zip
