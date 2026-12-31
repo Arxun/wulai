@@ -5,13 +5,13 @@
  * - 带不走晚宁，必须抓紧撤离；倒计时 + 身后血水与血魔蔓延制造紧迫感。
  * - 落石与潮涌只造压迫感与轻推挡：不掉血、不卡死（落石堆短时停路边后碎散，潮涌往岩壁安全侧轻推）。
  * - 失败不掉装备不 Game Over：血潮吞没或硬倒计时归零 → 红潮回 `ch8-steps` 起点检查点重新逃亡。
- * - SU7 可用：奔跑（7.4 m/s）能逐渐甩开 4.6 m/s 的血潮；步行（2.8 m/s）会被追上；SU7（14.8+ m/s）大幅甩开。
+ * - SU7 可用：血潮放缓至 3.6 m/s，奔跑（7.4 m/s）稳定甩开；慢走（2.8 m/s）仍会被追上保持紧迫；SU7（14.8+ m/s）大幅甩开且急弯不误判。
  */
 
 export const ESCAPE_DEFAULTS = {
   totalTime: 145, // 硬倒计时（秒）：门隙彻底闭合
-  floodSpeed: 4.6, // 血潮前锋沿线推进速度（m/s，快于步行 2.8、慢于奔跑 7.4）
-  initialGap: 38, // 开跑时血潮距玩家的初始距离（米）
+  floodSpeed: 3.6, // 血潮前锋沿线推进速度（m/s）：比旧版 4.6 放慢约 22%；快于慢走 2.8，慢于奔跑 7.4 与 SU7（14.8m/s）
+  initialGap: 34, // 开跑时血潮初始里程缓冲（米）：配合准确的里程跟踪，SU7 起步即可稳定甩开
   submergeSeconds: 2.2, // 玩家陷入血潮后多少秒被吞没回起点
 };
 
@@ -117,7 +117,7 @@ export function failEscapeToStart(reason = 'flood') {
   startBloodseaEscape({
     totalTime: baseTotalTime,
     floodSpeed: baseFloodSpeed,
-    initialGap: ESCAPE_DEFAULTS.initialGap + 10, // 重试多给起跑缓冲（48m），不挫败
+    initialGap: ESCAPE_DEFAULTS.initialGap + 16, // 重试给更足起跑缓冲（50m），不挫败、不在起点门口被二次吞没
     isRetry: true,
     onFail: savedFail,
     onEvent: savedEvent,
@@ -127,6 +127,24 @@ export function failEscapeToStart(reason = 'flood') {
   bump();
   // 通知外部把玩家（与车）拉回起点检查点——没有这一句只重置了数据人还在潮里
   savedFail?.(reason);
+}
+
+/** 里程 s 对应的路线坐标点（线性插值，纯 JS 供血潮前锋真实位置距离校验用） */
+function pointAlongRoute(s) {
+  if (route.length < 2 || !routeCum.length) return null;
+  const cs = Math.max(0, Math.min(routeTotal || routeCum[routeCum.length - 1], s));
+  for (let i = 0; i < route.length - 1; i++) {
+    const s0 = routeCum[i], s1 = routeCum[i + 1];
+    if (cs >= s0 && cs <= s1) {
+      const t = s1 > s0 ? (cs - s0) / (s1 - s0) : 0;
+      return {
+        x: route[i][0] + (route[i + 1][0] - route[i][0]) * t,
+        z: route[i][1] + (route[i + 1][1] - route[i][1]) * t,
+      };
+    }
+  }
+  const last = route[route.length - 1];
+  return { x: last[0], z: last[1] };
 }
 
 function projectLocal(x, z, refS, window = 15) {
@@ -169,16 +187,19 @@ export function tickBloodseaEscape(dt, ctx) {
   escape.timeLeft = Math.max(0, escape.timeLeft - step);
   const px = ctx.playerX;
   const pz = ctx.playerZ;
-  const proj = projectLocal(px, pz, escape.playerS, 8);
-  const maxStepS = Math.max(0.5, 16.5 * step); // 单帧里程变化上限（覆盖 SU7 最高车速），禁止折返点自跳
+  // 投影窗口放宽到 ±32m、里程步长上限提到 45m/s（覆盖 SU7 氮气冲刺）：避免之字急弯或车速快时里程卡死被血潮隔空追上
+  const proj = projectLocal(px, pz, escape.playerS, 32);
+  const maxStepS = Math.max(0.5, 45 * step);
   escape.playerS = Math.max(escape.playerS - maxStepS, Math.min(escape.playerS + maxStepS, proj.s));
 
-  // 血潮前锋推进（匀速蔓延）；若玩家已经推进很远，血潮至少稳步推进，不瞬移
+  // 血潮前锋推进（匀速蔓延）
   escape.floodS += escape.floodSpeed * step;
   escape.gap = escape.playerS - escape.floodS;
 
-  // 玩家陷入血潮判定：玩家里程落在血潮前锋之后（低于前锋）即泡在红潮里
-  if (escape.playerS <= escape.floodS + 1.2) {
+  // 真实物理距离双重校验：只有玩家既在里程上落后于前锋、又确实站在血潮前锋附近（22m 内）才计入吞没，绝不隔空误卷
+  const fpt = pointAlongRoute(escape.floodS);
+  const physFloodDist = fpt ? Math.hypot(px - fpt.x, pz - fpt.z) : 0;
+  if (escape.playerS <= escape.floodS + 1.2 && physFloodDist < 22) {
     escape.submerge += step;
     escape.overlay = Math.min(1, escape.overlay + step * 1.8);
     if (!escape.drownWarned) {

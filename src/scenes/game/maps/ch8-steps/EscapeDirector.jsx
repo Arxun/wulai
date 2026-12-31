@@ -6,7 +6,11 @@ import { story } from '../../story/storyStore';
 import { playStoryFade } from '../../story/storyFade';
 import { grantSu7, hasSu7 } from '../../story/ride';
 import { getMonsterPack } from '../../monsters/pack';
-import { summonVehicleForPlayer, vehicle, parkVehicleOnMap } from '../../vehicles/runtime';
+import { enterSu7, distToCarCenter, updateCarProximity, CAR_INTERACT_DIST, vehicle, parkVehicleOnMap } from '../../vehicles/runtime';
+import { peekPlayerState } from '../../stores/gameSession';
+import { drift } from '../../stores/driftStore';
+import { releaseMobileHolds } from '../../mobile/mobileInputStore';
+import { cancelMouseAuto } from '../../hero/mouseAutoControl';
 import { loadCh8Module } from '../../story/ch8Bridge';
 import {
   escape, startBloodseaEscape, stopBloodseaEscape, tickBloodseaEscape, completeBloodseaEscape,
@@ -17,18 +21,40 @@ import { terrainHeight, edgeOver } from './heightfield';
 
 let carScriptShown = false;
 
-/** 在逃亡失败/重试时把人和车都拉回起点安全位置（不掉装备不 Game Over）。 */
-function resetToStart(mod) {
-  mod.moveCh8Player(START_PLAZA.x, START_PLAZA.z, 0, true);
-  if (vehicle.inCar) {
-    // 在车上失败：收车回起点车位，让人站在车边重跑或重召
-    vehicle.inCar = false;
-    parkVehicleOnMap();
-    vehicle.fitStable = false;
-  } else {
-    parkVehicleOnMap();
-    vehicle.fitStable = false;
+/** 在逃亡失败/重试时把人和车都拉回起点安全位置（不掉装备不 Game Over），并彻底清零漂移/速度/氮气/残留输入。 */
+export function resetToStart(mod) {
+  const s = peekPlayerState?.() || null;
+  // 先清车上状态与移动向量，避免带着车速或侧滑舵量回到起点后继续漂移转圈
+  vehicle.inCar = false;
+  vehicle.driveSpeed = 0;
+  if (s) {
+    s.vel?.set(0, 0, 0);
+    s.knock?.set(0, 0, 0);
+    s.steer = 0;          // 漂移打舵清零（Player.jsx 漂移角由它驱动）
+    s.lunged = false;
+    s.charging = false;
+    s.charge = 0;
+    s.wantJump = false;
+    s.vy = 0;
+    s.air = false;
+    if (s.mouseAuto) cancelMouseAuto(s.mouseAuto);
   }
+  // 氮气加速与漂移进度一并归零（防止重生瞬间被残留 boost 火箭推走）
+  drift.boost = 0;
+  drift.sliding = false;
+  drift.speed = 0;
+  drift.dist = 0;
+  drift.combo = 0;
+  // 释放移动端可能卡住的「漂」(ShiftLeft) 虚拟键与摇杆模拟量
+  try { releaseMobileHolds(); } catch { /* 非浏览器测试环境忽略 */ }
+
+  mod.moveCh8Player(START_PLAZA.x, START_PLAZA.z, 0, true);
+  if (s) { s.steer = 0; s.vel?.set(0, 0, 0); }
+  // 车停回起点车位并刷新上车近距状态，玩家落地直接点「上车」即可再跑
+  parkVehicleOnMap();
+  vehicle.driveSpeed = 0;
+  vehicle.fitStable = false;
+  try { updateCarProximity(START_PLAZA.x, START_PLAZA.z); } catch { /* ignore */ }
 }
 
 function launchEscape(mod, isRetry = false) {
@@ -82,7 +108,7 @@ export default function EscapeDirector() {
         const afterCar = () => {
           carScriptShown = true;
           mod.patchCh8({ carScriptSeen: true });
-          mod.ch8Toast('按 V 召唤 SU7（手机点载具键），靠近按 F 上车；宽门阶可以开车冲！', 5.5);
+          mod.ch8Toast('SU7 就在起点广场！靠近直接点「上车」或按 F 上车，开车沿旧门阶冲上山！', 5.5);
           if (autoStart) launchEscape(mod);
         };
         if (!mod.getCh8().carScriptSeen && !carScriptShown) {
@@ -139,7 +165,10 @@ export default function EscapeDirector() {
           if (!escape.on) {
             list.push({ id: 'ch8StartEscape', label: '血潮撤离（开启限时逃亡）', x: 0, z: 72.5, reach: 4.2, priority: 1 });
           }
-          list.push({ id: 'ch8CallCar', label: '召唤 SU7 到身边（或按 V）', x: POINTS.carStone.x, z: POINTS.carStone.z, reach: 4.5, priority: 1 });
+          // 去掉「召唤 SU7」热点（避免站在车边交互却反复重新叫车）：车在身边范围内时只给「直接上车」交互
+          if (!vehicle.inCar && hasSu7() && distToCarCenter(world.x, world.z) <= CAR_INTERACT_DIST) {
+            list.push({ id: 'ch8BoardCar', label: '上车（SU7）', x: vehicle.carX, z: vehicle.carZ, reach: CAR_INTERACT_DIST, priority: 2 });
+          }
           for (const l of LOOKOUTS) {
             list.push({ id: l.id, label: '回望血海里的晚宁', x: l.standX, z: l.standZ - 2.2, reach: 3.4 });
           }
@@ -157,10 +186,16 @@ export default function EscapeDirector() {
             launchEscape(mod);
             return true;
           }
-          if (id === 'ch8CallCar') {
-            grantSu7();
-            const ok = summonVehicleForPlayer(world.x, world.z, world.yaw);
-            mod.ch8Toast(ok ? 'SU7 已叫到身边，靠近按 F 上车！' : (vehicle.inCar ? '你已经在车上——踩油门冲！' : '提示：车停到身侧后按 F 上车'), 3.0);
+          if (id === 'ch8BoardCar') {
+            // 点交互直接上车（不再重新召唤车）
+            if (!vehicle.inCar && hasSu7() && distToCarCenter(world.x, world.z) <= CAR_INTERACT_DIST + 0.5) {
+              const s = peekPlayerState?.();
+              if (s) {
+                enterSu7(s);
+                updateCarProximity(world.x, world.z);
+                mod.ch8Toast('已上车！踩油门沿旧门阶冲上山！', 2.6);
+              }
+            }
             return true;
           }
           const lk = LOOKOUTS.find((l) => l.id === id);
@@ -224,7 +259,7 @@ export default function EscapeDirector() {
           if (isDrill) {
             // 试玩进入：有车可开、可自由观光也可随时开启逃亡
             grantSu7();
-            mod.ch8Toast('旧门阶退路：按 V 开 SU7 冲上山顶！起点可开启 145 秒血潮倒计时逃亡', 6.0);
+            mod.ch8Toast('旧门阶退路：靠近 SU7 点「上车」直接开车冲上山顶！起点也可开启血潮倒计时逃亡', 6.0);
             return;
           }
           // 正式从血海战后过来（已打完晚宁且打退血海魔主）→ 播车契剧情并自动开逃亡

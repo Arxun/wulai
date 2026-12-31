@@ -14,10 +14,19 @@ import { story } from './storyStore';
  */
 function readView() {
   const mapId = getMapId();
-  const active = mapId === 'ch8-bloodsea';
+  const inBloodsea = mapId === 'ch8-bloodsea';
+  const inEscapeRoute = mapId === 'ch8-steps'; // 血潮逃亡实际发生在旧门阶退路图，这里也必须点亮顶部倒计时
+  const active = inBloodsea || inEscapeRoute;
   const h = active ? ch8HudView() : null;
   if (!active || !h) {
     return { active, on: false, confirm: 0, phase: 0, pact: false, phaseLabel: '', hint: '', sub: '', speaker: '', cover: 0, esc: null, boss: null };
+  }
+  if (inEscapeRoute) {
+    // 退路图只展示血潮逃亡倒计时卡，不带入主血海图的 Boss 血条/回返条/阶段字样
+    return {
+      active: true, on: false, confirm: 0, phase: 1, pact: false, phaseLabel: '',
+      hint: '', sub: '', speaker: '', cover: 0, esc: h.escape || null, boss: null,
+    };
   }
   return {
     active,
@@ -201,7 +210,7 @@ function BloodseaHud({ mobile = false }) {
               textAlign: 'center',
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: mobile ? 12 : 13 }}>
-                <span style={{ letterSpacing: 1 }}>撤离倒计时</span>
+                <span style={{ letterSpacing: 1, fontWeight: 700, color: '#ffb4a8' }}>血潮撤离倒计时</span>
                 <span style={{ fontSize: mobile ? 16 : 18, fontWeight: 700, color: view.esc.timeLeft < 35 ? '#ff6878' : '#f0d8d4' }}>
                   {Math.floor(Math.max(0, view.esc.timeLeft) / 60)}:{String(Math.floor(Math.max(0, view.esc.timeLeft) % 60)).padStart(2, '0')}
                 </span>

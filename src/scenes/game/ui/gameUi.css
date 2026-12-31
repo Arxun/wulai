@@ -668,12 +668,13 @@
 .mobile-combat-cluster--icons .mobile-skills__btn--cd { opacity: 1; border-color: rgba(255, 255, 255, 0.18); }
 .mobile-right--drive .mobile-drive__btn { display: grid; place-items: center; }
 
-/* 移动端上车提示：与 PC「按 F 上车」同锚点（屏幕下方 18%，不挡角色和右下技能簇） */
+/* 移动端上车提示：放在底部交互提示条（bottom:20%）上方并高于其 z-index，避免提示条遮挡导致点不到「上车」 */
 .mobile-enter-center.mobile-enter-btn {
   left: 50%;
   right: auto;
   top: auto;
-  bottom: calc(18% + var(--safe-b, 0px));
+  z-index: 45;
+  bottom: calc(20% + 50px + var(--safe-b, 0px));
   transform: translateX(-50%);
   min-width: 76px;
   height: 38px;

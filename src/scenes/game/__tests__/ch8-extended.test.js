@@ -291,7 +291,7 @@ describe('第八程扩展 · 倒计时血潮逃亡与 SU7 提速', () => {
     stopBloodseaEscape();
   }
 
-  it('步行速度（2.8m/s）会被 4.6m/s 血潮追上触发回起点重跑（不掉装备）；奔跑（7.4m/s）能甩开血潮跑完', () => {
+  it('步行速度（2.8m/s）会被 3.6m/s 血潮追上触发回起点重跑（不掉装备）；奔跑（7.4m/s）能甩开血潮跑完', () => {
     configureBloodseaEscape(SL.ROUTE, SL.ROUTE_CUM_LEN, SL.ROUTE_TOTAL_LEN);
 
     // 步行模拟：玩家沿路线以 2.8m/s 推进
