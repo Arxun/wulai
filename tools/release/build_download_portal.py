@@ -22,8 +22,16 @@ def load_guide_builder():
     return mod.build_html
 
 
-def build_portal(version: str) -> str:
+def build_portal(version: str, shots=None) -> str:
     v = version
+    shots = shots or []
+    cards_html = "\n".join(
+        f'<button type="button" class="shot-card" data-full="{sh["src"]}" data-caption="{sh["tag"]} · {sh["title"]}" aria-label="查看大图：{sh["title"]}">'
+        f'<div class="shot-thumb"><img loading="lazy" src="{sh["src"]}" alt="{sh["title"]}"></div>'
+        f'<div class="shot-meta"><span class="shot-kind kind-{sh["kind"]}">{sh["kind"]}</span><span class="shot-title">{sh["title"]}</span></div>'
+        f'</button>'
+        for sh in shots
+    )
     base = f'https://github.com/Arxun/wulai/releases/download/v{v}'
     guide_url = f'./ios-guide.html?v={v}'
 
@@ -141,13 +149,44 @@ def build_portal(version: str) -> str:
   .btn-row .btn {{ flex: 1 1 auto; font-size: 14px; padding: 10px 14px; }}
   .ios-note {{ font-size: 12px; color: #ffd79a; background: rgba(165, 88, 26, 0.14); border: 1px solid rgba(255, 196, 100, 0.25); border-radius: 6px; padding: 8px 10px; }}
 
-  /* 预览与页脚 */
-  .preview {{ margin-top: 26px; border: 1px solid rgba(210, 179, 122, 0.22); border-radius: 12px; padding: 14px 16px; background: rgba(20, 26, 35, 0.7); }}
-  .preview summary {{ cursor: pointer; font-size: 14px; color: var(--gold-bright); font-weight: 600; outline: none; }}
-  .shots {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }}
-  .shots figure {{ margin: 0; }}
-  .shots img {{ width: 100%; border-radius: 6px; border: 1px solid rgba(210, 179, 122, 0.25); display: block; aspect-ratio: 16/10; object-fit: cover; background: #0c1016; }}
-  .shots figcaption {{ font-size: 11.5px; color: var(--muted); text-align: center; margin-top: 5px; }}
+  /* 实机画廊（默认展开）与全屏灯箱 */
+  .gallery-section {{ margin-top: 30px; }}
+  .gallery-grid {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }}
+  .shot-card {{
+    display: flex; flex-direction: column; text-align: left; cursor: pointer;
+    border: 1px solid rgba(210, 179, 122, 0.26); border-radius: 11px; overflow: hidden;
+    background: rgba(22, 29, 39, 0.92); color: var(--text); padding: 0;
+    transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+  }}
+  .shot-card:hover {{ border-color: var(--gold-bright); transform: translateY(-2px); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35); }}
+  .shot-thumb {{ width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #0c1016; }}
+  .shot-thumb img {{ width: 100%; height: 100%; display: block; object-fit: cover; transition: transform .35s ease; }}
+  .shot-card:hover .shot-thumb img {{ transform: scale(1.04); }}
+  .shot-meta {{ display: flex; align-items: center; gap: 7px; padding: 8px 10px; min-width: 0; }}
+  .shot-kind {{ flex-shrink: 0; font-size: 10.5px; font-weight: 700; border-radius: 4px; padding: 1px 6px; border: 1px solid rgba(210, 179, 122, 0.35); color: var(--gold-bright); background: rgba(210, 179, 122, 0.1); }}
+  .shot-kind.kind-风景 {{ color: #aee3d8; border-color: rgba(140, 220, 200, 0.35); background: rgba(80, 160, 140, 0.12); }}
+  .shot-kind.kind-大招 {{ color: #ffb47a; border-color: rgba(255, 170, 100, 0.4); background: rgba(200, 100, 40, 0.15); }}
+  .shot-title {{ font-size: 12.5px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+
+  .lb-mask {{
+    position: fixed; inset: 0; z-index: 9999; background: rgba(5, 8, 13, 0.93);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 22px 70px; backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+    touch-action: pan-y;
+  }}
+  .lb-mask[hidden] {{ display: none !important; }}
+  .lb-figure {{ margin: 0; max-width: min(1400px, 100%); text-align: center; }}
+  .lb-figure img {{ max-width: 100%; max-height: 78vh; object-fit: contain; border-radius: 8px; border: 1px solid rgba(210, 179, 122, 0.35); box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65); display: block; margin: 0 auto; background: #0a0e14; }}
+  .lb-cap {{ margin-top: 12px; color: var(--text); font-size: 14.5px; }}
+  .lb-counter {{ color: var(--gold); font-size: 12.5px; margin-top: 4px; }}
+  .lb-close {{ position: absolute; top: 14px; right: 18px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(210, 179, 122, 0.4); background: rgba(20, 26, 35, 0.85); color: var(--gold-bright); font-size: 24px; cursor: pointer; line-height: 1; }}
+  .lb-nav {{
+    position: absolute; top: 50%; transform: translateY(-50%); width: 46px; height: 68px;
+    border-radius: 10px; border: 1px solid rgba(210, 179, 122, 0.35); background: rgba(20, 26, 35, 0.82);
+    color: var(--gold-bright); font-size: 32px; cursor: pointer;
+  }}
+  .lb-prev {{ left: 14px; }}
+  .lb-next {{ right: 14px; }}
 
   footer {{ margin-top: 28px; text-align: center; font-size: 12.5px; color: rgba(239, 231, 214, 0.5); line-height: 2; }}
   footer a {{ color: var(--gold); text-decoration: none; margin: 0 8px; }}
@@ -160,8 +199,14 @@ def build_portal(version: str) -> str:
     .pkg.is-rec {{ order: -1; }}
     .play-card {{ padding: 18px; }}
     .play-card .btn {{ width: 100%; }}
-    .shots {{ grid-template-columns: 1fr; }}
-    .shots img {{ aspect-ratio: auto; }}
+    .gallery-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }}
+    .shot-meta {{ padding: 6px 7px; gap: 4px; }}
+    .shot-title {{ font-size: 11px; }}
+    .shot-kind {{ font-size: 9.5px; padding: 0 4px; }}
+    .lb-mask {{ padding: 16px 44px; }}
+    .lb-nav {{ width: 34px; height: 56px; font-size: 24px; }}
+    .lb-prev {{ left: 5px; }}
+    .lb-next {{ right: 5px; }}
   }}
 </style>
 </head>
@@ -247,14 +292,26 @@ def build_portal(version: str) -> str:
     </article>
   </main>
 
-  <details class="preview">
-    <summary>查看实跑画面预览（Mac / Windows / iPhone 横屏实机渲染）</summary>
-    <div class="shots">
-      <figure><img id="shot-pc" loading="lazy" alt="PC 实跑画面" src="{base}/pc-win-game-screenshot.png"><figcaption>Windows 电脑版实跑</figcaption></figure>
-      <figure><img loading="lazy" alt="Mac 实跑画面" src="{base}/pc-mac-game-screenshot.png"><figcaption>Mac 电脑版实跑</figcaption></figure>
-      <figure><img id="shot-ios" loading="lazy" alt="iOS 横屏实跑" src="{base}/sim-home-screenshot.png"><figcaption>iPhone 16 Pro 横屏实跑</figcaption></figure>
+  <section class="gallery-section">
+    <div class="section-title">
+      <h2>实机画面 · 招式与风景</h2>
+      <span>共 {len(shots)} 张 · 全部真实游戏画面（含玩家实机），点击放大左右翻页</span>
     </div>
-  </details>
+    <div class="gallery-grid" id="galleryGrid">
+      {cards_html}
+    </div>
+  </section>
+
+  <div class="lb-mask" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="游戏截图大图预览">
+    <button type="button" class="lb-close" id="lbClose" aria-label="关闭预览">×</button>
+    <button type="button" class="lb-nav lb-prev" id="lbPrev" aria-label="上一张">‹</button>
+    <figure class="lb-figure">
+      <img id="lbImg" src="" alt="">
+      <figcaption class="lb-cap" id="lbCap"></figcaption>
+      <div class="lb-counter" id="lbCounter"></div>
+    </figure>
+    <button type="button" class="lb-nav lb-next" id="lbNext" aria-label="下一张">›</button>
+  </div>
 
   <footer>
     <div>
@@ -326,13 +383,6 @@ def build_portal(version: str) -> str:
     var guideBtn = document.getElementById('guideBtn');
     if (guideBtn) guideBtn.href = './ios-guide.html?v=' + encodeURIComponent(shortVer);
 
-    // 截图若该 Release 内有同名附件，同步换成对应版本截图
-    var shotMap = {{ 'shot-pc': 'pc-win-game-screenshot.png', 'shot-ios': 'sim-home-screenshot.png' }};
-    Object.keys(shotMap).forEach(function (id) {{
-      var s = assets.find(function (x) {{ return x.name === shotMap[id]; }});
-      var el = document.getElementById(id);
-      if (s && el) el.src = s.browser_download_url;
-    }});
     return true;
   }}
 
@@ -369,6 +419,60 @@ def build_portal(version: str) -> str:
   fetchLatest();
 }})();
 </script>
+
+<script>
+(function () {{
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.shot-card'));
+  if (!cards.length) return;
+  var lb = document.getElementById('lightbox');
+  var img = document.getElementById('lbImg');
+  var cap = document.getElementById('lbCap');
+  var counter = document.getElementById('lbCounter');
+  var idx = 0, touchX = null;
+
+  function render() {{
+    var c = cards[idx];
+    var thumb = c.querySelector('img');
+    img.src = c.getAttribute('data-full');
+    img.alt = c.getAttribute('data-caption') || (thumb ? thumb.alt : '');
+    cap.textContent = c.getAttribute('data-caption') || '';
+    counter.textContent = (idx + 1) + ' / ' + cards.length;
+  }}
+  function open(i) {{
+    idx = (i + cards.length) % cards.length;
+    render();
+    lb.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }}
+  function close() {{
+    lb.hidden = true;
+    document.body.style.overflow = '';
+  }}
+  function prev() {{ idx = (idx - 1 + cards.length) % cards.length; render(); }}
+  function next() {{ idx = (idx + 1) % cards.length; render(); }}
+
+  cards.forEach(function (c, i) {{
+    c.addEventListener('click', function () {{ open(i); }});
+  }});
+  document.getElementById('lbClose').addEventListener('click', close);
+  document.getElementById('lbPrev').addEventListener('click', function (e) {{ e.stopPropagation(); prev(); }});
+  document.getElementById('lbNext').addEventListener('click', function (e) {{ e.stopPropagation(); next(); }});
+  lb.addEventListener('click', function (e) {{ if (e.target === lb) close(); }});
+  window.addEventListener('keydown', function (e) {{
+    if (lb.hidden) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowLeft') prev();
+    else if (e.key === 'ArrowRight') next();
+  }});
+  lb.addEventListener('touchstart', function (e) {{ if (e.touches.length === 1) touchX = e.touches[0].clientX; }}, {{ passive: true }});
+  lb.addEventListener('touchend', function (e) {{
+    if (touchX == null || !e.changedTouches.length) return;
+    var dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 42) {{ if (dx < 0) next(); else prev(); }}
+    touchX = null;
+  }}, {{ passive: true }});
+}})();
+</script>
 </body>
 </html>
 """
@@ -381,7 +485,9 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
 
     portal = out_dir / 'index.html'
-    portal.write_text(build_portal(ver), encoding='utf-8')
+    manifest_path = out_dir / 'shots' / 'manifest.json'
+    shots = json.loads(manifest_path.read_text(encoding='utf-8')) if manifest_path.exists() else []
+    portal.write_text(build_portal(ver, shots), encoding='utf-8')
 
     build_html = load_guide_builder()
     guide = out_dir / 'ios-guide.html'
