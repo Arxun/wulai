@@ -38,6 +38,7 @@ import { peekPlayerState } from './stores/gameSession';
 import { bootHoldsInn, releaseInn, takeBootIndex } from './stores/boot';
 import { loadSlot } from './stores/saveStore';
 import { markGameLoadCriticalReady } from './stores/gameLoadingStore';
+import { notifyMapFirstFrameRendered } from './stores/mapPlateStore';
 import { initialBootMapId, noteLoadedPlace, startInn } from './story/chapter1';
 
 /** 主场景真正画出一帧再关进图遮罩（挂上组件时画面还是空的）。镜头还没落到跟随位时继续盖着。 */
@@ -49,6 +50,7 @@ function ReportFirstFrame() {
     if (!player || player.camSnap) return;
     sent.current = true;
     markGameLoadCriticalReady();
+    notifyMapFirstFrameRendered(); // 新地图首帧画完信号：通知切图过场图牌进入最短保持后平滑淡出
   });
   return null;
 }

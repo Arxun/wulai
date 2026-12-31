@@ -105,9 +105,12 @@ function createMainWindow() {
     if (mainWindow === win) mainWindow = null;
   });
 
-  // F11 切换全屏（不放到 Menu accelerator 里重复注册，统一走 before-input-event 防止双重翻转）
+  // F11 与 Mac 标准全屏快捷键 Ctrl+Cmd+F 切换全屏（统一防抖防双重翻转；Mac 原生全屏下 Esc 由系统保留给前台应用）
   win.webContents.on('before-input-event', (event, input) => {
-    if (input.type === 'keyDown' && !input.isAutoRepeat && input.key === 'F11') {
+    if (input.type !== 'keyDown' || input.isAutoRepeat) return;
+    const isF11Key = input.key === 'F11';
+    const isMacFsKey = Boolean(input.control && input.meta && String(input.key || '').toLowerCase() === 'f');
+    if (isF11Key || isMacFsKey) {
       event.preventDefault();
       toggleFullscreen();
     }
@@ -140,7 +143,13 @@ function buildMenu() {
     {
       label: '视图',
       submenu: [
-        { label: '切换全屏（F11）', click: () => toggleFullscreen() },
+        { label: process.platform === 'darwin' ? '切换全屏（Ctrl+Cmd+F）' : '切换全屏（F11）', click: () => toggleFullscreen() },
+        {
+          label: '退出全屏',
+          click: () => {
+            if (mainWindow && !mainWindow.isDestroyed() && mainWindow.isFullScreen()) mainWindow.setFullScreen(false);
+          },
+        },
         {
           label: '恢复默认窗口大小 (1366×820)',
           click: () => {
@@ -150,6 +159,8 @@ function buildMenu() {
             mainWindow.center();
           },
         },
+        { type: 'separator' },
+        { label: process.platform === 'darwin' ? '退出游戏（⌘Q）' : '退出游戏（Ctrl+Q）', click: () => app.quit() },
       ],
     },
   ];
@@ -190,6 +201,11 @@ app.whenReady().then(() => {
   ipcMain.handle('wulai:is-fullscreen', () => (
     mainWindow && !mainWindow.isDestroyed() ? mainWindow.isFullScreen() : false
   ));
+
+  ipcMain.handle('wulai:quit-app', () => {
+    app.quit();
+    return true;
+  });
 
   buildMenu();
   createMainWindow();

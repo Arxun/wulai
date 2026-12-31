@@ -9,6 +9,7 @@ import { resolveRigWeapon, rigWeaponSlot, RIG_PREVIEW_WEAPONS } from './config/r
 import { beginGameLoad, noteGameLoadStage, resetGameLoad } from './scenes/game/stores/gameLoadingStore';
 import HomeScreen from './scenes/home/HomeScreen';
 import GameLoadingOverlay from './scenes/game/GameLoadingOverlay';
+import MapTransitionOverlay from './scenes/game/MapTransitionOverlay';
 import MobileViewRotator from './scenes/game/mobile/MobileViewRotator';
 import MobileGameFrame from './scenes/game/mobile/MobileGameFrame';
 import MobileRotateFab from './scenes/game/mobile/MobileRotateFab';
@@ -111,6 +112,13 @@ export default function App() {
   useEffect(() => {
     if (!isGame) setPlaying(false);
   }, [isGame]);
+
+  // 系统菜单「返回主界面」：退回标题画面（离开 playing 会触发会话清理并展示 HomeScreen）
+  useEffect(() => {
+    const onReturnHome = () => setPlaying(false);
+    window.addEventListener('wulai:return-home', onReturnHome);
+    return () => window.removeEventListener('wulai:return-home', onReturnHome);
+  }, []);
 
   const enterNew = () => {
     void import('./scenes/game/stores/gameSession').then(({ resetGameSession }) => (
@@ -237,6 +245,7 @@ export default function App() {
 
       <div className={`frame${isGame ? ' wide' : ''}${mobileGame ? ' mobile-frame' : ''}`}>
         {isGame && <GameLoadingOverlay />}
+        {isGame && <MapTransitionOverlay />}
         {mobileGame ? (
           <MobileGameFrame enabled>
             <Suspense fallback={null}>

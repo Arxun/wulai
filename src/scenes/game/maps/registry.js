@@ -3,8 +3,7 @@
  * 进哪张图，才 `import()` 哪一张，场景里也只挂这一张。
  */
 
-import { plateForMap } from '../story/chapterPlates';
-import { releaseChapterPlate, showChapterPlate } from '../stores/gameLoadingStore';
+import { beginMapTransition } from '../stores/mapPlateStore';
 
 export const MAPS = {
   banshan: { id: 'banshan', label: '半山居', load: () => import('./banshan') },
@@ -89,7 +88,8 @@ export function enterMap(id, opts = {}) {
   if (!MAPS[id]) return Promise.reject(new Error(`未知地图: ${id}`));
   const seq = ++enterSeq;
   placeNext = opts.place ?? false;
-  const plateToken = showChapterPlate(plateForMap(id));
+  // 每次切图（含同章内小路出入口）都立即盖一张过场图牌：第 N 章 / 章节名 / 目的地地图名；新图首帧画完后平滑淡出收起
+  beginMapTransition(id, MAPS[id].label || id);
   return MAPS[id].load().then((mod) => {
     if (seq !== enterSeq) return loaded;
     _activeId = id;
@@ -97,10 +97,8 @@ export function enterMap(id, opts = {}) {
     loaded = mod.default ?? mod;
     loadedId = id;
     for (const fn of listeners) fn(id);
-    releaseChapterPlate(plateToken);
     return loaded;
   }, (err) => {
-    if (seq === enterSeq) releaseChapterPlate(plateToken);
     throw err;
   });
 }

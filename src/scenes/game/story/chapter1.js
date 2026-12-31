@@ -3938,7 +3938,7 @@ function baseSpots() {
     list.push({ id: 'song', label: '往松间石阶', ...hotspotOf('yudao', 'song') });
     list.push({ id: 'roadSign', label: '旧路标', x: 2.9, z: -6 });
     list.push({ id: 'roadPine', label: '松针', x: -3.8, z: 12 });
-    list.push({ id: 'roadBeasts', label: '石阶上的动静', x: 1.2, z: 14.5 });
+    // 「石阶上的动静」交互提示按玩家要求移除（山道不再弹该热点按钮，直接清怪跑图）
     list.push({ id: 'zhou', label: '货郎老周', x: 6.0, z: 4.7 });
     if (chapter.zhouMet && !chapter.zhouDone) {
       if (!chapter.zhouSalt) list.push({ id: 'zhouSalt', label: '盐包', x: 6.4, z: -7.4, priority: 1 });
@@ -3984,7 +3984,6 @@ function baseSpots() {
       { id: 'songNeedles', label: '湿松针', x: 4.8, z: 10 },
       { id: 'fog', label: '深雾', x: 0.8, z: 6 },
       { id: 'fallenLog', label: '倒木', x: -5.8, z: 26 },
-      { id: 'songBeasts', label: '雾里的动静', x: 0.4, z: 34 },
     ];
     for (const chest of SONG_CHESTS) {
       if (!chapter.picked[chest.id]) list.push({ id: chest.id, label: '宝箱', x: chest.x, z: chest.z });
@@ -4334,20 +4333,19 @@ export function noteBoss(boss, dist, fullHp, quiet) {
 export function noteRoad(pack) {
   if (urlParam.bool('drill')) return;
   if (chapter.where !== 'yudao' || story.talkId || !pack) return;
-  const near = (kind, dist) => pack.some((m) => m.kind === kind && !m.dead && Math.hypot(worldPos().x - m.x, worldPos().z - m.z) < dist);
+  // 用户拍板：雨道小怪（苔缠/雾虱/雨绊魂）的介绍内容整体移除——既不自动弹框，也不显示「石阶上的动静」交互按钮（只静默记遭遇旗标）。
+  const pos = worldPos();
+  const near = (kind, dist) => pack.some((m) => m.kind === kind && !m.dead && Math.hypot(pos.x - m.x, pos.z - m.z) < dist);
   if (!chapter.roadMoss && near('moss', 7.2)) {
     chapter.roadMoss = true;
-    playScript('road-beasts-1');
     return;
   }
   if (chapter.roadMoss && !chapter.roadMite && near('mite', 7.2)) {
     chapter.roadMite = true;
-    playScript('road-beasts-5');
     return;
   }
   if (chapter.roadMite && !chapter.roadWraith && near('wraith', 7.2)) {
     chapter.roadWraith = true;
-    playScript('road-beasts-10');
   }
 }
 
@@ -4503,25 +4501,19 @@ export function noteSong(pack, dt = 0.016) {
   if (chapter.xieSpar > 0 || story.talkId || !pack) return;
   const pos = worldPos();
   const nearKind = (kind, dist) => pack.some((m) => m.kind === kind && !m.dead && Math.hypot(pos.x - m.x, pos.z - m.z) < dist);
+  // 用户拍板：深雾说明旁白与风影/藤蔓/甲虫三类小怪介绍框「意义不大」，不再自动弹出打断跑图（只静默记遭遇旗标）。
+  // 想用驱雾散或看深雾说明仍可手动点「深雾」热点（lookFog 原样保留）。
   if (!chapter.songFog && pos.z < 50 && pos.z > -8) {
     chapter.songFog = true;
-    playScript(hasRelic('mistPack') ? 'song-fog-ready' : 'song-fog-1');
-    return;
   }
   if (!chapter.songWraith && nearKind('pineWraith', 7.2)) {
     chapter.songWraith = true;
-    playScript('song-beasts-1');
-    return;
   }
   if (chapter.songWraith && !chapter.songVine && nearKind('mistVine', 7.2)) {
     chapter.songVine = true;
-    playScript('song-beasts-5');
-    return;
   }
   if (chapter.songVine && !chapter.songBug && nearKind('woodborer', 7.2)) {
     chapter.songBug = true;
-    playScript('song-beasts-7');
-    return;
   }
   if (chapter.woke == null && !chapter.songGuestMet && Math.hypot(pos.x - 0.2, pos.z - (-16)) < 6.4) {
     talkGuest();
@@ -4596,15 +4588,14 @@ export function noteInnWander(x, z) {
     innPackAutoArmed = false;
   }
 
-  if (chapter.beat !== 'look' || chapter.innWander || story.talkId) {
+  // 闲逛提示（晚宁「凳子在那边…别晃」）不再因走动自动弹出打断玩家；只静默记已游走标记，不弹对话框
+  if (chapter.beat !== 'look' || chapter.innWander) {
     wanderLast = { x, z };
     return;
   }
   if (wanderLast) wander += Math.hypot(x - wanderLast.x, z - wanderLast.z);
   wanderLast = { x, z };
-  if (wander < 16) return;
-  chapter.innWander = true;
-  playScript('inn-wander');
+  if (wander >= 16) chapter.innWander = true;
 }
 
 function worldPos() {

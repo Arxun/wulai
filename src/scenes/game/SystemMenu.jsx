@@ -19,6 +19,48 @@ const TABS = [
   { id: 'guide', label: '操作指南', icon: 'uiRelic' },
 ];
 
+/** 显式进入/退出全屏（优先桌面桥 wulaiDesktop，其次平台桥 WulaiPlatform，最后浏览器 Fullscreen API） */
+export function setFullscreenMode(flag, win = typeof window !== 'undefined' ? window : null, doc = typeof document !== 'undefined' ? document : null) {
+  if (win?.wulaiDesktop?.isDesktop && typeof win.wulaiDesktop.setFullscreen === 'function') {
+    return win.wulaiDesktop.setFullscreen(Boolean(flag));
+  }
+  if (typeof win?.WulaiPlatform?.setFullscreen === 'function') {
+    return win.WulaiPlatform.setFullscreen(Boolean(flag));
+  }
+  if (doc) {
+    try {
+      if (flag) {
+        const req = doc.documentElement?.requestFullscreen || doc.documentElement?.webkitRequestFullscreen;
+        return req?.call(doc.documentElement) || false;
+      }
+      const exit = doc.exitFullscreen || doc.webkitExitFullscreen;
+      return exit ? exit.call(doc) : false;
+    } catch (_) {
+      return false;
+    }
+  }
+  return false;
+}
+
+/** 返回标题主界面：通知 App 切回 HomeScreen（App 离开 playing 时会 resetGameSession 清理会话） */
+export function returnHomeToTitle(win = typeof window !== 'undefined' ? window : null, onClose) {
+  if (win && typeof win.dispatchEvent === 'function' && typeof win.CustomEvent === 'function') {
+    win.dispatchEvent(new win.CustomEvent('wulai:return-home'));
+  }
+  onClose?.();
+}
+
+/** 退出游戏：桌面壳走 quitGame 关闭整个应用；网页端退全屏并尝试关标签页（被浏览器拦截返回 false） */
+export function performQuitGame(win = typeof window !== 'undefined' ? window : null, doc = typeof document !== 'undefined' ? document : null) {
+  if (win?.wulaiDesktop?.isDesktop && typeof win.wulaiDesktop.quitGame === 'function') {
+    void win.wulaiDesktop.quitGame();
+    return true;
+  }
+  setFullscreenMode(false, win, doc);
+  try { win?.close?.(); } catch (_) { /* 浏览器拦截 */ }
+  return false;
+}
+
 /**
  * 宣纸墨韵 · 鎏金武侠风系统菜单（背包 / 技能 / 存档 / 记事 / 操作指南）。
  * 挂在 GameHud 内，移动端随整页容器旋转；按钮统一 onClick。打开时暂停世界，关闭恢复。
@@ -27,15 +69,49 @@ export default function SystemMenu({ onClose, pc = false }) {
   const [tab, setTab] = useState('bag');
   const [quality, setQuality] = useState(getQualityMode);
   const isDesktop = typeof window !== 'undefined' && Boolean(window.wulaiDesktop?.isDesktop);
-  const [isFs, setIsFs] = useState(false);
+  const isMacDesktop = isDesktop && String(window.wulaiDesktop?.platform || '') === 'darwin';
+  const [desktopFs, setDesktopFs] = useState(false);
+  const [browserFs, setBrowserFs] = useState(() => (
+    typeof document !== 'undefined' && Boolean(document.fullscreenElement || document.webkitFullscreenElement)
+  ));
+  const isFs = Boolean(desktopFs || browserFs);
+  // 退出确认与网页退出受限提示：'home' | 'quit' | '' | 'notice'
+  const [confirmKind, setConfirmKind] = useState('');
 
   useEffect(() => {
     if (!isDesktop || !window.wulaiDesktop) return undefined;
     let alive = true;
-    window.wulaiDesktop.isFullscreen?.().then((f) => { if (alive) setIsFs(Boolean(f)); }).catch(() => {});
-    const off = window.wulaiDesktop.onFullscreenChange?.((f) => setIsFs(Boolean(f)));
+    window.wulaiDesktop.isFullscreen?.().then((f) => { if (alive) setDesktopFs(Boolean(f)); }).catch(() => {});
+    const off = window.wulaiDesktop.onFullscreenChange?.((f) => setDesktopFs(Boolean(f)));
     return () => { alive = false; if (typeof off === 'function') off(); };
   }, [isDesktop]);
+
+  // 浏览器 Fullscreen API 状态同步（网页全屏也能在菜单里一键退出全屏）
+  useEffect(() => {
+    if (typeof document === 'undefined') return undefined;
+    const syncBrowserFs = () => setBrowserFs(Boolean(document.fullscreenElement || document.webkitFullscreenElement));
+    syncBrowserFs();
+    document.addEventListener('fullscreenchange', syncBrowserFs);
+    document.addEventListener('webkitfullscreenchange', syncBrowserFs);
+    return () => {
+      document.removeEventListener('fullscreenchange', syncBrowserFs);
+      document.removeEventListener('webkitfullscreenchange', syncBrowserFs);
+    };
+  }, []);
+
+  const setFs = (flag) => {
+    try {
+      const r = setFullscreenMode(flag);
+      if (r && typeof r.catch === 'function') r.catch(() => {});
+    } catch (_) { /* 忽略不支持 Fullscreen API 的环境 */ }
+  };
+
+  const returnHome = () => returnHomeToTitle(window, onClose);
+
+  const quitGame = () => {
+    const quitByShell = performQuitGame(window, document);
+    if (!quitByShell) setConfirmKind('notice');
+  };
   const [carSnap, setCarSnap] = useState(() => ({ owned: hasSu7(), inCar: Boolean(vehicle.inCar) }));
 
   useEffect(() => subscribeQualityMode(() => setQuality(getQualityMode())), []);
@@ -99,8 +175,8 @@ export default function SystemMenu({ onClose, pc = false }) {
                 type="button"
                 className={`sys-quality-btn sys-fullscreen-btn${isFs ? ' is-on' : ''}`}
                 aria-pressed={isFs}
-                onClick={() => { window.wulaiDesktop.toggleFullscreen(); }}
-                title="切换窗口 / 全屏（快捷键 F11）"
+                onClick={() => setFs(!isFs)}
+                title={isFs ? '点击退出全屏回到窗口（Mac：Ctrl+Cmd+F；Win：F11）' : '点击进入全屏（Mac：Ctrl+Cmd+F；Win：F11）'}
               >
                 {isFs ? '窗口' : '全屏'}
               </button>
@@ -128,6 +204,52 @@ export default function SystemMenu({ onClose, pc = false }) {
           {tab === 'journal' && <JournalScreen pc={pc} />}
           {tab === 'guide' && <ControlsGuideScreen />}
         </div>
+
+        {(pc || isDesktop || isFs) && (
+          <footer className="sysmenu-exitbar" aria-label="全屏与退出">
+            {confirmKind === 'home' ? (
+              <div className="sysmenu-exitbar__confirm" role="group" aria-label="确认返回主界面">
+                <span className="sysmenu-exitbar__tip">返回标题主界面？未手动保存的进度会丢失（可先到「存档」页保存）。</span>
+                <button type="button" className="sysmenu-exitbar__btn is-gold" onClick={returnHome}>确认返回</button>
+                <button type="button" className="sysmenu-exitbar__btn" onClick={() => setConfirmKind('')}>取消</button>
+              </div>
+            ) : confirmKind === 'quit' ? (
+              <div className="sysmenu-exitbar__confirm" role="group" aria-label="确认退出游戏">
+                <span className="sysmenu-exitbar__tip">确定退出游戏{isDesktop ? '并关闭窗口' : ''}？未手动保存的进度会丢失。</span>
+                <button type="button" className="sysmenu-exitbar__btn is-danger" onClick={quitGame}>确认退出游戏</button>
+                <button type="button" className="sysmenu-exitbar__btn" onClick={() => setConfirmKind('')}>取消</button>
+              </div>
+            ) : confirmKind === 'notice' ? (
+              <div className="sysmenu-exitbar__confirm" role="group" aria-label="网页退出提示">
+                <span className="sysmenu-exitbar__tip">浏览器不允许网页直接关闭标签页：请按 {isMacDesktop || (typeof navigator !== 'undefined' && /Mac/i.test(navigator.platform || '')) ? 'Cmd + W' : 'Ctrl + W'} 关闭本页，或点右侧「返回主界面」。</span>
+                <button type="button" className="sysmenu-exitbar__btn" onClick={() => setConfirmKind('')}>知道了</button>
+              </div>
+            ) : (
+              <>
+                <span className="sysmenu-exitbar__tip">
+                  {isFs
+                    ? (isMacDesktop ? '当前为全屏模式：按 Ctrl + ⌘ + F 或点右侧「退出全屏」回到窗口（Esc 在全屏下只开关本菜单）' : '当前为全屏模式：按 F11 或点右侧「退出全屏」回到窗口')
+                    : (isMacDesktop ? '全屏快捷键：Control + Command + F（Mac 的 F11 默认是音量键）' : '全屏快捷键：F11（也可按 Esc 打开本菜单切换）')}
+                </span>
+                <div className="sysmenu-exitbar__actions">
+                  <button
+                    type="button"
+                    className={`sysmenu-exitbar__btn sysmenu-exitbar__fs-btn${isFs ? ' is-gold' : ''}`}
+                    onClick={() => setFs(!isFs)}
+                  >
+                    {isFs ? '退出全屏' : '进入全屏'}
+                  </button>
+                  <button type="button" className="sysmenu-exitbar__btn sysmenu-exitbar__home-btn" onClick={() => setConfirmKind('home')}>
+                    返回主界面
+                  </button>
+                  <button type="button" className="sysmenu-exitbar__btn sysmenu-exitbar__quit-btn is-danger-outline" onClick={() => setConfirmKind('quit')}>
+                    退出游戏
+                  </button>
+                </div>
+              </>
+            )}
+          </footer>
+        )}
       </div>
     </div>
   );

@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('wulaiDesktop', {
   toggleFullscreen: () => ipcRenderer.invoke('wulai:toggle-fullscreen'),
   setFullscreen: (flag) => ipcRenderer.invoke('wulai:set-fullscreen', Boolean(flag)),
   isFullscreen: () => ipcRenderer.invoke('wulai:is-fullscreen'),
+  quitGame: () => ipcRenderer.invoke('wulai:quit-app'),
   smokeSetBounds: (b) => ipcRenderer.invoke('wulai:smoke-set-bounds', b),
   smokeGetBounds: () => ipcRenderer.invoke('wulai:smoke-get-bounds'),
   onFullscreenChange: (cb) => {

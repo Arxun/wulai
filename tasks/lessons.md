@@ -73,3 +73,9 @@
 - **`applyChapter`/`snapshotChapter`/`resetChapter` 白名单三件套必须一起查**：只往 `FLAG_KEYS` 注册新旗标不够，不在 `CHAPTER_SAVE_KEYS` 就不会入档；`applyChapter` 对缺失键不重置会跨档残留；`resetChapter` 漏清会让新开局继承上一局 `wnMet_*` 状态。
 - **把「查看热点」与「开打热点」职责分开能绕开 Boss 测试硬锁**：`startCh7Climax`/`ch7RiftSurge` 被多个测试锁死「立即引魂/立即开打」，往里塞前置剧情必炸；把 `ch7OldGate` 恢复为查看本职（保留 `ch7HoldDone`/`ch7HanshuDefeated` 自愈分支）就能既补上主线门隙警告又不碰 Boss 流程。
 - **异步切图断言轮询预算别卡 200ms**：并发跑全量 vitest 时动态 import 大地图模块常超过 200ms，会把防死锁自愈测试打成间歇性失败；放宽轮询窗口到 1.5s 不改变「自动切图」断言本质。
+
+## 2026-12-31 全台词去 AI 腔精修（655 句）护栏经验
+
+- **锁词提取三来源缺一不可**：除测试里的 `toContain/toBe` 外，`.includes()/indexOf()` 子串断言和**后文/结局里用 `「…」` 原句引用的对白**（如第10章回引第7章「姐跟你认错」）都是硬锁——后者单靠跑测试甚至不一定能抓到，但玩家一读就穿帮。精修前自动提取锁词注入子代理，落盘前二次校验 old 里出现的锁词必须全保留。
+- **人工终审重点抓三类子代理偏改**：① 删掉看似抒情实为关键规矩/线索的后半句（如「忌讳在雾里被叫名字」）；② 为压字数自行补设定（加原文没有的「不在观里当值」）；③ 改错情绪指向或歧义缩写（「不能跳着走」缩成「不能跳」歧义为蹦跳、「聚起一点光」写成「茫然散了」）。数字机检要过滤「一张→张/一点→有点」正常汉语量词省略避免误报噪音。
+- **对比 git HEAD 的测试在模型正式入库后必改基线**：压缩模型一旦 commit 进 HEAD，`git show HEAD:...` 取到的已是压缩模型，`monsterMeshoptLossless` 这类测试金标准必须固定到压缩前基线提交；`ItemPreview3D` 改用 drei `useGLTF(path, false, true)` 后第 3 参自动挂 `MeshoptDecoder`，旧的裸 `new GLTFLoader().setMeshoptDecoder...` 字符串锁要同步改成结构契约断言。
