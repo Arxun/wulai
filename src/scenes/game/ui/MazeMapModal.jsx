@@ -61,6 +61,8 @@ export default function MazeMapModal({ onClose }) {
   };
 
   const onPointerDown = (e) => {
+    // 点在标记上不捕获指针、不进入拖拽：否则外层 setPointerCapture 会把后续 click 重定向到外层容器，吞掉标记 onClick
+    if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-mm-marker]')) return;
     pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     try { e.currentTarget.setPointerCapture?.(e.pointerId); } catch { /* ignore */ }
     if (pointersRef.current.size === 2) {
@@ -240,8 +242,19 @@ export default function MazeMapModal({ onClose }) {
   );
 
   return createPortal(
-    <div className="mm-modal-backdrop" role="dialog" aria-modal="true" aria-label="碑阵迷图放大查看">
+    <div
+      className="mm-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label="碑阵迷图放大查看"
+      onClick={(e) => {
+        // 点地图外空白处收起本图；阻止冒泡避免连带触发背后的系统菜单遮罩关闭
+        e.stopPropagation();
+        if (e.target === e.currentTarget) onClose?.();
+      }}
+    >
       {panelContent}
     </div>,
+    host,
   );
 }

@@ -152,6 +152,16 @@ describe('第 8 章碑阵迷图道具、藏宝图标记与背包查看契约', (
       expect(modalSrc).toContain("querySelector('.mobile-view-rotator')");
       expect(modalSrc).toContain('markMazeMapRead(chapter)');
       expect(modalSrc).toContain('stopImmediatePropagation()');
+      // 防黑屏契约：createPortal 必须传入第二个参数 host 作为挂载容器（漏传会导致提交期抛错整树卸载黑屏）
+      expect(modalSrc).toMatch(/createPortal\([\s\S]*?,\s*host\s*,?\s*\)/);
+      // 防标记点不动契约：点在标记上时不得 setPointerCapture（先判断 closest('[data-mm-marker]') 再捕获）
+      const pdIdx = modalSrc.indexOf('const onPointerDown');
+      const pdBlock = modalSrc.slice(pdIdx, pdIdx + 800).replace(/\/\/.*$/gm, '');
+      const markerGuardIdx = pdBlock.indexOf("closest('[data-mm-marker]')");
+      const capIdx = pdBlock.indexOf('setPointerCapture');
+      expect(markerGuardIdx).toBeGreaterThanOrEqual(0);
+      expect(capIdx).toBeGreaterThanOrEqual(0);
+      expect(markerGuardIdx).toBeLessThan(capIdx);
     } finally {
       chapter.qflags = prevQ;
     }
