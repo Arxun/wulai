@@ -16,6 +16,7 @@ import { interact } from '../story/chapter1';
 import { LINKS } from './links';
 import MapGate from './MapGate';
 import { loadCh10Module } from '../story/ch10Bridge';
+import Ch10EndingCurtain from '../story/Ch10EndingCurtain';
 import { ch10Rt } from '../story/ch10RuntimeData';
 import { FxLight } from '../fx/FxLight';
 import FarPeaks from './kit/FarPeaks';
@@ -952,7 +953,7 @@ export function Ch10Director() {
     loadCh10Module().then((mod) => {
       if (!alive) return; // StrictMode 首次挂载已卸载则直接丢弃，绝不重复初始化
       modRef.current = mod;
-      mod.enterCh10Scene({ drill });
+      mod.enterCh10Scene({ drill, walkToStart: true });
     }).catch((err) => console.error('[ch10] 逻辑加载失败', err));
     return () => {
       // 不在卸载清理里异步 resetCh10Session（StrictMode 双挂载会误杀第二次挂载刚起的剧情）；
@@ -985,6 +986,11 @@ function HudView({ hud, mod }) {
         padding: '5px 18px', borderRadius: 20, fontSize: 14, letterSpacing: 3,
       }}>
         第十程 · 终章
+        {hud.walkToStart && !hud.talkActive ? (
+          <div style={{ marginTop: 3, fontSize: 11.5, letterSpacing: 1, color: '#d8c08a' }}>
+            人物往前走几步（约 4 米）再触发剧情
+          </div>
+        ) : null}
       </div>
 
       {!hud.settlement && (hud.talkActive || hud.light) ? (
@@ -1050,7 +1056,18 @@ function HudView({ hud, mod }) {
         </div>
       ) : null}
 
-      {hud.settlement ? (
+      {hud.settlement && !hud.settlement.restored ? (
+        <Ch10EndingCurtain
+          title={hud.settlement.title}
+          theme={hud.settlement.theme}
+          onFinish={() => {
+            doAction((m) => m.closeCh10Settlement());
+            try { window.dispatchEvent(new Event('wulai:return-home')); } catch (_) { /* ignore */ }
+          }}
+        />
+      ) : null}
+
+      {hud.settlement && hud.settlement.restored ? (
         <div style={{
           position: 'fixed', inset: 0, zIndex: 70, background: 'rgba(8,10,16,0.72)',
           display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: serif, padding: 16,
@@ -1062,7 +1079,6 @@ function HudView({ hud, mod }) {
             <div style={{ fontSize: 12, color: '#b7ab94', letterSpacing: 4, marginBottom: 10 }}>武来 · 请山</div>
             <div style={{ fontSize: 26, fontWeight: 700, color: '#f4d999', letterSpacing: 3, marginBottom: 14 }}>{hud.settlement.title}</div>
             <div style={{ fontSize: 15, lineHeight: 1.85, color: '#ddd2bf', marginBottom: 20 }}>{hud.settlement.theme}</div>
-            <div style={{ fontSize: 12, color: '#aaa08e', marginBottom: 18 }}>结局进度已记入当前游戏状态，图鉴已解锁本结局记录。请按 Esc 在存书中手动保存，不会自动覆盖你的手动槽。</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <button
                 type="button"
@@ -1076,13 +1092,13 @@ function HudView({ hud, mod }) {
               </button>
               <button
                 type="button"
-                onClick={() => doAction((m) => { m.closeCh10Settlement(); m.startFreshCh10(); })}
+                onClick={() => { doAction((m) => m.closeCh10Settlement()); try { window.dispatchEvent(new Event('wulai:return-home')); } catch (_) {} }}
                 style={{
-                  cursor: 'pointer', padding: '9px 16px', borderRadius: 9, fontFamily: serif, fontSize: 13,
-                  background: 'transparent', color: '#c8bca4', border: '1px solid rgba(200,188,164,0.35)',
+                  cursor: 'pointer', padding: '10px 16px', borderRadius: 9, fontFamily: serif, fontSize: 14,
+                  background: 'transparent', color: '#ffe2a6', border: '1px solid rgba(226,192,120,0.45)',
                 }}
               >
-                重看本结局（不覆盖存档）
+                返回首页
               </button>
             </div>
           </div>

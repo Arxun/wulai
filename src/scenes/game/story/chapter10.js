@@ -161,6 +161,7 @@ export function enterCh10Scene(opts = {}) {
   ensureCh10Defaults();
   ch10State.drill = Boolean(opts.drill);
   ch10State.inited = true;
+  ch10State.walkToStart = false;
   const mid = getMapId();
   ch10Rt.activeMap = mid;
 
@@ -214,10 +215,17 @@ export function enterCh10Scene(opts = {}) {
   if (cp && cp !== 'open_1' && chapter.CH10_common_opening) {
     // 读档续局：延迟 1.2s 自动从检查点恢复（玩家也可点热点立即续上）
     ch10State.autoResumeCp = cp;
-    ch10State.introDelay = 1.2;
+    ch10State.introDelay = opts.walkToStart ? 0 : 1.2;
   } else {
     ch10State.autoResumeCp = '';
-    ch10State.introDelay = 1.0;
+    ch10State.introDelay = opts.walkToStart ? 0 : 1.0;
+  }
+  // 正式 UI 进入第十章：不落地立刻播剧情，人物先往前走约 3.5m 后再自动触发开场
+  if (opts.walkToStart) {
+    const s0 = peekPlayerState?.();
+    ch10State.walkToStart = true;
+    ch10State.walkStartX = s0?.pos ? s0.pos.x : world.x;
+    ch10State.walkStartZ = s0?.pos ? s0.pos.z : world.z;
   }
 }
 
@@ -972,7 +980,24 @@ export function tickCh10(dt, opts = {}) {
     return;
   }
 
-  if (ch10State.introDelay > 0 && !ch10State.running) {
+  if (ch10State.walkToStart && !ch10State.running) {
+    const sw = peekPlayerState?.();
+    const pxw = sw?.pos ? sw.pos.x : world.x;
+    const pzw = sw?.pos ? sw.pos.z : world.z;
+    if (Math.hypot(pxw - ch10State.walkStartX, pzw - ch10State.walkStartZ) >= 3.5 && !story.talkId) {
+      ch10State.walkToStart = false;
+      if (ch10State.autoResumeCp) {
+        const cpw = ch10State.autoResumeCp;
+        ch10State.autoResumeCp = '';
+        if (cpw.startsWith('qa:')) jumpCh10QaCp(cpw.slice(3), readUrlRouteAny() || ch10State.routeKey || 'ending4');
+        else resumeFromCheckpoint(cpw);
+      } else {
+        startFreshCh10();
+      }
+    }
+  }
+
+  if (!ch10State.walkToStart && ch10State.introDelay > 0 && !ch10State.running) {
     ch10State.introDelay -= step;
     if (ch10State.introDelay <= 0 && !story.talkId) {
       if (ch10State.autoResumeCp) {
@@ -1022,7 +1047,7 @@ export function ch10Spots() {
   // 门牌交互热点（演出进行中不提供切图，防止打断步骤队列）
   for (const g of LINKS[mid]?.leave || []) {
     if (!running && !ch10State.waitingMap) {
-      list.push({ id: g.hotspot.id, label: g.hotspot.label, x: g.x, z: g.z, reach: 4.8, priority: 0 });
+      list.push({ id: g.hotspot.id, label: g.hotspot.label, x: g.x, z: g.z, reach: 12, priority: 0 });
     }
   }
 
@@ -1033,11 +1058,13 @@ export function ch10Spots() {
   if (ch10State.settlement) {
     list.push({ id: 'ch10ReopenSettlement', label: '查看结局结算 / 主题', x: 0, z: 12, reach: 40, priority: 4 });
   } else if (!running && !ch10State.routeInvalid && !ch10State.light) {
-    // 中途暂停/被外部关对话或自由走动时可点继续
-    const label = ch10State.autoResumeCp
-      ? '从上次段落继续第十程'
-      : (chapter.CH10_checkpoint_id && chapter.CH10_checkpoint_id !== 'open_1' ? '从上次段落继续第十程' : '开始／推进第十程剧情');
-    list.push({ id: 'ch10ResumeStory', label, x: 0, z: 12, reach: 45, priority: 5 });
+    // 中途暂停/被外部关对话或自由走动时可点继续（walkToStart 时给非抢键的近距离手动入口）
+    const label = ch10State.walkToStart
+      ? '立即触发第十程剧情（或往前走几步自动触发）'
+      : (ch10State.autoResumeCp
+        ? '从上次段落继续第十程'
+        : (chapter.CH10_checkpoint_id && chapter.CH10_checkpoint_id !== 'open_1' ? '从上次段落继续第十程' : '开始／推进第十程剧情'));
+    list.push({ id: 'ch10ResumeStory', label, x: 0, z: 12, reach: ch10State.walkToStart ? 16 : 12, priority: 5 });
   }
 
   if (ch10State.light) {
@@ -1075,6 +1102,7 @@ export function interactCh10(id) {
       doCh10LightAction();
       return true;
     case 'ch10ResumeStory': {
+      ch10State.walkToStart = false;
       closeCh10Talk();
       ch10State.autoResumeCp = '';
       if (!ch10State.running) {
@@ -1195,6 +1223,7 @@ export function readCh10Hud() {
     settlement: ch10State.settlement ? { ...ch10State.settlement } : null,
     routeInvalid: ch10State.routeInvalid,
     checkpoint: chapter.CH10_checkpoint_id || '',
+    walkToStart: Boolean(ch10State.walkToStart),
   };
 }
 

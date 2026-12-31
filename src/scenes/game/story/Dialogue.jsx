@@ -1,4 +1,4 @@
-import { memo, useEffect, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { advanceTalk, choose, closeTalk, currentLine, story } from './storyStore';
 import { interact } from './chapter1';
 import { avatarThumb } from './thumbAssetUrls';
@@ -37,6 +37,30 @@ function viewOf() {
 /** 章节对白。有选项时鼠标点选项；没有选项时鼠标点窗口或按 F 往下（回车可备选），空格不翻页回归跳跃。 */
 function Dialogue({ mobile = false }) {
   const [view, setView] = useState(viewOf);
+  const choiceLockUntilRef = useRef(0);
+  const lastChoiceSigRef = useRef('');
+  const [, setChoiceTick] = useState(0);
+
+  const talkChoices = view.talk?.choices || null;
+  const choiceSig = talkChoices ? `${view.talk.text || ''}|${talkChoices.map((c) => c.id).join(',')}` : '';
+  // 首次渲染出新选项列表的同一帧立即上锁 2000ms（不等下一次轮询，杜绝首帧秒点误触）
+  if (choiceSig !== lastChoiceSigRef.current) {
+    lastChoiceSigRef.current = choiceSig;
+    choiceLockUntilRef.current = choiceSig ? Date.now() + 2000 : 0;
+  }
+
+  useEffect(() => {
+    if (!choiceSig) return undefined;
+    const id = setInterval(() => {
+      if (Date.now() >= choiceLockUntilRef.current) {
+        clearInterval(id);
+        setChoiceTick((t) => t + 1);
+      } else {
+        setChoiceTick((t) => t + 1);
+      }
+    }, 80);
+    return () => clearInterval(id);
+  }, [choiceSig]);
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -65,13 +89,34 @@ function Dialogue({ mobile = false }) {
           </span>
           {view.talk.aside ? <span className="talk__aside">{view.talk.aside}</span> : null}
           {choices ? (
-            <span className="talk__choices" style={choices.length === 1 ? { gridTemplateColumns: '1fr' } : undefined}>
-              {choices.map((c) => (
-                <button key={c.id} type="button" className="talk__choice" onClick={() => choose(c.id)}>
-                  {c.label}
-                </button>
-              ))}
-            </span>
+            <>
+              {Date.now() < choiceLockUntilRef.current ? (
+                <span data-choice-lock="true" style={{ display: 'block', textAlign: 'center', fontSize: 12, color: '#e2c68c', marginBottom: 5, letterSpacing: 1 }}>
+                  关键选择 · {Math.max(1, Math.ceil((choiceLockUntilRef.current - Date.now()) / 1000))} 秒后可点选（防误触）
+                </span>
+              ) : null}
+              <span className="talk__choices" style={choices.length === 1 ? { gridTemplateColumns: '1fr' } : undefined}>
+                {choices.map((c) => {
+                  const locked = Date.now() < choiceLockUntilRef.current;
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      className="talk__choice"
+                      disabled={locked}
+                      data-choice-locked={locked ? '1' : '0'}
+                      style={locked ? { opacity: 0.6, cursor: 'not-allowed' } : undefined}
+                      onClick={() => {
+                        if (Date.now() < choiceLockUntilRef.current) return;
+                        choose(c.id);
+                      }}
+                    >
+                      {c.label}
+                    </button>
+                  );
+                })}
+              </span>
+            </>
           ) : (
             <span className="talk__hint">{mobile ? '轻点继续 ›' : '点击或按 F 继续 ›'}</span>
           )}

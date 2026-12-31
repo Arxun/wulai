@@ -754,6 +754,8 @@ function fireSkillEvent(ev) {
 function damagePlayer(dmg) {
   const st = ch9BossState;
   if (st.stage !== 'fight' || st.defeatInvuln > 0) return;
+  // 第二局仙界执律雷尊伤害稍微下调（×0.78，约降 22%），第一局幽都之主保持原难度
+  if (st.index === 2) dmg = Math.max(1, Math.round(dmg * 0.78));
   if (isPlayerInvulnerable()) return; // 后撤步无敌帧：不掉血也不消耗 defeatInvuln 间隔
   if (st.weakenT > 0) dmg = Math.max(1, Math.round(dmg * st.weakenRatio));
   st.defeatInvuln = 0.35; // 防止同一帧多预警叠加瞬秒
