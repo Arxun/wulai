@@ -30,6 +30,7 @@ jobs:
         run: |
           echo "registry=https://registry.npmmirror.com/" > .npmrc
           yarn install --frozen-lockfile
+          python3 tools/release/build_download_portal.py
           yarn build
 
       - name: Publish to arxun.github.io
