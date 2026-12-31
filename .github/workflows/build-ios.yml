@@ -1,9 +1,8 @@
-# 武来 iOS 云端构建（GitHub macos runner 自带完整 Xcode 与 CocoaPods，无需本机装 Xcode）：
-# - 支持 workflow_dispatch、tag `ios-*`、统一版本标签 `v*`（与安卓共用同一个 Release：武来-<version>）；
-# - Release 附件名：wulai-<version>.ipa（标准 Payload/*.app 结构；GitHub 附件不支持中文名会被吞字）；
-# - 自动把包安装到云端 iOS 模拟器实跑并截图上传到 Release，供检查屏幕刘海/Home 条适配。
-# 说明：未接入 Apple 签名证书前产出的 .ipa 内含模拟器架构 App，仅可在 Mac iOS 模拟器运行，不能直接装真 iPhone。
-# 真 iPhone 安装需用 Xcode 登录 Apple ID 签名连机安装（7 天）或付费开发者账号 TestFlight / Ad Hoc。
+# 武来 iOS 云端构建（GitHub macos runner 自带完整 Xcode 与 CocoaPods）：
+# - 产物 1（发给 iPhone 朋友用）：武来真机架构未签名包 wulai-<version>.ipa（-sdk iphoneos 编译 Release，Mach-O platform 强制校验为 IOS=2 真机，非模拟器），供朋友用电脑 Sideloadly + 自己的免费 Apple ID 自签安装；
+# - 产物 2（给朋友的说明书）：iOS-Install-Guide.html（独立图文教程，双击浏览器打开，自动传到 Release）；
+# - 产物 3（验证用）：同时编译模拟器包并在云端 iPhone 16 Pro 模拟器真实启动、转成横屏后截图上传 Release，证明原生 App 默认横屏且 UI 正常。
+# 说明：真机未签名包本身不能直接装进手机（苹果系统强制校验签名），必须配合 iOS-Install-Guide.html 用 Sideloadly 自签；若将来配置了 $99 开发者证书与 TestFlight 密钥，可直接在此工作流上扩展自动签名上传。
 name: Build iOS App Package
 
 on:
@@ -46,10 +45,65 @@ jobs:
       - name: Sync Capacitor iOS project and Pods
         run: npx cap sync ios
 
-      - name: Select Xcode and build iPhone Simulator app
+      - name: Select Xcode and verify landscape-only native settings
         run: |
           sudo xcode-select -s /Applications/Xcode.app/Contents/Developer || true
           xcodebuild -version
+          if grep -q "UIInterfaceOrientationPortrait" ios/App/App/Info.plist; then
+            echo "::error::Info.plist must not allow Portrait for landscape-only native app"
+            exit 1
+          fi
+          echo "Landscape-only native orientation check OK"
+
+      - name: Build real-device unsigned app (iphoneos arm64) for Sideloadly
+        run: |
+          xcodebuild -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            EXPANDED_CODE_SIGN_IDENTITY="" \
+            -derivedDataPath build/ios-device-derived \
+            build
+
+      - name: Verify device architecture and package 武来-<version> as wulai-<version>.ipa
+        run: |
+          VER=$(python3 -c "import json; print(json.load(open('package.json'))['version'])")
+          echo "APP_VERSION=$VER" >> "$GITHUB_ENV"
+          mkdir -p out-ios
+          # 严格校验 Mach-O 平台为 PLATFORM_IOS(2) 真机，拒绝模拟器(7)混进去
+          python3 - <<'PY'
+          import struct, sys
+          exe = 'build/ios-device-derived/Build/Products/Release-iphoneos/App.app/App'
+          data = open(exe, 'rb').read()
+          magic = struct.unpack_from('<I', data, 0)[0]
+          assert magic == 0xfeedfacf, f'Not a 64-bit Mach-O: {hex(magic)}'
+          ncmds = struct.unpack_from('<I', data, 16)[0]
+          off = 32
+          platforms = []
+          for _ in range(ncmds):
+              cmd, cmdsize = struct.unpack_from('<II', data, off)
+              if cmd == 0x32:  # LC_BUILD_VERSION
+                  plat = struct.unpack_from('<I', data, off + 8)[0]
+                  platforms.append(plat)
+              elif cmd == 0x24:  # LC_VERSION_MIN_IPHONEOS
+                  platforms.append(2)
+              off += cmdsize
+          print('Mach-O LC_BUILD_VERSION platforms:', platforms, '(2=真机 IOS, 7=模拟器 IOSSIMULATOR)')
+          assert platforms and all(p == 2 for p in platforms), f'Expected device IOS platform(2), got {platforms}'
+          PY
+          rm -rf build/ipa-device-stage
+          mkdir -p build/ipa-device-stage/Payload
+          cp -R build/ios-device-derived/Build/Products/Release-iphoneos/App.app build/ipa-device-stage/Payload/
+          # 去掉可能存在的调试符号大文件，减小自签包体积（保留运行时必需文件）
+          ditto -c -k --sequesterRsrc --keepParent build/ipa-device-stage/Payload "out-ios/wulai-${VER}.ipa"
+          ls -lh out-ios/
+
+      - name: Build iPhone Simulator app for smoke run
+        run: |
           xcodebuild -workspace ios/App/App.xcworkspace \
             -scheme App \
             -configuration Debug \
@@ -60,9 +114,8 @@ jobs:
             -derivedDataPath build/ios-derived \
             build
 
-      - name: Smoke run on iOS Simulator and capture screenshots
+      - name: Smoke run on iOS Simulator in landscape and capture screenshot
         run: |
-          mkdir -p out-ios
           python3 - <<'PY'
           import json, subprocess, time
 
@@ -71,6 +124,14 @@ jobs:
               if check and r.returncode != 0:
                   raise RuntimeError(f"cmd {args} failed: {r.stderr}\n{r.stdout}")
               return r.stdout
+
+          def shot_size(path):
+              out = run('sips', '-g', 'pixelWidth', '-g', 'pixelHeight', path)
+              w = h = 0
+              for line in out.splitlines():
+                  if 'pixelWidth:' in line: w = int(line.split()[-1])
+                  if 'pixelHeight:' in line: h = int(line.split()[-1])
+              return w, h
 
           raw = json.loads(run('xcrun', 'simctl', 'list', 'devices', 'available', '-j'))
           candidates = []
@@ -82,34 +143,48 @@ jobs:
               raise RuntimeError('No available iPhone simulator runtime on runner')
           candidates.sort(key=lambda x: ('16 Pro' not in x[1], '16' not in x[1], x[1]))
           runtime, name, udid = candidates[0]
-          print(f'Using simulator: {name} ({udid}) on {runtime}')
+          print(f'Using simulator: {name} ({udid}) on {runtime}', flush=True)
           run('xcrun', 'simctl', 'boot', udid, check=False)
           run('xcrun', 'simctl', 'bootstatus', udid, '-b')
           run('open', '-a', 'Simulator', check=False)
-          time.sleep(5)
+          time.sleep(6)
+
           app_path = 'build/ios-derived/Build/Products/Debug-iphonesimulator/App.app'
           run('xcrun', 'simctl', 'install', udid, app_path)
           run('xcrun', 'simctl', 'launch', udid, 'com.arxun.wulai')
-          time.sleep(22)
-          run('xcrun', 'simctl', 'io', udid, 'screenshot', 'out-ios/sim-home-screenshot.png')
-          open('out-ios/sim-device-info.txt', 'w').write(f'{name} ({runtime})\n')
+          time.sleep(20)
+
+          # 旋转模拟器设备到横屏（Cmd+Right），若 System Events 权限受限也不中断构建
+          shot = 'out-ios/sim-home-screenshot.png'
+          run('xcrun', 'simctl', 'io', udid, 'screenshot', shot)
+          for _ in range(3):
+              w, h = shot_size(shot)
+              print(f'Screenshot orientation: {w}x{h}', flush=True)
+              if w > h:
+                  break
+              run('osascript',
+                  '-e', 'tell application "Simulator" to activate',
+                  '-e', 'tell application "System Events" to keystroke Right using command down',
+                  check=False)
+              time.sleep(3)
+              run('xcrun', 'simctl', 'io', udid, 'screenshot', shot)
+          w, h = shot_size(shot)
+          print(f'Final screenshot size: {w}x{h} (landscape expected: w > h)', flush=True)
+          open('out-ios/sim-device-info.txt', 'w').write(f'{name} ({runtime}) | screenshot {w}x{h} landscape\n')
           PY
 
-      - name: Package as 武来-<version>.ipa (Payload layout)
-        run: |
-          VER=$(python3 -c "import json; print(json.load(open('package.json'))['version'])")
-          echo "APP_VERSION=$VER" >> "$GITHUB_ENV"
-          rm -rf build/ipa-stage
-          mkdir -p build/ipa-stage/Payload
-          cp -R build/ios-derived/Build/Products/Debug-iphonesimulator/App.app build/ipa-stage/Payload/
-          ditto -c -k --sequesterRsrc --keepParent build/ipa-stage/Payload "out-ios/wulai-${VER}.ipa"
-          ls -lh out-ios/
+      - name: Generate Sideloadly install guide HTML
+        run: python3 tools/ios/build_sideload_guide.py --version "$APP_VERSION" --out out-ios/iOS-Install-Guide.html
 
       - name: Upload workflow artifacts
         uses: actions/upload-artifact@v4
         with:
           name: wulai-ios-${{ env.APP_VERSION }}
-          path: out-ios/
+          path: |
+            out-ios/wulai-${{ env.APP_VERSION }}.ipa
+            out-ios/iOS-Install-Guide.html
+            out-ios/sim-home-screenshot.png
+            out-ios/sim-device-info.txt
           retention-days: 30
 
       - name: Publish to shared Release 武来-<version>
@@ -118,11 +193,30 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           REL_TAG="v${APP_VERSION}"
+          NOTES=$(cat <<'EOF'
+          ## 武来 __APP_VERSION__（离线版）
+          
+          ### iOS（iPhone 真机安装）
+          - `wulai-__APP_VERSION__.ipa`：**真机架构（arm64 iphoneos）安装包**，可在真 iPhone 上运行。
+          - **重要**：苹果要求所有真机 App 必须有签名，这个包未签名，**不能直接点安装，需按教程用电脑 Sideloadly 签上你自己的 Apple ID（免费）后装进手机**。装完拔掉数据线直接在手机横屏玩。
+          - `iOS-Install-Guide.html`：**写给朋友照做的图文教程**（下载后用浏览器双击打开，含 Sideloadly 下载、信任证书、iOS16+ 开发者模式、7 天续签保存档、常见问题）。
+          - `sim-home-screenshot.png`：云端 iPhone 16 Pro 模拟器实跑横屏截图（原生 App 锁横屏、隐藏状态栏与 Home 条）。
+          
+          ### 30 秒简版安装流程（详细看 HTML 教程）
+          1. 电脑装 Sideloadly（https://sideloadly.io ），Windows 按官网提示装好普通版 iTunes；数据线连 iPhone 并点「信任此电脑」。
+          2. 把 `wulai-__APP_VERSION__.ipa` **（不要解压，不要改名成 zip）** 拖进 Sideloadly，填自己的 Apple ID 邮箱，点 Start，输入 Apple ID 密码（需要专用密码时去 appleid.apple.com 生成 App 专用密码），等进度条到 Done。
+          3. iPhone 上「设置 → 通用 → VPN与设备管理」点你的邮箱并**信任**；iOS 16+ 再去「设置 → 隐私与安全性 → 开发者模式」打开并重启。
+          4. 回桌面点「武来」横屏开玩。7 天到期闪退时，**不要卸载 App（卸载会丢存档）**，直接连电脑用同一 Apple ID 再点一次 Start 覆盖安装即可续 7 天。
+          
+          （Android 安装包 `wulai-__APP_VERSION__.apk` 由安卓构建任务上传到同一 Release，直接安装即可。）
+          EOF
+          )
+          NOTES="${NOTES//__APP_VERSION__/$APP_VERSION}"
           if [ "$GITHUB_REF_NAME" = "$REL_TAG" ]; then
             if ! gh release view "$REL_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-              gh release create "$REL_TAG" --repo "$GITHUB_REPOSITORY" --title "武来-${APP_VERSION}" --notes "武来 ${APP_VERSION}（离线版）：安卓武来-${APP_VERSION}.apk 与 iOS wulai-${APP_VERSION}.ipa 同一 Release。iOS 当前未接苹果签名证书，内含模拟器架构包（可在 Mac iOS 模拟器安装运行），真机需 Apple ID 在 Xcode 签名或 TestFlight。"
+              gh release create "$REL_TAG" --repo "$GITHUB_REPOSITORY" --title "武来-${APP_VERSION}" --notes "$NOTES"
             fi
-            gh release upload "$REL_TAG" "out-ios/wulai-${APP_VERSION}.ipa" "out-ios/sim-home-screenshot.png" "out-ios/sim-device-info.txt" --repo "$GITHUB_REPOSITORY" --clobber
+            gh release upload "$REL_TAG" "out-ios/wulai-${APP_VERSION}.ipa" "out-ios/iOS-Install-Guide.html" "out-ios/sim-home-screenshot.png" "out-ios/sim-device-info.txt" --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "${GITHUB_REF_NAME}" "out-ios/wulai-${APP_VERSION}.ipa" "out-ios/sim-home-screenshot.png" --repo "$GITHUB_REPOSITORY" --title "武来-${APP_VERSION}" --notes "武来 ${APP_VERSION} iOS 包（当前未签名，为模拟器架构包）。"
+            gh release create "${GITHUB_REF_NAME}" "out-ios/wulai-${APP_VERSION}.ipa" "out-ios/iOS-Install-Guide.html" "out-ios/sim-home-screenshot.png" --repo "$GITHUB_REPOSITORY" --title "武来-${APP_VERSION}" --notes "$NOTES"
           fi

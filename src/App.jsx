@@ -12,7 +12,7 @@ import GameLoadingOverlay from './scenes/game/GameLoadingOverlay';
 import MobileViewRotator from './scenes/game/mobile/MobileViewRotator';
 import MobileGameFrame from './scenes/game/mobile/MobileGameFrame';
 import MobileRotateFab from './scenes/game/mobile/MobileRotateFab';
-import { isGamePerfMobile, setGamePerfMobile } from './scenes/game/config/perf';
+import { isGamePerfMobile, setGamePerfMobile, isNativeAppShell } from './scenes/game/config/perf';
 import { applyGpuAccelDomClass } from './scenes/game/lib/gpuAccel';
 import { useGameMobile } from './lib/hooks/useGameMobile';
 import { useMobileInputGuard } from './lib/hooks/useMobileInputGuard';
@@ -58,8 +58,9 @@ export default function App() {
   // 参考照片停用
   // const [overlay, setOverlay] = useState(urlParam.number('overlay', 0));
   const gameMobile = useGameMobile();
+  const nativeApp = isNativeAppShell();
   const [viewRotation, setViewRotation] = useState(() =>
-    initialMode === 'game' && gameMobile.active && isPortraitViewport() ? 90 : 0,
+    !nativeApp && initialMode === 'game' && gameMobile.active && isPortraitViewport() ? 90 : 0,
   );
   const pageRef = useRef(null);
 
@@ -79,11 +80,29 @@ export default function App() {
     setGamePerfMobile(mobileGame);
   }, [mobileGame]);
 
-  // 只在横竖屏切换时自动摆正：竖屏转 90°，转回横屏归零；其间手动旋转不受影响
+  // 原生 App（APK / iOS 壳）由系统直接锁横屏，不用 CSS 旋转 90°，也不显示「旋转」按钮；
+  // 只有手机浏览器/微信网页打开时才在竖屏转 90° 并保留手动旋转按钮
   useLayoutEffect(() => {
+    if (nativeApp) {
+      setViewRotation(0);
+      return;
+    }
     if (!mobileGame) return;
     setViewRotation(portrait ? 90 : 0);
-  }, [mobileGame, portrait]);
+  }, [mobileGame, portrait, nativeApp]);
+
+  useEffect(() => {
+    if (!nativeApp || typeof window === 'undefined') return undefined;
+    const lockLandscape = () => {
+      try {
+        const p = window.screen?.orientation?.lock?.('landscape');
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } catch (_) { /* 部分 WebView 不支持 Screen Orientation API，由原生层方向锁兜底 */ }
+    };
+    lockLandscape();
+    document.addEventListener('fullscreenchange', lockLandscape);
+    return () => document.removeEventListener('fullscreenchange', lockLandscape);
+  }, [nativeApp]);
 
   useEffect(() => {
     document.title = GAME_TITLE;
@@ -292,7 +311,7 @@ export default function App() {
     <div ref={pageRef} className={`page${urlParam.string('ui') === '0' ? ' noui' : ''}${mobileGame ? ' mobile-game' : ''}`}>
       {mobileGame ? (
         <MobileViewRotator enabled layout={mobileViewLayout}>
-          <MobileRotateFab onRotate={() => setViewRotation((d) => (d + 90) % 360)} />
+          {!nativeApp && <MobileRotateFab onRotate={() => setViewRotation((d) => (d + 90) % 360)} />}
           {body}
         </MobileViewRotator>
       ) : (

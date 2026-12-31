@@ -34,6 +34,7 @@ echo "[本地打包] 3/3 Gradle 编译 APK…"
 (cd android && ./gradlew assembleDebug)
 
 SRC_APK="android/app/build/outputs/apk/debug/app-debug.apk"
+find "$DEST_DIR" -maxdepth 1 -type f -name '武来-*.apk' ! -name "武来-${VERSION}.apk" -delete 2>/dev/null || true
 OUT_APK="$DEST_DIR/武来-${VERSION}.apk"
 cp "$SRC_APK" "$OUT_APK"
 echo "已输出到桌面武来文件夹："
