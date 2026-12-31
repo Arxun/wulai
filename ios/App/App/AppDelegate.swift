@@ -1,13 +1,28 @@
 import UIKit
 import Capacitor
 
+class WulaiViewController: CAPBridgeViewController {
+    override var prefersHomeIndicatorAutoHidden: Bool {
+        return true
+    }
+
+    override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge {
+        return .all
+    }
+
+    override var prefersStatusBarHidden: Bool {
+        return true
+    }
+}
+
+
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
 
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Override point for customization after application launch.
+        window?.backgroundColor = UIColor(red: 0.078, green: 0.11, blue: 0.15, alpha: 1.0)
         return true
     }
 

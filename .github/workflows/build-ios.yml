@@ -1,6 +1,6 @@
 # 武来 iOS 云端构建（GitHub macos runner 自带完整 Xcode 与 CocoaPods，无需本机装 Xcode）：
 # - 支持 workflow_dispatch、tag `ios-*`、统一版本标签 `v*`（与安卓共用同一个 Release：武来-<version>）；
-# - 安装包统一命名：武来-<version>.ipa（标准 Payload/*.app 结构）；
+# - Release 附件名：wulai-<version>.ipa（标准 Payload/*.app 结构；GitHub 附件不支持中文名会被吞字）；
 # - 自动把包安装到云端 iOS 模拟器实跑并截图上传到 Release，供检查屏幕刘海/Home 条适配。
 # 说明：未接入 Apple 签名证书前产出的 .ipa 内含模拟器架构 App，仅可在 Mac iOS 模拟器运行，不能直接装真 iPhone。
 # 真 iPhone 安装需用 Xcode 登录 Apple ID 签名连机安装（7 天）或付费开发者账号 TestFlight / Ad Hoc。
@@ -102,13 +102,13 @@ jobs:
           rm -rf build/ipa-stage
           mkdir -p build/ipa-stage/Payload
           cp -R build/ios-derived/Build/Products/Debug-iphonesimulator/App.app build/ipa-stage/Payload/
-          ditto -c -k --sequesterRsrc --keepParent build/ipa-stage/Payload "out-ios/武来-${VER}.ipa"
+          ditto -c -k --sequesterRsrc --keepParent build/ipa-stage/Payload "out-ios/wulai-${VER}.ipa"
           ls -lh out-ios/
 
       - name: Upload workflow artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: 武来-iOS-${{ env.APP_VERSION }}
+          name: wulai-ios-${{ env.APP_VERSION }}
           path: out-ios/
           retention-days: 30
 
@@ -120,9 +120,9 @@ jobs:
           REL_TAG="v${APP_VERSION}"
           if [ "$GITHUB_REF_NAME" = "$REL_TAG" ]; then
             if ! gh release view "$REL_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-              gh release create "$REL_TAG" --repo "$GITHUB_REPOSITORY" --title "武来-${APP_VERSION}" --notes "武来 ${APP_VERSION}（离线版）：安卓武来-${APP_VERSION}.apk 与 iOS 武来-${APP_VERSION}.ipa 同一 Release。iOS 当前未接苹果签名证书，内含模拟器架构包（可在 Mac iOS 模拟器安装运行），真机需 Apple ID 在 Xcode 签名或 TestFlight。"
+              gh release create "$REL_TAG" --repo "$GITHUB_REPOSITORY" --title "武来-${APP_VERSION}" --notes "武来 ${APP_VERSION}（离线版）：安卓武来-${APP_VERSION}.apk 与 iOS wulai-${APP_VERSION}.ipa 同一 Release。iOS 当前未接苹果签名证书，内含模拟器架构包（可在 Mac iOS 模拟器安装运行），真机需 Apple ID 在 Xcode 签名或 TestFlight。"
             fi
-            gh release upload "$REL_TAG" "out-ios/武来-${APP_VERSION}.ipa" "out-ios/sim-home-screenshot.png" "out-ios/sim-device-info.txt" --repo "$GITHUB_REPOSITORY" --clobber
+            gh release upload "$REL_TAG" "out-ios/wulai-${APP_VERSION}.ipa" "out-ios/sim-home-screenshot.png" "out-ios/sim-device-info.txt" --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "${GITHUB_REF_NAME}" "out-ios/武来-${APP_VERSION}.ipa" "out-ios/sim-home-screenshot.png" --repo "$GITHUB_REPOSITORY" --title "武来-${APP_VERSION}" --notes "武来 ${APP_VERSION} iOS 包（当前未签名，为模拟器架构包）。"
+            gh release create "${GITHUB_REF_NAME}" "out-ios/wulai-${APP_VERSION}.ipa" "out-ios/sim-home-screenshot.png" --repo "$GITHUB_REPOSITORY" --title "武来-${APP_VERSION}" --notes "武来 ${APP_VERSION} iOS 包（当前未签名，为模拟器架构包）。"
           fi
