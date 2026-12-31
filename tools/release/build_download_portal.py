@@ -26,7 +26,7 @@ def build_portal(version: str, shots=None) -> str:
     v = version
     shots = shots or []
     cards_html = "\n".join(
-        f'<button type="button" class="shot-card" data-full="{sh["src"]}" data-caption="{sh["tag"]} · {sh["title"]}" aria-label="查看大图：{sh["title"]}">'
+        f'<button type="button" class="shot-card" data-full="{sh["src"]}" data-caption="{sh.get("full") or sh["title"]}" aria-label="查看大图：{sh.get("full") or sh["title"]}">'
         f'<div class="shot-thumb"><img loading="lazy" src="{sh["src"]}" alt="{sh["title"]}"></div>'
         f'<div class="shot-meta"><span class="shot-kind kind-{sh["kind"]}">{sh["kind"]}</span><span class="shot-title">{sh["title"]}</span></div>'
         f'</button>'
@@ -165,7 +165,11 @@ def build_portal(version: str, shots=None) -> str:
   .shot-meta {{ display: flex; align-items: center; gap: 7px; padding: 8px 10px; min-width: 0; }}
   .shot-kind {{ flex-shrink: 0; font-size: 10.5px; font-weight: 700; border-radius: 4px; padding: 1px 6px; border: 1px solid rgba(210, 179, 122, 0.35); color: var(--gold-bright); background: rgba(210, 179, 122, 0.1); }}
   .shot-kind.kind-风景 {{ color: #aee3d8; border-color: rgba(140, 220, 200, 0.35); background: rgba(80, 160, 140, 0.12); }}
-  .shot-kind.kind-大招 {{ color: #ffb47a; border-color: rgba(255, 170, 100, 0.4); background: rgba(200, 100, 40, 0.15); }}
+  .shot-kind.kind-武功 {{ color: #ffe0a6; }}
+  .shot-kind.kind-武器 {{ color: #f0d69b; border-color: rgba(210, 179, 122, 0.55); background: rgba(210, 179, 122, 0.16); }}
+  .shot-kind.kind-Boss {{ color: #ff9e91; border-color: rgba(230, 100, 90, 0.45); background: rgba(180, 50, 40, 0.18); }}
+  .shot-kind.kind-血海 {{ color: #ff7d7d; border-color: rgba(220, 80, 80, 0.5); background: rgba(140, 25, 30, 0.24); }}
+  .shot-kind.kind-招式 {{ color: var(--gold-bright); }}
   .shot-title {{ font-size: 12.5px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
 
   .lb-mask {{
