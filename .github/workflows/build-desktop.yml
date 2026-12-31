@@ -15,6 +15,10 @@ on:
         description: '上传到哪个 Release 标签（留空则默认 v<package.json version>）'
         required: false
         default: ''
+      targets:
+        description: '构建哪些平台：both / windows / mac'
+        required: false
+        default: 'both'
   push:
     tags:
       - 'pc-*'
@@ -22,8 +26,13 @@ on:
 permissions:
   contents: write
 
+env:
+  PYTHONUTF8: '1'
+  PYTHONIOENCODING: utf-8
+
 jobs:
   build-windows:
+    if: ${{ github.event_name == 'push' || github.event.inputs.targets == 'both' || github.event.inputs.targets == 'windows' }}
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
@@ -73,13 +82,16 @@ jobs:
           retention-days: 30
 
       - name: Publish Windows zip to Release
-        if: startsWith(github.ref, 'refs/tags/pc-')
+        if: startsWith(github.ref, 'refs/tags/pc-') || github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REL_INPUT: ${{ github.event.inputs.release_tag }}
         run: |
           VER=$(node -p "require('./package.json').version")
-          REL_TAG="${GITHUB_REF_NAME#pc-}"
-          if [ -z "$REL_TAG" ] || [ "$REL_TAG" = "$GITHUB_REF_NAME" ]; then REL_TAG="v${VER}"; fi
+          REL_TAG="$REL_INPUT"
+          if [ -z "$REL_TAG" ]; then
+            if [[ "$GITHUB_REF_NAME" =~ ^pc-(v[0-9]+\.[0-9]+\.[0-9]+)$ ]]; then REL_TAG="${BASH_REMATCH[1]}"; else REL_TAG="v${VER}"; fi
+          fi
           echo "REL_TAG=$REL_TAG" >> "$GITHUB_ENV"
           gh release view "$REL_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
             gh release create "$REL_TAG" --repo "$GITHUB_REPOSITORY" --title "武来-${VER}" --notes "武来 ${VER} 多平台离线包"
@@ -87,7 +99,7 @@ jobs:
           gh release upload "$REL_TAG" "out-desktop/wulai-${VER}-win.zip" "out-desktop/pc-win-game-screenshot.png" --repo "$GITHUB_REPOSITORY" --clobber
 
       - name: Append PC download section to Release notes
-        if: startsWith(github.ref, 'refs/tags/pc-')
+        if: startsWith(github.ref, 'refs/tags/pc-') || github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -95,6 +107,7 @@ jobs:
           node tools/desktop/update_release_notes.mjs "$REL_TAG" "$VER"
 
   build-macos:
+    if: ${{ github.event_name == 'push' || github.event.inputs.targets == 'both' || github.event.inputs.targets == 'mac' }}
     runs-on: macos-15
     timeout-minutes: 45
     steps:
@@ -111,10 +124,12 @@ jobs:
         run: npm ci --no-audit --no-fund
 
       - name: Setup Python Pillow for offline assets
-        run: python3 -m pip install pillow
+        run: |
+          python3 -m venv .venv-pc
+          .venv-pc/bin/pip install --quiet pillow
 
       - name: Build offline dist-apk bundle
-        run: python3 tools/apk/prepare_offline_dist.py
+        run: .venv-pc/bin/python tools/apk/prepare_offline_dist.py
 
       - name: Sync desktop version and build unsigned Mac .app
         env:
@@ -149,13 +164,16 @@ jobs:
           retention-days: 30
 
       - name: Publish Mac zip to Release
-        if: startsWith(github.ref, 'refs/tags/pc-')
+        if: startsWith(github.ref, 'refs/tags/pc-') || github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REL_INPUT: ${{ github.event.inputs.release_tag }}
         run: |
           VER=$(node -p "require('./package.json').version")
-          REL_TAG="${GITHUB_REF_NAME#pc-}"
-          if [ -z "$REL_TAG" ] || [ "$REL_TAG" = "$GITHUB_REF_NAME" ]; then REL_TAG="v${VER}"; fi
+          REL_TAG="$REL_INPUT"
+          if [ -z "$REL_TAG" ]; then
+            if [[ "$GITHUB_REF_NAME" =~ ^pc-(v[0-9]+\.[0-9]+\.[0-9]+)$ ]]; then REL_TAG="${BASH_REMATCH[1]}"; else REL_TAG="v${VER}"; fi
+          fi
           echo "REL_TAG=$REL_TAG" >> "$GITHUB_ENV"
           gh release view "$REL_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
             gh release create "$REL_TAG" --repo "$GITHUB_REPOSITORY" --title "武来-${VER}" --notes "武来 ${VER} 多平台离线包"
