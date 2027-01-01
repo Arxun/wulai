@@ -249,15 +249,15 @@ def build_portal(version: str, shots=None) -> str:
         <span class="rec-tag" hidden>正在用这台设备</span>
       </div>
       <div class="meta"><span class="tag">免解压安装版 / 压缩包任选</span><span class="tag">窗口/全屏自适应</span><span class="tag" id="size-win">自动安装</span></div>
-      <div class="fname" data-fname="win">wulai-{v}-win-setup.exe</div>
+      <div class="fname" data-fname="win">wulai-{v_other}-win-setup.exe</div>
       <p class="desc"><b>首选安装版</b>：双击 exe 自动安装启动，无需解压工具最省心。压缩包版请<b>解压整个 <code>Wulai</code> 文件夹</b>后双击 <code>Wulai.exe</code>。首次若弹蓝色提示点<b>「更多信息」→「仍要运行」</b>。</p>
       <div class="btn-row">
-        <a class="btn btn-gold" data-href="win" href="{base}/wulai-{v}-win-setup.exe">下载 Windows 安装版（推荐）</a>
+        <a class="btn btn-gold" data-href="win" href="{base_other}/wulai-{v_other}-win-setup.exe">下载 Windows 安装版（推荐）</a>
       </div>
       <div class="alt-links">
-        <a data-href="win7z" href="{base}/wulai-{v}-win.7z">7z 压缩包（更小）</a>
-        <a data-href="winzip" href="{base}/wulai-{v}-win.zip">ZIP 压缩包</a>
-        <a data-href="sha" href="https://github.com/Arxun/wulai/releases/download/v{v}/SHA256SUMS.txt">SHA-256 校验</a>
+        <a data-href="win7z" href="{base_other}/wulai-{v_other}-win.7z">7z 压缩包（更小）</a>
+        <a data-href="winzip" href="{base_other}/wulai-{v_other}-win.zip">ZIP 压缩包</a>
+        <a data-href="sha" href="{base_other}/SHA256SUMS.txt">SHA-256 校验</a>
       </div>
       <div class="win-tip">提示：压缩包建议用<b>浏览器直接下载</b>（尽量不要用多线程下载器分段拼链接，容易解压报损坏）；下载慢或失败可换其他格式。</div>
     </article>
@@ -269,7 +269,7 @@ def build_portal(version: str, shots=None) -> str:
         <span class="rec-tag" hidden>正在用这台设备</span>
       </div>
       <div class="meta"><span class="tag">M 系列芯片</span><span class="tag">F11 / Ctrl+Cmd+F 全屏</span><span class="tag" id="size-mac">约 234.1 MB</span></div>
-      <div class="fname" data-fname="mac">wulai-{v}-mac.zip</div>
+      <div class="fname" data-fname="mac">wulai-{v_other}-mac.zip</div>
       <p class="desc">解压出 <code>武来.app</code> 双击即可（本包已在 Mac 实机测试）。若提示无法验证开发者，<b>右键图标 →「打开」</b>即可进入。</p>
       <div class="btn-row">
         <a class="btn btn-gold" data-href="mac" href="{base_other}/wulai-{v_other}-mac.zip">下载 Mac 离线包</a>
@@ -283,7 +283,7 @@ def build_portal(version: str, shots=None) -> str:
         <span class="rec-tag" hidden>正在用这台设备</span>
       </div>
       <div class="meta"><span class="tag">手机直接安装</span><span class="tag">锁横屏</span><span class="tag" id="size-android">约 125.7 MB</span></div>
-      <div class="fname" data-fname="android">wulai-{v}.apk</div>
+      <div class="fname" data-fname="android">wulai-{v_other}.apk</div>
       <p class="desc">下载后点击安装即可，适配红米 K50～K70 等机型（默认高清档，系统菜单可切「流畅/高清」）。<b>若之前装过其它电脑签名的旧包，先卸载旧版再装</b>。</p>
       <div class="btn-row">
         <a class="btn btn-gold" data-href="android" href="{base_other}/wulai-{v_other}.apk">下载安卓 APK</a>
@@ -297,7 +297,7 @@ def build_portal(version: str, shots=None) -> str:
         <span class="rec-tag" hidden>正在用这台设备</span>
       </div>
       <div class="meta"><span class="tag">真机架构</span><span class="tag">锁横屏</span><span class="tag" id="size-ios">约 120.9 MB</span></div>
-      <div class="fname" data-fname="ios">wulai-{v}.ipa</div>
+      <div class="fname" data-fname="ios">wulai-{v_other}.ipa</div>
       <p class="desc">苹果限制未签名包不能直接安装：用电脑上的免费工具 <b>Sideloadly</b> 签上你自己的 Apple ID 装进 iPhone 即可横屏离线玩（7 天到期覆盖续签，不卸载就保留存档）。</p>
       <div class="ios-note">没有电脑或嫌麻烦？iPhone 可直接点上方「进入游戏试玩」用 Safari 在线玩。</div>
       <div class="btn-row">
@@ -370,7 +370,7 @@ def build_portal(version: str, shots=None) -> str:
   function applyRelease(rel, filled) {{
     if (!rel || !rel.assets || !rel.tag_name) return false;
     var assets = rel.assets || [];
-    function findBy(pred) {{ return assets.find(pred) || null; }}
+    function findBy(pred) {{ return assets.find(function (a) {{ return a && a.state === 'uploaded' && pred(a); }}) || null; }}
     var shortVerMap = rel.tag_name.replace(/^v/, '');
     var map = {{
       win: findBy(function (a) {{ return a.name === 'wulai-' + shortVerMap + '-win-setup.exe'; }}) || findBy(function (a) {{ return /-win-setup\\.exe$/.test(a.name); }}) || findBy(function (a) {{ return /-win\\.7z$/.test(a.name); }}) || findBy(function (a) {{ return /-win\\.zip$/.test(a.name); }}),
