@@ -33,6 +33,8 @@ def build_portal(version: str, shots=None) -> str:
         for sh in shots
     )
     base = f'https://github.com/Arxun/wulai/releases/download/v{v}'
+    base_other = 'https://github.com/Arxun/wulai/releases/download/v1.0.12'
+    v_other = '1.0.12'
     guide_url = f'./ios-guide.html?v={v}'
 
     return f"""<!DOCTYPE html>
@@ -270,7 +272,7 @@ def build_portal(version: str, shots=None) -> str:
       <div class="fname" data-fname="mac">wulai-{v}-mac.zip</div>
       <p class="desc">解压出 <code>武来.app</code> 双击即可（本包已在 Mac 实机测试）。若提示无法验证开发者，<b>右键图标 →「打开」</b>即可进入。</p>
       <div class="btn-row">
-        <a class="btn btn-gold" data-href="mac" href="{base}/wulai-{v}-mac.zip">下载 Mac 离线包</a>
+        <a class="btn btn-gold" data-href="mac" href="{base_other}/wulai-{v_other}-mac.zip">下载 Mac 离线包</a>
       </div>
     </article>
 
@@ -284,7 +286,7 @@ def build_portal(version: str, shots=None) -> str:
       <div class="fname" data-fname="android">wulai-{v}.apk</div>
       <p class="desc">下载后点击安装即可，适配红米 K50～K70 等机型（默认高清档，系统菜单可切「流畅/高清」）。<b>若之前装过其它电脑签名的旧包，先卸载旧版再装</b>。</p>
       <div class="btn-row">
-        <a class="btn btn-gold" data-href="android" href="{base}/wulai-{v}.apk">下载安卓 APK</a>
+        <a class="btn btn-gold" data-href="android" href="{base_other}/wulai-{v_other}.apk">下载安卓 APK</a>
       </div>
     </article>
 
@@ -299,7 +301,7 @@ def build_portal(version: str, shots=None) -> str:
       <p class="desc">苹果限制未签名包不能直接安装：用电脑上的免费工具 <b>Sideloadly</b> 签上你自己的 Apple ID 装进 iPhone 即可横屏离线玩（7 天到期覆盖续签，不卸载就保留存档）。</p>
       <div class="ios-note">没有电脑或嫌麻烦？iPhone 可直接点上方「进入游戏试玩」用 Safari 在线玩。</div>
       <div class="btn-row">
-        <a class="btn btn-ghost" data-href="ios" href="{base}/wulai-{v}.ipa">下载 iOS .ipa</a>
+        <a class="btn btn-ghost" data-href="ios" href="{base_other}/wulai-{v_other}.ipa">下载 iOS .ipa</a>
         <a class="btn btn-gold" id="guideBtn" href="{guide_url}">阅读图文安装教程</a>
       </div>
     </article>
@@ -365,7 +367,7 @@ def build_portal(version: str, shots=None) -> str:
   var CACHE_KEY = 'wulai.portal.latestRelease.v1';
   var statusLine = document.getElementById('statusLine');
 
-  function applyRelease(rel) {{
+  function applyRelease(rel, filled) {{
     if (!rel || !rel.assets || !rel.tag_name) return false;
     var assets = rel.assets || [];
     function findBy(pred) {{ return assets.find(pred) || null; }}
@@ -379,15 +381,9 @@ def build_portal(version: str, shots=None) -> str:
       android: findBy(function (a) {{ return /\\.apk$/.test(a.name) && a.name.indexOf('wulai') !== -1; }}),
       ios: findBy(function (a) {{ return /\\.ipa$/.test(a.name) && a.name.indexOf('wulai') !== -1; }})
     }};
-    ['win7z', 'winzip', 'sha'].forEach(function (k) {{
-      var a2 = map[k];
-      if (a2 && a2.browser_download_url) {{
-        var l2 = document.querySelector('[data-href="' + k + '"]');
-        if (l2) l2.href = a2.browser_download_url;
-      }}
-    }});
     var applied = 0;
     ['win', 'mac', 'android', 'ios'].forEach(function (k) {{
+      if (filled && filled[k]) return; // 该平台已从更新 Release 取得最新包，不被旧 Release 覆盖
       var a = map[k];
       if (a && a.browser_download_url) {{
         var link = document.querySelector('[data-href="' + k + '"]');
@@ -396,18 +392,21 @@ def build_portal(version: str, shots=None) -> str:
         if (fn) fn.textContent = a.name;
         var sz = document.getElementById('size-' + k);
         if (sz) sz.textContent = (a.size / 1048576).toFixed(1) + ' MB';
+        if (filled) filled[k] = rel.tag_name;
         applied++;
+        if (k === 'win') {{
+          ['win7z', 'winzip', 'sha'].forEach(function (ak) {{
+            var a2 = map[ak];
+            var l2 = document.querySelector('[data-href="' + ak + '"]');
+            if (l2) {{
+              if (a2 && a2.browser_download_url) l2.href = a2.browser_download_url;
+              else l2.style.display = 'none';
+            }}
+          }});
+        }}
       }}
     }});
-    if (applied < 3) return false; // 不完整的旧 release 不覆盖页面默认完整版本
-
-    var tag = rel.tag_name;
-    var shortVer = tag.replace(/^v/, '');
-    document.getElementById('verLabel').textContent = '最新离线版 ' + tag;
-    var guideBtn = document.getElementById('guideBtn');
-    if (guideBtn) guideBtn.href = './ios-guide.html?v=' + encodeURIComponent(shortVer);
-
-    return true;
+    return applied > 0;
   }}
 
   function fetchLatest() {{
@@ -418,14 +417,24 @@ def build_portal(version: str, shots=None) -> str:
       .then(function (list) {{
         if (timer) clearTimeout(timer);
         if (!Array.isArray(list)) return;
+        // GitHub /releases 默认按创建时间倒序，从新到旧逐平台补齐最新包
+        var filled = {{}};
+        var usedTags = [];
+        var winVer = '';
         for (var i = 0; i < list.length; i++) {{
           var rel = list[i];
           if (!rel || rel.draft || rel.prerelease || !/^v\\d/.test(rel.tag_name || '')) continue;
-          if (applyRelease(rel)) {{
-            try {{ sessionStorage.setItem(CACHE_KEY, JSON.stringify({{ at: Date.now(), rel: rel }})); }} catch (e) {{}}
-            if (statusLine) statusLine.textContent = '已同步 GitHub 最新发布：' + rel.tag_name + '（本页链接始终指向最新正式包）';
-            return;
+          if (applyRelease(rel, filled)) {{
+            if (usedTags.indexOf(rel.tag_name) < 0) usedTags.push(rel.tag_name);
+            if (!winVer && filled.win) winVer = rel.tag_name;
           }}
+          if (filled.win && filled.mac && filled.android && filled.ios) break;
+        }}
+        if (usedTags.length) {{
+          document.getElementById('verLabel').textContent = '最新版 ' + (winVer || usedTags[0]) + '（各平台自动取最新可用包）';
+          if (statusLine) statusLine.textContent = '已同步 GitHub 最新发布：' + usedTags.join(' / ') + '（各平台自动取最新包）';
+          var guideBtn = document.getElementById('guideBtn');
+          if (guideBtn && usedTags[usedTags.length - 1]) guideBtn.href = './ios-guide.html';
         }}
       }})
       .catch(function () {{
@@ -433,13 +442,6 @@ def build_portal(version: str, shots=None) -> str:
       }});
   }}
 
-  try {{
-    var cached = sessionStorage.getItem(CACHE_KEY);
-    if (cached) {{
-      var c = JSON.parse(cached);
-      if (c && c.rel && Date.now() - c.at < 10 * 60 * 1000 && applyRelease(c.rel)) return;
-    }}
-  }} catch (e) {{}}
   fetchLatest();
 }})();
 </script>
