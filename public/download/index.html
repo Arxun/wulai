@@ -109,6 +109,9 @@
   .desc { font-size: 13px; color: var(--muted); line-height: 1.65; flex: 1; }
   .desc b { color: #f2dfb5; font-weight: 600; }
   .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .alt-links { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; }
+  .alt-links a { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
+  .win-tip { font-size: 11.5px; color: rgba(239, 231, 214, 0.52); line-height: 1.55; }
   .btn-row .btn { flex: 1 1 auto; font-size: 14px; padding: 10px 14px; }
   .ios-note { font-size: 12px; color: #ffd79a; background: rgba(165, 88, 26, 0.14); border: 1px solid rgba(255, 196, 100, 0.25); border-radius: 6px; padding: 8px 10px; }
 
@@ -206,12 +209,18 @@
         <div style="display:flex;align-items:center;gap:10px"><span class="pkg-badge">WIN</span><h3>Windows 电脑版</h3></div>
         <span class="rec-tag" hidden>正在用这台设备</span>
       </div>
-      <div class="meta"><span class="tag">绿色免安装</span><span class="tag">支持窗口/全屏/拖拽缩放</span><span class="tag" id="size-win">约 270.8 MB</span></div>
-      <div class="fname" data-fname="win">wulai-1.0.12-win.zip</div>
-      <p class="desc">解压<b>整个 <code>Wulai</code> 文件夹</b>后双击 <code>Wulai.exe</code>。首次若弹蓝色「Windows 已保护你的电脑」，点 <b>「更多信息」→「仍要运行」</b>（个人内测包未购商业证书的正常提示）。</p>
+      <div class="meta"><span class="tag">免解压安装版 / 压缩包任选</span><span class="tag">窗口/全屏自适应</span><span class="tag" id="size-win">自动安装</span></div>
+      <div class="fname" data-fname="win">wulai-1.0.12-win-setup.exe</div>
+      <p class="desc"><b>首选安装版</b>：双击 exe 自动安装启动，无需解压工具最省心。压缩包版请<b>解压整个 <code>Wulai</code> 文件夹</b>后双击 <code>Wulai.exe</code>。首次若弹蓝色提示点<b>「更多信息」→「仍要运行」</b>。</p>
       <div class="btn-row">
-        <a class="btn btn-gold" data-href="win" href="https://github.com/Arxun/wulai/releases/download/v1.0.12/wulai-1.0.12-win.zip">下载 Windows 离线包</a>
+        <a class="btn btn-gold" data-href="win" href="https://github.com/Arxun/wulai/releases/download/v1.0.12/wulai-1.0.12-win-setup.exe">下载 Windows 安装版（推荐）</a>
       </div>
+      <div class="alt-links">
+        <a data-href="win7z" href="https://github.com/Arxun/wulai/releases/download/v1.0.12/wulai-1.0.12-win.7z">7z 压缩包（更小）</a>
+        <a data-href="winzip" href="https://github.com/Arxun/wulai/releases/download/v1.0.12/wulai-1.0.12-win.zip">ZIP 压缩包</a>
+        <a data-href="sha" href="https://github.com/Arxun/wulai/releases/download/v1.0.12/SHA256SUMS.txt">SHA-256 校验</a>
+      </div>
+      <div class="win-tip">提示：压缩包建议用<b>浏览器直接下载</b>（尽量不要用多线程下载器分段拼链接，容易解压报损坏）；下载慢或失败可换其他格式。</div>
     </article>
 
     <!-- macOS -->
@@ -337,12 +346,23 @@
     if (!rel || !rel.assets || !rel.tag_name) return false;
     var assets = rel.assets || [];
     function findBy(pred) { return assets.find(pred) || null; }
+    var shortVerMap = rel.tag_name.replace(/^v/, '');
     var map = {
-      win: findBy(function (a) { return /-win\.zip$/.test(a.name); }),
+      win: findBy(function (a) { return a.name === 'wulai-' + shortVerMap + '-win-setup.exe'; }) || findBy(function (a) { return /-win-setup\.exe$/.test(a.name); }) || findBy(function (a) { return /-win\.7z$/.test(a.name); }) || findBy(function (a) { return /-win\.zip$/.test(a.name); }),
+      win7z: findBy(function (a) { return /-win\.7z$/.test(a.name); }),
+      winzip: findBy(function (a) { return /-win\.zip$/.test(a.name); }),
+      sha: findBy(function (a) { return a.name === 'SHA256SUMS.txt'; }),
       mac: findBy(function (a) { return /-mac\.zip$/.test(a.name); }),
       android: findBy(function (a) { return /\.apk$/.test(a.name) && a.name.indexOf('wulai') !== -1; }),
       ios: findBy(function (a) { return /\.ipa$/.test(a.name) && a.name.indexOf('wulai') !== -1; })
     };
+    ['win7z', 'winzip', 'sha'].forEach(function (k) {
+      var a2 = map[k];
+      if (a2 && a2.browser_download_url) {
+        var l2 = document.querySelector('[data-href="' + k + '"]');
+        if (l2) l2.href = a2.browser_download_url;
+      }
+    });
     var applied = 0;
     ['win', 'mac', 'android', 'ios'].forEach(function (k) {
       var a = map[k];
