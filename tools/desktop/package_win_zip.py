@@ -11,9 +11,17 @@ import zipfile
 README = """《武来》电脑离线版（Windows 绿色免安装）
 ====================================================
 
-一、怎么开始玩
-  1. 把整个 Wulai 文件夹解压到任意位置（不要只拖出 Wulai.exe 单独运行，必须保留旁边的 resources 等文件）。
-  2. 双击文件夹里的 Wulai.exe 即可开始游戏，全十章模型、立绘、视频全部在本地包内，无需联网。
+一、怎么开始玩（三种安装包任选其一即可，游戏内容完全相同）
+  - 安装版 wulai-<版本>-win-setup.exe：双击 exe 自动安装并启动，无需解压工具，最省心！
+  - 7z 压缩包 wulai-<版本>-win.7z：体积最小，用 Bandizip 或 7-Zip 解压出 Wulai 文件夹后双击 Wulai.exe。
+  - ZIP 压缩包 wulai-<版本>-win.zip：Windows 自带解压或 Bandizip 解压出 Wulai 文件夹后双击 Wulai.exe。
+  注意：无论哪种解压包，都要「解压整个 Wulai 文件夹」，不要只拖出 Wulai.exe 单独运行。
+
+  【下载完整性自检（防多线程下载器拼坏文件）】
+  浏览器直接下载最稳（尽量不要用迅雷等多线程下载器分段拼 GitHub 临时链接）。
+  在 PowerShell 里运行（路径换成你下载的文件位置）：
+      certutil -hashfile "文件路径" SHA256
+  对比 Release 说明里的 SHA256SUMS.txt 一致再解压；不一致说明下载过程损坏，重新下载一次即可。
 
 二、第一次打开遇到蓝色提示？
   若弹出「Windows 已保护你的电脑」（SmartScreen）：

@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { MODES, resolveLowPolyHero } from './config/modes';
 import { urlParam } from './lib/hooks/useUrlParams';
 import { buildCanvasGlOptions } from './scenes/game/lib/gpuAccel';
+import { CanvasSelfHealBoundary } from './scenes/game/lib/ResilientModelBoundary';
 
 const GameCanvasInner = lazy(() => import('./scenes/game/GameCanvasInner'));
 const LowPolyScene = lazy(() => import('./scenes/lowpoly/LowPolyScene'));
@@ -52,36 +53,46 @@ export default function ModeCanvas({ mode, autoRotate, controlsRef, canvasKey = 
   );
 
   return (
-    <Canvas
-      key={isGame ? `${mode}-${canvasKey}` : mode}
-      shadows={isGame ? 'soft' : mode === 'lowpoly'}
-      dpr={isGame && perf ? perf.dpr : isGame ? [1, 1.5] : [1, 2]}
-      camera={cfg.camera}
-      gl={glOptions}
-      resize={{ scroll: false, debounce: { scroll: 0, resize: 0 } }}
-      style={{ display: 'block', width: '100%', height: '100%' }}
-    >
-      {isGame && (
-        <Suspense fallback={null}>
-          <GameCanvasInner mobileLayoutSync={mobileLayoutSync} />
-        </Suspense>
-      )}
-      {mode === 'lowpoly' && (
-        <Suspense fallback={null}>
-          <LowPolyScene hero={lowPolyHero} rigAction={rigAction} rigWeapon={rigWeapon} />
-          <OrbitControls
-            ref={controlsRef}
-            makeDefault
-            target={cfg.target}
-            enableDamping
-            autoRotate={autoRotate}
-            autoRotateSpeed={1.2}
-            minDistance={0.8}
-            maxDistance={10}
-            maxPolarAngle={Math.PI / 2 + 0.15}
-          />
-        </Suspense>
-      )}
-    </Canvas>
+    <CanvasSelfHealBoundary>
+      <Canvas
+        key={isGame ? `${mode}-${canvasKey}` : mode}
+        shadows={isGame ? 'soft' : mode === 'lowpoly'}
+        dpr={isGame && perf ? perf.dpr : isGame ? [1, 1.5] : [1, 2]}
+        camera={cfg.camera}
+        gl={glOptions}
+        resize={{ scroll: false, debounce: { scroll: 0, resize: 0 } }}
+        onCreated={({ gl, invalidate }) => {
+          // 允许浏览器在 GPU 抖动后恢复 WebGL 上下文，恢复后触发重绘
+          const el = gl?.domElement;
+          if (el) {
+            el.addEventListener('webglcontextlost', (e) => { e.preventDefault(); }, false);
+            el.addEventListener('webglcontextrestored', () => { invalidate(); }, false);
+          }
+        }}
+        style={{ display: 'block', width: '100%', height: '100%' }}
+      >
+        {isGame && (
+          <Suspense fallback={null}>
+            <GameCanvasInner mobileLayoutSync={mobileLayoutSync} />
+          </Suspense>
+        )}
+        {mode === 'lowpoly' && (
+          <Suspense fallback={null}>
+            <LowPolyScene hero={lowPolyHero} rigAction={rigAction} rigWeapon={rigWeapon} />
+            <OrbitControls
+              ref={controlsRef}
+              makeDefault
+              target={cfg.target}
+              enableDamping
+              autoRotate={autoRotate}
+              autoRotateSpeed={1.2}
+              minDistance={0.8}
+              maxDistance={10}
+              maxPolarAngle={Math.PI / 2 + 0.15}
+            />
+          </Suspense>
+        )}
+      </Canvas>
+    </CanvasSelfHealBoundary>
   );
 }

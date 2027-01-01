@@ -74,11 +74,47 @@ jobs:
           VER=$(node -p "require('./package.json').version")
           python tools/desktop/package_win_zip.py --unpacked dist-electron/win-unpacked --version "$VER" --out "out-desktop/wulai-${VER}-win.zip"
 
+      - name: Build 7z archive and verify integrity with 7za
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          python tools/desktop/package_win_7z.py --unpacked dist-electron/win-unpacked --version "$VER" --out "out-desktop/wulai-${VER}-win.7z"
+
+      - name: Build NSIS installer exe (no zip extraction needed)
+        run: |
+          CSC_IDENTITY_AUTO_DISCOVERY=false npx electron-builder --config electron-builder.desktop.yml --win nsis
+
+      - name: Collect NSIS installer and write SHA256SUMS for all packages
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          SETUP_SRC=$(ls dist-electron/wulai-${VER}-win-setup.exe 2>/dev/null || ls dist-electron/*win-setup*.exe | head -n 1)
+          cp "$SETUP_SRC" "out-desktop/wulai-${VER}-win-setup.exe"
+          python - "$VER" <<'PY'
+          import hashlib, sys
+          from pathlib import Path
+          ver = sys.argv[1]
+          names = [f'wulai-{ver}-win-setup.exe', f'wulai-{ver}-win.7z', f'wulai-{ver}-win.zip']
+          lines = []
+          for n in names:
+              p = Path('out-desktop') / n
+              assert p.exists(), f'missing {p}'
+              h = hashlib.sha256()
+              with open(p, 'rb') as f:
+                  for chunk in iter(lambda: f.read(1024*1024), b''):
+                      h.update(chunk)
+              lines.append(f'{h.hexdigest()}  {n}')
+          Path('out-desktop/SHA256SUMS.txt').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+          print('\n'.join(lines))
+          PY
+
       - name: Upload Windows workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: wulai-desktop-win
-          path: out-desktop/*.zip
+          path: |
+            out-desktop/*.zip
+            out-desktop/*.7z
+            out-desktop/*win-setup*.exe
+            out-desktop/SHA256SUMS.txt
           retention-days: 30
 
       - name: Publish Windows zip to Release
@@ -96,7 +132,7 @@ jobs:
           gh release view "$REL_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
             gh release create "$REL_TAG" --repo "$GITHUB_REPOSITORY" --title "武来-${VER}" --notes "武来 ${VER} 多平台离线包"
           cp out-desktop/smoke-win/pc-game-clean-1280x720.png out-desktop/pc-win-game-screenshot.png
-          gh release upload "$REL_TAG" "out-desktop/wulai-${VER}-win.zip" "out-desktop/pc-win-game-screenshot.png" --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload "$REL_TAG" "out-desktop/wulai-${VER}-win.zip" "out-desktop/wulai-${VER}-win.7z" "out-desktop/wulai-${VER}-win-setup.exe" "out-desktop/SHA256SUMS.txt" "out-desktop/pc-win-game-screenshot.png" --repo "$GITHUB_REPOSITORY" --clobber
 
       - name: Append PC download section to Release notes
         if: startsWith(github.ref, 'refs/tags/pc-') || github.event_name == 'workflow_dispatch'

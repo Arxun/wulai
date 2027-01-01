@@ -1,5 +1,7 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { Suspense, useEffect, useLayoutEffect, useRef } from 'react';
+import ResilientModelBoundary from '../lib/ResilientModelBoundary';
+import { HERO_RIG_MODEL } from '../../../config/assets';
 import * as THREE from 'three';
 import {
   RUN_SPEED,
@@ -1360,10 +1362,12 @@ export default function Player({ lightRef, skidRef, lineRef }) {
         </mesh>
       </group>
       <group ref={group}>
-        {/* 局部 Suspense：主角模型在后台异步下载解析时，地形/首帧上报/IdleDeferredLoad 立即并行挂载，不被整树挂起 */}
-        <Suspense fallback={null}>
-          <RiggedXiaowu />
-        </Suspense>
+        {/* 局部 Suspense + 自动重试边界：主角模型后台异步下载，偶发断流自动重试不卸画布 */}
+        <ResilientModelBoundary urls={[HERO_RIG_MODEL]} fallback={null}>
+          <Suspense fallback={null}>
+            <RiggedXiaowu />
+          </Suspense>
+        </ResilientModelBoundary>
         <group ref={fxWrap}>
           <AttackFx />
           <DerivedMoveFx />

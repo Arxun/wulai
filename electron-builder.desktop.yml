@@ -25,3 +25,9 @@ mac:
   category: public.app-category.games
   target:
     - zip
+nsis:
+  oneClick: true
+  perMachine: false
+  createDesktopShortcut: true
+  shortcutName: 武来
+  artifactName: wulai-${version}-win-setup.${ext}
