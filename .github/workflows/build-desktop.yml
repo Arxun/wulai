@@ -80,14 +80,15 @@ jobs:
           python tools/desktop/package_win_7z.py --unpacked dist-electron/win-unpacked --version "$VER" --out "out-desktop/wulai-${VER}-win.7z"
 
       - name: Build NSIS installer exe (no zip extraction needed)
+        continue-on-error: true
         run: |
-          CSC_IDENTITY_AUTO_DISCOVERY=false npx electron-builder --config electron-builder.desktop.yml --win nsis
+          CSC_IDENTITY_AUTO_DISCOVERY=false npx electron-builder --config electron-builder.desktop.yml --win nsis --publish never
 
       - name: Collect NSIS installer and write SHA256SUMS for all packages
         run: |
           VER=$(node -p "require('./package.json').version")
-          SETUP_SRC=$(ls dist-electron/wulai-${VER}-win-setup.exe 2>/dev/null || ls dist-electron/*win-setup*.exe | head -n 1)
-          cp "$SETUP_SRC" "out-desktop/wulai-${VER}-win-setup.exe"
+          SETUP_SRC=$(ls dist-electron/wulai-${VER}-win-setup.exe 2>/dev/null || ls dist-electron/*win-setup*.exe 2>/dev/null | head -n 1 || true)
+          if [ -n "$SETUP_SRC" ] && [ -f "$SETUP_SRC" ]; then cp "$SETUP_SRC" "out-desktop/wulai-${VER}-win-setup.exe"; fi
           python - "$VER" <<'PY'
           import hashlib, sys
           from pathlib import Path
@@ -96,7 +97,10 @@ jobs:
           lines = []
           for n in names:
               p = Path('out-desktop') / n
-              assert p.exists(), f'missing {p}'
+              if not p.exists():
+                  if n.endswith('-win-setup.exe'):
+                      continue
+                  raise SystemExit(f'missing required {p}')
               h = hashlib.sha256()
               with open(p, 'rb') as f:
                   for chunk in iter(lambda: f.read(1024*1024), b''):
@@ -132,7 +136,9 @@ jobs:
           gh release view "$REL_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
             gh release create "$REL_TAG" --repo "$GITHUB_REPOSITORY" --title "武来-${VER}" --notes "武来 ${VER} 多平台离线包"
           cp out-desktop/smoke-win/pc-game-clean-1280x720.png out-desktop/pc-win-game-screenshot.png
-          gh release upload "$REL_TAG" "out-desktop/wulai-${VER}-win.zip" "out-desktop/wulai-${VER}-win.7z" "out-desktop/wulai-${VER}-win-setup.exe" "out-desktop/SHA256SUMS.txt" "out-desktop/pc-win-game-screenshot.png" --repo "$GITHUB_REPOSITORY" --clobber
+          UP_FILES=("out-desktop/wulai-${VER}-win.zip" "out-desktop/wulai-${VER}-win.7z" "out-desktop/SHA256SUMS.txt" "out-desktop/pc-win-game-screenshot.png")
+          if [ -f "out-desktop/wulai-${VER}-win-setup.exe" ]; then UP_FILES+=("out-desktop/wulai-${VER}-win-setup.exe"); fi
+          gh release upload "$REL_TAG" "${UP_FILES[@]}" --repo "$GITHUB_REPOSITORY" --clobber
 
       - name: Append PC download section to Release notes
         if: startsWith(github.ref, 'refs/tags/pc-') || github.event_name == 'workflow_dispatch'

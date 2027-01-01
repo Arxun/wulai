@@ -38,7 +38,7 @@ const block = `${START}
 | 平台 | 安装包 | 使用方式 |
 |---|---|---|
 | **Windows 10/11（推荐安装版）** | [wulai-${ver}-win-setup.exe](https://github.com/Arxun/wulai/releases/download/v${ver}/wulai-${ver}-win-setup.exe) | **双击 exe 自动安装并启动**（无需解压工具，最省心）。首次若弹蓝色「Windows 已保护你的电脑」，点 **「更多信息」→「仍要运行」**。 |
-| **Windows 压缩包备选** | [wulai-${ver}-win.7z](https://github.com/Arxun/wulai/releases/download/v${ver}/wulai-${ver}-win.7z)（7z 更小） / [wulai-${ver}-win.zip](https://github.com/Arxun/wulai/releases/download/v${ver}/wulai-${ver}-win.zip) | 用 Bandizip / 7-Zip 解压整个 `Wulai` 文件夹后双击 `Wulai.exe`。**建议浏览器直接下载**（勿用多线程下载器拼临时链接），可用 [SHA256SUMS.txt](https://github.com/Arxun/wulai/releases/download/v${ver}/SHA256SUMS.txt) 核对。 |
+| **Windows 压缩包备选** | [wulai-${ver}-win.7z](https://github.com/Arxun/wulai/releases/download/v${ver}/wulai-${ver}-win.7z)（7z 更小） / [wulai-${ver}-win.zip](https://github.com/Arxun/wulai/releases/download/v${ver}/wulai-${ver}-win.zip) | 用 Bandizip / 7-Zip 解压整个 \`Wulai\` 文件夹后双击 \`Wulai.exe\`。**建议浏览器直接下载**（勿用多线程下载器拼临时链接），可用 [SHA256SUMS.txt](https://github.com/Arxun/wulai/releases/download/v${ver}/SHA256SUMS.txt) 核对。 |
 | **macOS（Apple 芯片）** | \`wulai-${ver}-mac.zip\` | 解压出 \`武来.app\` 直接双击（本包为 ad-hoc 自签未公证，若提示无法验证开发者，右键图标 →「打开」即可）。 |
 
 **窗口与全屏（本版已实机自动化验证）**
